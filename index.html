@@ -226,7 +226,12 @@ uid:async()=>{const u=await ready;return u?u.uid:null}};
 <input id="nickIn" autocomplete="off" spellcheck="false" lang="ko" placeholder="예: 용사" aria-label="닉네임 (한글 두 글자)" aria-describedby="nickMsg">
 <div id="nickMsg" class="nmsg" role="status"></div>
 <button class="btn primary" id="nickBtn" type="submit" style="width:100%;font-size:17px">이 이름으로 시작하기</button>
+<button class="btn" type="button" data-xo="1" style="width:100%;margin-top:8px">📲 기존 캐릭터 불러오기 (기기 이동 코드)</button>
 </form></div>
+<div id="xferModal" class="modal" hidden><div class="mbox"><h2>다른 기기로 옮기기</h2><div id="xferBody"></div></div></div>
+<div id="xferInModal" class="modal" hidden><div class="mbox"><h2>기존 캐릭터 불러오기</h2><p>원래 쓰던 기기에서 <b>[정보] 탭 → 다른 기기로 옮기기</b>를 누르면 나오는 6자리 코드를 입력해 주세요. 원래 기기의 게임 창은 켜 둔 채로 해 주세요.</p>
+<input id="xferIn" autocomplete="off" spellcheck="false" maxlength="6" placeholder="예: AB3K7Q" style="text-transform:uppercase;letter-spacing:4px;text-align:center;font-size:22px">
+<div id="xferMsg" class="nmsg" role="status"></div><button class="btn primary" type="button" id="xferGo" style="width:100%;font-size:17px">불러오기</button><button class="btn" type="button" id="xferClose" style="width:100%;margin-top:8px">닫기</button></div></div>
 <div id="dupModal" class="modal" hidden><div class="mbox"><h2>다른 창에서 접속 중이에요</h2><p>같은 캐릭터로 다른 창(또는 다른 기기)에서 접속해서 이 창의 연결을 끊었어요. 진행 상황은 새로 접속한 쪽에 이어서 저장돼요.</p><p>이 창은 닫아 주세요.</p><button class="btn primary" type="button" style="width:100%" onclick="location.reload()">이 창에서 계속하기</button></div></div>
 <div id="patchModal" class="modal" hidden><div class="mbox ixbox"><h2>🎉 업데이트 소식</h2><div id="patchBody" style="text-align:left"></div><button class="btn primary" type="button" style="width:100%;margin-top:8px" id="patchOk">확인</button></div></div>
 <div id="ixModal" class="modal" hidden><div class="mbox ixbox" id="ixBox"></div></div>
@@ -1348,11 +1353,52 @@ ${A?`<button class="btn ${advArm?'primary':''}" style="width:100%;margin-top:8px
 let advArm=false;
 function jobTab(){return advCard()+`<div class="sec">전직</div><div class="st" style="margin-bottom:10px">${S.job==='none'?(S.lv>=JOB_LV?'전직할 직업을 골라 주세요. 무기는 직업에 맞게 바뀌고(공격력·강화 수치는 그대로), C 스킬이 열립니다.':'Lv.'+JOB_LV+'가 되면 전직할 수 있어요. (현재 Lv.'+S.lv+')'):'현재 직업은 <b style="color:'+job().color+'">'+job().n+'</b>입니다. 골드를 내고 다른 직업으로 바꿀 수도 있어요.'}</div>${JOB_ORDER.map(jobCard).join('')}`}
 const bossCost=()=>Math.round(800*TP(2.6,S.map));
+/* ---------- 기기 이동 코드 ---------- */
+let xferArm=false,XF=null,xferInArm='';
+const XF_AB='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+function xferShow(html){document.getElementById('xferBody').innerHTML=html;document.getElementById('xferModal').hidden=false}
+async function xferMake(){const db=NET.db,uid=NET.uid;if(!db||!uid||!window.__fb||KICKED){log('서버에 연결된 상태에서만 옮길 수 있어요.','#ff5d6c');return}if(!validNick(S.nick))return;
+if(XF)return;let code='';for(let i=0;i<6;i++)code+=XF_AB[Math.floor(Math.random()*XF_AB.length)];
+const exp=Date.now()+10*60000;try{await db.doc('xfer/'+code).set({from:uid,nk:S.nick,lv:S.lv,exp,at:Date.now()})}catch(e){log('코드를 만들지 못했어요. 잠시 후 다시 해 주세요.','#ff5d6c');return}
+auto&&toggleAuto();XF={code,exp,done:false};
+const draw=()=>{if(!XF||XF.done)return;const left=Math.max(0,Math.round((XF.exp-Date.now())/1000));xferShow(`<p>새 기기에서 게임을 열고 <b>이름 정하기 화면</b>(이미 캐릭터가 있으면 <b>[정보] 탭</b>)의 <b>기존 캐릭터 불러오기</b>에 아래 코드를 입력하세요.</p><div style="font:400 44px Jua,sans-serif;letter-spacing:8px;text-align:center;color:#ffcf4a;margin:10px 0">${code}</div><p style="text-align:center">남은 시간 ${Math.floor(left/60)}:${String(left%60).padStart(2,'0')} · <b>이 창을 닫지 마세요</b></p><button class="btn" type="button" data-xc="1" style="width:100%">취소</button>`);if(left<=0)xferCancel('코드 시간이 지났어요. 다시 만들어 주세요.')};
+draw();XF.tm=setInterval(draw,1000);
+XF.unsub=db.doc('xfer/'+code).onSnapshot(sn=>{const d=sn.exists?sn.data()||{}:null;if(!XF||XF.done||!d||!d.to||d.ok)return;xferSend(d.to)},()=>{})}
+async function xferSend(to){const db=NET.db,uid=NET.uid,code=XF.code;XF.done=true;clearInterval(XF.tm);xferShow('<p style="text-align:center">캐릭터를 보내는 중…</p>');
+const nk=S.nick,data=JSON.parse(JSON.stringify(S));data.savedAt=Date.now();
+try{if(IX.party)partyLeave()}catch(e){}
+KICKED=true;try{localStorage.removeItem(KEY)}catch(e){}
+try{await db.doc('nicks/'+nk).delete()}catch(e){}try{await db.doc('ranking/'+uid).delete()}catch(e){}try{await db.doc('saves/'+uid).delete()}catch(e){}
+try{await db.doc('xfer/'+code).update({data,ok:1})}catch(e){}
+try{XF.unsub&&XF.unsub()}catch(e){}
+NET.unsubs.forEach(f=>{try{f()}catch(e){}});NET.unsubs=[];try{NET.mapRoom&&NET.mapRoom.leave().catch(()=>{})}catch(e){}NET.mapRoom=null;try{NET.room&&NET.room.leave&&NET.room.leave().catch(()=>{})}catch(e){}NET.room=null;
+xferShow(`<p><b style="color:#5fe08a">'${esc(nk)}' 캐릭터를 새 기기로 보냈어요!</b></p><p>이제 새 기기에서 이어서 하면 돼요. 이 기기에서 다시 하려면 새 기기에서 똑같이 코드를 만들어 옮겨 오면 돼요.</p><button class="btn primary" type="button" onclick="location.reload()" style="width:100%">확인 (새로고침)</button>`)}
+function xferCancel(msg){if(!XF||XF.done)return;clearInterval(XF.tm);try{XF.unsub&&XF.unsub()}catch(e){}const c=XF.code;XF=null;NET.db&&NET.db.doc('xfer/'+c).delete().catch(()=>{});document.getElementById('xferModal').hidden=true;if(msg)log(msg,'#ff5d6c')}
+function xferOpenIn(){if(!NET.db||!NET.uid){log('서버에 연결된 상태에서만 불러올 수 있어요.','#ff5d6c');return}const m=document.getElementById('xferInModal');m.hidden=false;xferInArm='';document.getElementById('xferMsg').textContent='';document.getElementById('xferGo').textContent='불러오기';document.getElementById('xferIn').value='';setTimeout(()=>document.getElementById('xferIn').focus(),50)}
+async function xferClaim(){const db=NET.db,uid=NET.uid,msg=t=>{document.getElementById('xferMsg').textContent=t},go=document.getElementById('xferGo');
+const code=String(document.getElementById('xferIn').value||'').toUpperCase().replace(/[^A-Z0-9]/g,'');if(code.length!==6)return msg('코드 6자리를 입력해 주세요.');
+let d;try{const sn=await db.doc('xfer/'+code).get();d=sn.exists?sn.data():null}catch(e){d=null}
+if(!d||!d.from)return msg('코드를 찾을 수 없어요. 다시 확인해 주세요.');if(d.from===uid)return msg('같은 기기에서 만든 코드예요. 새 기기에서 입력해 주세요.');if(d.to&&d.to!==uid)return msg('이미 사용된 코드예요.');if((+d.exp||0)<Date.now())return msg('시간이 지난 코드예요. 원래 기기에서 다시 만들어 주세요.');
+if(validNick(S.nick)&&S.nick!==d.nk&&xferInArm!==code){xferInArm=code;go.textContent='한 번 더 누르면 불러와요';return msg(`'${S.nick}' (Lv.${S.lv}) 캐릭터가 이 기기에 있어요. 불러오면 이 캐릭터는 '${d.nk}' (Lv.${d.lv|0})로 바뀌어요.`)}
+go.disabled=true;msg('원래 기기에서 캐릭터를 받는 중…');
+try{if(!d.to)await db.doc('xfer/'+code+'/to').set(uid)}catch(e){go.disabled=false;return msg('불러오지 못했어요. 코드를 다시 확인해 주세요.')}
+let done=false;const un=db.doc('xfer/'+code).onSnapshot(async sn=>{const x=sn.exists?sn.data()||{}:null;if(done||!x||!x.ok||!x.data)return;done=true;try{un()}catch(e){}
+const old=S.nick;if(validNick(old)&&old!==x.data.nick){db.doc('nicks/'+old).delete().catch(()=>{});db.doc('ranking/'+uid).delete().catch(()=>{})}
+try{if(IX.party)partyLeave()}catch(e){}
+adoptSave(x.data,'');S.savedAt=Date.now();save();
+const r=await claimNick(S.nick);if(r==='taken'){await new Promise(z=>setTimeout(z,1500));await claimNick(S.nick)}
+CLOUD.last=0;CLOUD.sig='';NET.rankSig='';NET.presSig='';NET.lpSig='';cloudSave(true);pushRank(true);db.doc('xfer/'+code).delete().catch(()=>{});
+document.getElementById('xferInModal').hidden=true;nickModal.hidden=true;go.disabled=false;updTouch();render();log(`<b style="color:#5fe08a">'${esc(S.nick)}' 캐릭터를 불러왔어요! 이어서 모험하세요.</b>`)},()=>{});
+setTimeout(()=>{if(!done){go.disabled=false;msg('응답이 없어요. 원래 기기의 게임 창이 열려 있는지 확인하고 다시 눌러 주세요.')}},45000)}
+document.addEventListener('click',e=>{const t=e.target;if(t.closest&&t.closest('[data-xo]')){e.preventDefault();xferOpenIn()}if(t.closest&&t.closest('[data-xc]'))xferCancel('');});
+document.getElementById('xferGo').addEventListener('click',()=>xferClaim());document.getElementById('xferClose').addEventListener('click',()=>{document.getElementById('xferInModal').hidden=true});
+document.getElementById('xferIn').addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter'){e.preventDefault();xferClaim()}});
 let masterArm=false;
 function masterBox(){const st=NET.fbState;if(!window.__fb||st!=='me')return'';
 if(st==='me')return`<div class="sec" style="margin-top:14px">마스터</div><div class="card"><div class="nm" style="color:var(--fire)">이 기기가 마스터(운영자)로 등록되어 있어요</div><div class="st">[운영] 탭에서 플레이어를 관리할 수 있어요. 이 브라우저의 사이트 데이터를 지우면 마스터 권한을 잃으니 주의하세요.</div></div>`;
 return`<div class="sec" style="margin-top:14px">마스터 등록</div><div class="card"><div class="nm">아직 마스터(운영자)가 없어요</div><div class="st">이 기기를 마스터로 등록하면 [운영] 탭이 생겨요. <b style="color:var(--bad)">한 번 등록하면 바꿀 수 없으니 운영자 본인만 누르세요.</b></div><button class="btn ${masterArm?'primary':'danger'}" style="width:100%;margin-top:8px" data-a="claimMaster">${masterArm?'한 번 더 누르면 이 기기를 마스터로 등록':'이 기기를 마스터로 등록'}</button></div>`}
-function infoTab(){return`<div class="mapc" style="margin-bottom:10px"><div class="sec" style="margin:0">업데이트 소식</div><button class="btn sm" data-a="patch">전체 보기</button></div>${patchHTML(PATCH[0],false)}<div class="sec">기록</div><table class="sumtbl"><tr><td>모험가 이름</td><td>${esc(S.nick||'-')}</td></tr><tr><td>처치한 몬스터</td><td>${fmt(S.kills)}</td></tr><tr><td>처치한 보스</td><td>${fmt(S.bossKills)}</td></tr><tr><td>강화 시도</td><td>${fmt(S.enhTry)}</td></tr><tr><td>최고 강화</td><td>+${S.bestEnh}</td></tr><tr><td>파괴된 장비</td><td>${S.destroyed}</td></tr></table>
+function infoTab(){return`<div class="mapc" style="margin-bottom:10px"><div class="sec" style="margin:0">업데이트 소식</div><button class="btn sm" data-a="patch">전체 보기</button></div>${patchHTML(PATCH[0],false)}<div class="sec">기기 이동</div><div class="card" style="margin-bottom:12px"><div class="st">휴대폰 ↔ PC처럼 다른 기기에서 이 캐릭터로 이어서 하고 싶을 때 써요. 이 기기에서 코드를 만들고, 새 기기에서 코드를 입력하면 캐릭터가 그대로 옮겨져요.</div><div class="acts" style="margin-top:8px"><button class="btn sm ${xferArm?'primary':''}" data-a="xferMake">${xferArm?'한 번 더 누르면 코드를 만들어요':'📤 다른 기기로 옮기기'}</button><button class="btn sm" data-a="xferOpen">📲 다른 기기 캐릭터 불러오기</button></div></div>
+<div class="sec">기록</div><table class="sumtbl"><tr><td>모험가 이름</td><td>${esc(S.nick||'-')}</td></tr><tr><td>처치한 몬스터</td><td>${fmt(S.kills)}</td></tr><tr><td>처치한 보스</td><td>${fmt(S.bossKills)}</td></tr><tr><td>강화 시도</td><td>${fmt(S.enhTry)}</td></tr><tr><td>최고 강화</td><td>+${S.bestEnh}</td></tr><tr><td>파괴된 장비</td><td>${S.destroyed}</td></tr></table>
 ${masterBox()}<div class="sec" style="margin-top:14px">소리</div>
 <label class="chk" style="justify-content:flex-start"><input type="checkbox" data-a="sfxOn" ${S.sfxOn?'checked':''}> 효과음</label>
 <label class="chk" style="justify-content:flex-start"><input type="checkbox" data-a="bgmOn" ${S.bgmOn?'checked':''}> 배경음악 (사냥터마다 다른 곡)</label>
@@ -1463,6 +1509,8 @@ if(a==='job'){const j=b.dataset.j;if(S.lv<JOB_LV||S.gold<jobCost()||S.job===j)re
 S.gold-=jobCost();S.job=j;jobArm=null;if(S.equip.weapon){S.equip.weapon.wj=j;log(`장착 중인 무기가 <b style="color:${JOBS[j].color}">${JOBS[j].n} 전용 ${esc(nm(S.equip.weapon))}</b>(으)로 바뀌었어요.`)}for(const k in cd)cd[k]=0;ST=stats();P.hp=ST.hp;P.mp=ST.mp;fx.push({k:'lv',t:1.6});fx.push({k:'enh',t:1,c:job().color});sfx('job');sparks(P.x,P.y-40,job().color,40);flash=.35;text(P.x,P.y-95,job().n+' 전직!',job().color,30,2);log(`<b style="color:${job().color}">${job().n}(으)로 전직했습니다!</b> 새 스킬: ${jsk('x').n}, ${jsk('c').n}`);updTouch();pushRank(true)}
 if(a==='jobAdv'){const cur=S.jobLv|0||1,nx=cur+1,A=JADV[nx];if(S.job==='none'||!A||S.lv<A.lv||S.gold<A.cost)return;if(!advArm){advArm=true;render();setTimeout(()=>{advArm=false;if(tab==='job')render()},3000);return}
 advArm=false;S.gold-=A.cost;S.jobLv=nx;ST=stats();P.hp=ST.hp;P.mp=ST.mp;fx.push({k:'lv',t:2});fx.push({k:'enh',t:1.2,c:job().color});fx.push({k:'enh',t:.8,c:'#ffcf4a'});sfx('job');sparks(P.x,P.y-40,job().color,60);flash=.5;shake=.4;text(P.x,P.y-100,nx+'차 전직! '+job().n,job().color,32,2.4);log(`<b style="color:${job().color}">${nx}차 전직 성공! 이제 ${job().n}입니다!</b>`);NET.presSig='';NET.lpSig='';pushRank(true);save();updTouch();log(`새 스킬 <b style="color:#ffcf4a">${jsk(['','','a','s','d'][nx]).n}</b> 습득! (${['','','A','S','D'][nx]} 키)`);render();return}
+if(a==='xferMake'){if(!xferArm){xferArm=true;render();setTimeout(()=>{xferArm=false;if(tab==='info')render()},3000);return}xferArm=false;render();xferMake();return}
+if(a==='xferOpen'){xferOpenIn();return}
 if(a==='rsort'){rankSort=b.dataset.id;render();return}
 if(a==='go'){if(!MAPS[id])return;changeMap(id,+b.dataset.z===1)}
 if(a==='boss'){if(S.town||boss||S.gold<bossCost())return;const cost=bossCost();S.gold-=cost;
@@ -1643,6 +1691,7 @@ if(x==='tcx'){ixSend(T.u,'tcx',{tid:T.tid});return tradeEnd('교환을 취소했
 });
 /* ---------- 업데이트 소식 ---------- */
 const PATCH=[
+{id:'p20261130t',d:'11월 30일',t:'기기 이동 코드',items:['📲 PC ↔ 휴대폰처럼 다른 기기로 캐릭터를 옮길 수 있어요!','1️⃣ 원래 기기: [정보] 탭 → 📤 다른 기기로 옮기기 → 6자리 코드가 나와요 (10분 동안 유효, 창을 켜 두세요)','2️⃣ 새 기기: 이름 정하기 화면이나 [정보] 탭의 📲 기존 캐릭터 불러오기 → 코드 입력','✅ 레벨·장비·골드·퀘스트까지 그대로 옮겨지고, 원래 기기에서는 캐릭터가 빠져요.']},
 {id:'p20261130s',d:'11월 30일',t:'만렙 1000 · 새 사냥터 9곳 · 레벨업 난이도 조정',items:['🏆 만렙이 Lv.1000으로 늘었어요!','🗺️ 새 사냥터 9곳: 독안개 늪(250) · 태양의 피라미드(310) · 유령선(380) · 기계 도시(460) · 거인의 협곡(550) · 별빛 성운(650) · 시간의 회랑(760) · 종말의 화염지옥(880) · 신들의 정점(960). 혼돈의 신역 오른쪽 포탈과 이동술사 루나로 갈 수 있어요.','⚔️ 새 장비 등급 9종과 재료 9종이 추가됐어요.','📈 높은 레벨일수록 레벨업에 필요한 경험치가 크게 늘었어요. 레벨이 높을수록 한 레벨 올리는 데 더 많은 사냥이 필요해요. (지금 레벨은 그대로예요)','🛠️ 아크메이지 아크 노바를 쓰면 화면이 멈출 수 있던 버그를 고쳤어요.']},
 {id:'p20261130r',d:'11월 30일',t:'상위 전직 전용 스킬',items:['✨ 2차·3차·4차 전직마다 전용 스킬이 생겼어요! 키보드 A(2차) · S(3차) · D(4차), 모바일은 새로 생기는 노란 버튼이에요.','⚔️ 기사 돌진 베기 · 성기사 성검 낙하(회복) · 영웅 영웅의 일격(공격력 버프)','🏹 레인저 폭탄 화살 · 저격수 저격(관통) · 신궁 신궁의 폭풍','🔮 위자드 블리자드 · 대마법사 썬더 스톰 · 아크메이지 아크 노바(화면 전체)','🗡️ 어쌔신 암살(순간이동) · 섀도어 섀도우 스톰 · 나이트로드 나이트메어(무적)','🤖 자동 사냥도 새 스킬을 알아서 써요. 이미 전직한 사람은 바로 쓸 수 있어요.']},
 {id:'p20261130q',d:'11월 30일',t:'몬스터는 먼저 공격하지 않아요',items:['🕊️ 일반 몬스터는 이제 먼저 달려들지 않아요. 내가 때려야 그때부터 쫓아오고 점프하고 스킬을 써요.','⏱️ 마지막으로 맞은 뒤 8초가 지나면 다시 얌전해져요. 몸에 부딪히면 여전히 아프니 조심하세요.','👑 보스는 소환되면 바로 공격해 와요.']},
@@ -1810,7 +1859,7 @@ addEventListener('pagehide',()=>{save();cloudSave(true)});addEventListener('befo
 }
 </script>
 <div id="verBar" hidden style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;background:#1c2140;border:1px solid #ffcf4a;color:#fff;border-radius:12px;padding:10px 14px;font:14px 'Noto Sans KR',sans-serif;box-shadow:0 8px 30px #0008">새 버전이 나왔어요. <button type="button" style="margin-left:8px;background:#ffcf4a;color:#1c0f05;border:0;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer" onclick="location.replace(location.pathname+'?v='+Date.now())">지금 업데이트</button></div>
-<script>(function(){var B='32517b56116e';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
+<script>(function(){var B='87fa9e6bdb23';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
 if(first&&!sessionStorage.getItem('upd_'+m[1])){sessionStorage.setItem('upd_'+m[1],'1');location.replace(location.pathname+'?v='+m[1]);return}document.getElementById('verBar').hidden=false}catch(e){}}
 setTimeout(function(){chk(true)},300);setInterval(function(){chk(false)},180000)})();</script>
 </body>
