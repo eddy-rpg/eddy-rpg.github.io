@@ -150,7 +150,8 @@ function mkRoom(name,uid,onLeave){
 const base=fdb.ref('rooms/'+name),pref=base.child('p'),myPeer=uid+'-'+tab,me=pref.child(myPeer),cr=fdb.ref('.info/connected');
 let pres={},peers=[],ph=[],hs={},alive=true,lastSent=0,timer=null,conn=false;const joinAt=now();
 const mk=(k,v)=>({peer:k,by:v&&v.u||null,isMe:!!v&&v.u===uid,sameTab:k===myPeer,kind:'viewer',guest:false,presence:Object.freeze(v&&v.s||{}),updatedAt:Date.now()});
-const onP=s=>{if(!alive)return;const v=s.val()||{},old=new Map(peers.map(p=>[p.peer,p]));
+let lastV={};const GHOST=70000;
+const onP=s=>{if(!alive)return;const raw=s.val()||{};lastV=raw;const v={},tn=now();for(const k in raw){const x=raw[k];if(k===myPeer||!x||!x.t||tn-x.t<GHOST)v[k]=x}const old=new Map(peers.map(p=>[p.peer,p]));
 const next=Object.keys(v).map(k=>{const o=old.get(k),n=mk(k,v[k]);return o&&JSON.stringify(o.presence)===JSON.stringify(n.presence)?o:n});
 if(!next.some(p=>p.sameTab))next.push(old.get(myPeer)||mk(myPeer,{u:uid,s:pres}));
 const ids=new Set(next.map(p=>p.peer)),ch={peers:Object.freeze(next),joined:next.filter(p=>!old.has(p.peer)),left:peers.filter(p=>!ids.has(p.peer)),updated:next.filter(p=>old.has(p.peer)&&old.get(p.peer)!==p)};
@@ -158,6 +159,7 @@ peers=ch.peers;ph.forEach(f=>{try{f(ch)}catch(e){console.error(e)}})};
 pref.on('value',onP);
 const flush=()=>{timer=null;lastSent=Date.now();if(alive)me.set({u:uid,s:clean(pres),t:TS}).catch(()=>{})};
 const onC=s=>{conn=!!s.val();if(conn&&alive){me.onDisconnect().remove();flush()}};cr.on('value',onC);
+const hb=setInterval(()=>{if(!alive)return;if(conn&&Date.now()-lastSent>20000)flush();onP({val:()=>lastV})},10000);
 const evq=base.child('ev').orderByChild('at').startAt(joinAt);
 const onEv=s=>{const v=s.val();if(!alive||!v||!v.k)return;const m={topic:v.k,data:v.d==null?undefined:v.d,peer:v.p,by:v.u||null,isMe:v.u===uid,sameTab:v.p===myPeer,kind:'viewer',guest:false};(hs[v.k]||[]).slice().forEach(f=>{try{f(m)}catch(e){console.error(e)}})};
 evq.on('child_added',onEv);
@@ -171,7 +173,7 @@ peers:()=>peers,
 onPeers:f=>{ph.push(f);setTimeout(()=>{if(alive)f({peers,joined:peers,left:[],updated:[]})},0);return()=>{ph=ph.filter(x=>x!==f)}},
 connected:()=>conn,
 onConnection:f=>{const g=s=>f(!!s.val());cr.on('value',g);return()=>cr.off('value',g)},
-leave:async()=>{if(!alive)return;alive=false;pref.off('value',onP);evq.off('child_added',onEv);cr.off('value',onC);clearInterval(gc);clearTimeout(timer);onLeave&&onLeave();try{me.onDisconnect().cancel()}catch(e){}await me.remove().catch(()=>{})}};
+leave:async()=>{if(!alive)return;alive=false;pref.off('value',onP);evq.off('child_added',onEv);cr.off('value',onC);clearInterval(gc);clearInterval(hb);clearTimeout(timer);onLeave&&onLeave();try{me.onDisconnect().cancel()}catch(e){}await me.remove().catch(()=>{})}};
 }
 // --- user (계정 이름 없음, 익명 ID만)
 const masterOf=async()=>{try{return(await fdb.ref('meta/master').get()).val()}catch(e){return null}};
@@ -200,6 +202,7 @@ uid:async()=>{const u=await ready;return u?u.uid:null}};
 <div id="nickMsg" class="nmsg" role="status"></div>
 <button class="btn primary" id="nickBtn" type="submit" style="width:100%;font-size:17px">이 이름으로 시작하기</button>
 </form></div>
+<div id="dupModal" class="modal" hidden><div class="mbox"><h2>다른 창에서 접속 중이에요</h2><p>같은 캐릭터로 다른 창(또는 다른 기기)에서 접속해서 이 창의 연결을 끊었어요. 진행 상황은 새로 접속한 쪽에 이어서 저장돼요.</p><p>이 창은 닫아 주세요.</p><button class="btn primary" type="button" style="width:100%" onclick="location.reload()">이 창에서 계속하기</button></div></div>
 <div id="ixModal" class="modal" hidden><div class="mbox ixbox" id="ixBox"></div></div>
 <div id="banModal" class="modal" hidden><div class="mbox"><h2>접속이 제한되었어요</h2><p>운영자에 의해 이 계정의 게임 이용이 제한되었습니다.</p><p id="banReason"></p></div></div>
 <div id="app">
@@ -277,7 +280,8 @@ function defState(){return{lv:1,exp:0,gold:500,stones:10,protect:0,hpPot:10,mpPo
 let S=defState();
 try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d&&d.lv){S=Object.assign(defState(),d);S.equip=Object.assign(defState().equip,d.equip||{});}}catch(e){}
 let lastSaved='';
-function save(){try{const j=JSON.stringify(S);if(j===lastSaved)return;localStorage.setItem(KEY,j);lastSaved=j}catch(e){}}
+let KICKED=false;const TAB_ST=Date.now()*1000+Math.floor(Math.random()*1000);
+function save(){if(KICKED)return;try{const j=JSON.stringify(S);if(j===lastSaved)return;localStorage.setItem(KEY,j);lastSaved=j}catch(e){}}
 /* ---------- 아이템 ---------- */
 function makeItem(tier,slot,rar){
 slot=slot||SLOT_ORDER[Math.floor(rnd()*6)];
@@ -413,21 +417,25 @@ const nameOf=by=>(by&&NET.nicks[by])||'모험가';
 function learnNicks(ps){for(const p of ps){const nk=p.presence&&p.presence.nk;if(p.by&&validNick(nk))NET.nicks[p.by]=nk}}
 const mapCount=i=>NET.lobbyPeers.filter(p=>p.presence&&p.presence.map===i).length;
 async function resolveNames(){} // 계정 이름은 조회하지 않음(게임 닉네임만 사용)
-function lobbyPresence(){if(!NET.room)return;const p={map:S.town?-1:S.map,lv:S.lv,j:S.job,cp:cpOf(ST),nk:S.nick};const sig=JSON.stringify(p);if(sig===NET.lpSig)return;NET.lpSig=sig;NET.room.presence(p).catch(()=>{})}
+function dedupe(ps){const m=new Map();for(const p of ps){if(!p.by){m.set(p.peer,p);continue}const o=m.get(p.by),st=+(p.presence&&p.presence.st)||0;if(!o||st>(+(o.presence&&o.presence.st)||0))m.set(p.by,p)}return[...m.values()]}
+function dupKick(){if(KICKED)return;KICKED=true;auto&&toggleAuto();IX.trade=null;IX.req=null;try{ixRender()}catch(e){}
+NET.unsubs.forEach(f=>{try{f()}catch(e){}});NET.unsubs=[];try{NET.mapRoom&&NET.mapRoom.leave().catch(()=>{})}catch(e){}NET.mapRoom=null;NET.mapPeers=[];NET.remotes={};
+try{NET.room&&NET.room.leave&&NET.room.leave().catch(()=>{})}catch(e){}NET.room=null;document.getElementById('dupModal').hidden=false}
+function lobbyPresence(){if(!NET.room||KICKED)return;const p={map:S.town?-1:S.map,lv:S.lv,j:S.job,cp:cpOf(ST),nk:S.nick,st:TAB_ST};const sig=JSON.stringify(p);if(sig===NET.lpSig)return;NET.lpSig=sig;NET.room.presence(p).catch(()=>{})}
 function setupLobby(){
 const r=NET.room;
-r.onPeers(ch=>{NET.lobbyPeers=ch.peers.filter(p=>p.kind==='viewer');learnNicks(NET.lobbyPeers);const me=ch.peers.find(p=>p.sameTab);if(me){NET.myPeer=me.peer;NET.myTag=me.peer.slice(-5)}resolveNames(NET.lobbyPeers.map(p=>p.by)).then(()=>{if(tab==='party'||tab==='map')dirty=1})},()=>{});
+r.onPeers(ch=>{if(KICKED)return;if(NET.uid&&ch.peers.some(p=>!p.sameTab&&p.by===NET.uid&&(+(p.presence&&p.presence.st)||0)>TAB_ST)){dupKick();return}const vw=ch.peers.filter(p=>p.kind==='viewer');NET.lobbyPeers=vw.filter(p=>p.sameTab).concat(dedupe(vw.filter(p=>!p.sameTab&&p.by!==NET.uid)));learnNicks(NET.lobbyPeers);const me=ch.peers.find(p=>p.sameTab);if(me){NET.myPeer=me.peer;NET.myTag=me.peer.slice(-5)}resolveNames(NET.lobbyPeers.map(p=>p.by)).then(()=>{if(tab==='party'||tab==='map')dirty=1})},()=>{});
 r.on('ix',m=>{try{onIx(m)}catch(e){console.error(e)}},()=>{});
 lobbyPresence();
 }
 async function joinMap(i){i=roomKey();
-if(!NET.room)return;
+if(!NET.room||KICKED)return;
 NET.unsubs.forEach(f=>{try{f()}catch(e){}});NET.unsubs=[];const old=NET.mapRoom;NET.mapRoom=null;NET.mapPeers=[];NET.remotes={};NET.hitBuf=[];NET.presSig='';
 if(old)old.leave().catch(()=>{});
 let r;try{r=await NET.room.join(i==='town'?'town':'map-'+i)}catch(e){return}
 if(roomKey()!==i){r.leave().catch(()=>{});return}
 NET.mapRoom=r;
-NET.unsubs.push(r.onPeers(ch=>{NET.mapPeers=ch.peers.filter(p=>p.kind==='viewer'&&!p.sameTab);learnNicks(NET.mapPeers);for(const p of ch.left){delete NET.remotes[p.peer]}
+NET.unsubs.push(r.onPeers(ch=>{if(KICKED)return;NET.mapPeers=dedupe(ch.peers.filter(p=>p.kind==='viewer'&&!p.sameTab&&p.by!==NET.uid));learnNicks(NET.mapPeers);{const keep=new Set(NET.mapPeers.map(p=>p.peer));for(const k in NET.remotes)if(!keep.has(k))delete NET.remotes[k]}
 const fresh=ch.joined.filter(p=>p.kind==='viewer'&&!p.sameTab&&!NET.joinedMsg.has(p.peer+':'+i));
 resolveNames(NET.mapPeers.map(p=>p.by)).then(()=>{for(const p of fresh){NET.joinedMsg.add(p.peer+':'+i);log(`<b style="color:#5fe08a">${esc(nameOf(p.by))}</b>님과 같은 사냥터에서 함께 사냥합니다.`)}})},()=>{}));
 NET.unsubs.push(r.on('mobs',onMobs,()=>{}));
@@ -462,7 +470,7 @@ if(m.boss)boss=null;reward(m);
 function netTick(dt){
 const now=performance.now();NET.lpT+=dt;if(NET.lpT>1){NET.lpT=0;lobbyPresence();pushRank(false);cloudSave(false);ixTick()}
 const r=NET.mapRoom;if(!r)return;
-if(now-NET.lastPres>66){NET.lastPres=now;const c=localChar();const p={x:Math.round(P.x),y:Math.round(P.y),d:P.dir,j:S.job,mv:c.mv?1:0,sw:NET.swingN%1000,dd:P.dead>0?1:0,w:c.w||0,a:c.a,h:c.h,g:c.g,s:c.s,hp:Math.round(P.hp/ST.hp*100),lv:S.lv,nk:S.nick};const sig=JSON.stringify(p);if(sig!==NET.presSig){NET.presSig=sig;r.presence(p).catch(()=>{})}}
+if(now-NET.lastPres>66){NET.lastPres=now;const c=localChar();const p={x:Math.round(P.x),y:Math.round(P.y),d:P.dir,j:S.job,mv:c.mv?1:0,sw:NET.swingN%1000,dd:P.dead>0?1:0,w:c.w||0,a:c.a,h:c.h,g:c.g,s:c.s,hp:Math.round(P.hp/ST.hp*100),lv:S.lv,nk:S.nick,st:TAB_ST};const sig=JSON.stringify(p);if(sig!==NET.presSig){NET.presSig=sig;r.presence(p).catch(()=>{})}}
 if(!online()){NET.hitBuf.length=0;return}
 if(NET.hitBuf.length&&now-NET.lastHit>100){NET.lastHit=now;r.emit('hit',{h:NET.hitBuf.splice(0,60)}).catch(()=>{})}
 if(!S.town&&isHost()&&now-NET.lastSnap>125){NET.lastSnap=now;r.emit('mobs',{m:mobs.filter(m=>!m.dying).slice(0,30).map(m=>[m.id,m.k,m.plat,Math.round(m.x),Math.round(m.hp),m.boss?1:0,m.dir>0?1:-1])}).catch(()=>{})}
@@ -472,7 +480,7 @@ const k=Math.min(1,dt*12),nx=R.x+(clamp(+pr.x,0,W)-R.x)*k;R.walk+=Math.abs(nx-R.
 if(pr.sw!==R.swN){R.swN=pr.sw;R.swing=.25}R.swing-=dt;R.p=pr;R.by=p.by}
 }
 async function pushRank(force){
-if(CLOUD.noRank||NET.banned||!NET.db||!NET.uid||NET.rankBusy||NET.rankDenied)return;const now=Date.now();
+if(CLOUD.noRank||NET.banned||KICKED||!validNick(S.nick)||!NET.db||!NET.uid||NET.rankBusy||NET.rankDenied)return;const now=Date.now();
 const d={nick:S.nick,lv:S.lv,job:S.job,cp:cpOf(ST),best:S.bestEnh,boss:S.bossKills,kills:S.kills,map:S.map,at:now};const sig=[d.nick,d.lv,d.job,d.cp,d.best,d.boss].join('|');
 if(sig===NET.rankSig||(!force&&now-NET.lastRank<20000))return;
 NET.rankBusy=true;try{await NET.db.doc('ranking/'+NET.uid).set(d);NET.rankSig=sig;NET.lastRank=now}catch(e){if(e&&e.code==='invalid_argument')NET.rankDenied=true}NET.rankBusy=false;
@@ -487,7 +495,7 @@ pushRank(true);
 const CLOUD={on:false,busy:false,last:0,sig:'',owner:false,notice:null,noRank:false,saves:[],savesState:'loading',bans:{},sel:null,draft:null,dirtyDraft:false,search:'',give:{slot:'weapon',tier:0,rar:2,enh:0},armReset:null};
 let noticeT=0,noticeText='';
 async function cloudSave(force){
-if(!CLOUD.on||CLOUD.busy||NET.banned)return;const now=Date.now();
+if(!CLOUD.on||CLOUD.busy||NET.banned||KICKED)return;const now=Date.now();
 if(force?now-CLOUD.last<2500:now-CLOUD.last<10000)return;
 if(JSON.stringify(S)===CLOUD.sig)return;
 CLOUD.busy=true;try{S.savedAt=now;const data=JSON.parse(JSON.stringify(S));
@@ -509,6 +517,7 @@ if(!d||!d.on||!d.text){bar.hidden=true;return}const text=String(d.text).slice(0,
 if(d.id!==S.seenNotice){bar.hidden=false;noticeText=text;noticeT=7;sfx('drop');log('<b style="color:#ffcf4a">[공지]</b> '+esc(text))}}
 async function cloudInit(){
 const db=NET.db,uid=NET.uid;
+try{const es=await db.doc('edits/'+uid).get();if(es.exists){const d=es.data()||{},rev=+d.rev||0;if(rev>(+S.adminRev||0)&&d.data&&typeof d.data==='object')adoptSave(Object.assign({},d.data,{adminRev:rev}),'운영자가 캐릭터 데이터를 조정했어요.'+(d.note?' ('+String(d.note).slice(0,60)+')':''))}}catch(e){}
 try{const sn=await db.doc('saves/'+uid).get();
 if(sn.exists){const d=sn.data();if(d&&d.data&&typeof d.data==='object'&&(+d.at||0)>(+S.savedAt||0)+1000)adoptSave(d.data,'서버에 저장된 캐릭터를 불러왔어요.')}
 CLOUD.on=true;cloudSave(true)}catch(e){return}
@@ -555,7 +564,7 @@ ${CLOUD.dirtyDraft?'<div class="note" style="color:var(--gold)">저장하지 않
 <label class="lab">조치 사유 / 메모 (플레이어에게 표시)<input id="admNote" class="txt" maxlength="60" placeholder="예: 이벤트 보상 지급"></label>
 <button class="btn primary" style="width:100%;margin:10px 0" data-a="admApply">변경 내용 저장</button>
 <div class="card"><div class="nm">초기화 · 제재</div><label class="lab">차단 사유<input id="admReason" class="txt" maxlength="100" value="${esc(String(b.reason||''))}"></label>
-<div class="acts"><button class="btn sm danger" data-a="admReset">${CLOUD.armReset===r.id?'한 번 더 누르면 초기화':'캐릭터 초기화'}</button><button class="btn sm" data-a="admRank">${b.noRank?'랭킹 복구':'랭킹에서 제외'}</button><button class="btn sm ${b.banned?'':'danger'}" data-a="admBan">${b.banned?'차단 해제':'접속 차단'}</button></div></div>`;
+<div class="acts"><button class="btn sm danger" data-a="admReset">${CLOUD.armReset===r.id?'한 번 더 누르면 초기화':'캐릭터 초기화'}</button><button class="btn sm danger" data-a="admDelete">${CLOUD.armDel===r.id?'한 번 더 누르면 완전 삭제':'캐릭터 삭제'}</button><button class="btn sm" data-a="admRank">${b.noRank?'랭킹 복구':'랭킹에서 제외'}</button><button class="btn sm ${b.banned?'':'danger'}" data-a="admBan">${b.banned?'차단 해제':'접속 차단'}</button></div></div>`;
 }
 async function admWrite(uid,data,note){
 const db=NET.db;let rev=0;try{const e=await db.doc('edits/'+uid).get();rev=e.exists?(+(e.data()||{}).rev||0):0}catch(_){}
@@ -586,6 +595,13 @@ if(validNick(old)){const oo=await nickOwner(old);if(!oo||oo===uid)await NET.db.d
 d.nick=v;await admWrite(uid,d,`닉네임이 '${v}'(으)로 바뀌었어요`);CLOUD.dirtyDraft=false;
 try{const rk=await NET.db.doc('ranking/'+uid).get();if(rk.exists)await NET.db.doc('ranking/'+uid).set(Object.assign({},rk.data()||{},{nick:v}))}catch(e){console.warn('rank nick',e)}
 log(`닉네임을 '${esc(v)}'(으)로 바꿨어요. 접속 중이면 바로, 아니면 다음 접속 때 반영돼요.`,'#5fe08a')}
+else if(a==='admDelete'){if(CLOUD.armDel!==uid){CLOUD.armDel=uid;setTimeout(()=>{if(CLOUD.armDel===uid){CLOUD.armDel=null;dirty=1}},3000);render();return}
+CLOUD.armDel=null;const d=CLOUD.draft,old=d.nick,nd=Object.assign(defState(),{nick:'',adminRev:d.adminRev,seenNotice:d.seenNotice,nextId:2});nd.equip.weapon={id:1,slot:'weapon',tier:0,rar:0,base:{atk:8},enh:0,name:'나무 검'};
+let rev=0;try{const e0=await NET.db.doc('edits/'+uid).get();rev=e0.exists?(+(e0.data()||{}).rev||0):0}catch(_){}rev=Math.max(rev,+d.adminRev||0)+1;
+await NET.db.doc('edits/'+uid).set({rev,data:Object.assign({},nd,{adminRev:rev,savedAt:Date.now()}),note:'운영자가 캐릭터를 삭제했어요. 새 이름으로 다시 시작해 주세요',at:Date.now()});
+await NET.db.doc('saves/'+uid).delete().catch(()=>{});await NET.db.doc('ranking/'+uid).delete().catch(()=>{});
+if(validNick(old)){const oo=await nickOwner(old);if(!oo||oo===uid)await NET.db.doc('nicks/'+old).delete().catch(()=>{})}
+CLOUD.sel=null;CLOUD.draft=null;CLOUD.saves=CLOUD.saves.filter(x=>x.id!==uid);log(`'${esc(validNick(old)?old:'(이름 없음)')}' 캐릭터를 삭제했어요. 닉네임도 다시 쓸 수 있게 풀렸어요.`,'#ff5d6c')}
 else if(a==='admRank'){const b0=CLOUD.bans[uid]||{};await admBanSet(uid,{noRank:!b0.noRank})}
 else if(a==='admBan'){const b0=CLOUD.bans[uid]||{},reason=document.getElementById('admReason').value.trim().slice(0,100);await admBanSet(uid,{banned:!b0.banned,reason})}
 }catch(e){log('운영 작업에 실패했어요. ('+esc(e&&e.code||'error')+')','#ff5d6c')}
@@ -1022,13 +1038,15 @@ ${masterBox()}<div class="sec" style="margin-top:14px">소리</div>
 <div class="sec" style="margin-top:14px">설정</div><label class="chk" style="justify-content:flex-start"><input type="checkbox" data-a="autoPot" ${S.autoPot?'checked':''}> HP 35% 이하일 때 물약 자동 사용</label>
 <div class="sec" style="margin-top:14px">조작</div><div class="st">←→ 이동 · Space/↑ 점프 · ↓+Space 발판 아래로 · Z 기본 공격 · X 첫 번째 스킬 · C 두 번째 스킬(전직 후) · E NPC 대화·포털 이동 · 1/2 물약 · Q 자동 사냥</div>
 <div class="note">진행 상황은 이 브라우저와 게임 서버에 자동 저장돼요. 다른 기기에서 접속해도 이어서 할 수 있고, 게임 운영자가 데이터를 조회·관리할 수 있어요.</div>
-<button class="btn danger" style="margin-top:14px;width:100%" data-a="reset">${resetArm?'한 번 더 누르면 처음부터 시작합니다':'게임 초기화'}</button>`}
+<button class="btn danger" style="margin-top:14px;width:100%" data-a="reset">${resetArm?'한 번 더 누르면 캐릭터를 지우고 처음부터 시작해요':'내 캐릭터 삭제 (처음부터 시작)'}</button>`}
 let rankSort='cp';
 function partyTab(){
 if(!NET.room)return`<div class="sec">함께 플레이</div><div class="card"><div class="nm">지금은 혼자 플레이 중이에요</div><div class="st" style="margin-top:6px">서버에 연결하는 중이에요. 잠시 기다리거나 새로고침해 주세요.</div></div>`;
 const ps=[...NET.lobbyPeers].sort((a,b)=>(b.sameTab?1:0)-(a.sameTab?1:0));
-const PP=IX.party,ptxt=PP?`<div class="sec">내 파티 (${PP.members.length}/4)${isLeader()?' · 파티장':''}</div><div class="card" style="margin-bottom:12px">${PP.members.map(m=>{const lp=m.u===NET.uid?null:ixLobby(m.u),pr=lp&&lp.presence||{},mi=Number.isInteger(pr.map)&&MAPS[pr.map]?pr.map:null;return`<div class="st" style="margin:3px 0">${m.u===PP.leader?'👑 ':'★ '}<b style="color:var(--ink)">${esc(m.u===NET.uid?S.nick+' (나)':m.nk)}</b>${m.u===NET.uid?'':' · '+(lp?(pr.map===-1?TOWN.name:mi!=null?MAPS[mi].name:'이동 중'):'연결 확인 중')}</div>`}).join('')}<div class="st" style="margin-top:6px">같은 사냥터에 있는 파티원 1명마다 경험치 +10%</div><div class="acts"><button class="btn sm danger" data-a="partyLeave">${isLeader()?'파티 해산':'파티 나가기'}</button></div></div>`:`<div class="card" style="margin-bottom:12px"><div class="nm">파티 · 교환</div><div class="st" style="margin-top:4px">같은 곳에 있는 다른 캐릭터를 <b>클릭</b>하면 정보 보기 · 교환 신청 · 파티 초대를 할 수 있어요.</div></div>`;
-return ptxt+`<div class="sec">지금 접속 중 (${ps.length}명)</div>${ps.map(p=>{const pr=p.presence||{},J=JOBS[pr.j]&&Object.hasOwn(JOBS,pr.j)?JOBS[pr.j]:JOBS.none,inTown=pr.map===-1,mi=Number.isInteger(pr.map)&&MAPS[pr.map]?pr.map:null,same=inTown?S.town:(mi!=null&&!S.town&&mi===S.map),can=!same&&(inTown||mi!=null);
+const PP=IX.party,ptxt=PP?`<div class="sec">내 파티 (${PP.members.length}/4)${isLeader()?' · 파티장':''}</div><div class="card" style="margin-bottom:12px">${PP.members.map(m=>{const lp=m.u===NET.uid?null:ixLobby(m.u),pr=lp&&lp.presence||{},mi=Number.isInteger(pr.map)&&MAPS[pr.map]?pr.map:null;return`<div class="mapc" style="margin:4px 0"><div class="st">${m.u===PP.leader?'👑 ':'★ '}<b style="color:var(--ink)">${esc(m.u===NET.uid?S.nick+' (나)':m.nk)}</b>${m.u===NET.uid?'':' · '+(lp?(pr.map===-1?TOWN.name:mi!=null?MAPS[mi].name:'이동 중'):'연결 확인 중')}</div>${isLeader()&&m.u!==NET.uid?`<div class="acts" style="margin:0;flex:none"><button class="btn sm" data-a="pGive" data-u="${esc(m.u)}">양도</button><button class="btn sm danger" data-a="pKick" data-u="${esc(m.u)}">추방</button></div>`:''}</div>`}).join('')}<div class="st" style="margin-top:6px">같은 사냥터에 있는 파티원 1명마다 경험치 +10%</div><div class="acts"><button class="btn sm danger" data-a="partyLeave">${isLeader()?'파티 해산':'파티 나가기'}</button></div></div>`:`<div class="card" style="margin-bottom:12px"><div class="nm">파티 · 교환</div><div class="st" style="margin-top:4px">같은 곳에 있는 다른 캐릭터를 <b>클릭</b>하면 정보 보기 · 교환 신청 · 파티 초대를 할 수 있어요.</div></div>`;
+const canInv=(!PP||isLeader())&&(!PP||PP.members.length<4),cand=canInv?ps.filter(p=>!p.sameTab&&p.by&&!inParty(p.by)&&validNick((p.presence||{}).nk)):[];
+const invTxt=canInv?`<div class="sec">${PP?'파티원 추가':'파티 만들기'}</div><div class="card" style="margin-bottom:12px">${cand.length?cand.map(p=>{const pr=p.presence||{},J=JOBS[pr.j]&&Object.hasOwn(JOBS,pr.j)?JOBS[pr.j]:JOBS.none;return`<div class="mapc" style="margin:4px 0"><div class="st"><b style="color:var(--ink)">${esc(pr.nk)}</b> · Lv.${pr.lv|0} <span style="color:${J.color}">${J.n}</span></div><button class="btn sm" data-a="pInv" data-u="${esc(p.by)}" data-n="${esc(pr.nk)}" style="flex:none">초대</button></div>`}).join(''):'<div class="st">초대할 수 있는 접속자가 없어요.</div>'}</div>`:'';
+return ptxt+invTxt+`<div class="sec">지금 접속 중 (${ps.length}명)</div>${ps.map(p=>{const pr=p.presence||{},J=JOBS[pr.j]&&Object.hasOwn(JOBS,pr.j)?JOBS[pr.j]:JOBS.none,inTown=pr.map===-1,mi=Number.isInteger(pr.map)&&MAPS[pr.map]?pr.map:null,same=inTown?S.town:(mi!=null&&!S.town&&mi===S.map),can=!same&&(inTown||mi!=null);
 return`<div class="item"><div class="ico" style="border-color:${J.color};color:${J.color}">${J.n[0]}</div><div class="grow"><div class="nm">${esc(p.sameTab?(S.nick||NET.me||'나')+' (나)':(validNick(pr.nk)?pr.nk:nameOf(p.by)))}</div><div class="st">Lv.${pr.lv|0} ${J.n} · 전투력 ${fmt(+pr.cp||0)} · ${inTown?TOWN.name:mi!=null?MAPS[mi].name:'이동 중'}${same&&!p.sameTab?' <b style="color:#5fe08a">· 같은 곳</b>':''}</div>${can&&!p.sameTab?`<div class="acts">${inTown?'<button class="btn sm" data-a="town">마을로 가기</button>':`<button class="btn sm" data-a="go" data-id="${mi}">이 사냥터로 가기</button>`}</div>`:''}</div></div>`}).join('')}
 <div class="note">같은 사냥터에 있으면 서로의 캐릭터가 보이고, 몬스터·보스를 함께 잡아요. 같은 사냥터에서 잡힌 몬스터의 경험치·골드·전리품은 모두가 각자 받아요.</div>
 `;
@@ -1082,6 +1100,9 @@ if(a.startsWith('adm')){admAction(a,b);return}
 if(a==='enhance')return doEnhance();
 if(a==='toEnh'){if(npcOpen==='smith'){selId=id;lastRes=null;render()}else{log('강화는 <b>바람 마을</b>의 <b style="color:#ff8a3d">대장장이 무쇠</b>에게 말을 걸어서 할 수 있어요.');if(!S.town)log('[이동] 탭이나 왼쪽 끝 포털로 마을에 갈 수 있어요.','#9aa1c4')}return}
 if(a==='partyLeave'){partyLeave();return}
+if(a==='pGive'){partyGive(b.dataset.u);return}
+if(a==='pKick'){partyKick(b.dataset.u);return}
+if(a==='pInv'){partyInvite(b.dataset.u,b.dataset.n||ixNick(b.dataset.u));return}
 if(a==='closeNpc'){closeNpc();return}
 if(a==='claimMaster'){if(!masterArm){masterArm=true;render();setTimeout(()=>{masterArm=false;if(tab==='info')render()},3000);return}
 masterArm=false;window.__fb.claim().then(()=>{log('마스터로 등록되었어요. 잠시 후 새로고침됩니다.','#5fe08a');save();setTimeout(()=>location.reload(),1200)}).catch(()=>{log('이미 다른 마스터가 등록되어 있어요.','#ff5d6c');NET.fbState='other';render()});return}
@@ -1098,7 +1119,8 @@ if(a==='go'){if(!MAPS[id])return;changeMap(id);if(S.lv<MAPS[id].req)log(`권장 
 if(a==='boss'){if(S.town||boss||S.gold<bossCost())return;const cost=bossCost();S.gold-=cost;
 if(isHost()){spawnMob(true);log(`<b style="color:#ff8a3d">${MAPS[S.map].boss.n}</b> 등장!`);flash=.25}
 else{NET.mapRoom.emit('boss',{}).catch(()=>{});log('파티장에게 보스 소환을 요청했어요…');const mp=S.map;setTimeout(()=>{if(!boss&&S.map===mp){S.gold+=cost;log('보스 소환이 전달되지 않아 골드를 돌려받았어요.','#ff5d6c');dirty=1}},3500)}}
-if(a==='reset'){if(!resetArm){resetArm=1;render();setTimeout(()=>{resetArm=0;if(tab==='info')render()},3000);return}try{localStorage.removeItem(KEY)}catch(e){}const keep={adminRev:S.adminRev,seenNotice:S.seenNotice};S=Object.assign(defState(),keep);S.equip.weapon=makeItem(0,'weapon',0);resetArm=0;respawnP();S.map=0;goTown(true);log('새 모험을 시작합니다.');updTouch();openNick()}
+if(a==='reset'){if(!resetArm){resetArm=1;render();setTimeout(()=>{resetArm=0;if(tab==='info')render()},3000);return}try{localStorage.removeItem(KEY)}catch(e){}
+{const oldN=S.nick;if(NET.db&&NET.uid){NET.db.doc('ranking/'+NET.uid).delete().catch(()=>{});NET.rankSig='';if(validNick(oldN))NET.db.doc('nicks/'+oldN).delete().catch(()=>{});CLOUD.last=0;CLOUD.sig=''}if(IX.party)partyLeave()}const keep={adminRev:S.adminRev,seenNotice:S.seenNotice};S=Object.assign(defState(),keep);S.equip.weapon=makeItem(0,'weapon',0);resetArm=0;respawnP();S.map=0;goTown(true);log('새 모험을 시작합니다.');updTouch();openNick()}
 ST=stats();save();render();
 };
 panel.addEventListener('click',onUiClick);
@@ -1172,7 +1194,7 @@ else if(Q)h=`<h2>${Q.k==='trade'?'교환 신청':'파티 초대'}</h2><p><b styl
 else if(IX.info){const I=IX.info,J=JOBS[I.j]&&Object.hasOwn(JOBS,I.j)?JOBS[I.j]:JOBS.none;
 h=`<h2>${esc(I.nk)}</h2><p>Lv.${I.lv|0} <span style="color:${J.color}">${J.n}</span>${I.cp!=null?' · 전투력 '+fmt(+I.cp||0):''}</p>${I.wait?'<p class="st">정보를 불러오는 중…</p>':`<div class="st" style="text-align:left;margin-top:8px">착용 장비</div>${(I.eq||[]).map(it=>ixItemRow(it,I.j)).join('')||'<div class="st">착용한 장비가 없어요</div>'}<div class="st" style="margin-top:8px">최고 강화 +${I.best|0} · 처치한 보스 ${fmt(+I.boss||0)}회</div>`}<div class="acts" style="justify-content:center;margin-top:12px"><button class="btn" data-x="back">뒤로</button><button class="btn" data-x="close">닫기</button></div>`}
 else if(IX.menu){const M=IX.menu,J=JOBS[M.j]&&Object.hasOwn(JOBS,M.j)?JOBS[M.j]:JOBS.none,pm=inParty(M.u);
-let pb='';if(pm)pb=isLeader()?'<button class="btn danger" data-x="kick">파티에서 내보내기</button>':'';
+let pb='';if(pm)pb=isLeader()?'<button class="btn" data-x="give">파티장 넘기기</button><button class="btn danger" data-x="kick">파티에서 내보내기</button>':'';
 else if(!IX.party||isLeader())pb='<button class="btn" data-x="pinv">파티 초대</button>';
 h=`<h2>${esc(M.nk)}</h2><p>Lv.${M.lv} <span style="color:${J.color}">${J.n}</span>${pm?' · <b style="color:#5fe08a">파티원</b>':''}</p><div class="ixbtns"><button class="btn" data-x="info">정보 보기</button><button class="btn" data-x="tinv">교환 신청</button>${pb}<button class="btn" data-x="close">닫기</button></div>`}
 ixBox.innerHTML=h;ixModal.hidden=!h;
@@ -1209,6 +1231,14 @@ tradeEnd(`<b style="color:#5fe08a">${esc(T.nk)}</b>님과 교환을 마쳤어요
 // --- 파티
 function partyPush(){const P0=IX.party;if(!P0||!isLeader())return;for(const m of P0.members)if(m.u!==NET.uid)ixSend(m.u,'pupd',{pid:P0.pid,leader:P0.leader,members:P0.members})}
 function partyLeave(){const P0=IX.party;if(!P0)return;if(isLeader()){for(const m of P0.members)if(m.u!==NET.uid)ixSend(m.u,'pdis',{pid:P0.pid});log('파티를 해산했어요.','#9aa1c4')}else{ixSend(P0.leader,'plv',{pid:P0.pid});log('파티에서 나왔어요.','#9aa1c4')}IX.party=null;render()}
+function partyInvite(u,nk){const err=ixCan();if(err)return log(err,'#ff5d6c');if(inParty(u))return;
+if(!IX.party)IX.party={pid:NET.uid.slice(0,6)+Date.now().toString(36),leader:NET.uid,members:[{u:NET.uid,nk:S.nick}]};
+if(!isLeader())return log('파티장만 초대할 수 있어요.','#ff5d6c');if(IX.party.members.length>=4)return log('파티 인원이 가득 찼어요 (최대 4명).','#ff5d6c');
+ixSend(u,'pinv',{pid:IX.party.pid});log(`<b>${esc(nk)}</b>님을 파티에 초대했어요.`,'#9aa1c4');render()}
+function partyKick(u){const P0=IX.party;if(!P0||!isLeader()||u===NET.uid||!inParty(u))return;const m=P0.members.find(x=>x.u===u);P0.members=P0.members.filter(x=>x.u!==u);
+ixSend(u,'pupd',{pid:P0.pid,leader:NET.uid,members:P0.members});log(`<b>${esc(m?m.nk:'')}</b>님을 파티에서 내보냈어요.`,'#9aa1c4');if(P0.members.length<2){for(const x of P0.members)if(x.u!==NET.uid)ixSend(x.u,'pdis',{pid:P0.pid});IX.party=null;log('파티원이 없어 파티가 해산되었어요.','#9aa1c4')}else partyPush();render()}
+function partyGive(u){const P0=IX.party;if(!P0||!isLeader()||u===NET.uid||!inParty(u))return;const m=P0.members.find(x=>x.u===u);P0.leader=u;
+for(const x of P0.members)if(x.u!==NET.uid)ixSend(x.u,'pupd',{pid:P0.pid,leader:u,members:P0.members});IX.seen[u]=Date.now();log(`<b style="color:#ffcf4a">${esc(m?m.nk:'')}</b>님에게 파티장을 넘겼어요.`,'#9aa1c4');render()}
 // --- 받은 메시지
 function onIx(msg){if(msg.sameTab||!msg.by||msg.by===NET.uid)return;const d=msg.data||{};if(d.to!==NET.uid)return;const from=msg.by,nk=ixNick(from),t=d.t;
 if(t==='iq'){const eq=SLOT_ORDER.map(k=>S.equip[k]).filter(Boolean);ixSend(from,'ia',{eq,lv:S.lv,j:S.job,cp:cpOf(ST),best:S.bestEnh,boss:S.bossKills,nk:S.nick});return}
@@ -1224,8 +1254,9 @@ T.th.items=items;T.th.gold=Math.max(0,d.gold|0);T.th.lock=!!d.lock;T.th.ok=!!d.o
 if(t==='tcx'){const T=IX.trade;if(T&&T.u===from&&T.tid===d.tid)tradeEnd(`<b>${esc(nk)}</b>님이 교환을 취소했어요.`);return}
 if(t==='pacc'){const P0=IX.party;if(!P0||!isLeader()||P0.pid!==d.pid||inParty(from))return;if(P0.members.length>=4){ixSend(from,'pdis',{pid:d.pid});log('파티 인원이 가득 찼어요 (최대 4명).','#ff5d6c');return}
 P0.members.push({u:from,nk});partyPush();log(`<b style="color:#5fe08a">${esc(nk)}</b>님이 파티에 들어왔어요.`,'#5fe08a');render();return}
-if(t==='pupd'){if(!Array.isArray(d.members))return;const mem=d.members.filter(m=>m&&typeof m.u==='string').slice(0,4).map(m=>({u:m.u,nk:validNick(m.nk)?m.nk:ixNick(m.u)}));
-if(mem.some(m=>m.u===NET.uid)){const fresh=!IX.party||IX.party.pid!==d.pid;IX.party={pid:String(d.pid),leader:from,members:mem};if(fresh)log(`<b style="color:#5fe08a">${esc(nk)}</b>님의 파티에 들어갔어요. 같은 곳에서 사냥하면 경험치 보너스를 받아요.`,'#5fe08a')}
+if(t==='pupd'){if(!Array.isArray(d.members))return;if(IX.party&&IX.party.pid===d.pid&&IX.party.leader!==from)return;const mem=d.members.filter(m=>m&&typeof m.u==='string').slice(0,4).map(m=>({u:m.u,nk:validNick(m.nk)?m.nk:ixNick(m.u)}));
+if(mem.some(m=>m.u===NET.uid)){const fresh=!IX.party||IX.party.pid!==d.pid,ld=mem.some(m=>m.u===d.leader)?d.leader:from,was=IX.party&&IX.party.leader;IX.party={pid:String(d.pid),leader:ld,members:mem};IX.seen[ld]=Date.now();
+if(!fresh&&was!==ld){const lm=mem.find(m=>m.u===ld);log(ld===NET.uid?'<b style="color:#ffcf4a">내가 파티장이 되었어요.</b> 파티원 관리는 [함께] 탭에서 할 수 있어요.':`<b style="color:#ffcf4a">${esc(lm?lm.nk:'')}</b>님이 파티장이 되었어요.`,'#9aa1c4')}if(fresh)log(`<b style="color:#5fe08a">${esc(nk)}</b>님의 파티에 들어갔어요. 같은 곳에서 사냥하면 경험치 보너스를 받아요.`,'#5fe08a')}
 else if(IX.party&&IX.party.pid===d.pid){IX.party=null;log('파티에서 제외되었어요.','#9aa1c4')}render();return}
 if(t==='plv'){const P0=IX.party;if(!P0||!isLeader()||P0.pid!==d.pid)return;P0.members=P0.members.filter(m=>m.u!==from);log(`<b>${esc(nk)}</b>님이 파티에서 나갔어요.`,'#9aa1c4');if(P0.members.length<2){IX.party=null;log('파티원이 없어 파티가 해산되었어요.','#9aa1c4')}else partyPush();render();return}
 if(t==='pdis'){if(IX.party&&IX.party.pid===d.pid&&IX.party.leader===from){IX.party=null;log('파티가 해산되었어요.','#9aa1c4');render()}return}
@@ -1247,10 +1278,9 @@ if(x==='back'){IX.info=null;return ixRender()}
 if(x==='info'&&M){IX.info={u:M.u,nk:M.nk,lv:M.lv,j:M.j,wait:true};const lp=ixLobby(M.u);if(lp&&lp.presence)IX.info.cp=+lp.presence.cp||0;ixSend(M.u,'iq',{});ixRender();
 setTimeout(()=>{if(IX.info&&IX.info.u===M.u&&IX.info.wait){IX.info.wait=false;IX.info.eq=[];ixRender()}},5000);return}
 if(x==='tinv'&&M){if(IX.trade)return;const tid=NET.uid.slice(0,6)+Date.now().toString(36);IX.asked['t'+M.u]=tid;ixSend(M.u,'tinv',{tid});log(`<b>${esc(M.nk)}</b>님에게 교환을 신청했어요.`,'#9aa1c4');return ixClose()}
-if(x==='pinv'&&M){if(!IX.party)IX.party={pid:NET.uid.slice(0,6)+Date.now().toString(36),leader:NET.uid,members:[{u:NET.uid,nk:S.nick}]};
-if(!isLeader())return log('파티장만 초대할 수 있어요.','#ff5d6c');if(IX.party.members.length>=4)return log('파티 인원이 가득 찼어요 (최대 4명).','#ff5d6c');
-ixSend(M.u,'pinv',{pid:IX.party.pid});log(`<b>${esc(M.nk)}</b>님을 파티에 초대했어요.`,'#9aa1c4');render();return ixClose()}
-if(x==='kick'&&M&&isLeader()){IX.party.members=IX.party.members.filter(m=>m.u!==M.u);ixSend(M.u,'pupd',{pid:IX.party.pid,leader:NET.uid,members:IX.party.members});if(IX.party.members.length<2){IX.party=null;log('파티가 해산되었어요.','#9aa1c4')}else partyPush();render();return ixClose()}
+if(x==='pinv'&&M){partyInvite(M.u,M.nk);return ixClose()}
+if(x==='kick'&&M){partyKick(M.u);return ixClose()}
+if(x==='give'&&M){partyGive(M.u);return ixClose()}
 if(x==='reqYes'&&Q){IX.req=null;if(Q.k==='trade'){ixSend(Q.u,'tacc',{tid:Q.tid});tradeStart(Q.u,Q.nk,Q.tid)}else{ixSend(Q.u,'pacc',{pid:Q.pid});ixRender()}return}
 if(x==='reqNo'&&Q){IX.req=null;ixSend(Q.u,Q.k==='trade'?'tdec':'pdec',{tid:Q.tid,pid:Q.pid});return ixRender()}
 if(!T)return;
