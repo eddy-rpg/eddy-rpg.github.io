@@ -529,7 +529,7 @@ let noticeT=0,noticeText='';
 async function cloudSave(force){
 if(!CLOUD.on||CLOUD.busy||NET.banned||KICKED)return;const now=Date.now();
 if(force?now-CLOUD.last<2500:now-CLOUD.last<10000)return;
-if(JSON.stringify(S)===CLOUD.sig)return;
+if(JSON.stringify(S)===CLOUD.sig)return;if(NICK_CHECK()&&!validNick(S.nick))return;
 CLOUD.busy=true;try{S.savedAt=now;const data=JSON.parse(JSON.stringify(S));
 await NET.db.doc('saves/'+NET.uid).set({uid:NET.uid,data,at:now,nick:S.nick,lv:S.lv,job:S.job,gold:Math.floor(S.gold),cp:cpOf(ST)});
 CLOUD.sig=JSON.stringify(S);CLOUD.last=now}catch(e){if(e&&e.code==='invalid_argument')CLOUD.on=false}CLOUD.busy=false;
@@ -558,7 +558,7 @@ db.doc('edits/'+uid).onSnapshot(sn=>{if(!sn.exists)return;const d=sn.data()||{},
 if(rev>(+S.adminRev||0)&&d.data&&typeof d.data==='object'){adoptSave(Object.assign({},d.data,{adminRev:rev}),'운영자가 캐릭터 데이터를 조정했어요.'+(d.note?' ('+String(d.note).slice(0,60)+')':''));CLOUD.last=0;CLOUD.sig='';cloudSave(true);pushRank(true)}},()=>{});
 db.doc('bans/'+uid).onSnapshot(sn=>{const d=sn.exists?sn.data()||{}:{};CLOUD.noRank=!!d.noRank;setBan(!!d.banned,String(d.reason||'').slice(0,100))},()=>{});
 db.doc('admin/notice').onSnapshot(sn=>showNotice(sn.exists?sn.data():null),()=>{});
-if(NET.user&&await NET.user.isOwner()){CLOUD.owner=true;document.getElementById('adminTabBtn').hidden=false;
+if(NET.user&&await NET.user.isOwner()){CLOUD.owner=true;document.getElementById('adminTabBtn').hidden=false;admAutoBackup();
 const t=setTimeout(()=>{if(CLOUD.savesState==='loading'){CLOUD.savesState='slow';dirty=1}},10000);
 db.collection('saves').orderBy('at','desc').limit(500).onSnapshot(sn=>{clearTimeout(t);CLOUD.saves=sn.docs.map(d=>Object.assign({},d.data()||{},{id:d.id}));CLOUD.savesState='ok';if(tab==='admin')dirty=1},()=>{clearTimeout(t);CLOUD.savesState='error';dirty=1});
 db.collection('bans').onSnapshot(sn=>{CLOUD.bans={};sn.docs.forEach(d=>CLOUD.bans[d.id]=d.data()||{});if(tab==='admin')dirty=1},()=>{});}
@@ -577,12 +577,37 @@ return`<div class="sec">운영 · 마스터 도구</div>
 <div class="card" style="margin-bottom:12px"><div class="nm">전체 공지</div><div class="st" style="margin:2px 0 6px">${n?'현재 공지: '+esc(n):'게시 중인 공지가 없어요.'}</div>
 <textarea id="admNotice" class="txt" maxlength="200" rows="2" placeholder="모든 플레이어 화면에 띄울 공지 (200자)"></textarea>
 <div class="acts"><button class="btn sm primary" data-a="admNotice">공지 보내기</button>${n?'<button class="btn sm" data-a="admNoticeOff">공지 내리기</button>':''}</div></div>
+${backupCard()}
 <div class="mapc"><div class="sec" style="margin:0">플레이어 ${rows.length}명</div></div>
 <input id="admSearch" class="txt" style="margin:8px 0" placeholder="닉네임 검색" value="${esc(CLOUD.search)}" autocomplete="off">
 ${CLOUD.savesState==='loading'?'<div class="empty">불러오는 중…</div>':CLOUD.savesState==='error'?'<div class="empty">플레이어 목록을 불러오지 못했어요.</div>':!rows.length?'<div class="empty">아직 서버에 저장된 플레이어가 없어요.</div>':rows.map(r=>{const d=r.data,J=JOBS[d.job]&&Object.hasOwn(JOBS,d.job)?JOBS[d.job]:JOBS.none,b=CLOUD.bans[r.id]||{};
 return`<div class="item"><div class="grow"><div class="nm">${esc(validNick(d.nick)?d.nick:'(이름 없음)')}${r.id===NET.uid?' <span class="lab">나</span>':''}${b.banned?' <span class="tag bad">차단</span>':''}${b.noRank?' <span class="tag">랭킹 제외</span>':''}</div><div class="st">Lv.${d.lv|0} <span style="color:${J.color}">${J.n}</span> · ${fmt(+d.gold||0)} G · 전투력 ${fmt(+r.cp||0)} · 최고 +${d.bestEnh|0} · 최근 ${tsKo(r.at)}</div></div><button class="btn sm" data-a="admSel" data-id="${esc(r.id)}">관리</button></div>`}).join('')}
 <div class="note">플레이어가 한 번 이상 접속하면 이 목록에 나타나요.</div>`;
 }
+const BK_AUTO='enhance_road_autobak';
+function backupCard(){const on=(()=>{try{return localStorage.getItem(BK_AUTO)!=='off'}catch(e){return true}})(),last=(()=>{try{return localStorage.getItem(BK_AUTO+'_at')||''}catch(e){return''}})();
+const B=CLOUD.bak;
+return`<div class="card" style="margin-bottom:12px"><div class="nm">백업 · 복구</div><div class="st" style="margin:2px 0 6px">모든 플레이어 데이터를 이 컴퓨터에 파일로 저장해요. 파일은 '다운로드' 폴더에 저장돼요.${last?` 마지막 백업: ${tsKo(+last)}`:''}</div>
+<div class="acts"><button class="btn sm primary" data-a="admBackup">지금 백업 파일 저장</button><button class="btn sm" data-a="admLoadBak">백업 파일 열기</button></div>
+<label class="chk" style="justify-content:flex-start"><input type="checkbox" data-a="admAutoBak" ${on?'checked':''}> 이 기기에서 게임을 열면 하루 한 번 자동으로 백업 파일 저장</label>
+${B?`<div class="sec" style="margin:10px 0 4px">백업 파일: ${esc(B.name)} · ${tsKo(B.at)} · ${B.list.length}명</div>${B.list.map((x,i)=>`<div class="item" style="margin:5px 0"><div class="grow"><div class="nm">${esc(validNick(x.data.nick)?x.data.nick:'(이름 없음)')}</div><div class="st">Lv.${x.data.lv|0} · ${fmt(+x.data.gold||0)} G · 백업 시점 ${tsKo(x.at)}</div></div><button class="btn sm ${CLOUD.armRestore===i?'danger':''}" data-a="admRestore" data-i="${i}">${CLOUD.armRestore===i?'한 번 더 누르면 복원':'이 시점으로 복원'}</button></div>`).join('')}<div class="note">복원하면 백업 파일에 저장된 그 시점의 캐릭터로 되돌아가요. 지금 서버에 그 캐릭터가 없으면 같은 닉네임의 캐릭터, 그래도 없으면 아래 목록에서 '캐릭터 옮기기'로 옮겨 주세요.</div>`:''}</div>`}
+async function admMakeBackup(auto){const db=NET.db;if(!db)return;const g=async p=>{try{const sn=await db.collection(p).get();const o={};sn.docs.forEach(d=>o[d.id]=d.data());return o}catch(e){return{}}};
+const saves={};for(const r of CLOUD.saves)saves[r.id]=Object.assign({},r);delete saves.undefined;
+const out={game:'강화의 길',ver:1,at:Date.now(),saves,ranking:await g('ranking'),nicks:await g('nicks'),bans:await g('bans'),edits:await g('edits')};
+const d=new Date(),pad=n=>String(n).padStart(2,'0'),name=`강화의길_백업_${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}_${pad(d.getHours())}${pad(d.getMinutes())}.json`;
+const url=URL.createObjectURL(new Blob([JSON.stringify(out)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),5000);
+try{localStorage.setItem(BK_AUTO+'_at',String(Date.now()))}catch(e){}log(`${auto?'자동 ':''}백업 파일을 저장했어요 (${Object.keys(saves).length}명) · ${name}`,'#5fe08a');if(tab==='admin')dirty=1}
+function admAutoBackup(){try{if(localStorage.getItem(BK_AUTO)==='off')return;const last=+localStorage.getItem(BK_AUTO+'_at')||0;if(new Date(last).toDateString()===new Date().toDateString())return}catch(e){return}
+const t=setInterval(()=>{if(CLOUD.savesState==='ok'){clearInterval(t);admMakeBackup(true)}},2000);setTimeout(()=>clearInterval(t),60000)}
+function admPickBackup(){const inp=document.createElement('input');inp.type='file';inp.accept='.json,application/json';inp.onchange=async()=>{const f=inp.files&&inp.files[0];if(!f)return;try{const j=JSON.parse(await f.text());if(!j||!j.saves)throw 0;
+CLOUD.bak={name:f.name,at:+j.at||0,list:Object.entries(j.saves).map(([id,v])=>Object.assign({},v,{id})).filter(x=>x&&x.data&&typeof x.data==='object').sort((a,b)=>(+b.at||0)-(+a.at||0))};CLOUD.armRestore=null;render()}catch(e){log('백업 파일을 읽지 못했어요.','#ff5d6c')}};inp.click()}
+async function admMoveChar(fromId,toId,data,note){const db=NET.db,nk=data.nick;
+const tgt=CLOUD.saves.find(x=>x.id===toId),tnk=tgt&&tgt.data&&tgt.data.nick;
+if(validNick(nk))await db.doc('nicks/'+nk).set({uid:toId,at:Date.now()});
+if(validNick(tnk)&&tnk!==nk){const o=await nickOwner(tnk);if(!o||o===toId)await db.doc('nicks/'+tnk).delete().catch(()=>{});await db.doc('ranking/'+toId).delete().catch(()=>{})}
+const cur=await db.doc('edits/'+toId).get().catch(()=>null);const rev=Math.max(cur&&cur.exists?+(cur.data()||{}).rev||0:0,tgt&&tgt.data?+tgt.data.adminRev||0:0);
+await admWrite(toId,Object.assign({},data,{adminRev:rev}),note);
+if(fromId&&fromId!==toId){await db.doc('saves/'+fromId).delete().catch(()=>{});await db.doc('ranking/'+fromId).delete().catch(()=>{});CLOUD.saves=CLOUD.saves.filter(x=>x.id!==fromId)}}
 function adminDetail(r){
 const d=CLOUD.draft,J=JOBS[d.job]&&Object.hasOwn(JOBS,d.job)?JOBS[d.job]:JOBS.none,b=CLOUD.bans[r.id]||{},g=CLOUD.give;
 const sel=(id,opts,v)=>`<select id="${id}" class="adm">${opts.map(([k,l])=>`<option value="${k}" ${String(k)===String(v)?'selected':''}>${l}</option>`).join('')}</select>`;
@@ -595,6 +620,9 @@ ${CLOUD.dirtyDraft?'<div class="note" style="color:var(--gold)">저장하지 않
 <div class="card" style="margin-bottom:10px"><div class="nm">아이템 지급</div><div class="grid2" style="margin-top:6px">${sel('admG_slot',SLOT_ORDER.map(k=>[k,SLOTS[k].l]),g.slot)}${sel('admG_tier',TIERS.map((t,i)=>[i,t]),g.tier)}${sel('admG_rar',RAR.map((x,i)=>[i,x.n]),g.rar)}${sel('admG_enh',Array.from({length:21},(_,i)=>[i,'+'+i]),g.enh)}</div><div class="acts"><button class="btn sm" data-a="admGive">가방에 넣기</button></div></div>
 <label class="lab">조치 사유 / 메모 (플레이어에게 표시)<input id="admNote" class="txt" maxlength="60" placeholder="예: 이벤트 보상 지급"></label>
 <button class="btn primary" style="width:100%;margin:10px 0" data-a="admApply">변경 내용 저장</button>
+<div class="card" style="margin-bottom:10px"><div class="nm">캐릭터 옮기기</div><div class="st" style="margin:2px 0 6px">친구가 기록을 지웠거나 기기를 바꿔서 새 캐릭터로 들어왔을 때, 이 캐릭터를 친구의 새 캐릭터 자리로 옮겨요. 친구가 먼저 새로 접속해서 아무 이름이나 정해 두면 목록에 나타나요.</div>
+<select id="admMoveTo" class="adm"><option value="">옮길 곳(새 캐릭터) 선택</option>${CLOUD.saves.filter(x=>x.id!==r.id&&x.data).map(x=>`<option value="${esc(x.id)}">${esc(validNick(x.data.nick)?x.data.nick:'(이름 없음)')} · Lv.${x.data.lv|0} · 최근 ${tsKo(x.at)}</option>`).join('')}</select>
+<div class="acts"><button class="btn sm" data-a="admMove">${CLOUD.armMove===r.id?'한 번 더 누르면 옮겨요':'이 캐릭터를 옮기기'}</button></div></div>
 <div class="card"><div class="nm">초기화 · 제재</div><label class="lab">차단 사유<input id="admReason" class="txt" maxlength="100" value="${esc(String(b.reason||''))}"></label>
 <div class="acts"><button class="btn sm danger" data-a="admReset">${CLOUD.armReset===r.id?'한 번 더 누르면 초기화':'캐릭터 초기화'}</button><button class="btn sm danger" data-a="admDelete">${CLOUD.armDel===r.id?'한 번 더 누르면 완전 삭제':'캐릭터 삭제'}</button><button class="btn sm" data-a="admRank">${b.noRank?'랭킹 복구':'랭킹에서 제외'}</button><button class="btn sm ${b.banned?'':'danger'}" data-a="admBan">${b.banned?'차단 해제':'접속 차단'}</button></div></div>`;
 }
@@ -634,6 +662,15 @@ await NET.db.doc('edits/'+uid).set({rev,data:Object.assign({},nd,{adminRev:rev,s
 await NET.db.doc('saves/'+uid).delete().catch(()=>{});await NET.db.doc('ranking/'+uid).delete().catch(()=>{});
 if(validNick(old)){const oo=await nickOwner(old);if(!oo||oo===uid)await NET.db.doc('nicks/'+old).delete().catch(()=>{})}
 CLOUD.sel=null;CLOUD.draft=null;CLOUD.saves=CLOUD.saves.filter(x=>x.id!==uid);log(`'${esc(validNick(old)?old:'(이름 없음)')}' 캐릭터를 삭제했어요. 닉네임도 다시 쓸 수 있게 풀렸어요.`,'#ff5d6c')}
+else if(a==='admBackup'){await admMakeBackup(false);return}
+else if(a==='admLoadBak'){admPickBackup();return}
+else if(a==='admRestore'){const i=+b.dataset.i,B=CLOUD.bak;if(!B||!B.list[i])return;if(CLOUD.armRestore!==i){CLOUD.armRestore=i;render();setTimeout(()=>{if(CLOUD.armRestore===i){CLOUD.armRestore=null;dirty=1}},3000);return}
+CLOUD.armRestore=null;const x=B.list[i],nk=x.data.nick;let to=CLOUD.saves.find(r=>r.id===x.id)||CLOUD.saves.find(r=>r.data&&validNick(nk)&&r.data.nick===nk);
+if(!to){log(`'${esc(nk||'(이름 없음)')}' 캐릭터가 지금 서버에 없어요. 친구가 새로 접속한 뒤 다시 복원하거나, 그 친구 캐릭터를 골라 '캐릭터 옮기기'를 써 주세요.`,'#ff5d6c');return}
+await admMoveChar(null,to.id,JSON.parse(JSON.stringify(x.data)),'운영자가 백업에서 캐릭터를 복원했어요');log(`'${esc(nk||'(이름 없음)')}' 캐릭터를 백업 시점으로 복원했어요.`,'#5fe08a')}
+else if(a==='admMove'){const to=document.getElementById('admMoveTo').value;if(!to){log('옮길 곳(새 캐릭터)을 먼저 골라 주세요.','#ff5d6c');return}
+if(CLOUD.armMove!==uid){CLOUD.armMove=uid;const sel=to;render();const el=document.getElementById('admMoveTo');if(el)el.value=sel;setTimeout(()=>{if(CLOUD.armMove===uid){CLOUD.armMove=null;dirty=1}},4000);return}
+CLOUD.armMove=null;const d=JSON.parse(JSON.stringify(CLOUD.draft)),nk=d.nick;await admMoveChar(uid,to,d,'운영자가 예전 캐릭터를 옮겨 줬어요');CLOUD.sel=null;CLOUD.draft=null;log(`'${esc(validNick(nk)?nk:'(이름 없음)')}' 캐릭터를 새 자리로 옮겼어요. 친구 화면에 바로(또는 다음 접속 때) 적용돼요.`,'#5fe08a')}
 else if(a==='admRank'){const b0=CLOUD.bans[uid]||{};await admBanSet(uid,{noRank:!b0.noRank})}
 else if(a==='admBan'){const b0=CLOUD.bans[uid]||{},reason=document.getElementById('admReason').value.trim().slice(0,100);await admBanSet(uid,{banned:!b0.banned,reason})}
 }catch(e){log('운영 작업에 실패했어요. ('+esc(e&&e.code||'error')+')','#ff5d6c')}
@@ -1105,7 +1142,7 @@ ${cur?'':`<button class="btn ${jobArm===id?'primary':''}" style="width:100%;marg
 function jobTab(){return`<div class="sec">전직</div><div class="st" style="margin-bottom:10px">${S.job==='none'?(S.lv>=JOB_LV?'전직할 직업을 골라 주세요. 무기는 직업에 맞게 바뀌고(공격력·강화 수치는 그대로), C 스킬이 열립니다.':'Lv.'+JOB_LV+'가 되면 전직할 수 있어요. (현재 Lv.'+S.lv+')'):'현재 직업은 <b style="color:'+job().color+'">'+job().n+'</b>입니다. 골드를 내고 다른 직업으로 바꿀 수도 있어요.'}</div>${JOB_ORDER.map(jobCard).join('')}`}
 const bossCost=()=>Math.round(800*Math.pow(2.6,S.map));
 let masterArm=false;
-function masterBox(){const st=NET.fbState;if(!window.__fb||!st||st==='other'||st==='off')return'';
+function masterBox(){const st=NET.fbState;if(!window.__fb||st!=='me')return'';
 if(st==='me')return`<div class="sec" style="margin-top:14px">마스터</div><div class="card"><div class="nm" style="color:var(--fire)">이 기기가 마스터(운영자)로 등록되어 있어요</div><div class="st">[운영] 탭에서 플레이어를 관리할 수 있어요. 이 브라우저의 사이트 데이터를 지우면 마스터 권한을 잃으니 주의하세요.</div></div>`;
 return`<div class="sec" style="margin-top:14px">마스터 등록</div><div class="card"><div class="nm">아직 마스터(운영자)가 없어요</div><div class="st">이 기기를 마스터로 등록하면 [운영] 탭이 생겨요. <b style="color:var(--bad)">한 번 등록하면 바꿀 수 없으니 운영자 본인만 누르세요.</b></div><button class="btn ${masterArm?'primary':'danger'}" style="width:100%;margin-top:8px" data-a="claimMaster">${masterArm?'한 번 더 누르면 이 기기를 마스터로 등록':'이 기기를 마스터로 등록'}</button></div>`}
 function infoTab(){return`<div class="mapc" style="margin-bottom:10px"><div class="sec" style="margin:0">업데이트 소식</div><button class="btn sm" data-a="patch">전체 보기</button></div>${patchHTML(PATCH[0],false)}<div class="sec">기록</div><table class="sumtbl"><tr><td>모험가 이름</td><td>${esc(S.nick||'-')}</td></tr><tr><td>처치한 몬스터</td><td>${fmt(S.kills)}</td></tr><tr><td>처치한 보스</td><td>${fmt(S.bossKills)}</td></tr><tr><td>강화 시도</td><td>${fmt(S.enhTry)}</td></tr><tr><td>최고 강화</td><td>+${S.bestEnh}</td></tr><tr><td>파괴된 장비</td><td>${S.destroyed}</td></tr></table>
@@ -1214,7 +1251,7 @@ if(a==='reset'){if(!resetArm){resetArm=1;render();setTimeout(()=>{resetArm=0;if(
 ST=stats();save();render();
 };
 panel.addEventListener('click',onUiClick);
-const onUiChange=e=>{const a=e.target.dataset.a;if(a==='gTier'){gearTier=clamp(+e.target.value|0,0,maxTier());renderNpc();return}if(a==='sel'){selId=+e.target.value;lastRes=null;render()}if(a==='autoDis'){S.autoDis=e.target.checked;save()}if(a==='autoPot'){S.autoPot=e.target.checked;save()}if(a==='prot')useProt=e.target.checked;if(a==='sfxOn'||a==='bgmOn'){S[a]=e.target.checked;audioInit();applyVol();updSnd();save()}if(a==='vol'){save()}};
+const onUiChange=e=>{const a=e.target.dataset.a;if(a==='admAutoBak'){try{localStorage.setItem(BK_AUTO,e.target.checked?'on':'off')}catch(_){}return}if(a==='gTier'){gearTier=clamp(+e.target.value|0,0,maxTier());renderNpc();return}if(a==='sel'){selId=+e.target.value;lastRes=null;render()}if(a==='autoDis'){S.autoDis=e.target.checked;save()}if(a==='autoPot'){S.autoPot=e.target.checked;save()}if(a==='prot')useProt=e.target.checked;if(a==='sfxOn'||a==='bgmOn'){S[a]=e.target.checked;audioInit();applyVol();updSnd();save()}if(a==='vol'){save()}};
 panel.addEventListener('change',onUiChange);
 function updTouch(){const a=document.getElementById('tS1'),b=document.getElementById('tS2');if(a)a.textContent=jsk('x').a;if(b)b.textContent=jsk('c')?jsk('c').a:'잠김'}
 panel.addEventListener('input',e=>{const t=e.target;if(t.dataset.a==='vol'){S.vol=clamp(+t.value/100,0,1);applyVol();return}
@@ -1384,6 +1421,7 @@ if(x==='tcx'){ixSend(T.u,'tcx',{tid:T.tid});return tradeEnd('교환을 취소했
 });
 /* ---------- 업데이트 소식 ---------- */
 const PATCH=[
+{id:'p20261130c',d:'11월 30일',t:'캐릭터 복구 지원',items:['💾 모든 캐릭터 데이터를 운영자가 매일 따로 백업해 둬요.','🔄 브라우저 기록을 지웠거나 휴대폰을 바꿔서 캐릭터가 사라졌다면, 새로 접속해서 아무 이름이나 정한 뒤 운영자에게 예전 닉네임을 알려 주세요. 예전 캐릭터를 그대로 옮겨 드려요.']},
 {id:'p20261130b',d:'11월 30일',t:'모바일 포탈 버튼',items:['🌀 모바일 조작에 [포탈] 버튼이 생겼어요. 포탈 앞에 서면 버튼이 주황색으로 빛나고, 누르면 바로 이동해요.','💬 NPC 앞에 서면 [대화] 버튼도 주황색으로 빛나요.']},
 {id:'p20261130',d:'11월 30일',t:'모바일 조작 개선 · 직업 전용 무기 · 장비상인',items:[
 '📱 모바일 조작을 새로 만들었어요. 좌우 이동 패드는 손가락을 떼지 않고 밀어서 방향을 바꿀 수 있고, 공격 버튼이 커졌어요. 가로 화면으로 돌리면 게임 화면 위에 버튼이 떠요.',
@@ -1442,7 +1480,7 @@ addEventListener('pagehide',()=>{save();cloudSave(true)});addEventListener('befo
 }
 </script>
 <div id="verBar" hidden style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;background:#1c2140;border:1px solid #ffcf4a;color:#fff;border-radius:12px;padding:10px 14px;font:14px 'Noto Sans KR',sans-serif;box-shadow:0 8px 30px #0008">새 버전이 나왔어요. <button type="button" style="margin-left:8px;background:#ffcf4a;color:#1c0f05;border:0;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer" onclick="location.replace(location.pathname+'?v='+Date.now())">지금 업데이트</button></div>
-<script>(function(){var B='5e0ba59a3c0a';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
+<script>(function(){var B='00d59fd2ddee';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
 if(first&&!sessionStorage.getItem('upd_'+m[1])){sessionStorage.setItem('upd_'+m[1],'1');location.replace(location.pathname+'?v='+m[1]);return}document.getElementById('verBar').hidden=false}catch(e){}}
 setTimeout(function(){chk(true)},300);setInterval(function(){chk(false)},180000)})();</script>
 </body>
