@@ -54,12 +54,29 @@ h1 b{color:var(--fire);font-weight:400}
 .notice[hidden]{display:none}.notice{display:flex;gap:10px;align-items:center;background:#3a2414;border:1px solid var(--fire);border-radius:12px;padding:8px 12px;margin-bottom:10px}.notice b{font:400 16px Jua,sans-serif;color:var(--gold);flex:none}.notice span{flex:1;overflow-wrap:anywhere}
 .txt{width:100%;font:16px "Noto Sans KR",sans-serif;background:#141830;color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:8px 10px;min-height:40px;margin-top:4px}textarea.txt{resize:vertical}.txt:focus{outline:2px solid var(--fire)}
 .tag{font-size:11px;border:1px solid var(--line);border-radius:6px;padding:1px 6px;color:var(--muted)}.tag.bad{border-color:var(--bad);color:var(--bad)}
-#touch{display:none;margin-top:10px;justify-content:space-between;gap:10px;user-select:none;-webkit-user-select:none;touch-action:none}
-#touch .grp{display:flex;gap:8px;flex-wrap:wrap}
-#touch button{width:60px;height:60px;border-radius:50%;background:#262c4c;border:2px solid var(--line);font:400 15px Jua,sans-serif;touch-action:none}
-#touch button.big{width:72px;height:72px;background:#3a2414;border-color:var(--fire)}
-#touch button.act{background:#4a5180}
-@media(pointer:coarse){#touch{display:flex}.keys{display:none}}
+#touch{display:none;position:relative;height:176px;margin-top:6px;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none;-webkit-tap-highlight-color:transparent}
+#touch button,#dpad{position:absolute;background:rgba(38,44,76,.94);border:2px solid var(--line);color:var(--ink);font:400 16px Jua,sans-serif;touch-action:none;padding:0;display:grid;place-items:center;-webkit-tap-highlight-color:transparent}
+#touch button{border-radius:50%}
+#touch button.act{background:#5a63a0;transform:scale(.93)}
+#dpad{left:2px;bottom:36px;width:156px;height:78px;border-radius:40px;display:flex;overflow:hidden}
+#dpad span{flex:1;display:grid;place-items:center;font-size:28px;pointer-events:none}
+#dpad span+span{border-left:1px solid var(--line)}
+#dpad span.act{background:#5a63a0}
+#touch #tDown{left:55px;bottom:0;width:50px;height:32px;border-radius:10px;font-size:15px}
+#touch .util{top:0;width:50px;height:34px;border-radius:12px;font-size:14px}
+#touch #tAtk{right:4px;bottom:8px;width:88px;height:88px;background:#3a2414;border-color:var(--fire);font-size:20px}
+#touch #tJump{right:100px;bottom:2px;width:64px;height:64px}
+#touch #tS1{right:96px;bottom:74px;width:58px;height:58px;font-size:14px}
+#touch #tS2{right:26px;bottom:104px;width:58px;height:58px;font-size:14px}
+@media(pointer:coarse){#touch{display:block}.keys{display:none}}
+@media(pointer:coarse) and (max-width:600px){.head small{display:none}}
+#gameWrap #touch{position:absolute;inset:0;height:auto;margin:0;pointer-events:none;z-index:6}
+#gameWrap #touch>*{pointer-events:auto;opacity:.6}
+#gameWrap #touch .util{top:auto;bottom:212px}#gameWrap #touch .util[data-k=hp]{left:auto!important;right:122px}#gameWrap #touch .util[data-k=mp]{left:auto!important;right:66px}#gameWrap #touch .util[data-k=talk]{left:auto!important;right:10px}
+#gameWrap #touch #tAtk{right:12px;bottom:16px}#gameWrap #touch #tJump{right:108px;bottom:10px}#gameWrap #touch #tS1{right:104px;bottom:82px}#gameWrap #touch #tS2{right:34px;bottom:112px}
+#gameWrap #dpad{left:10px;bottom:46px}#gameWrap #touch #tDown{left:63px;bottom:8px}
+body.land #app{padding:0;gap:6px}body.land .head{display:none}
+body.land #gameWrap{width:min(100vw,calc(100vh * 16 / 9));height:auto;margin:0 auto;border-radius:0}
 #right{background:var(--case);border:1px solid var(--line);border-radius:16px;overflow:hidden;position:sticky;top:10px}
 @media(max-width:1020px){#right{position:static}}
 #top{padding:14px 16px;background:linear-gradient(135deg,#2a1d14,#1c2139 70%);border-bottom:1px solid var(--line)}
@@ -207,6 +224,7 @@ uid:async()=>{const u=await ready;return u?u.uid:null}};
 <button class="btn primary" id="nickBtn" type="submit" style="width:100%;font-size:17px">이 이름으로 시작하기</button>
 </form></div>
 <div id="dupModal" class="modal" hidden><div class="mbox"><h2>다른 창에서 접속 중이에요</h2><p>같은 캐릭터로 다른 창(또는 다른 기기)에서 접속해서 이 창의 연결을 끊었어요. 진행 상황은 새로 접속한 쪽에 이어서 저장돼요.</p><p>이 창은 닫아 주세요.</p><button class="btn primary" type="button" style="width:100%" onclick="location.reload()">이 창에서 계속하기</button></div></div>
+<div id="patchModal" class="modal" hidden><div class="mbox ixbox"><h2>🎉 업데이트 소식</h2><div id="patchBody" style="text-align:left"></div><button class="btn primary" type="button" style="width:100%;margin-top:8px" id="patchOk">확인</button></div></div>
 <div id="ixModal" class="modal" hidden><div class="mbox ixbox" id="ixBox"></div></div>
 <div id="banModal" class="modal" hidden><div class="mbox"><h2>접속이 제한되었어요</h2><p>운영자에 의해 이 계정의 게임 이용이 제한되었습니다.</p><p id="banReason"></p></div></div>
 <div id="app">
@@ -215,8 +233,9 @@ uid:async()=>{const u=await ready;return u?u.uid:null}};
 <div id="noticeBar" class="notice" hidden><b>공지</b><span id="noticeText"></span><button class="btn sm" id="noticeX" type="button">닫기</button></div>
 <div id="gameWrap"><canvas id="cv" width="960" height="540"></canvas><div id="npcBox" class="npcbox" hidden></div></div>
 <div id="touch">
-<div class="grp"><button data-k="left">◀</button><button data-k="right">▶</button><button data-k="down">▼</button></div>
-<div class="grp"><button data-k="talk">대화</button><button data-k="hp">HP</button><button data-k="mp">MP</button><button data-k="s2" id="tS2">스킬2</button><button data-k="s1" id="tS1">스킬1</button><button data-k="jump">점프</button><button class="big" data-k="attack">공격</button></div>
+<div id="dpad" aria-label="좌우 이동"><span>◀</span><span>▶</span></div><button data-k="down" id="tDown" aria-label="아래">▼</button>
+<button data-k="hp" class="util" style="left:2px">HP</button><button data-k="mp" class="util" style="left:58px">MP</button><button data-k="talk" class="util" style="left:114px">대화</button>
+<button data-k="s2" id="tS2">스킬2</button><button data-k="s1" id="tS1">스킬1</button><button data-k="jump" id="tJump">점프</button><button data-k="attack" id="tAtk">공격</button>
 </div>
 <div class="bar">
 <button class="btn" id="autoBtn">자동 사냥 OFF</button><button class="btn on" id="sndBtn">소리 켜짐</button>
@@ -339,7 +358,7 @@ let ST=stats();
 const P={x:200,y:GROUND,vx:0,vy:0,kb:0,dir:1,onG:true,plat:0,hp:ST.hp,mp:ST.mp,inv:0,swing:0,sk:'z',dead:0,drop:0,walk:0,potCd:0};
 const cd={z:0,x:0,c:0,hp:0,mp:0},POT_CD=3;
 let projs=[],mobs=[],texts=[],fx=[],queue=[],amb=[],shake=0,spawnT=0,auto=false,dirty=1,flash=0,regenT=0,boss=null,tut=S.kills<5?10:0;
-const keys={},tkeys={};
+const keys={},tkeys={};const TOUCH=matchMedia('(pointer:coarse)').matches;
 for(let i=0;i<34;i++)amb.push({x:rnd()*W,y:rnd()*H,v:10+rnd()*25,s:1+rnd()*2.5,p:rnd()*6});
 /* ---------- 소리 ---------- */
 const SND={ctx:null,sfx:null,bgm:null,noise:null,last:{},step:0,nextT:0};
@@ -981,7 +1000,7 @@ const on=!!NET.room;ctx.fillStyle='rgba(12,14,30,.7)';rr(W-232,12,220,on?76:56,1
 const need=expNeed(S.lv);bar(0,H-14,W,14,S.exp/need,'#ffcf4a','EXP '+(S.exp/need*100).toFixed(1)+'%');
 // 스킬
 const sk=[['Z',jsk('z').a,'z'],['X',jsk('x').a,'x'],['C',jsk('c')?jsk('c').a:'???','c'],['1','HP','hp'],['2','MP','mp']];
-sk.forEach((s,i)=>{const x=W-282+i*54,y=H-74;ctx.fillStyle='rgba(12,14,30,.75)';rr(x,y,48,48,9);ctx.fill();ctx.strokeStyle='#4a5180';ctx.lineWidth=1.5;ctx.stroke();ctx.textAlign='center';
+if(!TOUCH)sk.forEach((s,i)=>{const x=W-282+i*54,y=H-74;ctx.fillStyle='rgba(12,14,30,.75)';rr(x,y,48,48,9);ctx.fill();ctx.strokeStyle='#4a5180';ctx.lineWidth=1.5;ctx.stroke();ctx.textAlign='center';
 const locked=s[2]==='c'&&!jsk('c');ctx.fillStyle=locked?'#666':'#fff';ctx.font='15px '+JUA;ctx.fillText(s[1],x+24,y+28);ctx.font='11px '+FONT;ctx.fillStyle='#aab';ctx.fillText(s[2]==='hp'?S.hpPot+'개':s[2]==='mp'?S.mpPot+'개':locked?'전직':s[0],x+24,y+43);
 if(cd[s[2]]>0){ctx.fillStyle='rgba(0,0,0,.6)';const p=cd[s[2]]/(s[2]==='hp'||s[2]==='mp'?POT_CD:jsk(s[2]).cd);ctx.fillRect(x,y+48*(1-p),48,48*p)}});
 if(S.job==='none'&&S.lv>=JOB_LV&&Math.floor(performance.now()/500)%2){ctx.textAlign='left';ctx.fillStyle='rgba(255,207,74,.95)';rr(12,auto?128:98,150,24,8);ctx.fill();ctx.fillStyle='#1c0f05';ctx.font='14px '+JUA;ctx.fillText('전직 가능! [전직] 탭',22,(auto?128:98)+17)}
@@ -990,7 +1009,7 @@ const party=Object.values(NET.remotes).filter(R=>R.p).slice(0,5);
 if(party.length){let py=auto||(S.job==='none'&&S.lv>=JOB_LV)?160:104;ctx.textAlign='left';ctx.fillStyle='rgba(12,14,30,.65)';rr(12,py,200,22+party.length*30,10);ctx.fill();ctx.fillStyle='#ffd9bd';ctx.font='13px '+JUA;ctx.fillText(IX.party?'파티 ('+IX.party.members.length+'명) · 경험치 +'+Math.round((partyMul()-1)*100)+'%':'주변 모험가',22,py+16);
 party.forEach((R,i)=>{const c=remoteChar(R),y0=py+22+i*30;ctx.fillStyle=JOBS[c.job].color;ctx.font='12px '+FONT;ctx.fillText(c.tag.slice(0,10)+'  Lv.'+(R.p.lv|0)+' '+JOBS[c.job].n,22,y0+11);bar(22,y0+15,180,9,c.dead?0:c.hp/100,'#ef4458')})}
 if(boss&&!boss.dying){ctx.textAlign='center';ctx.fillStyle='#fff';ctx.font='17px '+JUA;ctx.fillText('BOSS  '+boss.n,W/2,30);bar(W/2-180,38,360,16,boss.hp/boss.maxhp,'#c2263a',fmt(boss.hp)+' / '+fmt(boss.maxhp))}
-if(tut>0){ctx.globalAlpha=Math.min(1,tut);ctx.fillStyle='rgba(12,14,30,.78)';rr(W/2-230,120,460,86,14);ctx.fill();ctx.textAlign='center';ctx.fillStyle='#ffcf4a';ctx.font='20px '+JUA;ctx.fillText('몬스터를 사냥해 장비를 모으고 강화하세요!',W/2,152);ctx.fillStyle='#dde';ctx.font='14px '+FONT;ctx.fillText('←→ 이동 · Space 점프 · Z 공격 · X 스킬 · E 대화/포털 · Q 자동 사냥',W/2,180);ctx.globalAlpha=1}
+if(tut>0){ctx.globalAlpha=Math.min(1,tut);ctx.fillStyle='rgba(12,14,30,.78)';rr(W/2-230,120,460,86,14);ctx.fill();ctx.textAlign='center';ctx.fillStyle='#ffcf4a';ctx.font='20px '+JUA;ctx.fillText('몬스터를 사냥해 장비를 모으고 강화하세요!',W/2,152);ctx.fillStyle='#dde';ctx.font='14px '+FONT;ctx.fillText((TOUCH?'◀▶ 이동 · 공격 버튼으로 사냥 · 대화 버튼으로 NPC·포털 이용':'←→ 이동 · Space 점프 · Z 공격 · X 스킬 · E 대화/포털 · Q 자동 사냥'),W/2,180);ctx.globalAlpha=1}
 if(P.dead>0){ctx.fillStyle='rgba(0,0,0,.55)';ctx.fillRect(0,0,W,H);ctx.textAlign='center';ctx.fillStyle='#ff5d6c';ctx.font='40px '+JUA;ctx.fillText('쓰러졌습니다',W/2,H/2-10);ctx.fillStyle='#fff';ctx.font='16px '+FONT;ctx.fillText(Math.ceil(P.dead)+'초 후 바람 마을에서 부활합니다',W/2,H/2+24)}
 if(noticeT>0){noticeT-=1/60;ctx.globalAlpha=Math.min(1,noticeT);ctx.font='17px '+JUA;const tw=Math.min(W-80,ctx.measureText(noticeText).width+120);ctx.fillStyle='rgba(58,36,20,.95)';rr(W/2-tw/2,218,tw,40,12);ctx.fill();ctx.strokeStyle='#ff8a3d';ctx.lineWidth=2;ctx.stroke();ctx.textAlign='center';ctx.fillStyle='#ffcf4a';ctx.fillText('공지  ',W/2-tw/2+36,244);ctx.fillStyle='#fff';ctx.fillText(noticeText.length>40?noticeText.slice(0,40)+'…':noticeText,W/2+20,244);ctx.globalAlpha=1}
 if(flash>0){ctx.fillStyle='rgba(255,240,200,'+flash+')';ctx.fillRect(0,0,W,H)}
@@ -1088,7 +1107,7 @@ let masterArm=false;
 function masterBox(){const st=NET.fbState;if(!window.__fb||!st||st==='other'||st==='off')return'';
 if(st==='me')return`<div class="sec" style="margin-top:14px">마스터</div><div class="card"><div class="nm" style="color:var(--fire)">이 기기가 마스터(운영자)로 등록되어 있어요</div><div class="st">[운영] 탭에서 플레이어를 관리할 수 있어요. 이 브라우저의 사이트 데이터를 지우면 마스터 권한을 잃으니 주의하세요.</div></div>`;
 return`<div class="sec" style="margin-top:14px">마스터 등록</div><div class="card"><div class="nm">아직 마스터(운영자)가 없어요</div><div class="st">이 기기를 마스터로 등록하면 [운영] 탭이 생겨요. <b style="color:var(--bad)">한 번 등록하면 바꿀 수 없으니 운영자 본인만 누르세요.</b></div><button class="btn ${masterArm?'primary':'danger'}" style="width:100%;margin-top:8px" data-a="claimMaster">${masterArm?'한 번 더 누르면 이 기기를 마스터로 등록':'이 기기를 마스터로 등록'}</button></div>`}
-function infoTab(){return`<div class="sec">기록</div><table class="sumtbl"><tr><td>모험가 이름</td><td>${esc(S.nick||'-')}</td></tr><tr><td>처치한 몬스터</td><td>${fmt(S.kills)}</td></tr><tr><td>처치한 보스</td><td>${fmt(S.bossKills)}</td></tr><tr><td>강화 시도</td><td>${fmt(S.enhTry)}</td></tr><tr><td>최고 강화</td><td>+${S.bestEnh}</td></tr><tr><td>파괴된 장비</td><td>${S.destroyed}</td></tr></table>
+function infoTab(){return`<div class="mapc" style="margin-bottom:10px"><div class="sec" style="margin:0">업데이트 소식</div><button class="btn sm" data-a="patch">전체 보기</button></div>${patchHTML(PATCH[0],false)}<div class="sec">기록</div><table class="sumtbl"><tr><td>모험가 이름</td><td>${esc(S.nick||'-')}</td></tr><tr><td>처치한 몬스터</td><td>${fmt(S.kills)}</td></tr><tr><td>처치한 보스</td><td>${fmt(S.bossKills)}</td></tr><tr><td>강화 시도</td><td>${fmt(S.enhTry)}</td></tr><tr><td>최고 강화</td><td>+${S.bestEnh}</td></tr><tr><td>파괴된 장비</td><td>${S.destroyed}</td></tr></table>
 ${masterBox()}<div class="sec" style="margin-top:14px">소리</div>
 <label class="chk" style="justify-content:flex-start"><input type="checkbox" data-a="sfxOn" ${S.sfxOn?'checked':''}> 효과음</label>
 <label class="chk" style="justify-content:flex-start"><input type="checkbox" data-a="bgmOn" ${S.bgmOn?'checked':''}> 배경음악 (사냥터마다 다른 곡)</label>
@@ -1157,6 +1176,7 @@ const b=e.target.closest('[data-a]');if(!b||b.tagName==='SELECT'||b.type==='chec
 if(a.startsWith('adm')){admAction(a,b);return}
 if(a==='enhance')return doEnhance();
 if(a==='toEnh'){if(npcOpen==='smith'){selId=id;lastRes=null;render()}else{log('강화는 <b>바람 마을</b>의 <b style="color:#ff8a3d">대장장이 무쇠</b>에게 말을 걸어서 할 수 있어요.');if(!S.town)log('[이동] 탭이나 왼쪽 끝 포털로 마을에 갈 수 있어요.','#9aa1c4')}return}
+if(a==='patch'){showPatch();return}
 if(a==='partyLeave'){partyLeave();return}
 if(a==='pGive'){partyGive(b.dataset.u);return}
 if(a==='pKick'){partyKick(b.dataset.u);return}
@@ -1359,18 +1379,51 @@ T.my.lock=!T.my.lock;T.my.ok=false;tradeSync();return ixRender()}
 if(x==='tok'){if(!(T.my.lock&&T.th.lock))return;T.my.ok=true;tradeSync();ixRender();return tradeCheck()}
 if(x==='tcx'){ixSend(T.u,'tcx',{tid:T.tid});return tradeEnd('교환을 취소했어요.')}
 });
+/* ---------- 업데이트 소식 ---------- */
+const PATCH=[
+{id:'p20261130',d:'11월 30일',t:'모바일 조작 개선 · 직업 전용 무기 · 장비상인',items:[
+'📱 모바일 조작을 새로 만들었어요. 좌우 이동 패드는 손가락을 떼지 않고 밀어서 방향을 바꿀 수 있고, 공격 버튼이 커졌어요. 가로 화면으로 돌리면 게임 화면 위에 버튼이 떠요.',
+'⚔️ 직업 전용 무기: 전직하면 자기 직업 무기(대검·활·지팡이·단검)만 장착할 수 있어요. 갖고 있던 무기는 지금 직업 무기로 바뀌었어요.',
+'💥 무기는 +12강부터 강화 실패 시 파손되어 사라질 수 있어요. 파괴 방지 주문서로 막을 수 있어요.',
+'✨ +10강 이상 무기를 장착하면 장착 이펙트가, +12·+15·+18강부터는 캐릭터 주변에 오라가 생겨요.',
+'🛡️ 마을 왼쪽에 장비상인 다온이 생겼어요. 장비를 사고팔 수 있어요.',
+'🔨 대장장이 무쇠에게서 강화석을 사고팔 수 있어요.',
+'👥 이제 내가 잡거나 파티원이 잡은 몬스터만 보상(경험치·골드·전리품)을 줘요.']},
+{id:'p20261129',d:'11월 29일',t:'캐릭터 상호작용 · 파티 · 교환',items:[
+'🖱️ 다른 캐릭터를 누르면 정보 보기 · 교환 신청 · 파티 초대를 할 수 있어요.',
+'🤝 파티(최대 4명): 같은 사냥터 파티원 1명마다 경험치 +10%. 파티장은 [함께] 탭에서 양도 · 추방 · 초대할 수 있어요.',
+'🔁 교환: 아이템과 골드를 올리고 둘 다 잠그고 [교환하기]를 눌러야 완료돼요.',
+'🏷️ 닉네임은 다른 사람과 겹칠 수 없어요.',
+'👻 같은 캐릭터가 여러 개 보이거나 나간 사람이 남아 있던 문제를 고쳤어요.',
+'🔔 새 버전이 나오면 화면 아래에 [지금 업데이트] 버튼이 떠요.']}
+];
+function patchHTML(P0,open){return`<details class="card" style="margin-bottom:8px" ${open?'open':''}><summary style="cursor:pointer"><b style="color:var(--gold)">${P0.d}</b> · ${P0.t}</summary><ul style="margin:8px 0 0;padding-left:18px;text-align:left">${P0.items.map(x=>`<li style="margin:5px 0;font-size:14px">${x}</li>`).join('')}</ul></details>`}
+function showPatch(){const m=document.getElementById('patchModal');document.getElementById('patchBody').innerHTML=patchHTML(PATCH[0],true)+PATCH.slice(1).map(p=>patchHTML(p,false)).join('');m.hidden=false}
+function closePatch(){document.getElementById('patchModal').hidden=true;S.seenPatch=PATCH[0].id;save()}
 /* ---------- 입력 ---------- */
 const GAME_KEYS=['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Space','KeyZ','KeyX','KeyC'];
 addEventListener('keydown',e=>{if(e.target.tagName==='SELECT'||e.target.tagName==='INPUT')return;if(GAME_KEYS.includes(e.code)){e.preventDefault();keys[e.code]=true}
 if(e.code==='Digit1')usePot('hp');if(e.code==='Digit2')usePot('mp');if(e.code==='KeyQ'&&!e.repeat)toggleAuto();if(e.code==='KeyE'&&!e.repeat)interact();if(e.code==='Escape')closeNpc();if(e.code==='KeyM'&&!e.repeat)toggleSound()});
 addEventListener('keyup',e=>{if(GAME_KEYS.includes(e.code)){keys[e.code]=false;if(e.target.tagName!=='SELECT'&&e.target.tagName!=='INPUT')e.preventDefault()}});
 addEventListener('blur',()=>{for(const k in keys)keys[k]=false});
+const buzz=()=>{try{navigator.vibrate&&navigator.vibrate(8)}catch(e){}};
+{const dp=document.getElementById('dpad');let dpId=null;
+const set=x=>{const r=dp.getBoundingClientRect(),L=x<r.left+r.width/2;if(tkeys.left!==L)buzz();tkeys.left=L;tkeys.right=!L;dp.children[0].classList.toggle('act',L);dp.children[1].classList.toggle('act',!L)};
+const off=e=>{if(e&&e.pointerId!==dpId)return;dpId=null;tkeys.left=tkeys.right=false;for(const c of dp.children)c.classList.remove('act')};
+dp.addEventListener('pointerdown',e=>{e.preventDefault();dpId=e.pointerId;try{dp.setPointerCapture(e.pointerId)}catch(_){}tkeys.left=null;set(e.clientX)});
+dp.addEventListener('pointermove',e=>{if(e.pointerId===dpId)set(e.clientX)});
+dp.addEventListener('pointerup',off);dp.addEventListener('pointercancel',off);dp.addEventListener('lostpointercapture',off);dp.addEventListener('contextmenu',e=>e.preventDefault())}
+{const tc=document.getElementById('touch'),gw=document.getElementById('gameWrap'),home=tc.nextElementSibling,mq=matchMedia('(pointer:coarse) and (orientation:landscape) and (max-height:560px)');
+const lay=()=>{const land=mq.matches;document.body.classList.toggle('land',land);if(land&&tc.parentNode!==gw)gw.appendChild(tc);else if(!land&&tc.parentNode===gw)home.parentNode.insertBefore(tc,home)};
+lay();try{mq.addEventListener('change',lay)}catch(e){mq.addListener(lay)}}
 document.querySelectorAll('#touch button').forEach(b=>{const k=b.dataset.k;
-const on=e=>{e.preventDefault();b.classList.add('act');if(k==='talk')return interact();if(k==='hp')return usePot('hp');if(k==='mp')return usePot('mp');tkeys[k]=true;try{b.setPointerCapture(e.pointerId)}catch(_){}};
+const on=e=>{e.preventDefault();b.classList.add('act');buzz();if(k==='talk')return interact();if(k==='hp')return usePot('hp');if(k==='mp')return usePot('mp');tkeys[k]=true;try{b.setPointerCapture(e.pointerId)}catch(_){}};
 const off=()=>{b.classList.remove('act');tkeys[k]=false};
 b.addEventListener('pointerdown',on);b.addEventListener('pointerup',off);b.addEventListener('pointercancel',off);b.addEventListener('lostpointercapture',off);b.addEventListener('contextmenu',e=>e.preventDefault())});
 /* ---------- 시작 ---------- */
 if(!MAPS[S.map])S.map=0;
+document.getElementById('patchOk').addEventListener('click',closePatch);
+if(S.seenPatch!==PATCH[0].id){if(S.lv<=1&&S.kills===0){S.seenPatch=PATCH[0].id}else setTimeout(()=>{if(nickModal.hidden&&!KICKED)showPatch()},1500)}
 ST=stats();P.hp=ST.hp;P.mp=ST.mp;if(S.town)P.x=470;else for(let k=0;k<6;k++)spawnMob(false);
 log('강화의 길에 오신 걸 환영합니다! 몬스터를 사냥해 보세요.');updTouch();updSnd();if(!validNick(S.nick))openNick();
 render();
@@ -1385,7 +1438,7 @@ addEventListener('pagehide',()=>{save();cloudSave(true)});addEventListener('befo
 }
 </script>
 <div id="verBar" hidden style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;background:#1c2140;border:1px solid #ffcf4a;color:#fff;border-radius:12px;padding:10px 14px;font:14px 'Noto Sans KR',sans-serif;box-shadow:0 8px 30px #0008">새 버전이 나왔어요. <button type="button" style="margin-left:8px;background:#ffcf4a;color:#1c0f05;border:0;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer" onclick="location.replace(location.pathname+'?v='+Date.now())">지금 업데이트</button></div>
-<script>(function(){var B='d45eecf19c05';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
+<script>(function(){var B='3a059a80a30d';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
 if(first&&!sessionStorage.getItem('upd_'+m[1])){sessionStorage.setItem('upd_'+m[1],'1');location.replace(location.pathname+'?v='+m[1]);return}document.getElementById('verBar').hidden=false}catch(e){}}
 setTimeout(function(){chk(true)},300);setInterval(function(){chk(false)},180000)})();</script>
 </body>
