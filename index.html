@@ -1129,7 +1129,7 @@ ctx.restore();drawHUD();
 /* ---------- 패널 UI ---------- */
 let tab='equip',selId=null,lastRes=null,resetArm=0,useProt=false;
 const panel=document.getElementById('panel'),top=document.getElementById('top'),npcBox=document.getElementById('npcBox');
-npcBox.addEventListener('click',e=>onUiClick(e));npcBox.addEventListener('change',e=>onUiChange(e));
+let npcOpenAt=0;npcBox.addEventListener('click',e=>{if(performance.now()-npcOpenAt<500){e.preventDefault();e.stopPropagation();return}onUiClick(e)},true);npcBox.addEventListener('change',e=>onUiChange(e));
 function renderTop(){top.innerHTML=`<div class="row"><div><div class="lab">전투력</div><div class="cp">${fmt(cpOf(ST))}</div></div><div style="text-align:right"><div class="lab">Lv.${S.lv} ${job().n} · ${curName()}</div><div style="font:400 20px Jua,sans-serif;color:var(--gold)">${fmt(S.gold)} G</div></div></div>
 <div class="res"><span>강화석 <b>${fmt(S.stones)}</b></span><span>파괴 방지 <b>${S.protect}</b></span><span>HP 물약 <b>${S.hpPot}</b></span><span>MP 물약 <b>${S.mpPot}</b></span><span>귀환 주문서 <b>${S.townScroll|0}</b></span><span>가방 <b>${S.inv.length}/48</b></span></div>${(()=>{const q=qs(),E=epicCur();return E&&q.acc?`<div class="st" style="margin-top:6px;color:#ffe6a8">📜 ${E.t} · ${objText(E,q.n)}${epicReady()?' <b style="color:#5fe08a">완료 가능!</b>':''}</div>`:''})()}`}
 function equipTab(){
@@ -1211,7 +1211,7 @@ return`<div class="card"><div class="nm">강화석 거래</div><div class="st" s
 <div class="sec" style="margin:10px 0 4px">판매</div><div class="acts" style="margin:0">${[1,10,50,100].map(n=>`<button class="btn sm" data-a="stSell" data-n="${n}" ${S.stones>=n?'':'disabled'}>${n}개 · ${fmt(sv*n)} G</button>`).join('')}</div></div>
 <div class="note">강화석은 장비를 분해하거나 사냥으로도 얻을 수 있어요.</div>`}
 const warpFee=(i,z)=>Math.round(20*TP(1.8,i))*(z?2:1);
-function warpTab(){return`<div class="st" style="margin-bottom:8px">원하는 사냥터로 바로 이동해요. 이동비는 거리에 따라 달라요. (보유 ${fmt(Math.floor(S.gold))} G)</div>${MAPS.map((M,i)=>`<div class="card" style="margin-bottom:6px"><div class="mapc"><div class="sw" style="background:linear-gradient(${M.sky[0]},${M.sky[1]} 60%,${M.top} 61%)"></div><div style="flex:1"><div class="nm">${M.name}</div><div class="st">보스: ${M.boss.n}${mapCount(i)?` · <b style="color:#5fe08a">${mapCount(i)}명</b>`:''}</div></div></div><div class="acts" style="margin-top:6px">${[0,1].map(z=>{const f=warpFee(i,z),under=S.lv<areaReq(i,z);return`<button class="btn sm ${under?'danger':''}" data-a="warp" data-id="${i}" data-z="${z}" ${S.gold>=f?'':'disabled'}>${z?'깊은 곳':'입구'} · Lv.${areaReq(i,z)}+ · ${fmt(f)} G</button>`}).join('')}</div></div>`).join('')}<div class="note">빨간 버튼은 내 레벨보다 높은 곳이에요. 몬스터가 강하니 조심하세요.</div>`}
+function warpTab(){return`<div class="st" style="margin-bottom:8px">원하는 사냥터로 바로 이동해요. 이동비는 거리에 따라 달라요. (보유 ${fmt(Math.floor(S.gold))} G)</div>${MAPS.map((M,i)=>`<div class="card" style="margin-bottom:6px"><div class="mapc"><div class="sw" style="background:linear-gradient(${M.sky[0]},${M.sky[1]} 60%,${M.top} 61%)"></div><div style="flex:1"><div class="nm">${M.name}</div><div class="st">보스: ${M.boss.n}${mapCount(i)?` · <b style="color:#5fe08a">${mapCount(i)}명</b>`:''}</div></div></div><div class="acts" style="margin-top:6px">${[0,1].map(z=>{const f=warpFee(i,z),under=S.lv<areaReq(i,z);return`<button class="btn sm ${under?'danger':''}" data-a="warp" data-id="${i}" data-z="${z}" ${S.gold>=f?'':'disabled'} ${warpArm===i+'-'+z?'style="background:var(--gold);color:#1c0f05"':''}>${warpArm===i+'-'+z?'한 번 더 누르면 이동!':(z?'깊은 곳':'입구')+' · Lv.'+areaReq(i,z)+'+ · '+fmt(f)+' G'}</button>`}).join('')}</div></div>`).join('')}<div class="note">빨간 버튼은 내 레벨보다 높은 곳이에요. 몬스터가 강하니 조심하세요.</div>`}
 function smithTab(){return subTabs(smithSub,[['enh','장비 강화'],['craft','장비 제작'],['stone','강화석']],'smithSub')+(smithSub==='enh'?enhTab():smithSub==='craft'?craftTab():stoneTab())}
 function shopTab(){return`<div class="sec">상점</div>${shopList().map(s=>`<div class="card shop" style="margin-bottom:8px"><div><div class="nm">${s.n}</div><div class="st">${s.d}</div></div><button class="btn sm" data-a="buy" data-id="${s.id}" ${S.gold>=s.p?'':'disabled'} style="white-space:nowrap">${fmt(s.p)} G</button></div>`).join('')}`}
 function mapTab(){return`<div class="sec">마을</div><div class="card mapc ${S.town?'sel':''}" style="margin-bottom:14px"><div class="sw" style="background:linear-gradient(${TOWN.sky[0]},${TOWN.sky[1]} 60%,${TOWN.top} 61%)"></div><div style="flex:1"><div class="nm">${TOWN.name}</div><div class="st">안전 지대 · HP/MP 빠른 회복 · 상인(물약) · 대장장이(강화·제작·강화석) · 장로(퀘스트) · 장비상인(장비 사고팔기) · 이동술사(사냥터 이동)${mapCount(-1)?` · <b style="color:#5fe08a">${mapCount(-1)}명</b>`:''}</div></div>${S.town?'<span class="lab">현재 위치</span>':'<button class="btn sm" data-a="town">귀환</button>'}</div>
@@ -1289,7 +1289,8 @@ out.push(a===0?{x:PORTAL_HUNT,side:'L',to:'town',label:'◀ 바람 마을'}:{x:P
 if(a+1<MAPS.length*2)out.push({x:PORTAL_R,side:'R',to:{map:(a+1)>>1,z:(a+1)&1},label:areaName((a+1)>>1,(a+1)&1)+' ▶'});return out}
 const nearPortal=()=>P.plat===0&&portalsHere().find(p=>Math.abs(P.x-p.x)<45)||null;
 function takePortal(pt){if(pt.to==='town'){goTown();return}changeMap(pt.to.map,pt.to.z,pt.side==='R'?'L':'R')}
-function openNpc(id){npcOpen=id;lastRes=null;gearArm=null;if(id==='smith'){const it=findItem(selId);if(!it)selId=null}sfx('buy');renderNpc();if(innerWidth<1020)npcBox.scrollIntoView({block:'nearest'})}
+let warpArm=null,warpArmT=0;
+function openNpc(id){npcOpen=id;warpArm=null;npcOpenAt=performance.now();lastRes=null;gearArm=null;if(id==='smith'){const it=findItem(selId);if(!it)selId=null}sfx('buy');renderNpc();if(innerWidth<1020)npcBox.scrollIntoView({block:'nearest'})}
 function closeNpc(){if(!npcOpen)return;npcOpen=null;lastRes=null;renderNpc()}
 function interact(){if(npcOpen){closeNpc();return}if(P.dead>0)return;const n=nearNpc();if(n){openNpc(n.id);return}
 const pt=nearPortal();if(pt)takePortal(pt)}
@@ -1332,7 +1333,7 @@ if(a==='dis'){const it=S.inv.find(i=>i.id===id);if(!it)return;const v=disVal(it)
 if(a==='bulkDis'){let n=0,st=0;S.inv=S.inv.filter(it=>{if(it.rar<=1&&it.enh===0){const v=disVal(it);st+=v.stones;S.stones+=v.stones;S.gold+=v.gold;n++;return false}return true});log(n?`${n}개 분해 → 강화석 +${st}`:'분해할 일반·고급 장비가 없습니다.')}
 if(a==='qAccept'||a==='qDone'||a==='qDaily'){questAct(a,b);return}
 if(a==='craft'){if(npcOpen!=='smith')return;doCraft(b.dataset.s);return}
-if(a==='warp'){if(npcOpen!=='warp'||!MAPS[id])return;const z=+b.dataset.z===1?1:0,f=warpFee(id,z);if(S.gold<f)return log('골드가 부족해요.','#ff5d6c');S.gold-=f;sfx('job');flash=.3;closeNpc();changeMap(id,z);log(`이동술사 루나가 <b>${areaName(id,z)}</b>(으)로 보내 줬어요. (-${fmt(f)} G)`,'#c77dff');return}
+if(a==='warp'){if(npcOpen!=='warp'||!MAPS[id])return;const z=+b.dataset.z===1?1:0,f=warpFee(id,z);if(S.gold<f)return log('골드가 부족해요.','#ff5d6c');if(warpArm!==id+'-'+z){warpArm=id+'-'+z;renderNpc();clearTimeout(warpArmT);warpArmT=setTimeout(()=>{warpArm=null;if(npcOpen==='warp')renderNpc()},3000);return}warpArm=null;S.gold-=f;sfx('job');flash=.3;closeNpc();changeMap(id,z);log(`이동술사 루나가 <b>${areaName(id,z)}</b>(으)로 보내 줬어요. (-${fmt(f)} G)`,'#c77dff');return}
 if(a==='gearSub'){gearSub=b.dataset.k==='sell'?'sell':'buy';gearArm=null;renderNpc();return}
 if(a==='bagSub'){bagSub=['use','etc'].includes(b.dataset.k)?b.dataset.k:'eq';render();return}
 if(a==='bagUse'){const k=b.dataset.k;if(k==='scroll')useTownScroll();else usePot(k==='mp'?'mp':'hp');render();return}
@@ -1529,6 +1530,7 @@ if(x==='tcx'){ixSend(T.u,'tcx',{tid:T.tid});return tradeEnd('교환을 취소했
 });
 /* ---------- 업데이트 소식 ---------- */
 const PATCH=[
+{id:'p20261130l',d:'11월 30일',t:'이동술사 버그 수정',items:['🛠️ 이동술사 루나에게 말을 걸면 바로 다른 사냥터로 이동되던 버그를 고쳤어요.','✋ 실수로 이동하지 않게, 이동할 곳을 한 번 누르면 "한 번 더 누르면 이동!"으로 바뀌고 한 번 더 눌러야 이동해요.']},
 {id:'p20261130k',d:'11월 30일',t:'가방 정리',items:['🎒 가방이 [장비] · [소비] · [기타] 칸으로 나뉘었어요.','🧪 소비 칸에서 물약과 귀환 주문서를 바로 쓸 수 있어요.','◆ 기타 칸에서 강화석과 모은 재료를 한눈에 볼 수 있어요.']},
 {id:'p20261130j',d:'11월 30일',t:'고레벨 사냥터 4곳 + 에픽 2부',items:['🗺️ 새 사냥터: ❄️ 얼어붙은 설원(Lv.70) · ☁️ 천공의 성(Lv.100) · 🌊 심연의 틈(Lv.150) · 🔥 혼돈의 신역(Lv.200). 용의 둥지 오른쪽 포탈이나 이동술사 루나로 갈 수 있어요.','⚔️ 새 장비 등급 서리·천공·심연·혼돈과 새 재료 4종이 추가됐어요. 대장장이에게서 제작도 돼요.','📜 에픽 퀘스트 2부 「혼돈의 끝」 4장이 열렸어요. 마지막 보상은 전설 「새벽의 무기」!']},
 {id:'p20261130i',d:'11월 30일',t:'2·3·4차 전직',items:['🔥 상위 전직이 생겼어요! [전직] 탭에서 Lv.60에 2차, Lv.100에 3차, Lv.200에 4차 전직을 할 수 있어요.','⚔️ 전사 → 기사 → 성기사 → 영웅 · 🏹 궁수 → 레인저 → 저격수 → 신궁 · 🔮 마법사 → 위자드 → 대마법사 → 아크메이지 · 🗡️ 도적 → 어쌔신 → 섀도어 → 나이트로드','💪 전직할 때마다 공격·체력·방어·치명타가 크게 올라가요.']},
@@ -1688,7 +1690,7 @@ addEventListener('pagehide',()=>{save();cloudSave(true)});addEventListener('befo
 }
 </script>
 <div id="verBar" hidden style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;background:#1c2140;border:1px solid #ffcf4a;color:#fff;border-radius:12px;padding:10px 14px;font:14px 'Noto Sans KR',sans-serif;box-shadow:0 8px 30px #0008">새 버전이 나왔어요. <button type="button" style="margin-left:8px;background:#ffcf4a;color:#1c0f05;border:0;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer" onclick="location.replace(location.pathname+'?v='+Date.now())">지금 업데이트</button></div>
-<script>(function(){var B='5ef0de1b7d96';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
+<script>(function(){var B='bfc8645707c8';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
 if(first&&!sessionStorage.getItem('upd_'+m[1])){sessionStorage.setItem('upd_'+m[1],'1');location.replace(location.pathname+'?v='+m[1]);return}document.getElementById('verBar').hidden=false}catch(e){}}
 setTimeout(function(){chk(true)},300);setInterval(function(){chk(false)},180000)})();</script>
 </body>
