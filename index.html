@@ -150,20 +150,24 @@ function mkRoom(name,uid,onLeave){
 const base=fdb.ref('rooms/'+name),pref=base.child('p'),myPeer=uid+'-'+tab,me=pref.child(myPeer),cr=fdb.ref('.info/connected');
 let pres={},peers=[],ph=[],hs={},alive=true,lastSent=0,timer=null,conn=false;const joinAt=now();
 const mk=(k,v)=>({peer:k,by:v&&v.u||null,isMe:!!v&&v.u===uid,sameTab:k===myPeer,kind:'viewer',guest:false,presence:Object.freeze(v&&v.s||{}),updatedAt:Date.now()});
-let lastV={};const GHOST=70000;
+let lastV={},hidden=document.visibilityState==='hidden';const GHOST=40000;
 const onP=s=>{if(!alive)return;const raw=s.val()||{};lastV=raw;const v={},tn=now();for(const k in raw){const x=raw[k];if(k===myPeer||!x||!x.t||tn-x.t<GHOST)v[k]=x}const old=new Map(peers.map(p=>[p.peer,p]));
 const next=Object.keys(v).map(k=>{const o=old.get(k),n=mk(k,v[k]);return o&&JSON.stringify(o.presence)===JSON.stringify(n.presence)?o:n});
 if(!next.some(p=>p.sameTab))next.push(old.get(myPeer)||mk(myPeer,{u:uid,s:pres}));
 const ids=new Set(next.map(p=>p.peer)),ch={peers:Object.freeze(next),joined:next.filter(p=>!old.has(p.peer)),left:peers.filter(p=>!ids.has(p.peer)),updated:next.filter(p=>old.has(p.peer)&&old.get(p.peer)!==p)};
 peers=ch.peers;ph.forEach(f=>{try{f(ch)}catch(e){console.error(e)}})};
 pref.on('value',onP);
-const flush=()=>{timer=null;lastSent=Date.now();if(alive)me.set({u:uid,s:clean(pres),t:TS}).catch(()=>{})};
+const flush=()=>{timer=null;lastSent=Date.now();if(alive&&!hidden)me.set({u:uid,s:clean(pres),t:TS}).catch(()=>{})};
+const bye=()=>{me.remove().catch(()=>{})};
+const onVis=()=>{if(!alive)return;if(document.visibilityState==='hidden'){hidden=true;bye()}else{hidden=false;if(conn)flush()}};
+const onHide=()=>{if(alive)bye()};
+document.addEventListener('visibilitychange',onVis);addEventListener('pagehide',onHide);addEventListener('beforeunload',onHide);
 const onC=s=>{conn=!!s.val();if(conn&&alive){me.onDisconnect().remove();flush()}};cr.on('value',onC);
-const hb=setInterval(()=>{if(!alive)return;if(conn&&Date.now()-lastSent>20000)flush();onP({val:()=>lastV})},10000);
+const hb=setInterval(()=>{if(!alive)return;if(conn&&!hidden&&Date.now()-lastSent>12000)flush();onP({val:()=>lastV})},5000);
 const evq=base.child('ev').orderByChild('at').startAt(joinAt);
 const onEv=s=>{const v=s.val();if(!alive||!v||!v.k)return;const m={topic:v.k,data:v.d==null?undefined:v.d,peer:v.p,by:v.u||null,isMe:v.u===uid,sameTab:v.p===myPeer,kind:'viewer',guest:false};(hs[v.k]||[]).slice().forEach(f=>{try{f(m)}catch(e){console.error(e)}})};
 evq.on('child_added',onEv);
-const gc=setInterval(()=>{if(!alive)return;const ps=peers.map(p=>p.peer).sort();if(ps[0]!==myPeer)return;
+const gc=setInterval(()=>{if(!alive)return;const ps=peers.map(p=>p.peer).sort();if(ps[0]!==myPeer)return;{const tn=now();for(const k in lastV){const x=lastV[k];if(k!==myPeer&&x&&x.t&&tn-x.t>60000)pref.child(k).remove().catch(()=>{})}}
 base.child('ev').orderByChild('at').endAt(now()-10000).limitToFirst(300).get().then(s=>{const u={};s.forEach(c=>{u[c.key]=null});if(Object.keys(u).length)base.child('ev').update(u).catch(()=>{})}).catch(()=>{})},5000);
 return{name,
 emit:async(t,d)=>{if(!alive)return;try{await base.child('ev').push({k:t,d:clean(d===undefined?null:d),p:myPeer,u:uid,at:TS})}catch(e){throw errOf(e)}},
@@ -173,7 +177,7 @@ peers:()=>peers,
 onPeers:f=>{ph.push(f);setTimeout(()=>{if(alive)f({peers,joined:peers,left:[],updated:[]})},0);return()=>{ph=ph.filter(x=>x!==f)}},
 connected:()=>conn,
 onConnection:f=>{const g=s=>f(!!s.val());cr.on('value',g);return()=>cr.off('value',g)},
-leave:async()=>{if(!alive)return;alive=false;pref.off('value',onP);evq.off('child_added',onEv);cr.off('value',onC);clearInterval(gc);clearInterval(hb);clearTimeout(timer);onLeave&&onLeave();try{me.onDisconnect().cancel()}catch(e){}await me.remove().catch(()=>{})}};
+leave:async()=>{if(!alive)return;alive=false;pref.off('value',onP);evq.off('child_added',onEv);cr.off('value',onC);clearInterval(gc);clearInterval(hb);document.removeEventListener('visibilitychange',onVis);removeEventListener('pagehide',onHide);removeEventListener('beforeunload',onHide);clearTimeout(timer);onLeave&&onLeave();try{me.onDisconnect().cancel()}catch(e){}await me.remove().catch(()=>{})}};
 }
 // --- user (계정 이름 없음, 익명 ID만)
 const masterOf=async()=>{try{return(await fdb.ref('meta/master').get()).val()}catch(e){return null}};
@@ -1264,10 +1268,10 @@ if(t==='pdis'){if(IX.party&&IX.party.pid===d.pid&&IX.party.leader===from){IX.par
 // --- 1초마다 점검
 function ixTick(){const now=Date.now();
 if(IX.req){if(now>IX.req.until){const Q=IX.req;IX.req=null;ixSend(Q.u,Q.k==='trade'?'tdec':'pdec',{tid:Q.tid,pid:Q.pid});ixRender()}else ixRender()}
-const T=IX.trade;if(T){if(ixLobby(T.u))T.seen=now;else if(now-T.seen>10000)tradeEnd(`<b>${esc(T.nk)}</b>님의 연결이 끊겨 교환이 취소되었어요.`,'#ff5d6c')}
+const T=IX.trade;if(T){if(ixLobby(T.u))T.seen=now;else if(now-T.seen>30000)tradeEnd(`<b>${esc(T.nk)}</b>님의 연결이 끊겨 교환이 취소되었어요.`,'#ff5d6c')}
 const P0=IX.party;if(P0){for(const m of P0.members){if(m.u===NET.uid||ixLobby(m.u))IX.seen[m.u]=now;else if(!IX.seen[m.u])IX.seen[m.u]=now}
-if(isLeader()){const gone=P0.members.filter(m=>m.u!==NET.uid&&now-IX.seen[m.u]>15000);if(gone.length){P0.members=P0.members.filter(m=>!gone.includes(m));gone.forEach(m=>log(`<b>${esc(m.nk)}</b>님의 연결이 끊겨 파티에서 나갔어요.`,'#9aa1c4'));if(P0.members.length<2){IX.party=null;log('파티가 해산되었어요.','#9aa1c4')}else partyPush();render()}}
-else if(now-(IX.seen[P0.leader]||now)>15000){IX.party=null;log('파티장의 연결이 끊겨 파티가 해산되었어요.','#9aa1c4');render()}}
+if(isLeader()){const gone=P0.members.filter(m=>m.u!==NET.uid&&now-IX.seen[m.u]>45000);if(gone.length){P0.members=P0.members.filter(m=>!gone.includes(m));gone.forEach(m=>log(`<b>${esc(m.nk)}</b>님의 연결이 끊겨 파티에서 나갔어요.`,'#9aa1c4'));if(P0.members.length<2){IX.party=null;log('파티가 해산되었어요.','#9aa1c4')}else partyPush();render()}}
+else if(now-(IX.seen[P0.leader]||now)>45000){IX.party=null;log('파티장의 연결이 끊겨 파티가 해산되었어요.','#9aa1c4');render()}}
 }
 // --- 버튼
 ixBox.addEventListener('input',e=>{if(e.target.id==='ixGold'&&IX.trade&&!IX.trade.my.lock)IX.trade.my.gold=Math.max(0,Math.floor(+e.target.value||0))});
