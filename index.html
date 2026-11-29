@@ -527,7 +527,7 @@ function onHits(msg){
 if(msg.sameTab)return;const h=msg.data&&msg.data.h;if(!Array.isArray(h))return;const host=isHost();
 for(const e of h.slice(0,60)){if(!Array.isArray(e))continue;const m=mobs.find(q=>q.id===e[0]);if(!m||m.dying)continue;if(m.boss&&msg.by&&!onTeam(m,msg.by))continue;const d=clamp(+e[1]||0,0,1e13);
 if(m.stackT<=0)m.stack=0;m.stackT=.5;text(m.x+(rnd()-.5)*16,mobY(m)-m.h-10-m.stack*22,fmt(d)+(e[2]?'!':''),e[2]?'#ffb0e0':'#c9d4ff',e[2]?22:17,.9);m.stack++;m.hitT=.12;
-if(host){m.hp-=d;m.aggro=5;m.lastBy=msg.by||null;if(msg.by){m.dmgBy=m.dmgBy||{};m.dmgBy[msg.by]=(m.dmgBy[msg.by]||0)+d}if(m.hp<=0)killMob(m)}}
+if(host){m.hp-=d;m.aggro=8;m.lastBy=msg.by||null;if(msg.by){m.dmgBy=m.dmgBy||{};m.dmgBy[msg.by]=(m.dmgBy[msg.by]||0)+d}if(m.hp<=0)killMob(m)}}
 }
 function onKill(msg){
 if(msg.sameTab)return;const d=msg.data||{};if(typeof d.id!=='string'||NET.killed.has(d.id)||![0,1,2].includes(d.k))return;NET.killed.add(d.id);
@@ -774,7 +774,7 @@ let lockMsgT=0;
 function hitMob(m,mult){
 if(m.dying)return;if(locked(m)){if(performance.now()-lockMsgT>2500){lockMsgT=performance.now();text(m.x,mobY(m)-m.h-20,'소환한 사람·파티만 공격할 수 있어요','#ffcf4a',15,1.4)}return}
 const crit=rnd()*100<ST.crit;let d=ST.atk*mult*(0.85+rnd()*0.3);if(crit)d*=1.8;
-d=Math.max(1,Math.round(d-m.def*0.5));m.hp-=d;sfx(crit?'crit':'hit');m.hitT=.15;m.aggro=5;
+d=Math.max(1,Math.round(d-m.def*0.5));m.hp-=d;sfx(crit?'crit':'hit');m.hitT=.15;m.aggro=8;
 if(!m.boss)m.kb=(m.x>P.x?1:-1)*140;
 if(m.stackT<=0)m.stack=0;m.stackT=.5;
 text(m.x+(rnd()-.5)*16,mobY(m)-m.h-10-m.stack*22,fmt(d)+(crit?'!':''),crit?'#ff9a3d':'#fff',crit?26:20,.9);m.stack++;
@@ -954,8 +954,8 @@ const dx=P.x-m.x;if(!locked(m)&&Math.abs(dx)>50){m.dir=Math.sign(dx);m.x+=m.dir*
 m.slam-=dt;
 if(m.slam<=0){m.slam=4.5+rnd()*1.5;shake=.35;sfx('slam');if(online())NET.mapRoom.emit('slam',{x:Math.round(m.x)}).catch(()=>{});fx.push({k:'wave',x:m.x,y:GROUND,t:.6});if(!locked(m)&&P.onG&&P.plat===0&&Math.abs(P.x-m.x)<320)hurtP(m.atk*1.4,m.x)}
 }else{
-m.jc=(m.jc==null?1+rnd()*2:m.jc)-dt;if(m.jc<=0&&!(m.chT>0)){m.jc=1.2+rnd()*1.8;const tg=mskTarget(m);if(tg&&Math.abs(tg.y-pl.y)>30&&(m.aggro>0||Math.abs(tg.x-m.x)<420)){if(mobTryJump(m,tg))continue}else if(!tg&&rnd()<.12){const tx={x:m.x+(rnd()-.5)*300,y:pl.y+(rnd()<.5?-120:120)};if(mobTryJump(m,tx))continue}}
-if((S.map|0)>=2){m.sk=(m.sk==null?3+rnd()*6:m.sk)-dt;if(m.sk<=0){m.sk=Math.max(3.5,9-(S.map|0)*.5)+rnd()*3;mskCast(m)}}
+m.jc=(m.jc==null?1+rnd()*2:m.jc)-dt;if(m.jc<=0&&!(m.chT>0)){m.jc=1.2+rnd()*1.8;const tg=mskTarget(m);if(m.aggro>0&&tg&&Math.abs(tg.y-pl.y)>30){if(mobTryJump(m,tg))continue}else if(m.aggro<=0&&rnd()<.1){const tx={x:m.x+(rnd()-.5)*300,y:pl.y+(rnd()<.5?-120:120)};if(mobTryJump(m,tx))continue}}
+if((S.map|0)>=2&&m.aggro>0){m.sk=(m.sk==null?1+rnd()*3:m.sk)-dt;if(m.sk<=0){m.sk=Math.max(3.5,9-(S.map|0)*.5)+rnd()*3;mskCast(m)}}
 if(m.chT>0){m.chW-=dt;if(m.chW<=0){m.chT-=dt;m.x+=m.dir*m.spd*5*dt;if(rnd()<.5)fx.push({k:'sp',x:m.x-m.dir*m.w/2,y:mobY(m)-4,vx:-m.dir*60,vy:-40,t:.3,c:'#d8c8a8'})}}else
 {m.t-=dt;if(m.t<=0){m.t=1+rnd()*2.2;const r=rnd();m.vx=r<.3?0:r<.65?-1:1}}
 const tg2=m.aggro>0?mskTarget(m):null,same=tg2&&Math.abs(pl.y-tg2.y)<40;
@@ -1589,6 +1589,7 @@ if(x==='tcx'){ixSend(T.u,'tcx',{tid:T.tid});return tradeEnd('교환을 취소했
 });
 /* ---------- 업데이트 소식 ---------- */
 const PATCH=[
+{id:'p20261130q',d:'11월 30일',t:'몬스터는 먼저 공격하지 않아요',items:['🕊️ 일반 몬스터는 이제 먼저 달려들지 않아요. 내가 때려야 그때부터 쫓아오고 점프하고 스킬을 써요.','⏱️ 마지막으로 맞은 뒤 8초가 지나면 다시 얌전해져요. 몸에 부딪히면 여전히 아프니 조심하세요.','👑 보스는 소환되면 바로 공격해 와요.']},
 {id:'p20261130p',d:'11월 30일',t:'몬스터 점프',items:['🦘 몬스터가 이제 점프해서 발판을 오르내려요! 위쪽 발판에 올라가 있어도 쫓아와요.','👀 공격받거나 가까이 있는 모험가를 향해 점프하고, 평소에도 가끔 발판을 옮겨 다녀요.']},
 {id:'p20261130o',d:'11월 30일',t:'지도 탭 개편',items:['🗺️ [이동] 탭이 [지도] 탭으로 바뀌었어요. 마을과 사냥터별로 지금 누가 몇 명 있는지 보여 줘요.','🧭 사냥터 이동은 이동술사 루나나 사냥터 끝 포탈로 할 수 있어요. 보스 소환은 [지도] 탭에서 그대로 할 수 있어요.']},
 {id:'p20261130n',d:'11월 30일',t:'몬스터·보스 스킬',items:['⚠️ 수정 동굴부터 몬스터가 스킬을 써요! 높은 사냥터일수록 더 많은 스킬을 더 자주 써요.','🐗 돌진(수정 동굴~) · 🔮 마력탄(잊혀진 폐허~) · 🔥 장판 공격(용의 둥지~, 바닥이 빨갛게 표시되면 피하세요) · 💥 폭발(천공의 성~)','👑 보스도 스킬을 써요: 양방향 마력탄, 3연속 장판, 주변 폭발, 부하 소환. 체력이 30% 아래로 떨어지면 분노해서 더 빠르게 공격해요.']},
@@ -1753,7 +1754,7 @@ addEventListener('pagehide',()=>{save();cloudSave(true)});addEventListener('befo
 }
 </script>
 <div id="verBar" hidden style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;background:#1c2140;border:1px solid #ffcf4a;color:#fff;border-radius:12px;padding:10px 14px;font:14px 'Noto Sans KR',sans-serif;box-shadow:0 8px 30px #0008">새 버전이 나왔어요. <button type="button" style="margin-left:8px;background:#ffcf4a;color:#1c0f05;border:0;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer" onclick="location.replace(location.pathname+'?v='+Date.now())">지금 업데이트</button></div>
-<script>(function(){var B='3ab5b51b46b0';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
+<script>(function(){var B='1ab6e1f78f8f';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
 if(first&&!sessionStorage.getItem('upd_'+m[1])){sessionStorage.setItem('upd_'+m[1],'1');location.replace(location.pathname+'?v='+m[1]);return}document.getElementById('verBar').hidden=false}catch(e){}}
 setTimeout(function(){chk(true)},300);setInterval(function(){chk(false)},180000)})();</script>
 </body>
