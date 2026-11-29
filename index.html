@@ -258,7 +258,8 @@ const W=960,H=540,GROUND=470,KEY='enhance_road_rpg_v1';
 const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
 const FONT='"Noto Sans KR","Malgun Gothic",sans-serif',JUA='Jua,'+FONT;
 const RAR=[{n:'일반',c:'#c3c7d6',m:1},{n:'고급',c:'#5fe08a',m:1.35},{n:'희귀',c:'#5aa9ff',m:1.8},{n:'영웅',c:'#c77dff',m:2.4},{n:'전설',c:'#ffcf4a',m:3.3}];
-const TIERS=['나무','강철','수정','미스릴','화염','용린'];
+const TIERS=['나무','강철','수정','미스릴','화염','용린','서리','천공','심연','혼돈'];
+const TP=(b,t)=>Math.pow(b,Math.min(t,5))*Math.pow(1+(b-1)*0.6,Math.max(0,t-5));
 const SLOT_ORDER=['weapon','helmet','armor','gloves','shoes','ring'];
 const SLOTS={weapon:{n:'검',l:'무기',g:'검'},helmet:{n:'투구',l:'투구',g:'투'},armor:{n:'갑옷',l:'갑옷',g:'갑'},gloves:{n:'장갑',l:'장갑',g:'장'},shoes:{n:'장화',l:'신발',g:'신'},ring:{n:'반지',l:'반지',g:'반'}};
 const RATE=[95,92,88,85,80,75,70,65,60,55,50,45,40,36,32,30,25,20,15,10];
@@ -278,7 +279,15 @@ mobs:[{n:'해골 병사',type:'skeleton',c:'#e8e2d0'},{n:'저주받은 갑옷',t
 {name:'불꽃 화산',req:35,sky:['#2a0b0b','#93301a'],top:'#4a3030',dirt:'#1e1414',deco:'lava',dc:'#ff6a2a',amb:'#ffb02a',
 mobs:[{n:'용암 젤리',type:'slime',c:'#ff7a3a'},{n:'불꽃 정령',type:'wisp',c:'#ffb02a'},{n:'흑요석 골렘',type:'golem',c:'#4a3e58'}],boss:{n:'화염군주 이프라',type:'wisp',c:'#ff5a1a'}},
 {name:'용의 둥지',req:50,sky:['#0b0b1c','#4a2a5a'],top:'#3a3450',dirt:'#18151f',deco:'spikes',dc:'#4a2f68',amb:'#d6a8ff',
-mobs:[{n:'새끼 용',type:'dragon',c:'#9a5adf'},{n:'용린 기사',type:'skeleton',c:'#9f90ef'},{n:'공허 정령',type:'wisp',c:'#c08aff'}],boss:{n:'고룡 벨카스',type:'dragon',c:'#6a2abf'}}
+mobs:[{n:'새끼 용',type:'dragon',c:'#9a5adf'},{n:'용린 기사',type:'skeleton',c:'#9f90ef'},{n:'공허 정령',type:'wisp',c:'#c08aff'}],boss:{n:'고룡 벨카스',type:'dragon',c:'#6a2abf'}},
+{name:'얼어붙은 설원',req:70,sky:['#7fa6c9','#e8f4ff'],top:'#e6f2fb',dirt:'#7a8fa8',deco:'snow',dc:'#ffffff',amb:'#ffffff',
+mobs:[{n:'눈송이 젤리',type:'slime',c:'#cfeaff'},{n:'설원 늑대',type:'beast',c:'#e8eef5'},{n:'빙하 골렘',type:'golem',c:'#8cc8f0'}],boss:{n:'빙결여왕 아이시아',type:'wisp',c:'#7fd4ff'}},
+{name:'천공의 성',req:100,sky:['#4f7fd8','#fff1c8'],top:'#f2e6c8',dirt:'#b8a07a',deco:'clouds',dc:'#ffe28a',amb:'#fff6c8',
+mobs:[{n:'빛의 정령',type:'wisp',c:'#fff2a8'},{n:'황금 수호병',type:'skeleton',c:'#ffd35a'},{n:'천둥 그리핀',type:'beast',c:'#e0b060'}],boss:{n:'천공왕 제피로스',type:'dragon',c:'#ffc83a'}},
+{name:'심연의 틈',req:150,sky:['#050812','#1a3a4a'],top:'#203040',dirt:'#0a0f16',deco:'crystals',dc:'#3fffd0',amb:'#5fffe0',
+mobs:[{n:'심연 젤리',type:'slime',c:'#2fd9b0'},{n:'촉수 망령',type:'wisp',c:'#3fa8a0'},{n:'심연 기사',type:'skeleton',c:'#4a8f9a'}],boss:{n:'심연의 군주 크라켄',type:'golem',c:'#1fbfa0'}},
+{name:'혼돈의 신역',req:200,sky:['#1a0010','#7a1040'],top:'#3a1030',dirt:'#14040e',deco:'spikes',dc:'#a0204a',amb:'#ff5a8a',
+mobs:[{n:'혼돈의 용',type:'dragon',c:'#ff3a6a'},{n:'타락 천사',type:'wisp',c:'#ff8ab0'},{n:'파멸 골렘',type:'golem',c:'#6a1a3a'}],boss:{n:'혼돈신 카오스',type:'dragon',c:'#d01040'}}
 ];
 const TOWN={name:'바람 마을',sky:['#f4a86e','#ffe6c4'],top:'#8bc56a',dirt:'#8a6a4a',deco:'town',dc:'#c98a5a',amb:'#fff3c8'};
 const NPCS=[{id:'shop',x:255,name:'상인 나래',c:'#5fe08a',line:'어서 와요! 사냥에 필요한 건 여기 다 있어요.'},{id:'smith',x:615,name:'대장장이 무쇠',c:'#ff8a3d',line:'장비를 맡겨 보게. 두드려서 더 단단하게 만들어 주지!'},{id:'quest',x:760,name:'장로 하람',c:'#ffcf4a',line:'오, 젊은 모험가여! 마을에 큰일이 났다네…'},{id:'warp',x:385,name:'이동술사 루나',c:'#c77dff',line:'어디로 모실까요? 원하는 사냥터로 바로 보내 드릴게요!'},{id:'gear',x:105,name:'장비상인 다온',c:'#5aa9ff',line:'좋은 장비 들어왔어요! 안 쓰는 장비는 제가 사 드릴게요.'}];
@@ -296,7 +305,7 @@ const LAYOUTS=[
 [G0,{x:40,y:345,w:180},{x:740,y:345,w:180},{x:295,y:300,w:150},{x:515,y:300,w:150},{x:390,y:190,w:180}],
 [G0,{x:120,y:345,w:250},{x:590,y:345,w:250},{x:250,y:232,w:460}]];
 const TOWN_PLATS=LAYOUTS[0];
-const AREA_LAY=[0,1, 2,3, 4,5, 1,4, 3,2, 5,1];
+const AREA_LAY=[0,1, 2,3, 4,5, 1,4, 3,2, 5,1, 2,0, 4,3, 1,5, 3,4];
 const areaIdx=()=>S.map*2+(S.zone|0);
 const ZONE_NM=['','깊은 곳'];
 const areaName=(i,z)=>MAPS[i].name+(z?' · '+ZONE_NM[1]:'');
@@ -319,9 +328,9 @@ let _jobC=null,_jobK='';
 const job=()=>{const lv=S.jobLv|0,k=S.job+':'+lv;if(k===_jobK&&_jobC)return _jobC;const J=JOBS[S.job]||JOBS.none;_jobK=k;_jobC=lv>1&&JN[S.job]?Object.assign({},J,{n:JN[S.job][lv-1]}):J;return _jobC};
 const jsk=k=>job().sk[k];
 const wjOf=it=>it&&it.wj&&JOBS[it.wj]&&Object.hasOwn(JOBS,it.wj)?it.wj:'none';
-const nm=it=>it.epic&&it.slot==='weapon'?'바람의 '+JOBS[wjOf(it)].wn:it.slot==='weapon'?(it.craft?'장인의 ':'')+TIERS[it.tier]+' '+JOBS[wjOf(it)].wn:it.name;
-const MATS=['젤리 방울','이끼 나무껍질','빛나는 수정','낡은 뼈조각','용암석','용의 비늘'];
-const MAT_C=['#7be08a','#a8c46a','#9fe6ff','#e8e2d0','#ff8a3d','#c08aff'];
+const nm=it=>it.epic&&it.slot==='weapon'?(it.epic===2?'새벽의 ':'바람의 ')+JOBS[wjOf(it)].wn:it.slot==='weapon'?(it.craft?'장인의 ':'')+TIERS[it.tier]+' '+JOBS[wjOf(it)].wn:it.name;
+const MATS=['젤리 방울','이끼 나무껍질','빛나는 수정','낡은 뼈조각','용암석','용의 비늘','서리 결정','황금 깃털','심연의 진주','혼돈의 파편'];
+const MAT_C=['#7be08a','#a8c46a','#9fe6ff','#e8e2d0','#ff8a3d','#c08aff','#dff4ff','#ffd35a','#3fffd0','#ff4a7a'];
 const mats=()=>{if(!S.mats||typeof S.mats!=='object')S.mats={};return S.mats};
 const wjTag=it=>it.slot!=='weapon'?'':wjOf(it)==='none'?'<span class="lab">초보자용</span>':`<span class="lab" style="color:${JOBS[wjOf(it)].color}">${JOBS[wjOf(it)].n} 전용</span>`;
 const itemReq=it=>MAPS[it.tier]?MAPS[it.tier].req:1;
@@ -339,7 +348,7 @@ function save(){if(KICKED)return;try{const j=JSON.stringify(S);if(j===lastSaved)
 function dropJob(){if(S.job==='none'||!JOBS[S.job])return rnd()<.8?'none':JOB_ORDER[Math.floor(rnd()*4)];if(rnd()<.7)return S.job;const o=JOB_ORDER.filter(j=>j!==S.job);return o[Math.floor(rnd()*o.length)]}
 function makeItem(tier,slot,rar,wj){
 slot=slot||SLOT_ORDER[Math.floor(rnd()*6)];
-const m=RAR[rar].m*(0.9+rnd()*0.2),g=Math.pow(2.2,tier),b={};
+const m=RAR[rar].m*(0.9+rnd()*0.2),g=TP(2.2,tier),b={};
 if(slot==='weapon')b.atk=8*g*m;
 else if(slot==='gloves'){b.atk=3*g*m;b.crit=1.2*m}
 else if(slot==='helmet'){b.def=3*g*m;b.hp=15*g*m}
@@ -360,7 +369,7 @@ function allItems(){return[...SLOT_ORDER.map(s=>S.equip[s]).filter(Boolean),...S
 function findItem(id){return allItems().find(i=>i.id===id)}
 function removeItem(id){for(const s of SLOT_ORDER)if(S.equip[s]&&S.equip[s].id===id){S.equip[s]=null;return}S.inv=S.inv.filter(i=>i.id!==id)}
 function isEquipped(id){return SLOT_ORDER.some(s=>S.equip[s]&&S.equip[s].id===id)}
-function disVal(it){return{stones:1+it.rar+it.tier+Math.floor(it.enh/3),gold:Math.round(10*(it.rar+1)*Math.pow(2.2,it.tier))}}
+function disVal(it){return{stones:1+it.rar+it.tier+Math.floor(it.enh/3),gold:Math.round(10*(it.rar+1)*TP(2.2,it.tier))}}
 function addLoot(it){
 if((S.autoDis&&it.rar===0)||S.inv.length>=48){const v=disVal(it);S.stones+=v.stones;S.gold+=v.gold;log(`${RAR[it.rar].n} ${nm(it)} 자동 분해 → 강화석 ${v.stones}`,'#888');return}
 if(it.rar>=2)sfx('drop');S.inv.push(it);log(`장비 획득: <b style="color:${RAR[it.rar].c}">[${RAR[it.rar].n}] ${esc(nm(it))}</b>`);dirty=1;
@@ -446,7 +455,7 @@ const mf=m=>440*Math.pow(2,(m-69)/12);
 function vtone(f,t,dur,type,vol){const c=SND.ctx,o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.015);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g);g.connect(SND.bgm);o.start(t);o.stop(t+dur+.05)}
 function vkick(t){const c=SND.ctx,o=c.createOscillator(),g=c.createGain();o.frequency.setValueAtTime(140,t);o.frequency.exponentialRampToValueAtTime(45,t+.12);g.gain.setValueAtTime(.32,t);g.gain.exponentialRampToValueAtTime(.0001,t+.18);o.connect(g);g.connect(SND.bgm);o.start(t);o.stop(t+.2)}
 function bgmStep(t){
-const B=S.town?TOWN_BGM:(BGM[S.map]||BGM[0]),st=SND.step%16,bar=Math.floor(SND.step/16)%4,ch=B.ch[bar],bo=!!(boss&&!boss.dying),sp=60/(B.bpm*(bo?1.15:1))/4;
+const B=S.town?TOWN_BGM:(BGM[S.map]||BGM[(S.map|0)%BGM.length]),st=SND.step%16,bar=Math.floor(SND.step/16)%4,ch=B.ch[bar],bo=!!(boss&&!boss.dying),sp=60/(B.bpm*(bo?1.15:1))/4;
 if(st===0)ch.forEach(n=>vtone(mf(n),t,sp*15,'sine',.045));
 if(st%8===0||(B.dr&&st%8===6))vtone(mf(ch[0]-12),t,sp*3,B.dr>=2?'sawtooth':'triangle',.15);
 if(st%2===0)vtone(mf(ch[(st/2)%ch.length]+12),t,sp*1.6,B.w,.04);
@@ -729,7 +738,7 @@ if(window.__fb){NET.fbState=await window.__fb.state();dirty=1}
 dirty=1;
 }catch(e){}
 }
-function mobStats(t,k,b){const z=!S.town&&(S.zone|0)?1:0,zh=z?1.7:1,za=z?1.3:1,zr=z?1.5:1;return{hp:Math.round(40*Math.pow(3,t)*(1+k*.35)*(b?28:1)*zh),atk:Math.round(34*Math.pow(1.8,t)*(t?1:.75)*(1+k*.25)*(b?1.8:1)*za),def:Math.round(2*Math.pow(2.4,t)*(b?2:1)*za),exp:Math.round(10*Math.pow(2.8,t)*(1+k*.3)*(b?35:1)*zr),gold:Math.round(6*Math.pow(2.7,t)*(1+k*.3)*(b?40:1)*zr)}}
+function mobStats(t,k,b){const z=!S.town&&(S.zone|0)?1:0,zh=z?1.7:1,za=z?1.3:1,zr=z?1.5:1;return{hp:Math.round(40*TP(3,t)*(1+k*.35)*(b?28:1)*zh),atk:Math.round(34*TP(1.8,t)*(t?1:.75)*(1+k*.25)*(b?1.8:1)*za),def:Math.round(2*TP(2.4,t)*(b?2:1)*za),exp:Math.round(10*TP(2.8,t)*(1+k*.3)*(b?35:1)*zr),gold:Math.round(6*TP(2.7,t)*(1+k*.3)*(b?40:1)*zr)}}
 function spawnMob(isBoss){
 const M=MAPS[S.map];let def,k,pi;
 if(isBoss){def=M.boss;k=2;pi=0}else{k=Math.floor(rnd()*3);def=M.mobs[k];pi=Math.floor(rnd()*plats.length)}
@@ -936,6 +945,12 @@ const tt=performance.now()/300;ctx.fillStyle='rgba(160,215,255,.85)';for(let i=0
 // 가로등
 for(const x of[120,360,600,840]){ctx.fillStyle='#3a3040';ctx.fillRect(x,GROUND-90,5,90);ctx.fillStyle='#ffe9a8';ctx.shadowColor='#ffd060';ctx.shadowBlur=16;ctx.beginPath();ctx.arc(x+2.5,GROUND-94,7,0,7);ctx.fill();ctx.shadowBlur=0}
 }
+else if(M.deco==='snow'){ctx.fillStyle='rgba(255,255,255,.9)';[[60,'#cfe2f3',230],[300,'#dbe9f6',300],[600,'#c9dcee',260],[820,'#d7e6f4',210]].forEach(([x,c,h])=>{ctx.fillStyle=c;ctx.beginPath();ctx.moveTo(x-140,GROUND);ctx.lineTo(x,GROUND-h);ctx.lineTo(x+140,GROUND);ctx.fill();ctx.fillStyle='#fff';ctx.beginPath();ctx.moveTo(x-38,GROUND-h+70);ctx.lineTo(x,GROUND-h);ctx.lineTo(x+38,GROUND-h+70);ctx.fill()});
+ctx.fillStyle='#2f5a4a';for(let i=0;i<8;i++){const x=i*130+50;ctx.beginPath();ctx.moveTo(x,GROUND-70);ctx.lineTo(x-22,GROUND);ctx.lineTo(x+22,GROUND);ctx.fill();ctx.fillStyle='#fff';ctx.fillRect(x-14,GROUND-40,28,4);ctx.fillStyle='#2f5a4a'}
+ctx.fillStyle='#fff';const tt=performance.now()/1000;for(let i=0;i<60;i++){ctx.globalAlpha=.5+.4*Math.sin(i);ctx.beginPath();ctx.arc((i*97+Math.sin(tt+i)*20)%W,(i*61+tt*30*(1+i%3))%H,1.5+i%3,0,7);ctx.fill()}ctx.globalAlpha=1}
+else if(M.deco==='clouds'){const tt=performance.now()/1000;ctx.fillStyle='rgba(255,255,255,.9)';for(let i=0;i<7;i++){const x=((i*170+tt*(8+i*2))%(W+200))-100,y=60+(i*53%180);ctx.beginPath();ctx.arc(x,y,28,0,7);ctx.arc(x+34,y-12,36,0,7);ctx.arc(x+72,y,26,0,7);ctx.fill()}
+ctx.fillStyle='rgba(255,226,138,.35)';for(let i=0;i<5;i++){const x=i*210+40,h=220+(i*71%120);ctx.fillRect(x,GROUND-h,46,h);ctx.beginPath();ctx.moveTo(x-10,GROUND-h);ctx.lineTo(x+23,GROUND-h-50);ctx.lineTo(x+56,GROUND-h);ctx.fill()}
+ctx.fillStyle='rgba(255,255,255,.95)';ctx.beginPath();ctx.ellipse(480,GROUND+10,560,40,0,0,7);ctx.fill()}
 else{ctx.fillStyle='#fff';for(let i=0;i<40;i++){ctx.globalAlpha=.3+.5*Math.abs(Math.sin(i*7.3+performance.now()/900));ctx.fillRect(i*97%W,i*53%260,2,2)}ctx.globalAlpha=1;ctx.fillStyle=M.dc;for(let i=0;i<12;i++){const x=i*85,h=90+(i*47%110);ctx.beginPath();ctx.moveTo(x,GROUND);ctx.lineTo(x+30,GROUND-h);ctx.lineTo(x+60,GROUND);ctx.fill()}}
 if(!S.town&&(S.zone|0)){ctx.fillStyle='rgba(10,0,30,.22)';ctx.fillRect(0,0,W,H)}
 ctx.restore();
@@ -1127,7 +1142,7 @@ return `<div class="card st" style="margin-bottom:8px">재료: ${MATS.map((n,i)=
 <label class="chk" style="justify-content:flex-start"><input type="checkbox" data-a="autoDis" ${S.autoDis?'checked':''}> 일반 등급은 주우면 바로 분해</label>
 ${items.length?items.map(it=>{const eq=S.equip[it.slot],diff=Math.round(itemCP(it)-(eq?itemCP(eq):0));return`<div class="item">${icoHTML(it)}<div class="grow"><div class="nm">${iname(it)} <span class="lab">${RAR[it.rar].n} ${SLOTS[it.slot].l}</span> <span class="lab" style="color:${S.lv>=itemReq(it)?'var(--muted)':'var(--bad)'}">Lv.${itemReq(it)}+</span></div><div class="st">${statLine(itemStat(it))}</div><div class="${diff>=0?'up':'down'}">${diff>=0?'▲':'▼'} 착용 장비 대비 ${fmt(Math.abs(diff))}</div><div class="acts"><button class="btn sm" data-a="equip" data-id="${it.id}" ${canWear(it)?'':'style="opacity:.5"'}>${canWear(it)?'장착':'장착 불가'}</button><button class="btn sm" data-a="toEnh" data-id="${it.id}">강화</button><button class="btn sm danger" data-a="dis" data-id="${it.id}">분해 (+${disVal(it).stones})</button></div></div></div>`}).join(''):'<div class="empty">가방이 비어 있어요. 몬스터를 사냥하면 장비가 떨어집니다.</div>'}`;
 }
-function enhCost(it){return{gold:Math.floor(15*Math.pow(it.enh+1,1.6)*Math.pow(2.2,it.tier)*(1+it.rar*.25)),stones:1+Math.floor(it.enh/4)+it.tier}}
+function enhCost(it){return{gold:Math.floor(15*Math.pow(it.enh+1,1.6)*TP(2.2,it.tier)*(1+it.rar*.25)),stones:1+Math.floor(it.enh/4)+it.tier}}
 function enhTab(){
 const list=allItems();if(!list.length)return'<div class="empty">강화할 장비가 없습니다.</div>';
 let it=findItem(selId);if(!it){it=S.equip.weapon||list[0];selId=it.id}
@@ -1150,17 +1165,17 @@ function shopList(){const t=S.map;return[
 {id:'hp',n:'HP 물약',d:'최대 HP의 30% 회복 (재사용 3초)',p:10+S.lv*3,give:()=>S.hpPot++},
 {id:'hp10',n:'HP 물약 ×10',d:'묶음 구매 10% 할인',p:Math.round((10+S.lv*3)*9),give:()=>S.hpPot+=10},
 {id:'mp',n:'MP 물약 ×5',d:'최대 MP의 40% 회복 (재사용 3초)',p:(8+S.lv*2)*5,give:()=>S.mpPot+=5},
-{id:'st',n:'강화석 ×5',d:'강화 재료',p:Math.round(150*Math.pow(1.9,t)),give:()=>S.stones+=5},
+{id:'st',n:'강화석 ×5',d:'강화 재료',p:Math.round(150*TP(1.9,t)),give:()=>S.stones+=5},
 {id:'ts',n:'마을 귀환 주문서',d:'어디서든 바로 바람 마을로 돌아가요 (키보드 3 · 모바일 [귀환])',p:80,give:()=>S.townScroll=(S.townScroll|0)+1},
 {id:'ts5',n:'마을 귀환 주문서 ×5',d:'묶음 구매 할인',p:350,give:()=>S.townScroll=(S.townScroll|0)+5},
-{id:'pr',n:'파괴 방지 주문서',d:'+15 이상 강화 실패 시 파괴를 막아 줌',p:Math.round(3000*Math.pow(2.2,t)),give:()=>S.protect++},
-{id:'box',n:TIERS[t]+' 장비 상자',d:'현재 사냥터 등급의 무작위 장비 (희귀 이상 확률 ↑)',p:Math.round(500*Math.pow(2.6,t)),give:()=>{const it=makeItem(t,null,rollRar(10,0));if(it.slot==='weapon')it.wj=S.job||'none';addLoot(it)}}]}
+{id:'pr',n:'파괴 방지 주문서',d:'+15 이상 강화 실패 시 파괴를 막아 줌',p:Math.round(3000*TP(2.2,t)),give:()=>S.protect++},
+{id:'box',n:TIERS[t]+' 장비 상자',d:'현재 사냥터 등급의 무작위 장비 (희귀 이상 확률 ↑)',p:Math.round(500*TP(2.6,t)),give:()=>{const it=makeItem(t,null,rollRar(10,0));if(it.slot==='weapon')it.wj=S.job||'none';addLoot(it)}}]}
 let gearTier=null,gearSub='buy',smithSub='enh',gearArm=null;
 const maxTier=()=>{let t=0;MAPS.forEach((M,i)=>{if(S.lv>=M.req)t=i});return Math.max(t,S.map|0)};
 const GEAR_RM=[1,2.2,4.5];
-const gearPrice=(t,r)=>Math.round(350*Math.pow(2.6,t)*GEAR_RM[r]);
-const sellVal=it=>Math.round(60*(it.rar+1)*Math.pow(2.2,it.tier)*(1+it.enh*0.35+Math.max(0,it.enh-10)*0.5));
-const stoneUnit=()=>Math.round(150*Math.pow(1.9,S.map|0)/5);
+const gearPrice=(t,r)=>Math.round(350*TP(2.6,t)*GEAR_RM[r]);
+const sellVal=it=>Math.round(60*(it.rar+1)*TP(2.2,it.tier)*(1+it.enh*0.35+Math.max(0,it.enh-10)*0.5));
+const stoneUnit=()=>Math.round(150*TP(1.9,S.map|0)/5);
 const stoneSell=()=>Math.max(1,Math.round(stoneUnit()*0.4));
 function subTabs(cur,list,act){return`<div class="acts" style="margin:0 0 10px">${list.map(([k,l])=>`<button class="btn sm ${cur===k?'primary':''}" data-a="${act}" data-k="${k}">${l}</button>`).join('')}</div>`}
 function gearTab(){
@@ -1182,7 +1197,7 @@ return`<div class="card"><div class="nm">강화석 거래</div><div class="st" s
 <div class="sec" style="margin:6px 0 4px">구매</div><div class="acts" style="margin:0">${[1,10,50,100].map(n=>`<button class="btn sm" data-a="stBuy" data-n="${n}" ${S.gold>=u*n?'':'disabled'}>${n}개 · ${fmt(u*n)} G</button>`).join('')}</div>
 <div class="sec" style="margin:10px 0 4px">판매</div><div class="acts" style="margin:0">${[1,10,50,100].map(n=>`<button class="btn sm" data-a="stSell" data-n="${n}" ${S.stones>=n?'':'disabled'}>${n}개 · ${fmt(sv*n)} G</button>`).join('')}</div></div>
 <div class="note">강화석은 장비를 분해하거나 사냥으로도 얻을 수 있어요.</div>`}
-const warpFee=(i,z)=>Math.round(20*Math.pow(1.8,i))*(z?2:1);
+const warpFee=(i,z)=>Math.round(20*TP(1.8,i))*(z?2:1);
 function warpTab(){return`<div class="st" style="margin-bottom:8px">원하는 사냥터로 바로 이동해요. 이동비는 거리에 따라 달라요. (보유 ${fmt(Math.floor(S.gold))} G)</div>${MAPS.map((M,i)=>`<div class="card" style="margin-bottom:6px"><div class="mapc"><div class="sw" style="background:linear-gradient(${M.sky[0]},${M.sky[1]} 60%,${M.top} 61%)"></div><div style="flex:1"><div class="nm">${M.name}</div><div class="st">보스: ${M.boss.n}${mapCount(i)?` · <b style="color:#5fe08a">${mapCount(i)}명</b>`:''}</div></div></div><div class="acts" style="margin-top:6px">${[0,1].map(z=>{const f=warpFee(i,z),under=S.lv<areaReq(i,z);return`<button class="btn sm ${under?'danger':''}" data-a="warp" data-id="${i}" data-z="${z}" ${S.gold>=f?'':'disabled'}>${z?'깊은 곳':'입구'} · Lv.${areaReq(i,z)}+ · ${fmt(f)} G</button>`}).join('')}</div></div>`).join('')}<div class="note">빨간 버튼은 내 레벨보다 높은 곳이에요. 몬스터가 강하니 조심하세요.</div>`}
 function smithTab(){return subTabs(smithSub,[['enh','장비 강화'],['craft','장비 제작'],['stone','강화석']],'smithSub')+(smithSub==='enh'?enhTab():smithSub==='craft'?craftTab():stoneTab())}
 function shopTab(){return`<div class="sec">상점</div>${shopList().map(s=>`<div class="card shop" style="margin-bottom:8px"><div><div class="nm">${s.n}</div><div class="st">${s.d}</div></div><button class="btn sm" data-a="buy" data-id="${s.id}" ${S.gold>=s.p?'':'disabled'} style="white-space:nowrap">${fmt(s.p)} G</button></div>`).join('')}`}
@@ -1206,7 +1221,7 @@ ${A?`<button class="btn ${advArm?'primary':''}" style="width:100%;margin-top:8px
 <div class="note">상위 전직을 할 때마다 능력치가 크게 올라가고 이름이 바뀌어요. 다른 직업으로 바꿔도 전직 단계는 유지돼요.</div></div>`}
 let advArm=false;
 function jobTab(){return advCard()+`<div class="sec">전직</div><div class="st" style="margin-bottom:10px">${S.job==='none'?(S.lv>=JOB_LV?'전직할 직업을 골라 주세요. 무기는 직업에 맞게 바뀌고(공격력·강화 수치는 그대로), C 스킬이 열립니다.':'Lv.'+JOB_LV+'가 되면 전직할 수 있어요. (현재 Lv.'+S.lv+')'):'현재 직업은 <b style="color:'+job().color+'">'+job().n+'</b>입니다. 골드를 내고 다른 직업으로 바꿀 수도 있어요.'}</div>${JOB_ORDER.map(jobCard).join('')}`}
-const bossCost=()=>Math.round(800*Math.pow(2.6,S.map));
+const bossCost=()=>Math.round(800*TP(2.6,S.map));
 let masterArm=false;
 function masterBox(){const st=NET.fbState;if(!window.__fb||st!=='me')return'';
 if(st==='me')return`<div class="sec" style="margin-top:14px">마스터</div><div class="card"><div class="nm" style="color:var(--fire)">이 기기가 마스터(운영자)로 등록되어 있어요</div><div class="st">[운영] 탭에서 플레이어를 관리할 수 있어요. 이 브라우저의 사이트 데이터를 지우면 마스터 권한을 잃으니 주의하세요.</div></div>`;
@@ -1499,6 +1514,7 @@ if(x==='tcx'){ixSend(T.u,'tcx',{tid:T.tid});return tradeEnd('교환을 취소했
 });
 /* ---------- 업데이트 소식 ---------- */
 const PATCH=[
+{id:'p20261130j',d:'11월 30일',t:'고레벨 사냥터 4곳 + 에픽 2부',items:['🗺️ 새 사냥터: ❄️ 얼어붙은 설원(Lv.70) · ☁️ 천공의 성(Lv.100) · 🌊 심연의 틈(Lv.150) · 🔥 혼돈의 신역(Lv.200). 용의 둥지 오른쪽 포탈이나 이동술사 루나로 갈 수 있어요.','⚔️ 새 장비 등급 서리·천공·심연·혼돈과 새 재료 4종이 추가됐어요. 대장장이에게서 제작도 돼요.','📜 에픽 퀘스트 2부 「혼돈의 끝」 4장이 열렸어요. 마지막 보상은 전설 「새벽의 무기」!']},
 {id:'p20261130i',d:'11월 30일',t:'2·3·4차 전직',items:['🔥 상위 전직이 생겼어요! [전직] 탭에서 Lv.60에 2차, Lv.100에 3차, Lv.200에 4차 전직을 할 수 있어요.','⚔️ 전사 → 기사 → 성기사 → 영웅 · 🏹 궁수 → 레인저 → 저격수 → 신궁 · 🔮 마법사 → 위자드 → 대마법사 → 아크메이지 · 🗡️ 도적 → 어쌔신 → 섀도어 → 나이트로드','💪 전직할 때마다 공격·체력·방어·치명타가 크게 올라가요.']},
 {id:'p20261130h',d:'11월 30일',t:'퀘스트 · 장비 제작',items:['📜 에픽 퀘스트 「바람의 수정」이 시작됐어요! 깨진 수정 조각 여섯 개를 찾아 사냥터를 모험해요. 마을 오른쪽의 장로 하람(머리 위 ! 표시)에게 말을 걸거나 [퀘스트] 탭에서 받을 수 있어요. 마지막 보상은 전설 「바람의 무기」!','✅ 매일 바뀌는 일반 퀘스트 3개가 생겼어요. 정해진 몬스터를 잡고 경험치·골드·재료를 받아요.','🧱 몬스터가 사냥터마다 다른 재료(젤리 방울·이끼 나무껍질·빛나는 수정·낡은 뼈조각·용암석·용의 비늘)를 떨어뜨려요.','⚒️ 대장장이 무쇠의 [장비 제작]에서 재료로 「장인의」 장비를 만들 수 있어요. 희귀 이상 확정, 영웅 20%·전설 3%!']},
 {id:'p20261130g',d:'11월 30일',t:'장비 사라짐 버그 수정',items:['🛠️ 운영자가 데이터를 조정할 때, 그사이 새로 얻은 장비가 사라질 수 있던 버그를 고쳤어요.','🎯 여러 사람이 같은 몬스터를 때리면 가장 많이 때린 사람(또는 그 파티)이 보상을 받아요. 마지막 한 대만 친 사람이 다 가져가던 문제를 고쳤어요.','ℹ️ [가방]의 「일반 등급은 주우면 바로 분해」를 켜 두면 일반 장비는 바로 강화석으로 바뀌고, 가방이 48칸 가득 차도 자동 분해돼요.']},
@@ -1551,7 +1567,23 @@ rw:{exp:250000,gold:120000,mats:{4:12},stones:50,protect:3}},
 {t:'최종장 · 고룡의 각성',map:5,obj:{type:'boss',need:1},
 intro:['장로 하람: "마지막 조각은 <b>고룡 벨카스</b>가 삼켰다네. 조각의 힘으로 천 년 잠에서 깨어나 버렸어."','"이 싸움이 끝나면 바람의 수정을 되살릴 수 있어. 자네라면 해낼 걸세. 마을의 바람이 자네와 함께하길!"'],
 done:'벨카스가 쓰러지고 여섯 조각이 하나로 모였다. 바람의 수정이 되살아나며 마을에 따뜻한 바람이 분다! 장로 하람: "이건 수정이 자네에게 주는 선물일세." — <b>바람의 무기</b>를 얻었다!',
-rw:{exp:1000000,gold:500000,mats:{5:20},stones:100,protect:5,epic:1}}];
+rw:{exp:1000000,gold:500000,mats:{5:20},stones:100,protect:5,epic:1}},
+{t:'2부 1장 · 얼어붙은 경고',map:6,obj:{type:'kill',k:2,need:40},
+intro:['장로 하람: "수정이 되살아났는데도… 북쪽에서 차가운 바람이 불어오고 있네. <b>얼어붙은 설원</b>의 빙하 골렘들이 마을 쪽으로 내려오고 있어."','"수정이 자네에게 무언가를 보여 주려는 것 같아. 빙하 골렘 40마리를 물리치고 얼음 속을 살펴보게."'],
+done:'부서진 골렘의 얼음 속에 <b>검붉은 균열</b>이 새겨져 있다. 장로 하람: "이건… 혼돈의 문양! 수정이 깨진 건 우연이 아니었어."',
+rw:{exp:800000,gold:200000,mats:{6:15},stones:60,protect:2}},
+{t:'2부 2장 · 하늘의 배신자',map:7,obj:{type:'boss',need:1},
+intro:['장로 하람: "혼돈의 문양을 따라가니 <b>천공의 성</b>이 나오더군. 하늘을 지키던 <b>천공왕 제피로스</b>가 혼돈에 물들어 버렸다네."','"그가 바람의 수정을 부순 장본인일지도 몰라. 하늘로 올라가 진실을 밝혀 주게!"'],
+done:'쓰러진 제피로스가 정신을 되찾는다. "나는… 조종당했다. 심연 깊은 곳에서 누군가 우리 모두를 부르고 있어…" 그가 건넨 깃털이 아래를 가리킨다.',
+rw:{exp:2500000,gold:500000,mats:{7:15},stones:100,protect:3}},
+{t:'2부 3장 · 심연의 노래',map:8,obj:{type:'mat',mat:8,need:20},
+intro:['장로 하람: "제피로스의 깃털이 <b>심연의 틈</b>을 가리키고 있어. 그곳의 진주들이 혼돈의 목소리를 품고 있다는군."','"<b>심연의 진주</b> 20개를 모아 오게. 진주로 봉인의 열쇠를 만들어 혼돈의 문을 찾아내겠네."'],
+done:'진주들이 공명하며 <b>봉인의 열쇠</b>가 완성됐다. 열쇠가 가리키는 곳은 세상의 끝, <b>혼돈의 신역</b>이다…',
+rw:{exp:6000000,gold:800000,mats:{8:15},stones:150,protect:4}},
+{t:'2부 최종장 · 혼돈의 끝',map:9,obj:{type:'boss',need:1},
+intro:['장로 하람: "모든 것의 시작은 <b>혼돈신 카오스</b>였네. 녀석이 수정을 깨뜨려 세상의 바람을 멈추려 했던 거야."','"이제 자네는 진정한 영웅일세. 혼돈을 끝내고 이 세상에 새벽을 가져와 주게!"'],
+done:'카오스가 빛 속으로 사라지고, 세상에 첫 새벽빛이 비친다. 장로 하람: "자네는 이제 전설이야. 이 새벽의 힘을 받게나." — <b>새벽의 무기</b>를 얻었다!',
+rw:{exp:20000000,gold:1500000,mats:{9:25},stones:250,protect:8,epic:2}}];
 const qs=()=>{if(!S.q||typeof S.q!=='object')S.q={ch:0,acc:false,n:0,day:'',d:[]};return S.q};
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 function epicCur(){const q=qs();return EPIC[q.ch]||null}
@@ -1571,7 +1603,7 @@ const parts=[];if(rw.exp)parts.push('경험치 '+fmt(rw.exp));if(rw.gold)parts.p
 function questAct(a,b){const q=qs(),E=epicCur();
 if(a==='qAccept'&&E&&!q.acc){if(S.lv<MAPS[E.map].req)return log(`Lv.${MAPS[E.map].req}부터 받을 수 있어요.`,'#ff5d6c');q.acc=true;q.n=0;sfx('drop');for(const l of E.intro)log(l,'#ffe6a8');log(`<b style="color:#ffcf4a">[에픽] ${E.t}</b> 시작! 목표: ${objText(E,0)}`)}
 else if(a==='qDone'&&epicReady()){if(E.obj.type==='mat')mats()[E.obj.mat]-=E.obj.need;const txt=giveRw(E.rw);
-if(E.rw.epic){const it=makeItem(5,'weapon',4,S.job||'none');it.epic=true;it.enh=5;it.name='바람의 무기';for(const k in it.base)it.base[k]=Math.round(it.base[k]*1.25);S.inv.length<48?S.inv.push(it):log('가방이 가득 차서 바람의 무기를 받을 수 없어요! 가방을 비우고 다시 눌러 주세요.','#ff5d6c')}
+if(E.rw.epic){const e2=E.rw.epic===2,it=makeItem(e2?9:5,'weapon',4,S.job||'none');it.epic=e2?2:true;it.enh=e2?8:5;it.name=e2?'새벽의 무기':'바람의 무기';for(const k in it.base)it.base[k]=Math.round(it.base[k]*1.25);S.inv.length<48?S.inv.push(it):log('가방이 가득 차서 바람의 무기를 받을 수 없어요! 가방을 비우고 다시 눌러 주세요.','#ff5d6c')}
 log(E.done,'#ffe6a8');log(`<b style="color:#ffcf4a">[에픽] ${E.t} 완료!</b> 보상: ${txt}`);q.ch++;q.acc=false;q.n=0;sfx('job');fx.push({k:'lv',t:1.4});flash=.3;
 if(!EPIC[q.ch])log('<b style="color:#ffcf4a">🎉 에픽 퀘스트 「바람의 수정」을 모두 끝냈어요! 축하해요!</b>')}
 else if(a==='qDaily'){ensureDaily();const d=q.d[+b.dataset.i];if(!d||d.ok||d.n<d.need)return;d.ok=true;const txt=giveRw({exp:d.exp,gold:d.gold,mats:{[d.mat]:d.mn}});sfx('coin');log(`<b style="color:#5fe08a">[일반] ${MAPS[d.map].mobs[d.k].n} 사냥 완료!</b> 보상: ${txt}`)}
@@ -1580,7 +1612,7 @@ function questTab(){ensureDaily();const q=qs(),E=epicCur();
 let h=`<div class="sec">에픽 퀘스트 · 바람의 수정</div>`;
 if(!E)h+=`<div class="card"><div class="nm" style="color:var(--gold)">🎉 모든 장을 끝냈어요!</div><div class="st">바람 마을에 평화가 돌아왔어요. 고마워요, 모험가님!</div></div>`;
 else{const lock=S.lv<MAPS[E.map].req;h+=`<div class="card" style="margin-bottom:10px"><div class="nm" style="color:var(--gold)">${E.t} <span class="lab">${q.ch+1}/${EPIC.length}</span></div>
-${q.acc?`<div class="st" style="margin:6px 0">${E.intro.join('<br>')}</div><div class="nm" style="margin-top:6px">목표: ${objText(E,q.n)}</div>${E.obj.type==='boss'?'<div class="st">보스는 해당 사냥터의 [이동] 탭에서 소환할 수 있어요.</div>':''}<div class="st">보상: ${E.rw.epic?'⭐ 전설 「바람의 무기」 + ':''}경험치 ${fmt(E.rw.exp)} · ${fmt(E.rw.gold)} G · 강화석 ${E.rw.stones}${E.rw.protect?' · 파괴 방지 '+E.rw.protect:''}</div>
+${q.acc?`<div class="st" style="margin:6px 0">${E.intro.join('<br>')}</div><div class="nm" style="margin-top:6px">목표: ${objText(E,q.n)}</div>${E.obj.type==='boss'?'<div class="st">보스는 해당 사냥터의 [이동] 탭에서 소환할 수 있어요.</div>':''}<div class="st">보상: ${E.rw.epic?'⭐ 전설 「'+(E.rw.epic===2?'새벽':'바람')+'의 무기」 + ':''}경험치 ${fmt(E.rw.exp)} · ${fmt(E.rw.gold)} G · 강화석 ${E.rw.stones}${E.rw.protect?' · 파괴 방지 '+E.rw.protect:''}</div>
 <button class="btn primary" style="width:100%;margin-top:8px" data-a="qDone" ${epicReady()?'':'disabled'}>${epicReady()?'완료하고 보상 받기':'진행 중…'}</button>`
 :`<div class="st" style="margin:6px 0">${lock?`Lv.${MAPS[E.map].req}이 되면 장로 하람이 다음 이야기를 들려줘요.`:'장로 하람이 도움을 청하고 있어요.'}</div><button class="btn primary" style="width:100%" data-a="qAccept" ${lock?'disabled':''}>${lock?'레벨 부족':'이야기 듣고 수락하기'}</button>`}</div>`}
 h+=`<div class="sec">오늘의 일반 퀘스트 <span class="lab">매일 0시에 바뀌어요</span></div>`;
@@ -1589,7 +1621,7 @@ h+=`<div class="sec" style="margin-top:12px">보유 재료</div><div class="card
 return h}
 /* ---------- 장비 제작 ---------- */
 let craftTier=0,craftArm=null;
-const craftCost=t=>({m:{[t]:12,...(t>0?{[t-1]:6}:{})},gold:Math.round(800*Math.pow(2.4,t))});
+const craftCost=t=>({m:{[t]:12,...(t>0?{[t-1]:6}:{})},gold:Math.round(800*TP(2.4,t))});
 function craftTab(){const mt=maxTier();craftTier=Math.min(craftTier,mt);const t=craftTier,c=craftCost(t),okM=Object.entries(c.m).every(([i,n])=>(mats()[i]|0)>=n),ok=okM&&S.gold>=c.gold;
 return`<div class="st" style="margin-bottom:6px">재료로 <b>희귀 이상</b> 장비를 만들어요. 20% 확률로 영웅, 3% 확률로 전설이 나와요! 무기는 내 직업용으로 만들어져요.</div>
 <label class="lab">제작 등급<select data-a="cTier">${TIERS.map((n,i)=>`<option value="${i}" ${i===t?'selected':''} ${i>mt?'disabled':''}>${n} (Lv.${MAPS[i].req}+)</option>`).join('')}</select></label>
@@ -1640,7 +1672,7 @@ addEventListener('pagehide',()=>{save();cloudSave(true)});addEventListener('befo
 }
 </script>
 <div id="verBar" hidden style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;background:#1c2140;border:1px solid #ffcf4a;color:#fff;border-radius:12px;padding:10px 14px;font:14px 'Noto Sans KR',sans-serif;box-shadow:0 8px 30px #0008">새 버전이 나왔어요. <button type="button" style="margin-left:8px;background:#ffcf4a;color:#1c0f05;border:0;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer" onclick="location.replace(location.pathname+'?v='+Date.now())">지금 업데이트</button></div>
-<script>(function(){var B='ea961683ad8d';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
+<script>(function(){var B='afcfa8dad539';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
 if(first&&!sessionStorage.getItem('upd_'+m[1])){sessionStorage.setItem('upd_'+m[1],'1');location.replace(location.pathname+'?v='+m[1]);return}document.getElementById('verBar').hidden=false}catch(e){}}
 setTimeout(function(){chk(true)},300);setInterval(function(){chk(false)},180000)})();</script>
 </body>
