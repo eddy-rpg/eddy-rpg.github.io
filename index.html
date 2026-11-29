@@ -247,7 +247,7 @@ uid:async()=>{const u=await ready;return u?u.uid:null}};
 <div id="right">
 <div id="top"></div>
 <div id="tabs">
-<button data-t="equip" class="on">장비</button><button data-t="bag">가방</button><button data-t="job">전직</button><button data-t="map">이동</button><button data-t="quest">퀘스트</button><button data-t="party">함께</button><button data-t="rank">랭킹</button><button data-t="info">정보</button><button data-t="admin" id="adminTabBtn" hidden style="color:var(--fire)">운영</button>
+<button data-t="equip" class="on">장비</button><button data-t="bag">가방</button><button data-t="job">전직</button><button data-t="map">지도</button><button data-t="quest">퀘스트</button><button data-t="party">함께</button><button data-t="rank">랭킹</button><button data-t="info">정보</button><button data-t="admin" id="adminTabBtn" hidden style="color:var(--fire)">운영</button>
 </div>
 <div id="panel"></div>
 </div>
@@ -488,7 +488,7 @@ function dedupe(ps){const m=new Map();for(const p of ps){if(!p.by){m.set(p.peer,
 function dupKick(){if(KICKED)return;KICKED=true;auto&&toggleAuto();IX.trade=null;IX.req=null;try{ixRender()}catch(e){}
 NET.unsubs.forEach(f=>{try{f()}catch(e){}});NET.unsubs=[];try{NET.mapRoom&&NET.mapRoom.leave().catch(()=>{})}catch(e){}NET.mapRoom=null;NET.mapPeers=[];NET.remotes={};
 try{NET.room&&NET.room.leave&&NET.room.leave().catch(()=>{})}catch(e){}NET.room=null;document.getElementById('dupModal').hidden=false}
-function lobbyPresence(){if(!NET.room||KICKED)return;const p={map:S.town?-1:S.map,lv:S.lv,j:S.job,jl:S.jobLv|0,cp:cpOf(ST),nk:S.nick,st:TAB_ST};const sig=JSON.stringify(p);if(sig===NET.lpSig)return;NET.lpSig=sig;NET.room.presence(p).catch(()=>{})}
+function lobbyPresence(){if(!NET.room||KICKED)return;const p={map:S.town?-1:S.map,z:S.town?0:(S.zone|0),lv:S.lv,j:S.job,jl:S.jobLv|0,cp:cpOf(ST),nk:S.nick,st:TAB_ST};const sig=JSON.stringify(p);if(sig===NET.lpSig)return;NET.lpSig=sig;NET.room.presence(p).catch(()=>{})}
 function setupLobby(){
 const r=NET.room;
 r.onPeers(ch=>{if(KICKED)return;if(NET.uid&&ch.peers.some(p=>!p.sameTab&&p.by===NET.uid&&(+(p.presence&&p.presence.st)||0)>TAB_ST)){dupKick();return}const vw=ch.peers.filter(p=>p.kind==='viewer');NET.lobbyPeers=vw.filter(p=>p.sameTab).concat(dedupe(vw.filter(p=>!p.sameTab&&p.by!==NET.uid)));learnNicks(NET.lobbyPeers);const me=ch.peers.find(p=>p.sameTab);if(me){NET.myPeer=me.peer;NET.myTag=me.peer.slice(-5)}resolveNames(NET.lobbyPeers.map(p=>p.by)).then(()=>{if(tab==='party'||tab==='map')dirty=1})},()=>{});
@@ -1262,11 +1262,14 @@ const warpFee=(i,z)=>Math.round(20*TP(1.8,i))*(z?2:1);
 function warpTab(){return`<div class="st" style="margin-bottom:8px">원하는 사냥터로 바로 이동해요. 이동비는 거리에 따라 달라요. (보유 ${fmt(Math.floor(S.gold))} G)</div>${MAPS.map((M,i)=>`<div class="card" style="margin-bottom:6px"><div class="mapc"><div class="sw" style="background:linear-gradient(${M.sky[0]},${M.sky[1]} 60%,${M.top} 61%)"></div><div style="flex:1"><div class="nm">${M.name}</div><div class="st">보스: ${M.boss.n}${mapCount(i)?` · <b style="color:#5fe08a">${mapCount(i)}명</b>`:''}</div></div></div><div class="acts" style="margin-top:6px">${[0,1].map(z=>{const f=warpFee(i,z),under=S.lv<areaReq(i,z);return`<button class="btn sm ${under?'danger':''}" data-a="warp" data-id="${i}" data-z="${z}" ${S.gold>=f?'':'disabled'} ${warpArm===i+'-'+z?'style="background:var(--gold);color:#1c0f05"':''}>${warpArm===i+'-'+z?'한 번 더 누르면 이동!':(z?'깊은 곳':'입구')+' · Lv.'+areaReq(i,z)+'+ · '+fmt(f)+' G'}</button>`}).join('')}</div></div>`).join('')}<div class="note">빨간 버튼은 내 레벨보다 높은 곳이에요. 몬스터가 강하니 조심하세요.</div>`}
 function smithTab(){return subTabs(smithSub,[['enh','장비 강화'],['craft','장비 제작'],['stone','강화석']],'smithSub')+(smithSub==='enh'?enhTab():smithSub==='craft'?craftTab():stoneTab())}
 function shopTab(){return`<div class="sec">상점</div>${shopList().map(s=>`<div class="card shop" style="margin-bottom:8px"><div><div class="nm">${s.n}</div><div class="st">${s.d}</div></div><button class="btn sm" data-a="buy" data-id="${s.id}" ${S.gold>=s.p?'':'disabled'} style="white-space:nowrap">${fmt(s.p)} G</button></div>`).join('')}`}
-function mapTab(){return`<div class="sec">마을</div><div class="card mapc ${S.town?'sel':''}" style="margin-bottom:14px"><div class="sw" style="background:linear-gradient(${TOWN.sky[0]},${TOWN.sky[1]} 60%,${TOWN.top} 61%)"></div><div style="flex:1"><div class="nm">${TOWN.name}</div><div class="st">안전 지대 · HP/MP 빠른 회복 · 상인(물약) · 대장장이(강화·제작·강화석) · 장로(퀘스트) · 장비상인(장비 사고팔기) · 이동술사(사냥터 이동)${mapCount(-1)?` · <b style="color:#5fe08a">${mapCount(-1)}명</b>`:''}</div></div>${S.town?'<span class="lab">현재 위치</span>':'<button class="btn sm" data-a="town">귀환</button>'}</div>
-<div class="sec">사냥터 지도</div><div class="card" style="margin-bottom:10px;font-size:12px;line-height:1.9">${['<b style="color:'+(S.town?'var(--gold)':'var(--ink)')+'">바람 마을</b>'].concat(MAPS.flatMap((M,i)=>[0,1].map(z=>{const cur=!S.town&&S.map===i&&(S.zone|0)===z;return`<b style="color:${cur?'var(--gold)':S.lv<areaReq(i,z)?'#8a8fb0':'var(--ink)'}">${cur?'📍':''}${M.name}${z?'·깊은 곳':''}</b>`}))).join(' → ')}<div class="st" style="margin-top:4px">사냥터 양쪽 끝 포탈로 옆 사냥터와 이어져 있어요. 아래에서 바로 이동할 수도 있어요.</div></div>
-<div class="sec">사냥터</div>${MAPS.map((M,i)=>{const cur=!S.town&&i===S.map;return`<div class="card mapc ${cur?'sel':''}" style="margin-bottom:8px"><div class="sw" style="background:linear-gradient(${M.sky[0]},${M.sky[1]} 60%,${M.top} 61%)"></div><div style="flex:1"><div class="nm">${M.name}</div><div class="st">보스: ${M.boss.n}${mapCount(i)?` · <b style="color:#5fe08a">${mapCount(i)}명 사냥 중</b>`:''}</div><div class="acts" style="margin-top:6px">${[0,1].map(z=>{const here=cur&&(S.zone|0)===z,under=S.lv<areaReq(i,z);return here?`<span class="lab">${z?'깊은 곳':'입구'} · 현재 위치</span>`:`<button class="btn sm ${under?'danger':''}" data-a="go" data-id="${i}" data-z="${z}">${z?'깊은 곳':'입구'} · Lv.${areaReq(i,z)}+</button>`}).join('')}</div></div></div>`}).join('')}
-<div class="note">'깊은 곳'은 몬스터가 더 강한 대신 경험치·골드를 50% 더 줘요. 사냥터마다 발판 구성이 달라요.</div>
-${S.town?'<div class="note">보스는 사냥터에서 소환할 수 있어요.</div>':`<div class="card" style="margin-top:12px"><div class="nm">보스 소환 — ${MAPS[S.map].boss.n}</div><div class="st">처치 시 희귀 이상 장비 2개, 강화석 대량, 파괴 방지 주문서(35%)</div><button class="btn primary" style="width:100%;margin-top:8px" data-a="boss" ${boss||S.gold<bossCost()?'disabled':''}>${boss?'보스 전투 중':'소환하기 · '+fmt(bossCost())+' G'}</button></div>`}`}
+function mapPeople(i,z){return dedupe(NET.lobbyPeers).filter(p=>p.presence&&p.presence.map===i&&(z==null||(p.presence.z|0)===z)&&validNick(p.presence.nk)&&p.by!==NET.uid)}
+function mapTab(){const here=(i,z)=>i<0?S.town:!S.town&&S.map===i&&(S.zone|0)===z;
+const who=(i,z)=>{const ps=mapPeople(i,z),me=here(i,z),n=ps.length+(me?1:0);return{n,html:(me?'<b style="color:var(--gold)">나</b>'+(ps.length?', ':''):'')+ps.slice(0,6).map(p=>'<span style="color:'+((JOBS[p.presence.j]||JOBS.none).color)+'">'+esc(p.presence.nk)+'</span> <span style="color:var(--muted)">Lv.'+(p.presence.lv|0)+'</span>').join(', ')+(ps.length>6?' 외 '+(ps.length-6)+'명':'')}};
+const row=(name,i,z,sub)=>{const w=who(i,z),me=here(i,z),under=i>=0&&S.lv<areaReq(i,z);return`<div class="mapc" style="padding:6px 0;border-top:1px solid rgba(255,255,255,.06)"><div style="flex:1"><div class="nm" style="font-size:14px;color:${me?'var(--gold)':under?'#8a8fb0':'var(--ink)'}">${me?'📍 ':''}${name}${sub?` <span class="lab">${sub}</span>`:''}</div>${w.n?`<div class="st">${w.html}</div>`:''}</div><b style="color:${w.n?'#5fe08a':'var(--muted)'};white-space:nowrap">${w.n}명</b></div>`};
+const total=dedupe(NET.lobbyPeers).filter(p=>p.presence&&validNick(p.presence.nk)&&p.by!==NET.uid).length+1;
+return`<div class="sec">접속 현황 <span class="lab">전체 ${total}명</span></div><div class="card" style="margin-bottom:10px">${row(TOWN.name,-1,0,'마을')}${MAPS.map((M,i)=>row(M.name,i,0,'Lv.'+areaReq(i,0)+'+')+row(M.name+' · 깊은 곳',i,1,'Lv.'+areaReq(i,1)+'+')).join('')}</div>
+<div class="note">사냥터 이동은 마을의 이동술사 루나나, 사냥터 양쪽 끝 포탈을 이용해 주세요.</div>
+${S.town?'<div class="note">보스는 사냥터에서 소환할 수 있어요.</div>':`<div class="card" style="margin-top:12px"><div class="nm">보스 소환 — ${MAPS[S.map].boss.n}</div><div class="st">처치 시 희귀 이상 장비 2개, 강화석 대량, 파괴 방지 주문서(35%) · 소환한 사람과 파티만 공격·보상 가능</div><button class="btn primary" style="width:100%;margin-top:8px" data-a="boss" ${boss||S.gold<bossCost()?'disabled':''}>${boss?'보스 전투 중':'소환하기 · '+fmt(bossCost())+' G'}</button></div>`}`}
 let jobArm=null;
 const jobCost=()=>S.job==='none'?0:3000+S.lv*500;
 function jobCard(id){const J=JOBS[id],cur=S.job===id,can=S.lv>=JOB_LV&&!cur&&S.gold>=jobCost();
@@ -1365,7 +1368,7 @@ const onUiClick=e=>{
 const b=e.target.closest('[data-a]');if(!b||b.tagName==='SELECT'||b.type==='checkbox')return;const a=b.dataset.a,id=+b.dataset.id;
 if(a.startsWith('adm')){admAction(a,b);return}
 if(a==='enhance')return doEnhance();
-if(a==='toEnh'){if(npcOpen==='smith'){selId=id;lastRes=null;render()}else{log('강화는 <b>바람 마을</b>의 <b style="color:#ff8a3d">대장장이 무쇠</b>에게 말을 걸어서 할 수 있어요.');if(!S.town)log('[이동] 탭이나 왼쪽 끝 포털로 마을에 갈 수 있어요.','#9aa1c4')}return}
+if(a==='toEnh'){if(npcOpen==='smith'){selId=id;lastRes=null;render()}else{log('강화는 <b>바람 마을</b>의 <b style="color:#ff8a3d">대장장이 무쇠</b>에게 말을 걸어서 할 수 있어요.');if(!S.town)log('귀환 주문서(3번 키)나 포탈로 마을에 갈 수 있어요.','#9aa1c4')}return}
 if(a==='patch'){showPatch();return}
 if(a==='partyLeave'){partyLeave();return}
 if(a==='pGive'){partyGive(b.dataset.u);return}
@@ -1578,6 +1581,7 @@ if(x==='tcx'){ixSend(T.u,'tcx',{tid:T.tid});return tradeEnd('교환을 취소했
 });
 /* ---------- 업데이트 소식 ---------- */
 const PATCH=[
+{id:'p20261130o',d:'11월 30일',t:'지도 탭 개편',items:['🗺️ [이동] 탭이 [지도] 탭으로 바뀌었어요. 마을과 사냥터별로 지금 누가 몇 명 있는지 보여 줘요.','🧭 사냥터 이동은 이동술사 루나나 사냥터 끝 포탈로 할 수 있어요. 보스 소환은 [지도] 탭에서 그대로 할 수 있어요.']},
 {id:'p20261130n',d:'11월 30일',t:'몬스터·보스 스킬',items:['⚠️ 수정 동굴부터 몬스터가 스킬을 써요! 높은 사냥터일수록 더 많은 스킬을 더 자주 써요.','🐗 돌진(수정 동굴~) · 🔮 마력탄(잊혀진 폐허~) · 🔥 장판 공격(용의 둥지~, 바닥이 빨갛게 표시되면 피하세요) · 💥 폭발(천공의 성~)','👑 보스도 스킬을 써요: 양방향 마력탄, 3연속 장판, 주변 폭발, 부하 소환. 체력이 30% 아래로 떨어지면 분노해서 더 빠르게 공격해요.']},
 {id:'p20261130m',d:'11월 30일',t:'보스는 소환한 사람·파티 전용',items:['👑 보스는 이제 소환한 사람과 그 파티원만 공격할 수 있어요.','🎁 보스의 경험치·골드·장비·재료 보상도 소환한 사람과 파티원에게만 들어가요.','🛡️ 다른 사람이 소환한 보스는 나를 공격하지 않고, 보스 체력바 아래에 누구의 보스인지 표시돼요.']},
 {id:'p20261130l',d:'11월 30일',t:'이동술사 버그 수정',items:['🛠️ 이동술사 루나에게 말을 걸면 바로 다른 사냥터로 이동되던 버그를 고쳤어요.','✋ 실수로 이동하지 않게, 이동할 곳을 한 번 누르면 "한 번 더 누르면 이동!"으로 바뀌고 한 번 더 눌러야 이동해요.']},
@@ -1680,7 +1684,7 @@ function questTab(){ensureDaily();const q=qs(),E=epicCur();
 let h=`<div class="sec">에픽 퀘스트 · 바람의 수정</div>`;
 if(!E)h+=`<div class="card"><div class="nm" style="color:var(--gold)">🎉 모든 장을 끝냈어요!</div><div class="st">바람 마을에 평화가 돌아왔어요. 고마워요, 모험가님!</div></div>`;
 else{const lock=S.lv<MAPS[E.map].req;h+=`<div class="card" style="margin-bottom:10px"><div class="nm" style="color:var(--gold)">${E.t} <span class="lab">${q.ch+1}/${EPIC.length}</span></div>
-${q.acc?`<div class="st" style="margin:6px 0">${E.intro.join('<br>')}</div><div class="nm" style="margin-top:6px">목표: ${objText(E,q.n)}</div>${E.obj.type==='boss'?'<div class="st">보스는 해당 사냥터의 [이동] 탭에서 소환할 수 있어요.</div>':''}<div class="st">보상: ${E.rw.epic?'⭐ 전설 「'+(E.rw.epic===2?'새벽':'바람')+'의 무기」 + ':''}경험치 ${fmt(E.rw.exp)} · ${fmt(E.rw.gold)} G · 강화석 ${E.rw.stones}${E.rw.protect?' · 파괴 방지 '+E.rw.protect:''}</div>
+${q.acc?`<div class="st" style="margin:6px 0">${E.intro.join('<br>')}</div><div class="nm" style="margin-top:6px">목표: ${objText(E,q.n)}</div>${E.obj.type==='boss'?'<div class="st">보스는 해당 사냥터의 [지도] 탭에서 소환할 수 있어요.</div>':''}<div class="st">보상: ${E.rw.epic?'⭐ 전설 「'+(E.rw.epic===2?'새벽':'바람')+'의 무기」 + ':''}경험치 ${fmt(E.rw.exp)} · ${fmt(E.rw.gold)} G · 강화석 ${E.rw.stones}${E.rw.protect?' · 파괴 방지 '+E.rw.protect:''}</div>
 <button class="btn primary" style="width:100%;margin-top:8px" data-a="qDone" ${epicReady()?'':'disabled'}>${epicReady()?'완료하고 보상 받기':'진행 중…'}</button>`
 :`<div class="st" style="margin:6px 0">${lock?`Lv.${MAPS[E.map].req}이 되면 장로 하람이 다음 이야기를 들려줘요.`:'장로 하람이 도움을 청하고 있어요.'}</div><button class="btn primary" style="width:100%" data-a="qAccept" ${lock?'disabled':''}>${lock?'레벨 부족':'이야기 듣고 수락하기'}</button>`}</div>`}
 h+=`<div class="sec">오늘의 일반 퀘스트 <span class="lab">매일 0시에 바뀌어요</span></div>`;
@@ -1740,7 +1744,7 @@ addEventListener('pagehide',()=>{save();cloudSave(true)});addEventListener('befo
 }
 </script>
 <div id="verBar" hidden style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;background:#1c2140;border:1px solid #ffcf4a;color:#fff;border-radius:12px;padding:10px 14px;font:14px 'Noto Sans KR',sans-serif;box-shadow:0 8px 30px #0008">새 버전이 나왔어요. <button type="button" style="margin-left:8px;background:#ffcf4a;color:#1c0f05;border:0;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer" onclick="location.replace(location.pathname+'?v='+Date.now())">지금 업데이트</button></div>
-<script>(function(){var B='b7c6e49422ee';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
+<script>(function(){var B='964a5d56c396';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
 if(first&&!sessionStorage.getItem('upd_'+m[1])){sessionStorage.setItem('upd_'+m[1],'1');location.replace(location.pathname+'?v='+m[1]);return}document.getElementById('verBar').hidden=false}catch(e){}}
 setTimeout(function(){chk(true)},300);setInterval(function(){chk(false)},180000)})();</script>
 </body>
