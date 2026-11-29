@@ -1136,9 +1136,22 @@ function equipTab(){
 return `<div class="sec">착용 장비</div><div class="grid2">${SLOT_ORDER.map(s=>{const it=S.equip[s];return`<div class="card"><div class="slot">${icoHTML(it)}<div><div class="lab">${SLOTS[s].l}</div><div class="nm">${it?iname(it):'<span style="color:#667">비어 있음</span>'}</div>${it?`<div class="st">${statLine(itemStat(it))}</div>`:''}</div></div>${it?`<div class="acts"><button class="btn sm" data-a="toEnh" data-id="${it.id}">강화</button><button class="btn sm" data-a="unequip" data-s="${s}">해제</button></div>`:''}</div>`}).join('')}</div>
 <div class="sec" style="margin-top:14px">능력치</div><table class="sumtbl"><tr><td>공격력</td><td>${fmt(ST.atk)}</td></tr><tr><td>방어력</td><td>${fmt(ST.def)}</td></tr><tr><td>최대 HP</td><td>${fmt(ST.hp)}</td></tr><tr><td>최대 MP</td><td>${fmt(ST.mp)}</td></tr><tr><td>치명타 확률</td><td>${ST.crit.toFixed(1)}%</td></tr><tr><td>경험치</td><td>${fmt(S.exp)} / ${fmt(expNeed(S.lv))}</td></tr></table>`;
 }
+let bagSub='eq';
+function bagRow(ico,c,name,cnt,desc,btn){return`<div class="item"><div class="ico" style="border-color:${c};color:${c};font-size:18px">${ico}</div><div class="grow"><div class="nm">${name} <b style="color:var(--gold)">×${fmt(cnt|0)}</b></div><div class="st">${desc}</div>${btn?`<div class="acts">${btn}</div>`:''}</div></div>`}
+function bagUseTab(){return`<div class="sec" style="margin-top:0">소비 아이템</div>`+
+bagRow('❤','#ff8a96','HP 물약',S.hpPot,'HP를 30% 회복해요. (단축키 1)',`<button class="btn sm" data-a="bagUse" data-k="hp" ${S.hpPot>0&&!S.town?'':'disabled'}>사용</button>`)+
+bagRow('💧','#7fb2ff','MP 물약',S.mpPot,'MP를 40% 회복해요. (단축키 2)',`<button class="btn sm" data-a="bagUse" data-k="mp" ${S.mpPot>0&&!S.town?'':'disabled'}>사용</button>`)+
+bagRow('📜','#9fe6ff','마을 귀환 주문서',S.townScroll,'사냥터에서 바로 바람 마을로 돌아가요. (단축키 3)',`<button class="btn sm" data-a="bagUse" data-k="scroll" ${(S.townScroll|0)>0&&!S.town?'':'disabled'}>사용</button>`)+
+bagRow('🛡','#ffcf4a','파괴 방지 주문서',S.protect,'강화할 때 대장장이 화면에서 켜면 파괴를 막아 줘요.','')+
+`<div class="note">소비 아이템은 상인 나래에게서 살 수 있어요. 물약은 사냥터에서만 쓸 수 있어요.</div>`}
+function bagEtcTab(){const ms=MATS.map((n,i)=>[n,i]).filter(([n,i])=>(mats()[i]|0)>0);
+return`<div class="sec" style="margin-top:0">기타 아이템</div>`+bagRow('◆','#c0d0ff','강화석',S.stones,'장비 강화에 쓰는 돌이에요. 대장장이에게서 사고팔 수 있어요.','')+
+`<div class="sec">재료</div>`+(ms.length?ms.map(([n,i])=>bagRow('✦',MAT_C[i],`<span style="color:${MAT_C[i]}">${n}</span>`,mats()[i],`${MAPS[i]?MAPS[i].name:''} 몬스터가 떨어뜨려요. 대장장이의 장비 제작에 쓰여요.`,'')).join(''):'<div class="empty">아직 모은 재료가 없어요. 사냥하면 가끔 떨어져요.</div>')}
 function bagTab(){
+const tabs=subTabs(bagSub,[['eq','장비 '+S.inv.length],['use','소비'],['etc','기타']],'bagSub');
+if(bagSub==='use')return tabs+bagUseTab();if(bagSub==='etc')return tabs+bagEtcTab();
 const items=[...S.inv].sort((a,b)=>itemCP(b)-itemCP(a));
-return `<div class="card st" style="margin-bottom:8px">재료: ${MATS.map((n,i)=>`<span style="color:${MAT_C[i]};margin-right:8px">${n} <b>${mats()[i]|0}</b></span>`).join('')}</div><div class="mapc" style="margin-bottom:10px"><div class="sec" style="margin:0">가방 ${S.inv.length}/48</div><button class="btn sm danger" data-a="bulkDis">일반·고급 일괄 분해</button></div>
+return tabs+`<div class="mapc" style="margin-bottom:10px"><div class="sec" style="margin:0">가방 ${S.inv.length}/48</div><button class="btn sm danger" data-a="bulkDis">일반·고급 일괄 분해</button></div>
 <label class="chk" style="justify-content:flex-start"><input type="checkbox" data-a="autoDis" ${S.autoDis?'checked':''}> 일반 등급은 주우면 바로 분해</label>
 ${items.length?items.map(it=>{const eq=S.equip[it.slot],diff=Math.round(itemCP(it)-(eq?itemCP(eq):0));return`<div class="item">${icoHTML(it)}<div class="grow"><div class="nm">${iname(it)} <span class="lab">${RAR[it.rar].n} ${SLOTS[it.slot].l}</span> <span class="lab" style="color:${S.lv>=itemReq(it)?'var(--muted)':'var(--bad)'}">Lv.${itemReq(it)}+</span></div><div class="st">${statLine(itemStat(it))}</div><div class="${diff>=0?'up':'down'}">${diff>=0?'▲':'▼'} 착용 장비 대비 ${fmt(Math.abs(diff))}</div><div class="acts"><button class="btn sm" data-a="equip" data-id="${it.id}" ${canWear(it)?'':'style="opacity:.5"'}>${canWear(it)?'장착':'장착 불가'}</button><button class="btn sm" data-a="toEnh" data-id="${it.id}">강화</button><button class="btn sm danger" data-a="dis" data-id="${it.id}">분해 (+${disVal(it).stones})</button></div></div></div>`}).join(''):'<div class="empty">가방이 비어 있어요. 몬스터를 사냥하면 장비가 떨어집니다.</div>'}`;
 }
@@ -1321,6 +1334,8 @@ if(a==='qAccept'||a==='qDone'||a==='qDaily'){questAct(a,b);return}
 if(a==='craft'){if(npcOpen!=='smith')return;doCraft(b.dataset.s);return}
 if(a==='warp'){if(npcOpen!=='warp'||!MAPS[id])return;const z=+b.dataset.z===1?1:0,f=warpFee(id,z);if(S.gold<f)return log('골드가 부족해요.','#ff5d6c');S.gold-=f;sfx('job');flash=.3;closeNpc();changeMap(id,z);log(`이동술사 루나가 <b>${areaName(id,z)}</b>(으)로 보내 줬어요. (-${fmt(f)} G)`,'#c77dff');return}
 if(a==='gearSub'){gearSub=b.dataset.k==='sell'?'sell':'buy';gearArm=null;renderNpc();return}
+if(a==='bagSub'){bagSub=['use','etc'].includes(b.dataset.k)?b.dataset.k:'eq';render();return}
+if(a==='bagUse'){const k=b.dataset.k;if(k==='scroll')useTownScroll();else usePot(k==='mp'?'mp':'hp');render();return}
 if(a==='smithSub'){smithSub=['stone','craft'].includes(b.dataset.k)?b.dataset.k:'enh';craftArm=null;lastRes=null;renderNpc();return}
 if(a==='gBuy'){if(npcOpen!=='gear')return;const t=clamp(gearTier|0,0,maxTier()),r=clamp(+b.dataset.r|0,0,2),sl=b.dataset.s,pr=gearPrice(t,r);if(!SLOTS[sl]||!Object.hasOwn(SLOTS,sl))return;
 if(S.inv.length>=48)return log('가방이 가득 찼습니다.','#ff5d6c');if(S.gold<pr)return;S.gold-=pr;const it=makeItem(t,sl,r,S.job||'none');S.inv.push(it);sfx('buy');log(`${iname(it)} 구매 (${fmt(pr)} G)`);save();render();return}
@@ -1514,6 +1529,7 @@ if(x==='tcx'){ixSend(T.u,'tcx',{tid:T.tid});return tradeEnd('교환을 취소했
 });
 /* ---------- 업데이트 소식 ---------- */
 const PATCH=[
+{id:'p20261130k',d:'11월 30일',t:'가방 정리',items:['🎒 가방이 [장비] · [소비] · [기타] 칸으로 나뉘었어요.','🧪 소비 칸에서 물약과 귀환 주문서를 바로 쓸 수 있어요.','◆ 기타 칸에서 강화석과 모은 재료를 한눈에 볼 수 있어요.']},
 {id:'p20261130j',d:'11월 30일',t:'고레벨 사냥터 4곳 + 에픽 2부',items:['🗺️ 새 사냥터: ❄️ 얼어붙은 설원(Lv.70) · ☁️ 천공의 성(Lv.100) · 🌊 심연의 틈(Lv.150) · 🔥 혼돈의 신역(Lv.200). 용의 둥지 오른쪽 포탈이나 이동술사 루나로 갈 수 있어요.','⚔️ 새 장비 등급 서리·천공·심연·혼돈과 새 재료 4종이 추가됐어요. 대장장이에게서 제작도 돼요.','📜 에픽 퀘스트 2부 「혼돈의 끝」 4장이 열렸어요. 마지막 보상은 전설 「새벽의 무기」!']},
 {id:'p20261130i',d:'11월 30일',t:'2·3·4차 전직',items:['🔥 상위 전직이 생겼어요! [전직] 탭에서 Lv.60에 2차, Lv.100에 3차, Lv.200에 4차 전직을 할 수 있어요.','⚔️ 전사 → 기사 → 성기사 → 영웅 · 🏹 궁수 → 레인저 → 저격수 → 신궁 · 🔮 마법사 → 위자드 → 대마법사 → 아크메이지 · 🗡️ 도적 → 어쌔신 → 섀도어 → 나이트로드','💪 전직할 때마다 공격·체력·방어·치명타가 크게 올라가요.']},
 {id:'p20261130h',d:'11월 30일',t:'퀘스트 · 장비 제작',items:['📜 에픽 퀘스트 「바람의 수정」이 시작됐어요! 깨진 수정 조각 여섯 개를 찾아 사냥터를 모험해요. 마을 오른쪽의 장로 하람(머리 위 ! 표시)에게 말을 걸거나 [퀘스트] 탭에서 받을 수 있어요. 마지막 보상은 전설 「바람의 무기」!','✅ 매일 바뀌는 일반 퀘스트 3개가 생겼어요. 정해진 몬스터를 잡고 경험치·골드·재료를 받아요.','🧱 몬스터가 사냥터마다 다른 재료(젤리 방울·이끼 나무껍질·빛나는 수정·낡은 뼈조각·용암석·용의 비늘)를 떨어뜨려요.','⚒️ 대장장이 무쇠의 [장비 제작]에서 재료로 「장인의」 장비를 만들 수 있어요. 희귀 이상 확정, 영웅 20%·전설 3%!']},
@@ -1672,7 +1688,7 @@ addEventListener('pagehide',()=>{save();cloudSave(true)});addEventListener('befo
 }
 </script>
 <div id="verBar" hidden style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;background:#1c2140;border:1px solid #ffcf4a;color:#fff;border-radius:12px;padding:10px 14px;font:14px 'Noto Sans KR',sans-serif;box-shadow:0 8px 30px #0008">새 버전이 나왔어요. <button type="button" style="margin-left:8px;background:#ffcf4a;color:#1c0f05;border:0;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer" onclick="location.replace(location.pathname+'?v='+Date.now())">지금 업데이트</button></div>
-<script>(function(){var B='afcfa8dad539';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
+<script>(function(){var B='5ef0de1b7d96';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
 if(first&&!sessionStorage.getItem('upd_'+m[1])){sessionStorage.setItem('upd_'+m[1],'1');location.replace(location.pathname+'?v='+m[1]);return}document.getElementById('verBar').hidden=false}catch(e){}}
 setTimeout(function(){chk(true)},300);setInterval(function(){chk(false)},180000)})();</script>
 </body>
