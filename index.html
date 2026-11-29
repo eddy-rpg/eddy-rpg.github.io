@@ -64,6 +64,7 @@ h1 b{color:var(--fire);font-weight:400}
 #dpad span.act{background:#5a63a0}
 #touch #tDown{left:55px;bottom:0;width:50px;height:32px;border-radius:10px;font-size:15px}
 #touch .util{top:0;width:50px;height:34px;border-radius:12px;font-size:14px}
+#touch .util.hot{background:#3a2414;border-color:var(--fire);color:#ffcf4a;box-shadow:0 0 12px #ff8a3d88}
 #touch #tAtk{right:4px;bottom:8px;width:88px;height:88px;background:#3a2414;border-color:var(--fire);font-size:20px}
 #touch #tJump{right:100px;bottom:2px;width:64px;height:64px}
 #touch #tS1{right:96px;bottom:74px;width:58px;height:58px;font-size:14px}
@@ -72,7 +73,7 @@ h1 b{color:var(--fire);font-weight:400}
 @media(pointer:coarse) and (max-width:600px){.head small{display:none}}
 #gameWrap #touch{position:absolute;inset:0;height:auto;margin:0;pointer-events:none;z-index:6}
 #gameWrap #touch>*{pointer-events:auto;opacity:.6}
-#gameWrap #touch .util{top:auto;bottom:212px}#gameWrap #touch .util[data-k=hp]{left:auto!important;right:122px}#gameWrap #touch .util[data-k=mp]{left:auto!important;right:66px}#gameWrap #touch .util[data-k=talk]{left:auto!important;right:10px}
+#gameWrap #touch .util{top:auto;bottom:212px}#gameWrap #touch .util[data-k=hp]{left:auto!important;right:122px}#gameWrap #touch .util[data-k=mp]{left:auto!important;right:66px}#gameWrap #touch .util[data-k=talk]{left:auto!important;right:66px}#gameWrap #touch .util[data-k=portal]{left:auto!important;right:10px}#gameWrap #touch .util[data-k=mp]{right:122px}#gameWrap #touch .util[data-k=hp]{right:178px}
 #gameWrap #touch #tAtk{right:12px;bottom:16px}#gameWrap #touch #tJump{right:108px;bottom:10px}#gameWrap #touch #tS1{right:104px;bottom:82px}#gameWrap #touch #tS2{right:34px;bottom:112px}
 #gameWrap #dpad{left:10px;bottom:46px}#gameWrap #touch #tDown{left:63px;bottom:8px}
 body.land #app{padding:0;gap:6px}body.land .head{display:none}
@@ -234,7 +235,7 @@ uid:async()=>{const u=await ready;return u?u.uid:null}};
 <div id="gameWrap"><canvas id="cv" width="960" height="540"></canvas><div id="npcBox" class="npcbox" hidden></div></div>
 <div id="touch">
 <div id="dpad" aria-label="좌우 이동"><span>◀</span><span>▶</span></div><button data-k="down" id="tDown" aria-label="아래">▼</button>
-<button data-k="hp" class="util" style="left:2px">HP</button><button data-k="mp" class="util" style="left:58px">MP</button><button data-k="talk" class="util" style="left:114px">대화</button>
+<button data-k="hp" class="util" style="left:2px">HP</button><button data-k="mp" class="util" style="left:58px">MP</button><button data-k="talk" class="util" style="left:114px">대화</button><button data-k="portal" class="util" id="tPortal" style="left:170px">포탈</button>
 <button data-k="s2" id="tS2">스킬2</button><button data-k="s1" id="tS1">스킬1</button><button data-k="jump" id="tJump">점프</button><button data-k="attack" id="tAtk">공격</button>
 </div>
 <div class="bar">
@@ -891,12 +892,12 @@ const sw=Math.max(0,Math.sin(t*3));ctx.save();ctx.translate(12,-30+bob);ctx.rota
 ctx.fillStyle='#1a1a2a';ctx.fillRect(-6,-54+bob,3,3);ctx.fillRect(3,-54+bob,3,3);
 ctx.restore();
 ctx.font='12px '+FONT;ctx.textAlign='center';const tw=ctx.measureText(n.name).width+12;ctx.fillStyle='rgba(12,14,30,.72)';rr(x-tw/2,y+4,tw,16,4);ctx.fill();ctx.fillStyle=n.c;ctx.fillText(n.name,x,y+16);
-if(nearNpc()===n&&npcOpen!==n.id){const by=y-104+Math.sin(t*4)*3;ctx.fillStyle='rgba(255,255,255,.95)';rr(x-38,by,76,22,8);ctx.fill();ctx.fillStyle='#1c2139';ctx.font='13px '+JUA;ctx.fillText('E  대화하기',x,by+16)}
+if(nearNpc()===n&&npcOpen!==n.id){const by=y-104+Math.sin(t*4)*3;ctx.fillStyle='rgba(255,255,255,.95)';rr(x-38,by,76,22,8);ctx.fill();ctx.fillStyle='#1c2139';ctx.font='13px '+JUA;ctx.fillText(TOUCH?'대화 버튼':'E  대화하기',x,by+16)}
 }
 function drawWorld(){
 if(S.town){NPCS.forEach(drawNPC);drawPortal(PORTAL_TOWN,'사냥터로 · '+MAPS[S.map].name)}
 else drawPortal(PORTAL_HUNT,'마을로');
-const pt=nearPortal();if(pt&&P.dead<=0){ctx.fillStyle='rgba(255,255,255,.95)';const x=S.town?PORTAL_TOWN:PORTAL_HUNT;rr(x-34,GROUND-140,68,22,8);ctx.fill();ctx.fillStyle='#1c2139';ctx.font='13px '+JUA;ctx.textAlign='center';ctx.fillText('E  이동',x,GROUND-124)}
+const pt=nearPortal();if(pt&&P.dead<=0){ctx.fillStyle='rgba(255,255,255,.95)';const x=S.town?PORTAL_TOWN:PORTAL_HUNT;rr(x-40,GROUND-140,80,22,8);ctx.fill();ctx.fillStyle='#1c2139';ctx.font='13px '+JUA;ctx.textAlign='center';ctx.fillText(TOUCH?'포탈 버튼':'E  이동',x,GROUND-124)}
 if(S.town&&(P.hp<ST.hp||P.mp<ST.mp)&&P.dead<=0){ctx.textAlign='center';ctx.font='14px '+JUA;ctx.fillStyle='#5fe08a';ctx.fillText('휴식 중 · HP/MP 회복',P.x,P.y-82)}
 }
 function eyes(x,y,gap,r,c){ctx.fillStyle=c||'#1a1a2a';ctx.beginPath();ctx.arc(x-gap,y,r,0,7);ctx.arc(x+gap,y,r,0,7);ctx.fill();ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(x-gap+r*.35,y-r*.35,r*.35,0,7);ctx.arc(x+gap+r*.35,y-r*.35,r*.35,0,7);ctx.fill()}
@@ -1009,7 +1010,7 @@ const party=Object.values(NET.remotes).filter(R=>R.p).slice(0,5);
 if(party.length){let py=auto||(S.job==='none'&&S.lv>=JOB_LV)?160:104;ctx.textAlign='left';ctx.fillStyle='rgba(12,14,30,.65)';rr(12,py,200,22+party.length*30,10);ctx.fill();ctx.fillStyle='#ffd9bd';ctx.font='13px '+JUA;ctx.fillText(IX.party?'파티 ('+IX.party.members.length+'명) · 경험치 +'+Math.round((partyMul()-1)*100)+'%':'주변 모험가',22,py+16);
 party.forEach((R,i)=>{const c=remoteChar(R),y0=py+22+i*30;ctx.fillStyle=JOBS[c.job].color;ctx.font='12px '+FONT;ctx.fillText(c.tag.slice(0,10)+'  Lv.'+(R.p.lv|0)+' '+JOBS[c.job].n,22,y0+11);bar(22,y0+15,180,9,c.dead?0:c.hp/100,'#ef4458')})}
 if(boss&&!boss.dying){ctx.textAlign='center';ctx.fillStyle='#fff';ctx.font='17px '+JUA;ctx.fillText('BOSS  '+boss.n,W/2,30);bar(W/2-180,38,360,16,boss.hp/boss.maxhp,'#c2263a',fmt(boss.hp)+' / '+fmt(boss.maxhp))}
-if(tut>0){ctx.globalAlpha=Math.min(1,tut);ctx.fillStyle='rgba(12,14,30,.78)';rr(W/2-230,120,460,86,14);ctx.fill();ctx.textAlign='center';ctx.fillStyle='#ffcf4a';ctx.font='20px '+JUA;ctx.fillText('몬스터를 사냥해 장비를 모으고 강화하세요!',W/2,152);ctx.fillStyle='#dde';ctx.font='14px '+FONT;ctx.fillText((TOUCH?'◀▶ 이동 · 공격 버튼으로 사냥 · 대화 버튼으로 NPC·포털 이용':'←→ 이동 · Space 점프 · Z 공격 · X 스킬 · E 대화/포털 · Q 자동 사냥'),W/2,180);ctx.globalAlpha=1}
+if(tut>0){ctx.globalAlpha=Math.min(1,tut);ctx.fillStyle='rgba(12,14,30,.78)';rr(W/2-230,120,460,86,14);ctx.fill();ctx.textAlign='center';ctx.fillStyle='#ffcf4a';ctx.font='20px '+JUA;ctx.fillText('몬스터를 사냥해 장비를 모으고 강화하세요!',W/2,152);ctx.fillStyle='#dde';ctx.font='14px '+FONT;ctx.fillText((TOUCH?'◀▶ 이동 · 공격 버튼으로 사냥 · 대화(NPC) · 포탈 버튼으로 이동':'←→ 이동 · Space 점프 · Z 공격 · X 스킬 · E 대화/포털 · Q 자동 사냥'),W/2,180);ctx.globalAlpha=1}
 if(P.dead>0){ctx.fillStyle='rgba(0,0,0,.55)';ctx.fillRect(0,0,W,H);ctx.textAlign='center';ctx.fillStyle='#ff5d6c';ctx.font='40px '+JUA;ctx.fillText('쓰러졌습니다',W/2,H/2-10);ctx.fillStyle='#fff';ctx.font='16px '+FONT;ctx.fillText(Math.ceil(P.dead)+'초 후 바람 마을에서 부활합니다',W/2,H/2+24)}
 if(noticeT>0){noticeT-=1/60;ctx.globalAlpha=Math.min(1,noticeT);ctx.font='17px '+JUA;const tw=Math.min(W-80,ctx.measureText(noticeText).width+120);ctx.fillStyle='rgba(58,36,20,.95)';rr(W/2-tw/2,218,tw,40,12);ctx.fill();ctx.strokeStyle='#ff8a3d';ctx.lineWidth=2;ctx.stroke();ctx.textAlign='center';ctx.fillStyle='#ffcf4a';ctx.fillText('공지  ',W/2-tw/2+36,244);ctx.fillStyle='#fff';ctx.fillText(noticeText.length>40?noticeText.slice(0,40)+'…':noticeText,W/2+20,244);ctx.globalAlpha=1}
 if(flash>0){ctx.fillStyle='rgba(255,240,200,'+flash+')';ctx.fillRect(0,0,W,H)}
@@ -1147,6 +1148,8 @@ function goTown(silent){S.town=true;closeNpc();SND.step=0;mobs=[];projs=[];boss=
 if(!silent)log('<b>바람 마을</b>에 도착했습니다. 몬스터가 없고 HP·MP가 빠르게 회복돼요. 상인과 대장장이에게 E로 말을 걸어 보세요.');save();dirty=1}
 let npcOpen=null;
 const nearNpc=()=>S.town&&P.plat===0&&P.dead<=0?NPCS.find(n=>Math.abs(P.x-n.x)<70)||null:null;
+function usePortal(){if(npcOpen)closeNpc();if(P.dead>0)return;if(nearPortal()){if(S.town)changeMap(S.map);else goTown();return}const px=S.town?PORTAL_TOWN:PORTAL_HUNT;text(P.x,P.y-90,(px>P.x?'포탈은 오른쪽 끝 ▶':'◀ 포탈은 왼쪽 끝')+' · 가까이 가서 누르세요','#fff',15,1.4)}
+setInterval(()=>{const tp=document.getElementById('tPortal'),tt=document.querySelector('#touch [data-k=talk]');if(tp)tp.classList.toggle('hot',!!nearPortal()&&P.dead<=0);if(tt)tt.classList.toggle('hot',!!nearNpc()&&!npcOpen)},200);
 const nearPortal=()=>P.plat===0&&Math.abs(P.x-(S.town?PORTAL_TOWN:PORTAL_HUNT))<45;
 function openNpc(id){npcOpen=id;lastRes=null;gearArm=null;if(id==='smith'){const it=findItem(selId);if(!it)selId=null}sfx('buy');renderNpc();if(innerWidth<1020)npcBox.scrollIntoView({block:'nearest'})}
 function closeNpc(){if(!npcOpen)return;npcOpen=null;lastRes=null;renderNpc()}
@@ -1381,6 +1384,7 @@ if(x==='tcx'){ixSend(T.u,'tcx',{tid:T.tid});return tradeEnd('교환을 취소했
 });
 /* ---------- 업데이트 소식 ---------- */
 const PATCH=[
+{id:'p20261130b',d:'11월 30일',t:'모바일 포탈 버튼',items:['🌀 모바일 조작에 [포탈] 버튼이 생겼어요. 포탈 앞에 서면 버튼이 주황색으로 빛나고, 누르면 바로 이동해요.','💬 NPC 앞에 서면 [대화] 버튼도 주황색으로 빛나요.']},
 {id:'p20261130',d:'11월 30일',t:'모바일 조작 개선 · 직업 전용 무기 · 장비상인',items:[
 '📱 모바일 조작을 새로 만들었어요. 좌우 이동 패드는 손가락을 떼지 않고 밀어서 방향을 바꿀 수 있고, 공격 버튼이 커졌어요. 가로 화면으로 돌리면 게임 화면 위에 버튼이 떠요.',
 '⚔️ 직업 전용 무기: 전직하면 자기 직업 무기(대검·활·지팡이·단검)만 장착할 수 있어요. 갖고 있던 무기는 지금 직업 무기로 바뀌었어요.',
@@ -1417,7 +1421,7 @@ dp.addEventListener('pointerup',off);dp.addEventListener('pointercancel',off);dp
 const lay=()=>{const land=mq.matches;document.body.classList.toggle('land',land);if(land&&tc.parentNode!==gw)gw.appendChild(tc);else if(!land&&tc.parentNode===gw)home.parentNode.insertBefore(tc,home)};
 lay();try{mq.addEventListener('change',lay)}catch(e){mq.addListener(lay)}}
 document.querySelectorAll('#touch button').forEach(b=>{const k=b.dataset.k;
-const on=e=>{e.preventDefault();b.classList.add('act');buzz();if(k==='talk')return interact();if(k==='hp')return usePot('hp');if(k==='mp')return usePot('mp');tkeys[k]=true;try{b.setPointerCapture(e.pointerId)}catch(_){}};
+const on=e=>{e.preventDefault();b.classList.add('act');buzz();if(k==='talk')return interact();if(k==='portal')return usePortal();if(k==='hp')return usePot('hp');if(k==='mp')return usePot('mp');tkeys[k]=true;try{b.setPointerCapture(e.pointerId)}catch(_){}};
 const off=()=>{b.classList.remove('act');tkeys[k]=false};
 b.addEventListener('pointerdown',on);b.addEventListener('pointerup',off);b.addEventListener('pointercancel',off);b.addEventListener('lostpointercapture',off);b.addEventListener('contextmenu',e=>e.preventDefault())});
 /* ---------- 시작 ---------- */
@@ -1438,7 +1442,7 @@ addEventListener('pagehide',()=>{save();cloudSave(true)});addEventListener('befo
 }
 </script>
 <div id="verBar" hidden style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;background:#1c2140;border:1px solid #ffcf4a;color:#fff;border-radius:12px;padding:10px 14px;font:14px 'Noto Sans KR',sans-serif;box-shadow:0 8px 30px #0008">새 버전이 나왔어요. <button type="button" style="margin-left:8px;background:#ffcf4a;color:#1c0f05;border:0;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer" onclick="location.replace(location.pathname+'?v='+Date.now())">지금 업데이트</button></div>
-<script>(function(){var B='3a059a80a30d';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
+<script>(function(){var B='5e0ba59a3c0a';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
 if(first&&!sessionStorage.getItem('upd_'+m[1])){sessionStorage.setItem('upd_'+m[1],'1');location.replace(location.pathname+'?v='+m[1]);return}document.getElementById('verBar').hidden=false}catch(e){}}
 setTimeout(function(){chk(true)},300);setInterval(function(){chk(false)},180000)})();</script>
 </body>
