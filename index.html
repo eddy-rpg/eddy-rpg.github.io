@@ -133,7 +133,7 @@ label.chk input{width:20px;height:20px;accent-color:var(--fire)}
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-<script>window.FIREBASE_CONFIG={"apiKey": "여기에-설정값", "authDomain": "", "databaseURL": "", "projectId": "", "appId": ""};</script>
+<script>window.FIREBASE_CONFIG={"apiKey": "AIzaSyDCq4GHmSkNfjAxE7ASakKe7QxMPgq3uQM", "authDomain": "game-8da04.firebaseapp.com", "databaseURL": "https://game-8da04-default-rtdb.asia-southeast1.firebasedatabase.app", "projectId": "game-8da04", "storageBucket": "game-8da04.firebasestorage.app", "messagingSenderId": "701137691538", "appId": "1:701137691538:web:26d054b876ac8ae403574b"};</script>
 <script>/* ===== Firebase 연결 장치: 게임의 claude.use('room'|'db'|'user')를 Firebase로 대신함 ===== */
 (function(){
 const CFG=window.FIREBASE_CONFIG||{};
@@ -1640,7 +1640,7 @@ addEventListener('pagehide',()=>{save();cloudSave(true)});addEventListener('befo
 }
 </script>
 <div id="verBar" hidden style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;background:#1c2140;border:1px solid #ffcf4a;color:#fff;border-radius:12px;padding:10px 14px;font:14px 'Noto Sans KR',sans-serif;box-shadow:0 8px 30px #0008">새 버전이 나왔어요. <button type="button" style="margin-left:8px;background:#ffcf4a;color:#1c0f05;border:0;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer" onclick="location.replace(location.pathname+'?v='+Date.now())">지금 업데이트</button></div>
-<script>(function(){var B='2a26913914ee';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
+<script>(function(){var B='ea961683ad8d';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
 if(first&&!sessionStorage.getItem('upd_'+m[1])){sessionStorage.setItem('upd_'+m[1],'1');location.replace(location.pathname+'?v='+m[1]);return}document.getElementById('verBar').hidden=false}catch(e){}}
 setTimeout(function(){chk(true)},300);setInterval(function(){chk(false)},180000)})();</script>
 </body>
