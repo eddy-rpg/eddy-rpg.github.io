@@ -508,7 +508,7 @@ function onHits(msg){
 if(msg.sameTab)return;const h=msg.data&&msg.data.h;if(!Array.isArray(h))return;const host=isHost();
 for(const e of h.slice(0,60)){if(!Array.isArray(e))continue;const m=mobs.find(q=>q.id===e[0]);if(!m||m.dying)continue;const d=clamp(+e[1]||0,0,1e13);
 if(m.stackT<=0)m.stack=0;m.stackT=.5;text(m.x+(rnd()-.5)*16,mobY(m)-m.h-10-m.stack*22,fmt(d)+(e[2]?'!':''),e[2]?'#ffb0e0':'#c9d4ff',e[2]?22:17,.9);m.stack++;m.hitT=.12;
-if(host){m.hp-=d;m.aggro=5;m.lastBy=msg.by||null;if(m.hp<=0)killMob(m)}}
+if(host){m.hp-=d;m.aggro=5;m.lastBy=msg.by||null;if(msg.by){m.dmgBy=m.dmgBy||{};m.dmgBy[msg.by]=(m.dmgBy[msg.by]||0)+d}if(m.hp<=0)killMob(m)}}
 }
 function onKill(msg){
 if(msg.sameTab)return;const d=msg.data||{};if(typeof d.id!=='string'||NET.killed.has(d.id)||![0,1,2].includes(d.k))return;NET.killed.add(d.id);
@@ -567,13 +567,13 @@ if(!d||!d.on||!d.text){bar.hidden=true;return}const text=String(d.text).slice(0,
 if(d.id!==S.seenNotice){bar.hidden=false;noticeText=text;noticeT=7;sfx('drop');log('<b style="color:#ffcf4a">[공지]</b> '+esc(text))}}
 async function cloudInit(){
 const db=NET.db,uid=NET.uid;
-try{const es=await db.doc('edits/'+uid).get();if(es.exists){const d=es.data()||{},rev=+d.rev||0;if(rev>(+S.adminRev||0)&&d.data&&typeof d.data==='object')adoptSave(Object.assign({},d.data,{adminRev:rev}),'운영자가 캐릭터 데이터를 조정했어요.'+(d.note?' ('+String(d.note).slice(0,60)+')':''))}}catch(e){}
+try{const es=await db.doc('edits/'+uid).get();if(es.exists){const d=es.data()||{},rev=+d.rev||0;if(rev>(+S.adminRev||0))adoptEdit(d,rev)}}catch(e){}
 try{const sn=await db.doc('saves/'+uid).get();
 if(sn.exists){const d=sn.data();if(d&&d.data&&typeof d.data==='object'&&(+d.at||0)>(+S.savedAt||0)+1000)adoptSave(d.data,'서버에 저장된 캐릭터를 불러왔어요.')}
 CLOUD.on=true;cloudSave(true)}catch(e){return}
 if(validNick(S.nick)&&NICK_CHECK()){const r=await claimNick(S.nick);if(r==='taken'){S.nick='';save();openNick();nickNote('다른 모험가와 이름이 겹쳐요. 새 이름을 정해 주세요.','bad')}}
 db.doc('edits/'+uid).onSnapshot(sn=>{if(!sn.exists)return;const d=sn.data()||{},rev=+d.rev||0;
-if(rev>(+S.adminRev||0)&&d.data&&typeof d.data==='object'){adoptSave(Object.assign({},d.data,{adminRev:rev}),'운영자가 캐릭터 데이터를 조정했어요.'+(d.note?' ('+String(d.note).slice(0,60)+')':''));CLOUD.last=0;CLOUD.sig='';cloudSave(true);pushRank(true)}},()=>{});
+if(rev>(+S.adminRev||0)&&(d.ops||d.data)){adoptEdit(d,rev);CLOUD.last=0;CLOUD.sig='';cloudSave(true);pushRank(true)}},()=>{});
 db.doc('bans/'+uid).onSnapshot(sn=>{const d=sn.exists?sn.data()||{}:{};CLOUD.noRank=!!d.noRank;setBan(!!d.banned,String(d.reason||'').slice(0,100))},()=>{});
 db.doc('admin/notice').onSnapshot(sn=>showNotice(sn.exists?sn.data():null),()=>{});
 if(NET.user&&await NET.user.isOwner()){CLOUD.owner=true;document.getElementById('adminTabBtn').hidden=false;admAutoBackup();
@@ -644,6 +644,21 @@ ${CLOUD.dirtyDraft?'<div class="note" style="color:var(--gold)">저장하지 않
 <div class="card"><div class="nm">초기화 · 제재</div><label class="lab">차단 사유<input id="admReason" class="txt" maxlength="100" value="${esc(String(b.reason||''))}"></label>
 <div class="acts"><button class="btn sm danger" data-a="admReset">${CLOUD.armReset===r.id?'한 번 더 누르면 초기화':'캐릭터 초기화'}</button><button class="btn sm danger" data-a="admDelete">${CLOUD.armDel===r.id?'한 번 더 누르면 완전 삭제':'캐릭터 삭제'}</button><button class="btn sm" data-a="admRank">${b.noRank?'랭킹 복구':'랭킹에서 제외'}</button><button class="btn sm ${b.banned?'':'danger'}" data-a="admBan">${b.banned?'차단 해제':'접속 차단'}</button></div></div>`;
 }
+const newOps=()=>({set:{},enh:{},del:[],give:[]});
+function applyOps(st,o){if(!o)return;st.equip=st.equip||{};st.inv=Array.isArray(st.inv)?st.inv:[];
+for(const k in o.set||{}){const f=ADM_F.find(x=>x[0]===k);if(f)st[k]=clamp(Math.floor(+o.set[k]||0),f[2],f[3])}
+const all=()=>[...Object.values(st.equip).filter(Boolean),...st.inv];
+for(const id in o.enh||{}){const it=all().find(x=>x.id===+id);if(it)it.enh=clamp(+o.enh[id]|0,0,20)}
+for(const id of o.del||[]){for(const sl of SLOT_ORDER)if(st.equip[sl]&&st.equip[sl].id===id)st.equip[sl]=null;st.inv=st.inv.filter(i=>i.id!==id)}
+for(const it0 of o.give||[]){const it=JSON.parse(JSON.stringify(it0));st.nextId=Math.max(+st.nextId||1,1+Math.max(0,...all().map(x=>x.id|0)));it.id=st.nextId++;st.inv.push(it)}
+if(o.nick&&validNick(o.nick))st.nick=o.nick}
+async function admWriteOps(uid,ops,note){const db=NET.db;let rev=0;try{const e=await db.doc('edits/'+uid).get();rev=e.exists?(+(e.data()||{}).rev||0):0}catch(_){}
+const cur=await db.doc('saves/'+uid).get().catch(()=>null),sv=cur&&cur.exists?cur.data():null;rev=Math.max(rev,sv&&sv.data?+sv.data.adminRev||0:0)+1;
+await db.doc('edits/'+uid).set({rev,ops,note:note||'',at:Date.now()});
+if(sv&&sv.data){const nd=JSON.parse(JSON.stringify(sv.data));applyOps(nd,ops);nd.adminRev=rev;await db.doc('saves/'+uid).set(Object.assign({},sv,{data:nd,nick:nd.nick||'',lv:nd.lv|0,gold:Math.floor(+nd.gold||0)}))}}
+function adoptEdit(d,rev){const msg='운영자가 캐릭터 데이터를 조정했어요.'+(d.note?' ('+String(d.note).slice(0,60)+')':'');
+if(d.ops){applyOps(S,d.ops);S.adminRev=rev;ST=stats();P.hp=Math.min(P.hp,ST.hp);save();updTouch();log(`<b style="color:#ffcf4a">${esc(msg)}</b>`);dirty=1}
+else if(d.data&&typeof d.data==='object')adoptSave(Object.assign({},d.data,{adminRev:rev}),msg)}
 async function admWrite(uid,data,note){
 const db=NET.db;let rev=0;try{const e=await db.doc('edits/'+uid).get();rev=e.exists?(+(e.data()||{}).rev||0):0}catch(_){}
 rev=Math.max(rev,+data.adminRev||0)+1;const nd=Object.assign({},data,{adminRev:rev,savedAt:Date.now()});
@@ -654,13 +669,13 @@ async function admBanSet(uid,patch){const db=NET.db,cur=CLOUD.bans[uid]||{};cons
 async function admAction(a,b){
 if(!CLOUD.owner||!NET.db)return;const uid=CLOUD.sel;
 try{
-if(a==='admSel'){const r=CLOUD.saves.find(x=>x.id===b.dataset.id);if(!r)return;CLOUD.sel=r.id;CLOUD.draft=JSON.parse(JSON.stringify(r.data));CLOUD.dirtyDraft=false;CLOUD.armReset=null;panel.scrollTop=0}
+if(a==='admSel'){const r=CLOUD.saves.find(x=>x.id===b.dataset.id);if(!r)return;CLOUD.sel=r.id;CLOUD.draft=JSON.parse(JSON.stringify(r.data));CLOUD.ops=newOps();CLOUD.dirtyDraft=false;CLOUD.armReset=null;panel.scrollTop=0}
 else if(a==='admBack'){CLOUD.sel=null;CLOUD.draft=null}
 else if(a==='admNotice'){const t=document.getElementById('admNotice').value.trim().slice(0,200);if(!t)return;await NET.db.doc('admin/notice').set({on:true,text:t,at:Date.now(),id:Date.now().toString(36)});log('공지를 보냈어요.','#5fe08a')}
 else if(a==='admNoticeOff'){await NET.db.doc('admin/notice').set({on:false,at:Date.now()});log('공지를 내렸어요.','#9aa1c4')}
-else if(a==='admDelItem'){const d=CLOUD.draft,id=+b.dataset.id;for(const sl of SLOT_ORDER)if(d.equip&&d.equip[sl]&&d.equip[sl].id===id)d.equip[sl]=null;d.inv=(d.inv||[]).filter(i=>i.id!==id);CLOUD.dirtyDraft=true}
-else if(a==='admGive'){const d=CLOUD.draft,g=CLOUD.give;d.inv=d.inv||[];if(d.inv.length>=48){log('그 플레이어의 가방이 가득 찼어요.','#ff5d6c');return}const it=makeItem(clamp(g.tier|0,0,5),g.slot,clamp(g.rar|0,0,4),JOBS[d.job]&&Object.hasOwn(JOBS,d.job)?d.job:'none');it.enh=clamp(g.enh|0,0,20);d.nextId=Math.max(+d.nextId||1,1);it.id=d.nextId++;d.inv.push(it);CLOUD.dirtyDraft=true}
-else if(a==='admApply'){const note=document.getElementById('admNote').value.trim().slice(0,60);await admWrite(uid,CLOUD.draft,note);CLOUD.dirtyDraft=false;log('플레이어 데이터를 저장했어요. 접속 중이면 바로, 아니면 다음 접속 때 반영돼요.','#5fe08a')}
+else if(a==='admDelItem'){const d=CLOUD.draft,id=+b.dataset.id;for(const sl of SLOT_ORDER)if(d.equip&&d.equip[sl]&&d.equip[sl].id===id)d.equip[sl]=null;d.inv=(d.inv||[]).filter(i=>i.id!==id);(CLOUD.ops=CLOUD.ops||newOps()).del.push(id);CLOUD.dirtyDraft=true}
+else if(a==='admGive'){const d=CLOUD.draft,g=CLOUD.give;d.inv=d.inv||[];if(d.inv.length>=48){log('그 플레이어의 가방이 가득 찼어요.','#ff5d6c');return}const it=makeItem(clamp(g.tier|0,0,5),g.slot,clamp(g.rar|0,0,4),JOBS[d.job]&&Object.hasOwn(JOBS,d.job)?d.job:'none');it.enh=clamp(g.enh|0,0,20);d.nextId=Math.max(+d.nextId||1,1);it.id=d.nextId++;d.inv.push(it);(CLOUD.ops=CLOUD.ops||newOps()).give.push(JSON.parse(JSON.stringify(it)));CLOUD.dirtyDraft=true}
+else if(a==='admApply'){const note=document.getElementById('admNote').value.trim().slice(0,60);await admWriteOps(uid,CLOUD.ops||newOps(),note);CLOUD.ops=newOps();CLOUD.dirtyDraft=false;log('플레이어 데이터를 저장했어요. 접속 중이면 바로, 아니면 다음 접속 때 반영돼요.','#5fe08a')}
 else if(a==='admReset'){if(CLOUD.armReset!==uid){CLOUD.armReset=uid;setTimeout(()=>{if(CLOUD.armReset===uid){CLOUD.armReset=null;dirty=1}},3000);render();return}
 const d=CLOUD.draft,nd=Object.assign(defState(),{nick:d.nick,adminRev:d.adminRev,seenNotice:d.seenNotice,nextId:2});nd.equip.weapon={id:1,slot:'weapon',tier:0,rar:0,base:{atk:8},enh:0,name:'나무 검',wj:'none'};
 await admWrite(uid,nd,'캐릭터가 초기화되었어요');await NET.db.doc('ranking/'+uid).delete().catch(()=>{});CLOUD.draft=JSON.parse(JSON.stringify(nd));CLOUD.armReset=null;CLOUD.dirtyDraft=false;log('캐릭터를 초기화했어요.','#ff5d6c')}
@@ -670,7 +685,7 @@ if(v===old){log('지금 쓰는 닉네임과 같아요.','#9aa1c4');return}
 const o=await nickOwner(v);if((o&&o!==uid)||CLOUD.saves.some(x=>x.id!==uid&&x.data&&x.data.nick===v)){log(`'${esc(v)}'은(는) 이미 다른 모험가가 쓰고 있어요.`,'#ff5d6c');return}
 await NET.db.doc('nicks/'+v).set({uid,at:Date.now()});
 if(validNick(old)){const oo=await nickOwner(old);if(!oo||oo===uid)await NET.db.doc('nicks/'+old).delete().catch(()=>{})}
-d.nick=v;await admWrite(uid,d,`닉네임이 '${v}'(으)로 바뀌었어요`);CLOUD.dirtyDraft=false;
+d.nick=v;await admWriteOps(uid,Object.assign(newOps(),{nick:v}),`닉네임이 '${v}'(으)로 바뀌었어요`);CLOUD.dirtyDraft=false;
 try{const rk=await NET.db.doc('ranking/'+uid).get();if(rk.exists)await NET.db.doc('ranking/'+uid).set(Object.assign({},rk.data()||{},{nick:v}))}catch(e){console.warn('rank nick',e)}
 log(`닉네임을 '${esc(v)}'(으)로 바꿨어요. 접속 중이면 바로, 아니면 다음 접속 때 반영돼요.`,'#5fe08a')}
 else if(a==='admDelete'){if(CLOUD.armDel!==uid){CLOUD.armDel=uid;setTimeout(()=>{if(CLOUD.armDel===uid){CLOUD.armDel=null;dirty=1}},3000);render();return}
@@ -734,12 +749,12 @@ if(m.stackT<=0)m.stack=0;m.stackT=.5;
 text(m.x+(rnd()-.5)*16,mobY(m)-m.h-10-m.stack*22,fmt(d)+(crit?'!':''),crit?'#ff9a3d':'#fff',crit?26:20,.9);m.stack++;
 sparks(m.x,mobY(m)-m.h/2,crit?'#ffb84a':'#ffffff',crit?10:5);
 if(online())NET.hitBuf.push([m.id,d,crit?1:0]);
-m.lastBy=NET.uid||null;
+m.lastBy=NET.uid||null;if(NET.uid){m.dmgBy=m.dmgBy||{};m.dmgBy[NET.uid]=(m.dmgBy[NET.uid]||0)+d}
 if(m.hp<=0){if(isHost())killMob(m);else{m.dying=.5;m.hp=0}}
 }
 function killMob(m){
 m.dying=.5;m.hp=0;NET.killed.add(m.id);if(m.boss)boss=null;
-const kb=m.lastBy||NET.uid||null;
+let kb=m.lastBy||NET.uid||null;if(m.dmgBy){let bv=-1;for(const u in m.dmgBy)if(m.dmgBy[u]>bv){bv=m.dmgBy[u];kb=u}}
 if(online()&&NET.mapRoom)NET.mapRoom.emit('kill',{id:m.id,k:m.k,b:m.boss?1:0,by:kb}).catch(()=>{});
 if(!kb||kb===NET.uid||inParty(kb))reward(m);
 }
@@ -1294,8 +1309,8 @@ panel.addEventListener('change',onUiChange);
 function updTouch(){const a=document.getElementById('tS1'),b=document.getElementById('tS2');if(a)a.textContent=jsk('x').a;if(b)b.textContent=jsk('c')?jsk('c').a:'잠김'}
 panel.addEventListener('input',e=>{const t=e.target;if(t.dataset.a==='vol'){S.vol=clamp(+t.value/100,0,1);applyVol();return}
 if(t.id==='admSearch'){CLOUD.search=t.value;if(!e.isComposing)reSearch();return}
-if(CLOUD.draft&&t.id.startsWith('adm_')){const f=ADM_F.find(x=>'adm_'+x[0]===t.id);if(f){CLOUD.draft[f[0]]=clamp(Math.floor(+t.value||0),f[2],f[3]);CLOUD.dirtyDraft=true}return}
-if(CLOUD.draft&&t.id.startsWith('admE_')){const id=+t.id.slice(5),it=dItems(CLOUD.draft).map(x=>x[0]).find(x=>x.id===id);if(it){it.enh=clamp(Math.floor(+t.value||0),0,20);CLOUD.dirtyDraft=true}return}});
+if(CLOUD.draft&&t.id.startsWith('adm_')){const f=ADM_F.find(x=>'adm_'+x[0]===t.id);if(f){CLOUD.draft[f[0]]=clamp(Math.floor(+t.value||0),f[2],f[3]);(CLOUD.ops=CLOUD.ops||newOps()).set[f[0]]=CLOUD.draft[f[0]];CLOUD.dirtyDraft=true}return}
+if(CLOUD.draft&&t.id.startsWith('admE_')){const id=+t.id.slice(5),it=dItems(CLOUD.draft).map(x=>x[0]).find(x=>x.id===id);if(it){it.enh=clamp(Math.floor(+t.value||0),0,20);(CLOUD.ops=CLOUD.ops||newOps()).enh[id]=it.enh;CLOUD.dirtyDraft=true}return}});
 panel.addEventListener('compositionend',e=>{if(e.target.id==='admSearch'){CLOUD.search=e.target.value;reSearch()}});
 panel.addEventListener('change',e=>{const t=e.target;if(t.id&&t.id.startsWith('admG_'))CLOUD.give[t.id.slice(5)]=t.id==='admG_slot'?t.value:+t.value});
 function reSearch(){render();const el=document.getElementById('admSearch');if(el){el.focus();el.setSelectionRange(el.value.length,el.value.length)}}
@@ -1459,6 +1474,7 @@ if(x==='tcx'){ixSend(T.u,'tcx',{tid:T.tid});return tradeEnd('교환을 취소했
 });
 /* ---------- 업데이트 소식 ---------- */
 const PATCH=[
+{id:'p20261130g',d:'11월 30일',t:'장비 사라짐 버그 수정',items:['🛠️ 운영자가 데이터를 조정할 때, 그사이 새로 얻은 장비가 사라질 수 있던 버그를 고쳤어요.','🎯 여러 사람이 같은 몬스터를 때리면 가장 많이 때린 사람(또는 그 파티)이 보상을 받아요. 마지막 한 대만 친 사람이 다 가져가던 문제를 고쳤어요.','ℹ️ [가방]의 「일반 등급은 주우면 바로 분해」를 켜 두면 일반 장비는 바로 강화석으로 바뀌고, 가방이 48칸 가득 차도 자동 분해돼요.']},
 {id:'p20261130f',d:'11월 30일',t:'귀환 주문서 · 장비 레벨 제한',items:['📜 마을 귀환 주문서가 생겼어요! 상인 나래에게서 살 수 있고, 어디서든 바로 마을로 돌아가요. (키보드 3 · 모바일 [귀환] 버튼) 모두에게 3장씩 선물로 드렸어요.','🎚️ 장비에 착용 레벨이 생겼어요. 나무 Lv.1 · 강철 Lv.8 · 수정 Lv.16 · 미스릴 Lv.25 · 화염 Lv.35 · 용린 Lv.50부터 장착할 수 있어요. 이미 착용 중인 장비는 그대로 쓸 수 있어요.']},
 {id:'p20261130e',d:'11월 30일',t:'이동술사 루나',items:['🔮 마을 분수 왼쪽에 이동술사 루나가 생겼어요. 말을 걸면 원하는 사냥터(입구·깊은 곳)로 바로 보내 줘요. 이동비는 거리에 따라 달라요.']},
 {id:'p20261130d',d:'11월 30일',t:'사냥터 연결 · 깊은 곳 추가',items:['🗺️ 사냥터가 서로 이어졌어요! 사냥터 양쪽 끝 포탈로 이전·다음 사냥터로 바로 넘어갈 수 있어요. (마을 → 햇살 초원 → … → 용의 둥지)','🌲 모든 사냥터에 「깊은 곳」이 생겼어요. 몬스터가 더 강한 대신 경험치·골드를 50% 더 줘요.','🧗 사냥터마다 발판 구성이 달라졌어요.','📍 [이동] 탭에서 전체 사냥터 지도와 내 위치를 볼 수 있어요.']},
@@ -1521,7 +1537,7 @@ addEventListener('pagehide',()=>{save();cloudSave(true)});addEventListener('befo
 }
 </script>
 <div id="verBar" hidden style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;background:#1c2140;border:1px solid #ffcf4a;color:#fff;border-radius:12px;padding:10px 14px;font:14px 'Noto Sans KR',sans-serif;box-shadow:0 8px 30px #0008">새 버전이 나왔어요. <button type="button" style="margin-left:8px;background:#ffcf4a;color:#1c0f05;border:0;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer" onclick="location.replace(location.pathname+'?v='+Date.now())">지금 업데이트</button></div>
-<script>(function(){var B='e0e3231e0b9d';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
+<script>(function(){var B='e87203f1845d';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
 if(first&&!sessionStorage.getItem('upd_'+m[1])){sessionStorage.setItem('upd_'+m[1],'1');location.replace(location.pathname+'?v='+m[1]);return}document.getElementById('verBar').hidden=false}catch(e){}}
 setTimeout(function(){chk(true)},300);setInterval(function(){chk(false)},180000)})();</script>
 </body>
