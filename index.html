@@ -39,8 +39,9 @@ h1 b{color:var(--fire);font-weight:400}
 .btn.danger{border-color:#7a2c36;color:#ffb3bb}
 .keys{color:var(--muted);font-size:13px}
 .keys kbd{background:#262c4c;border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:0 5px;font:12px "Noto Sans KR",sans-serif;color:var(--ink)}
-#log{margin-top:10px;background:var(--case);border:1px solid var(--line);border-radius:12px;padding:8px 12px;height:118px;overflow:hidden;font-size:13px;color:var(--muted)}
-#log div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#log{margin-top:10px;background:var(--case);border:1px solid var(--line);border-radius:12px;padding:8px 12px;height:118px;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;font-size:13px;color:var(--muted)}
+#log div{white-space:normal;word-break:keep-all;overflow-wrap:anywhere;padding:1px 0}
+#log::-webkit-scrollbar{width:6px}#log::-webkit-scrollbar-thumb{background:rgba(255,255,255,.18);border-radius:3px}
 .rk{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:8px;align-items:center;padding:8px 10px;border-radius:10px;background:var(--panel);border:1px solid var(--line);margin-bottom:6px}.rk.me{border-color:var(--fire)}.rk .n{font:400 18px Jua,sans-serif;color:var(--muted);text-align:center}.rk .v{font:400 18px Jua,sans-serif;color:var(--gold);text-align:right;white-space:nowrap}
 .seg{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}.seg .btn.on{background:#3a2a1a}
 .modal{position:fixed;inset:0;background:rgba(5,6,15,.78);display:grid;place-items:center;z-index:50;padding:16px}.modal[hidden]{display:none}
@@ -832,7 +833,7 @@ function mobTryJump(m,tg){const a=plats[m.plat];if(!a||plats.length<2)return fal
 for(let i=0;i<plats.length;i++){if(i===m.plat)continue;const b=plats[i],up=a.y-b.y;if(up>150||Math.abs(up)<20)continue;const lo=b.x+m.w/2,hi=b.x+b.w-m.w/2;if(hi<lo)continue;
 const x1=clamp(tg?tg.x:m.x,lo,hi),dx=Math.abs(x1-m.x);if(dx>270)continue;const sc=Math.abs(b.y-tg.y)+Math.abs(x1-tg.x)*.15+dx*.05;if(sc<bs){bs=sc;best=[i,x1]}}
 if(!best||bs>=cur-15)return false;mobJump(m,best[0],best[1]);return true}
-function log(html,c){const el=document.getElementById('log');const d=document.createElement('div');d.innerHTML=html;if(c)d.style.color=c;el.prepend(d);while(el.children.length>7)el.lastChild.remove()}
+function log(html,c){const el=document.getElementById('log');const d=document.createElement('div');d.innerHTML=html;if(c)d.style.color=c;const keep=el.scrollTop>4,h0=el.scrollHeight;el.prepend(d);while(el.children.length>80)el.lastChild.remove();if(keep)el.scrollTop+=el.scrollHeight-h0}
 function text(x,y,s,c,size,life){texts.push({x,y,s,c,size:size||18,t:life||1,max:life||1})}
 function sparks(x,y,c,n){for(let i=0;i<n;i++){const a=rnd()*Math.PI*2,v=80+rnd()*220;fx.push({k:'sp',x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-60,t:.5+rnd()*.3,c})}}
 /* ---------- 전투 ---------- */
@@ -1839,6 +1840,7 @@ if(x==='tcx'){ixSend(T.u,'tcx',{tid:T.tid});return tradeEnd('교환을 취소했
 });
 /* ---------- 업데이트 소식 ---------- */
 const PATCH=[
+{id:'p20261130ze',d:'11월 30일',t:'알림 창 스크롤',items:['📜 아래쪽 알림 창(장비 획득·레벨 업 등)을 스크롤해서 지난 기록을 볼 수 있어요. 최근 80줄까지 남아요.']},
 {id:'p20261130zd',d:'11월 30일',t:'치장 슬롯',items:['👕 [장비] 탭에 치장 슬롯 5칸이 생겼어요: 모자 · 얼굴 장식 · 옷 · 망토 · 날개·이펙트','🎒 가방에 [치장] 칸도 생겼어요. 치장은 능력치 없이 모습만 바꿔 줘요.','✨ 치장 아이템은 곧 추가될 예정이에요!']},
 {id:'p20261130zc',d:'11월 30일',t:'뉴비 패키지 특별 지급',items:['🎁 Lv.50 이하 모험가 모두에게 뉴비 패키지를 한 번씩 드렸어요! (접속하면 자동 지급)','⚔️ 이미 키우던 모험가는 지금 레벨에 맞는 희귀 +3 장비 세트를 받아요. 빈 부위는 바로 착용되고 나머지는 가방에 들어가요.']},
 {id:'p20261130zb',d:'11월 30일',t:'이벤트 NPC 피자촌장',items:['🍕 마을 오른쪽에 이벤트 NPC 피자촌장이 생겼어요! 진행 중인 이벤트 안내를 볼 수 있어요.','🎟️ 피자촌장의 이벤트 퀘스트도 곧 열릴 예정이에요!']},
@@ -2017,7 +2019,7 @@ addEventListener('pagehide',()=>{save();cloudSave(true)});addEventListener('befo
 }
 </script>
 <div id="verBar" hidden style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;background:#1c2140;border:1px solid #ffcf4a;color:#fff;border-radius:12px;padding:10px 14px;font:14px 'Noto Sans KR',sans-serif;box-shadow:0 8px 30px #0008">새 버전이 나왔어요. <button type="button" style="margin-left:8px;background:#ffcf4a;color:#1c0f05;border:0;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer" onclick="location.replace(location.pathname+'?v='+Date.now())">지금 업데이트</button></div>
-<script>(function(){var B='26982b194010';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
+<script>(function(){var B='af171be38651';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
 if(first&&!sessionStorage.getItem('upd_'+m[1])){sessionStorage.setItem('upd_'+m[1],'1');location.replace(location.pathname+'?v='+m[1]);return}document.getElementById('verBar').hidden=false}catch(e){}}
 setTimeout(function(){chk(true)},300);setInterval(function(){chk(false)},180000)})();</script>
 </body>
