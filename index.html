@@ -228,6 +228,7 @@ uid:async()=>{const u=await ready;return u?u.uid:null}};
 <button class="btn primary" id="nickBtn" type="submit" style="width:100%;font-size:17px">이 이름으로 시작하기</button>
 <button class="btn" type="button" data-xo="1" style="width:100%;margin-top:8px">📲 기존 캐릭터 불러오기 (기기 이동 코드)</button>
 </form></div>
+<div id="tutModal" class="modal" hidden><div class="mbox" style="max-width:460px"><div id="tutBody"></div><div class="acts" style="margin-top:12px;justify-content:space-between"><button class="btn" type="button" id="tutPrev">◀ 이전</button><span id="tutPg" class="lab"></span><button class="btn primary" type="button" id="tutNext">다음 ▶</button></div><button class="btn" type="button" id="tutClose" style="width:100%;margin-top:8px">닫기</button></div></div>
 <div id="xferModal" class="modal" hidden><div class="mbox"><h2>다른 기기로 옮기기</h2><div id="xferBody"></div></div></div>
 <div id="xferInModal" class="modal" hidden><div class="mbox"><h2>기존 캐릭터 불러오기</h2><p>원래 쓰던 기기에서 <b>[정보] 탭 → 다른 기기로 옮기기</b>를 누르면 나오는 6자리 코드를 입력해 주세요. 원래 기기의 게임 창은 켜 둔 채로 해 주세요.</p>
 <input id="xferIn" autocomplete="off" spellcheck="false" maxlength="6" placeholder="예: AB3K7Q" style="text-transform:uppercase;letter-spacing:4px;text-align:center;font-size:22px">
@@ -888,7 +889,7 @@ if(rnd()<.003*DR){S.protect++;log('파괴 방지 주문서 획득!','#ffcf4a')}
 dirty=1;
 }
 function gainExp(n){
-S.exp+=n;let up=false;
+if(S.lv<NEWBIE_LV&&S.newbie)n*=1.3;S.exp+=n;let up=false;
 if(S.lv>=MAX_LV){S.exp=0;return}
 while(S.lv<MAX_LV&&S.exp>=expNeed(S.lv)){S.exp-=expNeed(S.lv);S.lv++;if(S.lv>=MAX_LV){S.exp=0;log('<b style="color:#ffcf4a">🎉 만렙 Lv.'+MAX_LV+' 달성! 축하합니다!</b>')}up=true;const nm=MAPS.find(M=>M.req===S.lv);if(nm)log(`이제 <b style="color:#ffcf4a">${nm.name}</b> 권장 레벨이 되었어요!`)}
 if(up){sfx('levelup');ST=stats();P.hp=ST.hp;P.mp=ST.mp;fx.push({k:'lv',t:1.6});text(P.x,P.y-90,'LEVEL UP!','#ffcf4a',30,1.6);log(`<b style="color:#ffcf4a">레벨 업! Lv.${S.lv}</b>`);pushRank(true);cloudSave(true);if(S.lv===JOB_LV&&S.job==='none')log('<b style="color:#ffcf4a">전직할 수 있습니다! 오른쪽 [전직] 탭을 열어 보세요.</b>');dirty=1;save()}
@@ -1469,11 +1470,38 @@ setTimeout(()=>{if(!done){go.disabled=false;msg('응답이 없어요. 원래 기
 document.addEventListener('click',e=>{const t=e.target;if(t.closest&&t.closest('[data-xo]')){e.preventDefault();xferOpenIn()}if(t.closest&&t.closest('[data-xc]'))xferCancel('');});
 document.getElementById('xferGo').addEventListener('click',()=>xferClaim());document.getElementById('xferClose').addEventListener('click',()=>{document.getElementById('xferInModal').hidden=true});
 document.getElementById('xferIn').addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter'){e.preventDefault();xferClaim()}});
+/* ---------- 뉴비 패키지 · 튜토리얼 ---------- */
+const NEWBIE_LV=30;
+function giveNewbie(){if(S.newbie)return;S.newbie=1;S.gold+=30000;S.hpPot+=50;S.mpPot+=30;S.stones+=100;S.townScroll=(S.townScroll|0)+5;S.prot18=(S.prot18|0)+3;S.petStone=(S.petStone|0)+10;
+if(!Array.isArray(S.pets))S.pets=[];const pt={id:S.nextId++,sp:0,r:1};S.pets.push(pt);if(!S.pet)S.pet=pt.id;
+['helmet','armor','gloves','shoes','ring'].forEach(sl=>{if(!S.equip[sl]){const it=makeItem(0,sl,2);it.enh=3;S.equip[sl]=it}});
+{const w=makeItem(0,'weapon',2,S.job||'none');w.enh=3;if(!S.equip.weapon||S.equip.weapon.rar<2)S.equip.weapon=w;else addLoot(w)}
+ST=stats();P.hp=ST.hp;P.mp=ST.mp;save();
+const L=['💰 30,000 G','❤ HP 물약 50개 · 💧 MP 물약 30개','◆ 강화석 100개 · 🛡 파괴 방지 주문서(18강용) 3개','📜 마을 귀환 주문서 5개','💗 펫 강화석 10개 · 🐾 [레어] 아기 슬라임 펫','⚔️ 희귀 등급 +3 장비 한 세트 (바로 착용됨)',`🚀 Lv.${NEWBIE_LV}까지 경험치 +30% 뉴비 버프`];
+tutShow(-1,`<h2>🎁 뉴비 패키지 도착!</h2><p>새로운 모험가를 위한 선물이에요. 모두 가방과 장비에 들어갔어요.</p><div class="card st" style="line-height:1.9">${L.join('<br>')}</div><p style="margin-top:10px">처음이라면 <b>게임 설명</b>을 한 번 보고 시작하세요!</p>`)}
+const TUT=()=>{const T=TOUCH;return[
+['🎮 기본 조작',T?'<b>◀ ▶</b> 버튼으로 걷고, <b>점프</b>로 발판에 올라가요. <b>▼ + 점프</b>는 발판 아래로 내려가기예요.<br><br><b>대화</b> 버튼으로 NPC와 이야기하고, <b>포탈</b> 버튼으로 다른 곳으로 이동해요.':'<kbd>←</kbd><kbd>→</kbd> 이동 · <kbd>Space</kbd> 점프 · <kbd>↓</kbd>+<kbd>Space</kbd> 발판 아래로<br><br><kbd>E</kbd> NPC와 대화 · 포탈 이용<br><kbd>M</kbd> 소리 켜기/끄기'],
+['⚔️ 사냥과 스킬',T?'<b>공격</b> 버튼으로 기본 공격, <b>스킬</b> 버튼으로 강한 기술을 써요(MP 사용).<br><br><b>HP / MP</b> 버튼으로 물약을 먹어요.<br><br><b>자동 사냥</b>을 켜면 알아서 몬스터를 찾아 싸워요!':'<kbd>Z</kbd> 기본 공격 · <kbd>X</kbd><kbd>C</kbd> 스킬 (MP 사용)<br><kbd>1</kbd> HP 물약 · <kbd>2</kbd> MP 물약 · <kbd>3</kbd> 마을 귀환<br><br><kbd>Q</kbd> <b>자동 사냥</b>을 켜면 알아서 몬스터를 찾아 싸워요!'],
+['🐾 몬스터','몬스터는 <b>먼저 때리기 전에는</b> 공격해 오지 않아요. 다만 몸에 부딪히면 아파요.<br><br>잡으면 경험치·골드·강화석·재료·장비가 나와요.<br><br>높은 사냥터의 몬스터는 <b>스킬</b>을 써요. 바닥이 빨갛게 깜빡이면 피하세요!'],
+['🏘️ 바람 마을 NPC','<b style="color:#5fe08a">상인 나래</b> 물약·강화석·주문서 구매 (10개 이상 10% 할인)<br><b style="color:#5aa9ff">장비상인 다온</b> 장비 사고팔기<br><b style="color:#ff8a3d">대장장이 무쇠</b> 장비 강화·제작·강화석<br><b style="color:#c77dff">이동술사 루나</b> 원하는 사냥터로 바로 이동<br><b style="color:#ff8ad8">펫 조련사 모모</b> 펫 뽑기·펫 강화석<br><b style="color:#ffcf4a">장로 하람</b> 에픽·일일 퀘스트'],
+['🔨 장비와 강화','대장장이에게서 강화석과 골드로 장비를 강화해요. 강할수록 확률이 낮아져요.<br><br>+10부터 실패하면 1단계 내려가고, <b>무기는 +12, 방어구는 +15부터 파괴</b>될 수 있어요.<br><br><b>파괴 방지 주문서</b>를 켜면 파괴를 막아 줘요. (상점 주문서는 +18까지)<br><br>필요 없는 장비는 가방에서 <b>분해</b>하면 강화석이 나와요.'],
+['📈 성장','레벨이 오르면 더 높은 사냥터에 갈 수 있어요. (만렙 1000)<br><br><b>Lv.10</b> 전직 → <b>Lv.60</b> 2차 → <b>Lv.100</b> 3차 → <b>Lv.200</b> 4차 전직! 전직할 때마다 전용 스킬이 생겨요.<br><br>장로 하람의 <b>에픽 퀘스트</b>를 따라가면 큰 보상과 전설 무기를 얻어요.'],
+['👥 함께하기','같은 사냥터에 있는 친구가 보여요. 캐릭터를 누르면 <b>교환·정보·파티</b>를 할 수 있어요.<br><br>파티를 맺으면 경험치를 나눠 받고 보너스도 붙어요.<br><br>[지도] 탭에서 <b>보스를 소환</b>할 수 있어요. 보스는 소환한 사람과 파티만 잡을 수 있어요.'],
+['💡 알아 두면 좋은 것','진행 상황은 <b>자동 저장</b>돼요.<br><br>다른 기기(PC ↔ 휴대폰)로 옮기려면 [정보] 탭의 <b>다른 기기로 옮기기</b>를 쓰세요.<br><br>업데이트 소식은 [정보] 탭에서 볼 수 있어요. 이 설명도 [정보] 탭 → <b>📖 게임 설명</b>에서 다시 볼 수 있어요.<br><br>그럼 즐거운 모험 되세요! 🍀']]};
+let tutI=0,tutExtra='';
+function tutDraw(){const L=TUT(),m=document.getElementById('tutModal'),body=document.getElementById('tutBody'),pv=document.getElementById('tutPrev'),nx=document.getElementById('tutNext'),pg=document.getElementById('tutPg');
+if(tutI<0){body.innerHTML=tutExtra;pv.style.visibility='hidden';pg.textContent='';nx.textContent='게임 설명 보기 ▶';m.hidden=false;return}
+const [t,h]=L[tutI];body.innerHTML=`<h2>${t}</h2><p style="line-height:1.7">${h}</p>`;pv.style.visibility=tutI>0?'visible':'hidden';pg.textContent=`${tutI+1} / ${L.length}`;nx.textContent=tutI<L.length-1?'다음 ▶':'시작하기!';m.hidden=false}
+function tutShow(i,extra){tutI=i|0;tutExtra=extra||'';tutDraw()}
+document.getElementById('tutPrev').addEventListener('click',()=>{if(tutI>0){tutI--;tutDraw()}});
+document.getElementById('tutNext').addEventListener('click',()=>{const L=TUT();if(tutI<L.length-1){tutI++;tutDraw()}else{document.getElementById('tutModal').hidden=true;S.tutDone=1;save()}});
+document.getElementById('tutClose').addEventListener('click',()=>{document.getElementById('tutModal').hidden=true;if(tutI>=0){S.tutDone=1;save()}});
 let masterArm=false;
 function masterBox(){const st=NET.fbState;if(!window.__fb||st!=='me')return'';
 if(st==='me')return`<div class="sec" style="margin-top:14px">마스터</div><div class="card"><div class="nm" style="color:var(--fire)">이 기기가 마스터(운영자)로 등록되어 있어요</div><div class="st">[운영] 탭에서 플레이어를 관리할 수 있어요. 이 브라우저의 사이트 데이터를 지우면 마스터 권한을 잃으니 주의하세요.</div></div>`;
 return`<div class="sec" style="margin-top:14px">마스터 등록</div><div class="card"><div class="nm">아직 마스터(운영자)가 없어요</div><div class="st">이 기기를 마스터로 등록하면 [운영] 탭이 생겨요. <b style="color:var(--bad)">한 번 등록하면 바꿀 수 없으니 운영자 본인만 누르세요.</b></div><button class="btn ${masterArm?'primary':'danger'}" style="width:100%;margin-top:8px" data-a="claimMaster">${masterArm?'한 번 더 누르면 이 기기를 마스터로 등록':'이 기기를 마스터로 등록'}</button></div>`}
-function infoTab(){return`<div class="mapc" style="margin-bottom:10px"><div class="sec" style="margin:0">업데이트 소식</div><button class="btn sm" data-a="patch">전체 보기</button></div>${patchHTML(PATCH[0],false)}<div class="sec">기기 이동</div><div class="card" style="margin-bottom:12px"><div class="st">휴대폰 ↔ PC처럼 다른 기기에서 이 캐릭터로 이어서 하고 싶을 때 써요. 이 기기에서 코드를 만들고, 새 기기에서 코드를 입력하면 캐릭터가 그대로 옮겨져요.</div><div class="acts" style="margin-top:8px"><button class="btn sm ${xferArm?'primary':''}" data-a="xferMake">${xferArm?'한 번 더 누르면 코드를 만들어요':'📤 다른 기기로 옮기기'}</button><button class="btn sm" data-a="xferOpen">📲 다른 기기 캐릭터 불러오기</button></div></div>
+function infoTab(){return`<div class="mapc" style="margin-bottom:10px"><div class="sec" style="margin:0">업데이트 소식</div><button class="btn sm" data-a="patch">전체 보기</button></div>${patchHTML(PATCH[0],false)}<div class="card" style="margin-bottom:12px"><button class="btn primary" data-a="tutOpen" style="width:100%">📖 게임 설명 보기</button></div>
+<div class="sec">기기 이동</div><div class="card" style="margin-bottom:12px"><div class="st">휴대폰 ↔ PC처럼 다른 기기에서 이 캐릭터로 이어서 하고 싶을 때 써요. 이 기기에서 코드를 만들고, 새 기기에서 코드를 입력하면 캐릭터가 그대로 옮겨져요.</div><div class="acts" style="margin-top:8px"><button class="btn sm ${xferArm?'primary':''}" data-a="xferMake">${xferArm?'한 번 더 누르면 코드를 만들어요':'📤 다른 기기로 옮기기'}</button><button class="btn sm" data-a="xferOpen">📲 다른 기기 캐릭터 불러오기</button></div></div>
 <div class="sec">기록</div><table class="sumtbl"><tr><td>모험가 이름</td><td>${esc(S.nick||'-')}</td></tr><tr><td>처치한 몬스터</td><td>${fmt(S.kills)}</td></tr><tr><td>처치한 보스</td><td>${fmt(S.bossKills)}</td></tr><tr><td>강화 시도</td><td>${fmt(S.enhTry)}</td></tr><tr><td>최고 강화</td><td>+${S.bestEnh}</td></tr><tr><td>파괴된 장비</td><td>${S.destroyed}</td></tr></table>
 ${masterBox()}<div class="sec" style="margin-top:14px">소리</div>
 <label class="chk" style="justify-content:flex-start"><input type="checkbox" data-a="sfxOn" ${S.sfxOn?'checked':''}> 효과음</label>
@@ -1590,6 +1618,7 @@ S.gold-=jobCost();S.job=j;jobArm=null;if(S.equip.weapon){S.equip.weapon.wj=j;log
 if(a==='jobAdv'){const cur=S.jobLv|0||1,nx=cur+1,A=JADV[nx];if(S.job==='none'||!A||S.lv<A.lv||S.gold<A.cost)return;if(!advArm){advArm=true;render();setTimeout(()=>{advArm=false;if(tab==='job')render()},3000);return}
 advArm=false;S.gold-=A.cost;S.jobLv=nx;ST=stats();P.hp=ST.hp;P.mp=ST.mp;fx.push({k:'lv',t:2});fx.push({k:'enh',t:1.2,c:job().color});fx.push({k:'enh',t:.8,c:'#ffcf4a'});sfx('job');sparks(P.x,P.y-40,job().color,60);flash=.5;shake=.4;text(P.x,P.y-100,nx+'차 전직! '+job().n,job().color,32,2.4);log(`<b style="color:${job().color}">${nx}차 전직 성공! 이제 ${job().n}입니다!</b>`);NET.presSig='';NET.lpSig='';pushRank(true);save();updTouch();log(`새 스킬 <b style="color:#ffcf4a">${jsk(['','','a','s','d'][nx]).n}</b> 습득! (${['','','A','S','D'][nx]} 키)`);render();return}
 if(a==='xferMake'){if(!xferArm){xferArm=true;render();setTimeout(()=>{xferArm=false;if(tab==='info')render()},3000);return}xferArm=false;render();xferMake();return}
+if(a==='tutOpen'){tutShow(0);return}
 if(a==='xferOpen'){xferOpenIn();return}
 if(a==='petPull'){if(npcOpen!=='pet')return;const n=b.dataset.k==='10'?10:1,c=petCost()*(n===10?9:1);if(S.gold<c)return log('골드가 부족해요.','#ff5d6c');if(!Array.isArray(S.pets))S.pets=[];if(S.pets.length+n>PET_MAX)return log(`펫이 너무 많아요 (최대 ${PET_MAX}). 가방 → 펫에서 놓아준 뒤 뽑아 주세요.`,'#ff5d6c');
 S.gold-=c;const got=[];let best=0;for(let i=0;i<n;i++){let r=petRoll(n===10&&i===9&&!got.some(id=>petOf(id).r>=1)?1:0);const p={id:S.nextId++,sp:Math.floor(Math.random()*PET_SP.length),r};S.pets.push(p);got.push(p.id);best=Math.max(best,r)}
@@ -1650,7 +1679,8 @@ else{const r=await claimNick(v);if(r!=='ok'){nickArm='';nickBtn.textContent='이
 }
 if(nickArm!==v){nickArm=v;nickBtn.textContent=`'${v}'(으)로 확정하기`;nickNote('쓸 수 있는 이름이에요! 한 번 정한 이름은 바꿀 수 없어요. 맞으면 한 번 더 눌러 주세요.','ok');return}
 S.nick=v;save();nickModal.hidden=true;nickIn.blur();NET.presSig='';NET.lpSig='';lobbyPresence();pushRank(true);CLOUD.last=0;cloudSave(true);
-log(`<b style="color:#ffcf4a">${esc(v)}</b>님, 강화의 길에 오신 걸 환영합니다!`);fx.push({k:'enh',t:1,c:'#ffcf4a'});sfx('levelup');dirty=1
+log(`<b style="color:#ffcf4a">${esc(v)}</b>님, 강화의 길에 오신 걸 환영합니다!`);fx.push({k:'enh',t:1,c:'#ffcf4a'});sfx('levelup');dirty=1;
+if(S.lv<=1&&!S.newbie&&!S.kills)setTimeout(()=>{giveNewbie();render()},400)
 }finally{nickBusy=false;nickBtn.disabled=false}});
 cv.addEventListener('click',e=>{const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)*W/r.width,y=(e.clientY-r.top)*H/r.height;const hitR=ixHit(x,y);if(hitR){ixClickChar(hitR);return}if(!S.town)return;
 const n=NPCS.find(q=>Math.abs(x-q.x)<48&&y>GROUND-110&&y<GROUND+20);if(!n)return;if(nearNpc()===n)openNpc(n.id);else text(n.x,GROUND-120,'가까이 다가가서 말을 걸어 주세요','#fff',14,1.4)});
@@ -1782,6 +1812,7 @@ if(x==='tcx'){ixSend(T.u,'tcx',{tid:T.tid});return tradeEnd('교환을 취소했
 });
 /* ---------- 업데이트 소식 ---------- */
 const PATCH=[
+{id:'p20261130y',d:'11월 30일',t:'뉴비 패키지 · 게임 설명',items:['🎁 새로 캐릭터를 만들면 뉴비 패키지를 받아요: 3만 G, 물약, 강화석 100개, 귀환·파괴 방지 주문서, 레어 펫, 희귀 +3 장비 한 세트, 그리고 Lv.30까지 경험치 +30% 버프!','📖 처음 시작하면 게임 설명(튜토리얼)이 나와요. [정보] 탭 → 📖 게임 설명 보기로 언제든 다시 볼 수 있어요.']},
 {id:'p20261130x',d:'11월 30일',t:'파괴 방지 주문서 조정',items:['🛡️ 상인 나래가 파는 파괴 방지 주문서는 이제 "18강용"이에요. +18 강화까지만 쓸 수 있어요.','✨ 사냥·보스·퀘스트로 얻는 파괴 방지 주문서는 "만능"으로, 강화 단계 상관없이 쓸 수 있어요. (지금까지 갖고 있던 주문서는 모두 만능으로 유지돼요)','🔨 +18까지는 18강용이 먼저 쓰여서 만능 주문서를 아낄 수 있어요.']},
 {id:'p20261130w',d:'11월 30일',t:'🎉 1.5배 이벤트 · 상점 수량 구매 · 펫 확률 조정',items:['🎉 12월 2일 23:59까지 경험치 · 드랍률 · 골드 1.5배 이벤트!','🛒 상인 나래에게서 물약·강화석·주문서를 원하는 개수만큼 숫자로 입력해서 살 수 있어요. 10개 이상 사면 묶음 10% 할인, 사기 전에 한 번 더 확인해요.','🐾 펫 뽑기 확률 조정: 노말 58% · 레어 28% · 에픽 10.5% · 유니크 3.3% · 전설 0.2%']},
 {id:'p20261130v',d:'11월 30일',t:'펫 강화',items:['⚒️ 가방 → [펫] 칸에서 펫을 강화할 수 있어요! 최대 +10, 1단계마다 펫 능력치 +10%.','🎲 높은 등급일수록 확률이 극악이에요. 첫 강화 기준 노말 60% · 레어 40% · 에픽 20% · 유니크 8% · 전설 3%, 단계가 오를수록 더 낮아져요.','💗 펫 강화에는 펫 전용 강화석이 필요해요. 펫 조련사 모모에게서 사거나, 사냥(가끔)·보스(여러 개)로 얻을 수 있어요.','🛡️ 실패해도 펫은 절대 파괴되지 않아요. 강화석과 골드만 사라져요.']},
@@ -1954,7 +1985,7 @@ addEventListener('pagehide',()=>{save();cloudSave(true)});addEventListener('befo
 }
 </script>
 <div id="verBar" hidden style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;background:#1c2140;border:1px solid #ffcf4a;color:#fff;border-radius:12px;padding:10px 14px;font:14px 'Noto Sans KR',sans-serif;box-shadow:0 8px 30px #0008">새 버전이 나왔어요. <button type="button" style="margin-left:8px;background:#ffcf4a;color:#1c0f05;border:0;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer" onclick="location.replace(location.pathname+'?v='+Date.now())">지금 업데이트</button></div>
-<script>(function(){var B='5c0eb5165c8a';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
+<script>(function(){var B='95df87cb38eb';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
 if(first&&!sessionStorage.getItem('upd_'+m[1])){sessionStorage.setItem('upd_'+m[1],'1');location.replace(location.pathname+'?v='+m[1]);return}document.getElementById('verBar').hidden=false}catch(e){}}
 setTimeout(function(){chk(true)},300);setInterval(function(){chk(false)},180000)})();</script>
 </body>
