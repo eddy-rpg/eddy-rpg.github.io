@@ -372,7 +372,7 @@ const canWear=it=>(it.slot!=='weapon'||wjOf(it)===(S.job||'none'))&&S.lv>=itemRe
 const rnd=Math.random,clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const fmt=n=>{n=Math.floor(n);if(n>=1e16)return(n/1e16).toFixed(2)+'경';if(n>=1e12)return(n/1e12).toFixed(2)+'조';if(n>=1e8)return(n/1e8).toFixed(2)+'억';if(n>=1e5)return Math.floor(n/1e4).toLocaleString('ko-KR')+'만';return n.toLocaleString('ko-KR')};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function defState(){return{prot18:0,pets:[],pet:0,petStone:0,lv:1,exp:0,gold:500,stones:10,protect:0,hpPot:10,mpPot:6,map:0,equip:{weapon:null,helmet:null,armor:null,gloves:null,shoes:null,ring:null},inv:[],nextId:1,autoDis:false,autoPot:true,kills:0,bossKills:0,bestEnh:0,destroyed:0,enhTry:0,job:'none',nick:'',town:true,sfxOn:true,bgmOn:true,vol:.7}}
+function defState(){return{prot18:0,pets:[],pet:0,petStone:0,lv:1,exp:0,gold:500,stones:10,protect:0,hpPot:10,mpPot:6,map:0,equip:{weapon:null,helmet:null,armor:null,gloves:null,shoes:null,ring:null},inv:[],nextId:1,autoDis:false,autoPot:true,autoMp:true,potHp:35,potMp:20,kills:0,bossKills:0,bestEnh:0,destroyed:0,enhTry:0,job:'none',nick:'',town:true,sfxOn:true,bgmOn:true,vol:.7}}
 let S=defState();
 try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d&&d.lv){S=Object.assign(defState(),d);S.equip=Object.assign(defState().equip,d.equip||{});}}catch(e){}
 let lastSaved='';
@@ -1024,7 +1024,7 @@ if(mv)P.dir=mv;P.vx=mv*235*(job().mod.spd||1);
 if(I.jump&&P.onG){if(I.down&&P.plat>0){P.drop=.25;P.onG=false}else{P.vy=-650;P.onG=false;sfx('jump')}}
 if(I.attack)attack('z');if(I.s1)attack('x');if(I.s2)attack('c');if(I.s3)attack('a');if(I.s4)attack('s');if(I.s5)attack('d');
 P.walk+=Math.abs(P.vx)*dt*.05;
-if(S.autoPot&&P.hp<ST.hp*.35)usePot('hp');if((S.autoPot||auto)&&P.mp<ST.mp*.2)usePot('mp');
+{const ph=clamp(S.potHp==null?35:+S.potHp,5,95)/100,pm=clamp(S.potMp==null?20:+S.potMp,5,95)/100;if(S.autoPot&&P.hp<ST.hp*ph)usePot('hp');if((S.autoMp!==false)&&(S.autoPot||auto)&&P.mp<ST.mp*pm)usePot('mp')}
 }
 // 물리
 const prevY=P.y;P.vy+=1550*dt;P.x+=(P.vx+P.kb)*dt;P.kb*=Math.pow(.02,dt);P.y+=P.vy*dt;
@@ -1508,7 +1508,12 @@ ${masterBox()}<div class="sec" style="margin-top:14px">소리</div>
 <label class="chk" style="justify-content:flex-start"><input type="checkbox" data-a="sfxOn" ${S.sfxOn?'checked':''}> 효과음</label>
 <label class="chk" style="justify-content:flex-start"><input type="checkbox" data-a="bgmOn" ${S.bgmOn?'checked':''}> 배경음악 (사냥터마다 다른 곡)</label>
 <label class="chk" style="justify-content:flex-start">볼륨 <input type="range" min="0" max="100" value="${Math.round(S.vol*100)}" data-a="vol" aria-label="볼륨" style="flex:1;width:auto;height:28px"></label>
-<div class="sec" style="margin-top:14px">설정</div><label class="chk" style="justify-content:flex-start"><input type="checkbox" data-a="autoPot" ${S.autoPot?'checked':''}> HP 35% 이하일 때 물약 자동 사용</label>
+<div class="sec" style="margin-top:14px">설정</div><div class="card" style="margin-bottom:8px"><div class="nm">물약 자동 사용</div>
+<label class="chk" style="justify-content:flex-start;margin-top:6px"><input type="checkbox" data-a="autoPot" ${S.autoPot?'checked':''}> ❤ HP가 <b id="potHpV">${S.potHp==null?35:S.potHp}%</b> 이하일 때 HP 물약 먹기</label>
+<input type="range" min="5" max="95" step="5" value="${S.potHp==null?35:S.potHp}" data-a="potHp" style="width:100%;accent-color:#ff5d6c">
+<label class="chk" style="justify-content:flex-start;margin-top:6px"><input type="checkbox" data-a="autoMp" ${S.autoMp!==false?'checked':''}> 💧 MP가 <b id="potMpV">${S.potMp==null?20:S.potMp}%</b> 이하일 때 MP 물약 먹기</label>
+<input type="range" min="5" max="95" step="5" value="${S.potMp==null?20:S.potMp}" data-a="potMp" style="width:100%;accent-color:#5aa9ff">
+<div class="st">MP 물약은 HP 자동 사용을 켜 두거나 자동 사냥 중일 때 먹어요. 물약은 3초마다 한 번씩 먹을 수 있어요.</div></div>
 <div class="sec" style="margin-top:14px">조작</div><div class="st">←→ 이동 · Space/↑ 점프 · ↓+Space 발판 아래로 · Z 기본 공격 · X 첫 번째 스킬 · C 두 번째 스킬(전직 후) · E NPC 대화·포털 이동 · 1/2 물약 · Q 자동 사냥</div>
 <div class="note">진행 상황은 이 브라우저와 게임 서버에 자동 저장돼요. 다른 기기에서 접속해도 이어서 할 수 있고, 게임 운영자가 데이터를 조회·관리할 수 있어요.</div>
 <button class="btn danger" style="margin-top:14px;width:100%" data-a="reset">${resetArm?'한 번 더 누르면 캐릭터를 지우고 처음부터 시작해요':'내 캐릭터 삭제 (처음부터 시작)'}</button>`}
@@ -1642,10 +1647,10 @@ if(a==='reset'){if(!resetArm){resetArm=1;render();setTimeout(()=>{resetArm=0;if(
 ST=stats();save();render();
 };
 panel.addEventListener('click',onUiClick);
-const onUiChange=e=>{const a=e.target.dataset.a;if(a==='cTier'){craftTier=clamp(+e.target.value|0,0,maxTier());craftArm=null;renderNpc();return}if(a==='admAutoBak'){try{localStorage.setItem(BK_AUTO,e.target.checked?'on':'off')}catch(_){}return}if(a==='gTier'){gearTier=clamp(+e.target.value|0,0,maxTier());renderNpc();return}if(a==='sel'){selId=+e.target.value;lastRes=null;render()}if(a==='autoDis'){S.autoDis=e.target.checked;save()}if(a==='autoPot'){S.autoPot=e.target.checked;save()}if(a==='prot')useProt=e.target.checked;if(a==='sfxOn'||a==='bgmOn'){S[a]=e.target.checked;audioInit();applyVol();updSnd();save()}if(a==='vol'){save()}};
+const onUiChange=e=>{const a=e.target.dataset.a;if(a==='cTier'){craftTier=clamp(+e.target.value|0,0,maxTier());craftArm=null;renderNpc();return}if(a==='admAutoBak'){try{localStorage.setItem(BK_AUTO,e.target.checked?'on':'off')}catch(_){}return}if(a==='gTier'){gearTier=clamp(+e.target.value|0,0,maxTier());renderNpc();return}if(a==='sel'){selId=+e.target.value;lastRes=null;render()}if(a==='autoDis'){S.autoDis=e.target.checked;save()}if(a==='autoPot'){S.autoPot=e.target.checked;save()}if(a==='autoMp'){S.autoMp=e.target.checked;save()}if(a==='potHp'||a==='potMp'){save()}if(a==='prot')useProt=e.target.checked;if(a==='sfxOn'||a==='bgmOn'){S[a]=e.target.checked;audioInit();applyVol();updSnd();save()}if(a==='vol'){save()}};
 panel.addEventListener('change',onUiChange);
 function updTouch(){const a=document.getElementById('tS1'),b=document.getElementById('tS2');if(a)a.textContent=jsk('x').a;if(b)b.textContent=jsk('c')?jsk('c').a:'잠김';let any=false;[['a','tS3'],['s','tS4'],['d','tS5']].forEach(([k,id])=>{const e=document.getElementById(id);if(!e)return;const sk=jsk(k);e.hidden=!sk;if(sk){e.textContent=sk.a;any=true}});const T=document.getElementById('touch');if(T)T.classList.toggle('adv',any)}
-panel.addEventListener('input',e=>{const t=e.target;if(t.id&&/^ev/.test(t.id)){EVD[t.id]=t.value;return}if(t.dataset.a==='vol'){S.vol=clamp(+t.value/100,0,1);applyVol();return}
+panel.addEventListener('input',e=>{const t=e.target;if(t.dataset.a==='potHp'||t.dataset.a==='potMp'){const v=clamp(Math.round(+t.value/5)*5,5,95);S[t.dataset.a]=v;const L=document.getElementById(t.dataset.a+'V');if(L)L.textContent=v+'%';dirty=1;return}if(t.id&&/^ev/.test(t.id)){EVD[t.id]=t.value;return}if(t.dataset.a==='vol'){S.vol=clamp(+t.value/100,0,1);applyVol();return}
 if(t.id==='admSearch'){CLOUD.search=t.value;if(!e.isComposing)reSearch();return}
 if(CLOUD.draft&&t.id.startsWith('adm_')){const f=ADM_F.find(x=>'adm_'+x[0]===t.id);if(f){CLOUD.draft[f[0]]=clamp(Math.floor(+t.value||0),f[2],f[3]);(CLOUD.ops=CLOUD.ops||newOps()).set[f[0]]=CLOUD.draft[f[0]];CLOUD.dirtyDraft=true}return}
 if(CLOUD.draft&&t.id.startsWith('admE_')){const id=+t.id.slice(5),it=dItems(CLOUD.draft).map(x=>x[0]).find(x=>x.id===id);if(it){it.enh=clamp(Math.floor(+t.value||0),0,20);(CLOUD.ops=CLOUD.ops||newOps()).enh[id]=it.enh;CLOUD.dirtyDraft=true}return}});
@@ -1813,6 +1818,7 @@ if(x==='tcx'){ixSend(T.u,'tcx',{tid:T.tid});return tradeEnd('교환을 취소했
 });
 /* ---------- 업데이트 소식 ---------- */
 const PATCH=[
+{id:'p20261130za',d:'11월 30일',t:'물약 자동 사용 설정',items:['🧪 [정보] 탭 → 설정에서 HP·MP 물약을 자동으로 먹을 비율을 직접 정할 수 있어요 (5% ~ 95%).','💧 MP 물약 자동 사용도 따로 켜고 끌 수 있어요.']},
 {id:'p20261130z',d:'11월 30일',t:'게임 설명 추가',items:['📖 게임 설명에 "💪 전투력 올리는 방법"이 추가됐어요. [정보] 탭 → 📖 게임 설명 보기에서 확인하세요!']},
 {id:'p20261130y',d:'11월 30일',t:'뉴비 패키지 · 게임 설명',items:['🎁 새로 캐릭터를 만들면 뉴비 패키지를 받아요: 3만 G, 물약, 강화석 100개, 귀환·파괴 방지 주문서, 레어 펫, 희귀 +3 장비 한 세트, 그리고 Lv.30까지 경험치 +30% 버프!','📖 처음 시작하면 게임 설명(튜토리얼)이 나와요. [정보] 탭 → 📖 게임 설명 보기로 언제든 다시 볼 수 있어요.']},
 {id:'p20261130x',d:'11월 30일',t:'파괴 방지 주문서 조정',items:['🛡️ 상인 나래가 파는 파괴 방지 주문서는 이제 "18강용"이에요. +18 강화까지만 쓸 수 있어요.','✨ 사냥·보스·퀘스트로 얻는 파괴 방지 주문서는 "만능"으로, 강화 단계 상관없이 쓸 수 있어요. (지금까지 갖고 있던 주문서는 모두 만능으로 유지돼요)','🔨 +18까지는 18강용이 먼저 쓰여서 만능 주문서를 아낄 수 있어요.']},
@@ -1987,7 +1993,7 @@ addEventListener('pagehide',()=>{save();cloudSave(true)});addEventListener('befo
 }
 </script>
 <div id="verBar" hidden style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;background:#1c2140;border:1px solid #ffcf4a;color:#fff;border-radius:12px;padding:10px 14px;font:14px 'Noto Sans KR',sans-serif;box-shadow:0 8px 30px #0008">새 버전이 나왔어요. <button type="button" style="margin-left:8px;background:#ffcf4a;color:#1c0f05;border:0;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer" onclick="location.replace(location.pathname+'?v='+Date.now())">지금 업데이트</button></div>
-<script>(function(){var B='51fc5d3a2f03';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
+<script>(function(){var B='6da8c0f4f635';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
 if(first&&!sessionStorage.getItem('upd_'+m[1])){sessionStorage.setItem('upd_'+m[1],'1');location.replace(location.pathname+'?v='+m[1]);return}document.getElementById('verBar').hidden=false}catch(e){}}
 setTimeout(function(){chk(true)},300);setInterval(function(){chk(false)},180000)})();</script>
 </body>
