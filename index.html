@@ -349,7 +349,7 @@ const raidOf=id=>RAIDS.find(R=>R.id===id)||null;
 const curRaid=()=>S.raid&&RAIDS[S.raid.i]||null;
 const bossDef=()=>{const R=curRaid();return R?R.boss:MAPS[S.map].boss};
 const kstDay=()=>new Date(Date.now()+9*3600e3).toISOString().slice(0,10);
-const raidLeft=()=>(S.rDay===kstDay()&&S.rUsed?0:1)+Math.max(0,S.raidBonus|0);
+const RAID_DAY=3,raidLeft=()=>Math.max(0,RAID_DAY-(S.rDay===kstDay()?S.rUsed|0:0))+Math.max(0,S.raidBonus|0);
 const rmat=()=>{if(!S.rmat||typeof S.rmat!=='object')S.rmat={};return S.rmat};
 const setPct=ri=>Math.round((6+Math.max(0,ri)*.5)*10)/10;
 function raidBossStats(ri){const a=mobStats0(9,2,true),b=mobStats0(18,2,true),o={},f=clamp(ri,0,RAIDS.length-1)/(RAIDS.length-1);for(const k in a)o[k]=Math.round(a[k]*Math.pow(Math.max(1,b[k])/Math.max(1,a[k]),f));return o}
@@ -946,7 +946,7 @@ function xmasTab(){const got=S.xmasDay===kstDay();return`<div class="card" style
 let raidQuitArm=0,raidArm=null,raidSel=null,raidCardUI=null;
 function raidCanEnter(ri){const R=RAIDS[ri];if(!R)return'없는 레이드예요.';if(S.lv<R.min)return`Lv.${R.min}부터 입장할 수 있어요.`;if(S.lv>R.max)return`Lv.${R.max}까지만 입장할 수 있어요. 더 높은 레이드에 도전하세요!`;if(!IX.party||IX.party.members.length<2)return'2인 이상 파티를 맺어야 입장할 수 있어요.';if(raidLeft()<=0)return'오늘 입장 횟수를 모두 썼어요. (매일 자정에 초기화)';if(S.rCard)return'먼저 지난 레이드 보상 카드를 골라 주세요.';if(P.dead>0)return'쓰러진 상태에서는 들어갈 수 없어요.';return''}
 function raidEnter(ri){const why=raidCanEnter(ri);if(why){log(why,'#ff5d6c');return}const R=RAIDS[ri];
-if(S.rDay===kstDay()&&S.rUsed)S.raidBonus=Math.max(0,(S.raidBonus|0)-1);else{S.rDay=kstDay();S.rUsed=1}
+if(S.rDay!==kstDay()){S.rDay=kstDay();S.rUsed=0}if((S.rUsed|0)<RAID_DAY)S.rUsed=(S.rUsed|0)+1;else S.raidBonus=Math.max(0,(S.raidBonus|0)-1);
 const room=R.id+'-'+String(IX.party?'p'+IX.party.pid:'s'+(NET.uid||'solo')).toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,30);
 if(IX.trade){ixSend(IX.trade.u,'tcx',{tid:IX.trade.tid});tradeEnd('마을을 떠나서 교환이 취소되었어요.','#ff5d6c')}
 closeNpc();S.raid={i:ri,room,lives:RAID_LIVES,t0:Date.now(),cd:4,spawned:0,done:0};S.map=R.mi;S.zone=0;S.town=false;setPlats();SND.step=0;mobs=[];projs=[];eatk=[];NET.remotes={};boss=null;queue=[];
@@ -990,7 +990,7 @@ rmat()[R.id]-=RAID_CRAFT;S.gold-=g;const it=raidMakeItem(ri,slot);S.inv.push(it)
 const raidCraftGold=ri=>Math.round(raidBossStats(ri).gold*3);
 function raidTab(){const left=raidLeft(),my=RAIDS.findIndex(R=>S.lv>=R.min&&S.lv<=R.max);if(raidSel==null)raidSel=Math.max(0,my);const cr=RAIDS[raidSel]||RAIDS[0];
 return`${S.rCard?`<div class="card" style="border-color:#ffcf4a;margin-bottom:10px"><div class="nm" style="color:#ffcf4a">🎁 받지 않은 보상 카드가 있어요!</div><div class="acts"><button class="btn primary" data-a="raidCard">보상 카드 고르기</button></div></div>`:''}
-<div class="card" style="margin-bottom:10px"><div class="nm">오늘 남은 입장 <b style="color:${left?'#5fe08a':'#ff5d6c'}">${left}회</b></div><div class="st" style="margin-top:4px">하루 1번 입장할 수 있어요(매일 자정 초기화). 들어가는 순간 횟수가 차감되고, 튕기거나 오류가 나도 돌아오지 않아요.${(S.raidBonus|0)?` · 운영자가 준 추가 입장 ${S.raidBonus|0}회 포함`:''}</div>
+<div class="card" style="margin-bottom:10px"><div class="nm">오늘 남은 입장 <b style="color:${left?'#5fe08a':'#ff5d6c'}">${left}회</b></div><div class="st" style="margin-top:4px">하루 ${RAID_DAY}번 입장할 수 있어요(매일 자정 초기화). 들어가는 순간 횟수가 차감되고, 튕기거나 오류가 나도 돌아오지 않아요.${(S.raidBonus|0)?` · 운영자가 준 추가 입장 ${S.raidBonus|0}회 포함`:''}</div>
 <div class="st" style="margin-top:4px">👥 <b>2인 이상 파티 필수</b> · 파티원도 각자 카론에게 입장하면 같은 레이드방으로 모여요 · 목숨 ${RAID_LIVES}개(쓰러지면 보스방에서 부활) · 제한 시간 ${RAID_TIME/60}분</div></div>
 <div class="sec">내 레이드</div>${my<0?'<div class="empty">Lv.100부터 레이드에 입장할 수 있어요.</div>':(()=>{const R=RAIDS[my],why=raidCanEnter(my);return`<div class="card" style="margin-bottom:8px;border-color:#ff6a3d"><div class="nm"><span style="color:#ff6a3d">${esc(R.n)}</span> <span class="lab">Lv.${R.min}~${R.max}</span></div><div class="st">보스 <b style="color:${R.boss.c}">${esc(R.boss.n)}</b> · 세트 <b style="color:${RAR[5].c}">${R.set}</b> · 재료 <span style="color:${R.mc}">${R.mat} ${fmt(rmat()[R.id]|0)}개</span></div><div class="acts"><button class="btn ${why?'':'primary'}" data-a="raidGo" data-k="${my}" ${why?'disabled':''}>${why?esc(why):'⚔️ 입장하기'}</button></div></div>`})()}
 <div class="sec">전체 레이드 (${RAIDS.length}곳)</div><div class="card st" style="line-height:1.7">${RAIDS.map((R,i)=>`<div style="${i===my?'color:#ff8a5a;font-weight:700':''}">Lv.${R.min}~${R.max} · ${esc(R.n)} <span style="color:var(--muted)">(${esc(R.boss.n)} · ${R.set} 세트)</span></div>`).join('')}</div>
@@ -1458,6 +1458,7 @@ else if(m.type==='golem'){const b=Math.sin(t*4)*2*s;ctx.fillStyle=dark;ctx.fillR
 else if(m.type==='skeleton'){const l=Math.sin(t*9)*3*s;ctx.strokeStyle=body;ctx.lineWidth=4*s;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(-6*s,-22*s);ctx.lineTo(-8*s+l,0);ctx.moveTo(6*s,-22*s);ctx.lineTo(8*s-l,0);ctx.moveTo(0,-22*s);ctx.lineTo(0,-44*s);ctx.stroke();ctx.lineWidth=2.5*s;for(let i=0;i<3;i++){ctx.beginPath();ctx.moveTo(-9*s,-28*s-i*6*s);ctx.lineTo(9*s,-28*s-i*6*s);ctx.stroke()}ctx.fillStyle=body;ctx.beginPath();ctx.arc(0,-52*s,10*s,0,7);ctx.fill();eyes(3*s,-53*s,4*s,2.4*s,'#c33');ctx.strokeStyle='#cfd4e6';ctx.lineWidth=3*s;ctx.beginPath();ctx.moveTo(10*s,-36*s);ctx.lineTo(30*s,-56*s);ctx.stroke();if(m.boss){ctx.fillStyle='#7a1c2c';ctx.fillRect(-12*s,-46*s,24*s,6*s)}}
 else{const f=Math.sin(t*7)*10*s;ctx.fillStyle=dark;ctx.beginPath();ctx.moveTo(-6*s,-30*s);ctx.lineTo(-30*s,-58*s-f);ctx.lineTo(-10*s,-48*s-f*.5);ctx.lineTo(8*s,-30*s);ctx.fill();ctx.fillStyle=body;ctx.beginPath();ctx.ellipse(0,-22*s,28*s,15*s,0,0,7);ctx.fill();ctx.beginPath();ctx.moveTo(-26*s,-20*s);ctx.lineTo(-44*s,-10*s);ctx.lineTo(-24*s,-14*s);ctx.fill();ctx.beginPath();ctx.ellipse(28*s,-34*s,13*s,10*s,-.3,0,7);ctx.fill();ctx.fillStyle=light;ctx.beginPath();ctx.ellipse(2*s,-17*s,18*s,6*s,0,0,7);ctx.fill();ctx.fillStyle='#ffe9a8';ctx.beginPath();ctx.moveTo(22*s,-42*s);ctx.lineTo(18*s,-56*s);ctx.lineTo(28*s,-44*s);ctx.fill();eyes(32*s,-36*s,0,2.6*s,'#ffcf4a')}
 ctx.restore();
+if(!m.dying&&!S.town){const lv=S.raid&&RAIDS[S.raid.i|0]?RAIDS[S.raid.i|0].min:areaReq(S.map,S.zone|0),tx='Lv.'+lv+' '+m.n,ty=(m.type==='wisp'?plats[m.plat].y:y)+15;ctx.save();ctx.font='11px '+FONT;ctx.textAlign='center';const tw=ctx.measureText(tx).width+8;ctx.fillStyle='rgba(10,12,28,.55)';rr(m.x-tw/2,ty-10,tw,14,4);ctx.fill();ctx.fillStyle=m.boss?'#ffcf4a':S.lv-lv>=20?'#9aa0b8':'#fff';ctx.fillText(tx,m.x,ty+1);ctx.restore()}
 if(!m.dying&&!m.boss&&m.hp<m.maxhp){ctx.fillStyle='rgba(0,0,0,.55)';ctx.fillRect(m.x-22,y-m.h-14,44,6);ctx.fillStyle='#ff5d6c';ctx.fillRect(m.x-21,y-m.h-13,42*Math.max(0,m.hp/m.maxhp),4)}
 }
 function drawAura(x,y,e,col){if(e<12)return;const t=performance.now()/1000,lv=e>=18?3:e>=15?2:1;ctx.save();ctx.translate(x,y);
@@ -2196,6 +2197,7 @@ if(x==='tcx'){ixSend(T.u,'tcx',{tid:T.tid});return tradeEnd('교환을 취소했
 });
 /* ---------- 업데이트 소식 ---------- */
 const PATCH=[
+{id:'p20261201f',d:'12월 1일',t:'몬스터 이름표 · 레이드 하루 3번',items:['🏷️ 몬스터 발밑에 레벨과 이름이 작게 표시돼요. 내 레벨보다 20 이상 낮아 경험치를 주지 않는 몬스터는 회색으로 보여요.','⚔️ 레이드를 하루 3번까지 입장할 수 있어요. (매일 자정 초기화)']},
 {id:'p20261201e',d:'12월 1일',t:'자동 분해 단계 · 가방 100칸',items:['♻️ [가방] 자동 분해를 단계별로 고를 수 있어요: 끄기 / 일반만 / 고급까지 / 희귀까지. 고른 등급 이하 장비는 주우면 바로 강화석으로 바뀌어요.','🎒 장비 가방이 48칸에서 100칸으로 늘었어요.']},
 {id:'p20261201d',d:'12월 1일',t:'⏱ 스킬 재사용 시간 표시',items:['⏱ 스킬을 쓰면 스킬 칸(모바일은 스킬 버튼)에 <b>남은 재사용 시간(초)</b>이 숫자로 보여요.','[전직] 탭의 스킬 설명에도 재사용 시간이 적혀 있어요.']},
 {id:'p20261201c',d:'12월 1일',t:'🔨 강화 계승',items:['대장장이 무쇠에게 <b>강화 계승</b>이 생겼어요! 강화된 장비의 강화 단계를 <b>같은 부위</b>의 다른 장비로 옮길 수 있어요. 실패·파괴 없이 옮겨지고, 재료 장비는 사라져요.','비용: 그 단계까지 강화하는 데 드는 골드·강화석의 30%.']},
@@ -2397,7 +2399,7 @@ addEventListener('pagehide',()=>{save();cloudSave(true)});addEventListener('befo
 }
 </script>
 <div id="verBar" hidden style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;background:#1c2140;border:1px solid #ffcf4a;color:#fff;border-radius:12px;padding:10px 14px;font:14px 'Noto Sans KR',sans-serif;box-shadow:0 8px 30px #0008">새 버전이 나왔어요. <button type="button" style="margin-left:8px;background:#ffcf4a;color:#1c0f05;border:0;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer" onclick="location.replace(location.pathname+'?v='+Date.now())">지금 업데이트</button></div>
-<script>(function(){var B='a3e0b9685ad7';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
+<script>(function(){var B='438d844d82bc';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
 if(first&&!sessionStorage.getItem('upd_'+m[1])){sessionStorage.setItem('upd_'+m[1],'1');location.replace(location.pathname+'?v='+m[1]);return}document.getElementById('verBar').hidden=false}catch(e){}}
 setTimeout(function(){chk(true)},300);setInterval(function(){chk(false)},180000)})();</script>
 </body>
