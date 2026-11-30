@@ -754,7 +754,7 @@ ${(()=>{const xc=b.xc&&+b.xc.exp>Date.now()?b.xc:null;return`<div class="card" s
 <label class="lab">조치 사유 / 메모 (플레이어에게 표시)<input id="admNote" class="txt" maxlength="60" placeholder="예: 이벤트 보상 지급"></label>
 <button class="btn primary" style="width:100%;margin:10px 0" data-a="admApply">변경 내용 저장</button>
 <div class="card" style="margin-bottom:10px"><div class="nm">캐릭터 옮기기</div><div class="st" style="margin:2px 0 6px">친구가 기록을 지웠거나 기기를 바꿔서 새 캐릭터로 들어왔을 때, 이 캐릭터를 친구의 새 캐릭터 자리로 옮겨요. 친구가 먼저 새로 접속해서 아무 이름이나 정해 두면 목록에 나타나요.</div>
-<select id="admMoveTo" class="adm"><option value="">옮길 곳(새 캐릭터) 선택</option>${CLOUD.saves.filter(x=>x.id!==r.id&&x.data).map(x=>`<option value="${esc(x.id)}">${esc(validNick(x.data.nick)?x.data.nick:'(이름 없음)')} · Lv.${x.data.lv|0} · 최근 ${tsKo(x.at)}</option>`).join('')}</select>
+<select id="admMoveTo" class="adm"><option value="">옮길 곳(새 캐릭터) 선택</option>${CLOUD.saves.filter(x=>x.id!==r.id&&x.data).map(x=>`<option value="${esc(x.id)}" ${CLOUD.moveTo===x.id?'selected':''}>${esc(validNick(x.data.nick)?x.data.nick:'(이름 없음)')} · Lv.${x.data.lv|0} · 최근 ${tsKo(x.at)}</option>`).join('')}</select>
 <div class="acts"><button class="btn sm" data-a="admMove">${CLOUD.armMove===r.id?'한 번 더 누르면 옮겨요':'이 캐릭터를 옮기기'}</button></div></div>
 <div class="card"><div class="nm">초기화 · 제재</div><label class="lab">차단 사유<input id="admReason" class="txt" maxlength="100" value="${esc(String(b.reason||''))}"></label>
 <div class="acts"><button class="btn sm danger" data-a="admReset">${CLOUD.armReset===r.id?'한 번 더 누르면 초기화':'캐릭터 초기화'}</button><button class="btn sm danger" data-a="admDelete">${CLOUD.armDel===r.id?'한 번 더 누르면 완전 삭제':'캐릭터 삭제'}</button><button class="btn sm" data-a="admRank">${b.noRank?'랭킹 복구':'랭킹에서 제외'}</button><button class="btn sm ${b.banned?'':'danger'}" data-a="admBan">${b.banned?'차단 해제':'접속 차단'}</button></div></div>`;
@@ -784,8 +784,8 @@ async function admBanSet(uid,patch){const db=NET.db,cur=CLOUD.bans[uid]||{};cons
 async function admAction(a,b){
 if(!CLOUD.owner||!NET.db)return;const uid=CLOUD.sel;
 try{
-if(a==='admSel'){const r=CLOUD.saves.find(x=>x.id===b.dataset.id);if(!r)return;CLOUD.sel=r.id;CLOUD.draft=JSON.parse(JSON.stringify(r.data));CLOUD.ops=newOps();CLOUD.dirtyDraft=false;CLOUD.armReset=null;panel.scrollTop=0}
-else if(a==='admBack'){CLOUD.sel=null;CLOUD.draft=null}
+if(a==='admSel'){const r=CLOUD.saves.find(x=>x.id===b.dataset.id);if(!r)return;CLOUD.moveTo='';CLOUD.armMove=null;CLOUD.sel=r.id;CLOUD.draft=JSON.parse(JSON.stringify(r.data));CLOUD.ops=newOps();CLOUD.dirtyDraft=false;CLOUD.armReset=null;panel.scrollTop=0}
+else if(a==='admBack'){CLOUD.sel=null;CLOUD.draft=null;CLOUD.moveTo=''}
 else if(a==='admNotice'){const t=document.getElementById('admNotice').value.trim().slice(0,200);if(!t)return;await NET.db.doc('admin/notice').set({on:true,text:t,at:Date.now(),id:Date.now().toString(36)});log('공지를 보냈어요.','#5fe08a')}
 else if(a==='admEvOn'){const g=id=>document.getElementById(id);const num=k=>clamp(Math.round((+g('ev_'+k).value||1)*10)/10,1,10);const until=new Date(g('evUntil').value).getTime();if(!isFinite(until)||until<=Date.now())return log('끝나는 시간을 지금 이후로 정해 주세요.','#ff5d6c');
 await NET.db.doc('admin/event').set({on:true,name:(g('evName').value||'이벤트').trim().slice(0,40),msg:(g('evMsg').value||'').trim().slice(0,300),exp:num('exp'),drop:num('drop'),gold:num('gold'),until,at:Date.now()});EVD={};log('이벤트를 적용했어요.','#5fe08a')}
@@ -819,9 +819,9 @@ else if(a==='admRestore'){const i=+b.dataset.i,B=CLOUD.bak;if(!B||!B.list[i])ret
 CLOUD.armRestore=null;const x=B.list[i],nk=x.data.nick;let to=CLOUD.saves.find(r=>r.id===x.id)||CLOUD.saves.find(r=>r.data&&validNick(nk)&&r.data.nick===nk);
 if(!to){log(`'${esc(nk||'(이름 없음)')}' 캐릭터가 지금 서버에 없어요. 친구가 새로 접속한 뒤 다시 복원하거나, 그 친구 캐릭터를 골라 '캐릭터 옮기기'를 써 주세요.`,'#ff5d6c');return}
 await admMoveChar(null,to.id,JSON.parse(JSON.stringify(x.data)),'운영자가 백업에서 캐릭터를 복원했어요');log(`'${esc(nk||'(이름 없음)')}' 캐릭터를 백업 시점으로 복원했어요.`,'#5fe08a')}
-else if(a==='admMove'){const to=document.getElementById('admMoveTo').value;if(!to){log('옮길 곳(새 캐릭터)을 먼저 골라 주세요.','#ff5d6c');return}
+else if(a==='admMove'){const to=CLOUD.moveTo||document.getElementById('admMoveTo').value;if(!to){log('옮길 곳(새 캐릭터)을 먼저 골라 주세요.','#ff5d6c');return}
 if(CLOUD.armMove!==uid){CLOUD.armMove=uid;const sel=to;render();const el=document.getElementById('admMoveTo');if(el)el.value=sel;setTimeout(()=>{if(CLOUD.armMove===uid){CLOUD.armMove=null;dirty=1}},4000);return}
-CLOUD.armMove=null;const d=JSON.parse(JSON.stringify(CLOUD.draft)),nk=d.nick;await admMoveChar(uid,to,d,'운영자가 예전 캐릭터를 옮겨 줬어요');CLOUD.sel=null;CLOUD.draft=null;log(`'${esc(validNick(nk)?nk:'(이름 없음)')}' 캐릭터를 새 자리로 옮겼어요. 친구 화면에 바로(또는 다음 접속 때) 적용돼요.`,'#5fe08a')}
+CLOUD.armMove=null;const d=JSON.parse(JSON.stringify(CLOUD.draft)),nk=d.nick;await admMoveChar(uid,to,d,'운영자가 예전 캐릭터를 옮겨 줬어요');CLOUD.moveTo='';CLOUD.sel=null;CLOUD.draft=null;log(`'${esc(validNick(nk)?nk:'(이름 없음)')}' 캐릭터를 새 자리로 옮겼어요. 친구 화면에 바로(또는 다음 접속 때) 적용돼요.`,'#5fe08a')}
 else if(a==='admXfer'){if(CLOUD.armXfer!==uid){CLOUD.armXfer=uid;render();setTimeout(()=>{if(CLOUD.armXfer===uid){CLOUD.armXfer=null;dirty=1}},3000);return}CLOUD.armXfer=null;
 const sn=await NET.db.doc('saves/'+uid).get(),sv=sn.exists?sn.data()||{}:null,data=sv&&sv.data;if(!data||!data.lv){log('이 캐릭터의 저장 기록이 서버에 없어요.','#ff5d6c');return}
 const old=CLOUD.bans[uid]&&CLOUD.bans[uid].xc;if(old&&old.code)await NET.db.doc('xfer/'+old.code).delete().catch(()=>{});
@@ -1827,7 +1827,7 @@ if(t.id==='admSearch'){CLOUD.search=t.value;if(!e.isComposing)reSearch();return}
 if(CLOUD.draft&&t.id.startsWith('adm_')){const f=ADM_F.find(x=>'adm_'+x[0]===t.id);if(f){CLOUD.draft[f[0]]=clamp(Math.floor(+t.value||0),f[2],f[3]);(CLOUD.ops=CLOUD.ops||newOps()).set[f[0]]=CLOUD.draft[f[0]];CLOUD.dirtyDraft=true}return}
 if(CLOUD.draft&&t.id.startsWith('admE_')){const id=+t.id.slice(5),it=dItems(CLOUD.draft).map(x=>x[0]).find(x=>x.id===id);if(it){it.enh=clamp(Math.floor(+t.value||0),0,20);(CLOUD.ops=CLOUD.ops||newOps()).enh[id]=it.enh;CLOUD.dirtyDraft=true}return}});
 panel.addEventListener('compositionend',e=>{if(e.target.id==='admSearch'){CLOUD.search=e.target.value;reSearch()}});
-panel.addEventListener('change',e=>{const t=e.target;if(t.id&&t.id.startsWith('admG_'))CLOUD.give[t.id.slice(5)]=t.id==='admG_slot'?t.value:+t.value});
+panel.addEventListener('change',e=>{const t=e.target;if(t.id==='admMoveTo'){CLOUD.moveTo=t.value;CLOUD.armMove=null;render();return}if(t.id&&t.id.startsWith('admG_'))CLOUD.give[t.id.slice(5)]=t.id==='admG_slot'?t.value:+t.value});
 function reSearch(){render();const el=document.getElementById('admSearch');if(el){el.focus();el.setSelectionRange(el.value.length,el.value.length)}}
 document.getElementById('sndBtn').addEventListener('click',()=>{audioInit();toggleSound()});
 function setTab(t){tab=t;document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));panel.scrollTop=0;render()}
@@ -1991,6 +1991,7 @@ if(x==='tcx'){ixSend(T.u,'tcx',{tid:T.tid});return tradeEnd('교환을 취소했
 });
 /* ---------- 업데이트 소식 ---------- */
 const PATCH=[
+{id:'p20261130zl',d:'11월 30일',t:'운영 버그 수정',items:['🛠 운영 탭의 [이 캐릭터를 옮기기]에서 고른 \'옮길 곳\'이 화면이 새로고쳐질 때마다 풀려서 옮겨지지 않던 문제를 고쳤어요.']},
 {id:'p20261130zk',d:'11월 30일',t:'스탯 포인트 · 상태이상',items:['📊 <b>스탯 포인트</b>가 생겼어요! 레벨이 오를 때마다 10포인트 · 지금까지 오른 레벨만큼 한꺼번에 받았어요. [장비] 탭에서 힘·체력·방어·행운에 찍어 보세요. 초기화는 무료!','☠ 깊은 사냥터와 레이드 몬스터가 <b>독 · 둔화 · 기절</b>을 걸어요.','✨ 상인 나래가 <b>상태이상 회복 물약</b>을 팔아요. 키보드 4 · 모바일 [해제] 버튼 · [정보] 탭에서 자동 사용을 켤 수 있어요(기본 켜짐).']},
 {id:'p20261130zj',d:'11월 30일',t:'레이드 조정 · 보스 패턴 추가',items:['💔 레이드 보스 체력을 1/3로 낮추고 공격력도 조금 낮췄어요.','🪨 <b>바위 비</b>: 바닥과 발판 여기저기에 빨간 원이 생기고 잠시 뒤 바위가 떨어져요.','🌋 <b>대지 강타</b>: 바닥 전체가 빨갛게 깜빡이면 발판 위로 올라가서 피하세요!','⚡ <b>광선</b>: 내 높이에 빨간 점선이 생기면 점프하거나 다른 층으로 피하세요!','😡 체력이 30% 아래로 내려가면 패턴이 더 자주, 더 세게 나와요.']},
 {id:'p20261130zh',d:'11월 30일',t:'⚔️ 레이드 오픈!',items:['🚪 마을 왼쪽 끝에 <b>레이드 카론</b>이 생겼어요. Lv.100부터 레벨 구간별 레이드 4곳(고대 골렘의 무덤 · 심연룡의 둥지 · 타락한 천공 신전 · 혼돈의 왕좌)에 도전할 수 있어요.','📅 하루 1번 입장 · 들어가는 순간 횟수가 차감돼요(튕겨도 돌아오지 않아요). 운영자가 추가 입장을 줄 수 있어요.','👥 2인 이상 파티 권장 · 파티원도 각자 카론에게 입장하면 같은 방에 모여요. 목숨 10개, 쓰러지면 보스방에서 부활 · 제한 시간 15분.','🃏 클리어하면 카드 3장 중 1장을 골라요: 유물 장비 · 파괴 방지 · 강화석 · 골드 · 레이드 재료.','🟧 새 등급 <b style="color:#ff6a3d">유물</b> 장비와 세트 효과(2/4/6세트)! 레이드 재료 30개로 원하는 부위를 직접 만들 수도 있어요.']},
@@ -2176,7 +2177,7 @@ addEventListener('pagehide',()=>{save();cloudSave(true)});addEventListener('befo
 }
 </script>
 <div id="verBar" hidden style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;background:#1c2140;border:1px solid #ffcf4a;color:#fff;border-radius:12px;padding:10px 14px;font:14px 'Noto Sans KR',sans-serif;box-shadow:0 8px 30px #0008">새 버전이 나왔어요. <button type="button" style="margin-left:8px;background:#ffcf4a;color:#1c0f05;border:0;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer" onclick="location.replace(location.pathname+'?v='+Date.now())">지금 업데이트</button></div>
-<script>(function(){var B='4509102cab9c';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
+<script>(function(){var B='d9f5cdc68de2';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
 if(first&&!sessionStorage.getItem('upd_'+m[1])){sessionStorage.setItem('upd_'+m[1],'1');location.replace(location.pathname+'?v='+m[1]);return}document.getElementById('verBar').hidden=false}catch(e){}}
 setTimeout(function(){chk(true)},300);setInterval(function(){chk(false)},180000)})();</script>
 </body>
