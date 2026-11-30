@@ -1556,7 +1556,7 @@ ${statSection()}${setSection()}${cosSection()}
 }
 let bagSub='eq';
 function bagRow(ico,c,name,cnt,desc,btn){return`<div class="item"><div class="ico" style="border-color:${c};color:${c};font-size:18px">${ico}</div><div class="grow"><div class="nm">${name} <b style="color:var(--gold)">×${fmt(cnt|0)}</b></div><div class="st">${desc}</div>${btn?`<div class="acts">${btn}</div>`:''}</div></div>`}
-function bagUseTab(){return`<div class="sec" style="margin-top:0">소비 아이템</div>`+
+function bagUseTab(){return`<div class="sec" style="margin-top:0">소비 아이템</div>`+(S.nbPack?bagRow('🎁','#ffcf4a','<b style="color:#ffcf4a">뉴비 패키지</b>',1,'새 모험가를 위한 선물 상자예요. 열면 골드 · 물약 · 강화석 · 주문서 · 펫 · 장비 세트가 들어와요!','<button class="btn sm primary" data-a="nbOpen">🎁 열기</button>'):'')+
 bagRow('❤','#ff8a96','HP 물약',S.hpPot,'HP를 30% 회복해요. (단축키 1)',`<button class="btn sm" data-a="bagUse" data-k="hp" ${S.hpPot>0&&!S.town?'':'disabled'}>사용</button>`)+
 bagRow('❤','#ff5d7a','고급 HP 물약',S.hpPot2|0,'HP를 70% 회복해요. 단축키 1을 누르면 HP가 45% 아래일 때 먼저 써요.',`<button class="btn sm" data-a="bagUse" data-k="hp2" ${(S.hpPot2|0)>0&&!S.town?'':'disabled'}>사용</button>`)+
 bagRow('💧','#7fb2ff','MP 물약',S.mpPot,'MP를 40% 회복해요. (단축키 2)',`<button class="btn sm" data-a="bagUse" data-k="mp" ${S.mpPot>0&&!S.town?'':'disabled'}>사용</button>`)+
@@ -1729,14 +1729,17 @@ document.getElementById('xferGo').addEventListener('click',()=>xferClaim());docu
 document.getElementById('xferIn').addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter'){e.preventDefault();xferClaim()}});
 /* ---------- 뉴비 패키지 · 튜토리얼 ---------- */
 const NEWBIE_LV=30;
-function giveNewbie(late){if(S.newbie)return;S.newbie=late?2:1;S.gold+=30000;S.hpPot+=50;S.mpPot+=30;S.stones+=100;S.townScroll=(S.townScroll|0)+5;S.prot18=(S.prot18|0)+3;S.petStone=(S.petStone|0)+10;
+const nbList=late=>['💰 30,000 G','❤ HP 물약 50개 · 💧 MP 물약 30개','◆ 강화석 100개 · 🛡 파괴 방지 주문서(18강용) 3개','📜 마을 귀환 주문서 5개','💗 펫 강화석 10개 · 🐾 [레어] 아기 슬라임 펫',late?`⚔️ 지금 레벨에 맞는 희귀 +3 장비 한 세트 (빈 부위는 착용, 나머지는 가방에)`:'⚔️ 희귀 등급 +3 장비 한 세트 (바로 착용됨)'].concat(S.lv<NEWBIE_LV?[`🚀 Lv.${NEWBIE_LV}까지 경험치 +30% 뉴비 버프`]:[]);
+function giveNewbie(late){if(S.newbie)return;S.newbie=late?2:1;S.nbPack={late:late?1:0};save();sfx('drop');dirty=1;
+tutShow(-1,`<h2>🎁 뉴비 패키지 도착!</h2><p>${late?'Lv.50 이하 모험가 모두에게 드리는 선물이에요!':'새로운 모험가를 위한 선물이에요.'}<br>선물 상자가 <b>[가방] → [소비]</b> 칸에 들어갔어요. <b>[열기]</b>를 누르면 아래 선물을 받아요!</p><div class="card st" style="line-height:1.9">${nbList(late).join('<br>')}</div>`)}
+function openNewbie(){const N=S.nbPack;if(!N||P.dead>0)return;const late=!!N.late;S.nbPack=null;
+S.gold+=30000;S.hpPot+=50;S.mpPot+=30;S.stones+=100;S.townScroll=(S.townScroll|0)+5;S.prot18=(S.prot18|0)+3;S.petStone=(S.petStone|0)+10;
 if(!Array.isArray(S.pets))S.pets=[];const pt={id:S.nextId++,sp:0,r:1};S.pets.push(pt);if(!S.pet)S.pet=pt.id;
-if(late){const t=maxTier();SLOT_ORDER.forEach(sl=>{const it=makeItem(t,sl,2,sl==='weapon'?(S.job||'none'):undefined);it.enh=3;if(!S.equip[sl])S.equip[sl]=it;else if(S.inv.length<48)S.inv.push(it)})}
+if(late){const t=maxTier();SLOT_ORDER.forEach(sl=>{const it=makeItem(t,sl,2,sl==='weapon'?(S.job||'none'):undefined);it.enh=3;if(!S.equip[sl])S.equip[sl]=it;else S.inv.push(it)})}
 else{['helmet','armor','gloves','shoes','ring'].forEach(sl=>{if(!S.equip[sl]){const it=makeItem(0,sl,2);it.enh=3;S.equip[sl]=it}});
-{const w=makeItem(0,'weapon',2,S.job||'none');w.enh=3;if(!S.equip.weapon||S.equip.weapon.rar<2)S.equip.weapon=w;else addLoot(w)}}
-ST=stats();P.hp=ST.hp;P.mp=ST.mp;save();
-const L=['💰 30,000 G','❤ HP 물약 50개 · 💧 MP 물약 30개','◆ 강화석 100개 · 🛡 파괴 방지 주문서(18강용) 3개','📜 마을 귀환 주문서 5개','💗 펫 강화석 10개 · 🐾 [레어] 아기 슬라임 펫',late?`⚔️ ${TIERS[maxTier()]} 등급(지금 레벨에 맞는) 희귀 +3 장비 한 세트 (빈 부위는 착용, 나머지는 가방에)`:'⚔️ 희귀 등급 +3 장비 한 세트 (바로 착용됨)'].concat(S.lv<NEWBIE_LV?[`🚀 Lv.${NEWBIE_LV}까지 경험치 +30% 뉴비 버프`]:[]);
-tutShow(-1,`<h2>🎁 뉴비 패키지 도착!</h2><p>${late?'Lv.50 이하 모험가 모두에게 드리는 선물이에요!':'새로운 모험가를 위한 선물이에요.'} 모두 가방과 장비에 들어갔어요.</p><div class="card st" style="line-height:1.9">${L.join('<br>')}</div><p style="margin-top:10px">처음이라면 <b>게임 설명</b>을 한 번 보고 시작하세요!</p>`)}
+{const w=makeItem(0,'weapon',2,S.job||'none');w.enh=3;if(!S.equip.weapon||S.equip.weapon.rar<2)S.equip.weapon=w;else S.inv.push(w)}}
+ST=stats();P.hp=ST.hp;P.mp=ST.mp;save();sfx('enhOk');fx.push({k:'enh',t:1.2,c:'#ffcf4a'});sparks(P.x,P.y-40,'#ffcf4a',40);text(P.x,P.y-100,'🎁 뉴비 패키지!','#ffcf4a',22,1.6);
+log(`<b style="color:#ffcf4a">🎁 뉴비 패키지를 열었어요!</b> ${nbList(late).join(' · ')}`);render();dirty=1}
 const TUT=()=>{const T=TOUCH;return[
 ['🎮 기본 조작',T?'<b>◀ ▶</b> 버튼으로 걷고, <b>점프</b>로 발판에 올라가요. <b>▼ + 점프</b>는 발판 아래로 내려가기예요.<br><br><b>대화</b> 버튼으로 NPC와 이야기하고, <b>포탈</b> 버튼으로 다른 곳으로 이동해요.':'<kbd>←</kbd><kbd>→</kbd> 이동 · <kbd>Space</kbd> 점프 · <kbd>↓</kbd>+<kbd>Space</kbd> 발판 아래로<br><br><kbd>E</kbd> NPC와 대화 · 포탈 이용<br><kbd>M</kbd> 소리 켜기/끄기'],
 ['⚔️ 사냥과 스킬',T?'<b>공격</b> 버튼으로 기본 공격, <b>스킬</b> 버튼으로 강한 기술을 써요(MP 사용).<br><br><b>HP / MP</b> 버튼으로 물약을 먹어요.<br><br><b>자동 사냥</b>을 켜면 알아서 몬스터를 찾아 싸워요!':'<kbd>Z</kbd> 기본 공격 · <kbd>X</kbd><kbd>C</kbd> 스킬 (MP 사용)<br><kbd>1</kbd> HP 물약 · <kbd>2</kbd> MP 물약 · <kbd>3</kbd> 마을 귀환<br><br><kbd>Q</kbd> <b>자동 사냥</b>을 켜면 알아서 몬스터를 찾아 싸워요!'],
@@ -1754,6 +1757,7 @@ const GSTEPS=()=>{const T=TOUCH,shopN=NPCS.find(n=>n.id==='shop'),smN=NPCS.find(
 {t:'점프하기',h:T?'<b>점프</b> 버튼을 눌러 뛰어 보세요. 발판 위로 올라갈 수 있어요!':'<b>Space</b>(스페이스바)를 눌러 점프해 보세요. 발판 위로 올라갈 수 있어요!',el:T?'#tJump':null,me:1,done:()=>!P.onG&&P.vy<0},
 {t:'NPC와 대화',h:`초록색 이름의 <b>상인 나래</b>에게 걸어가서 ${T?'<b>대화</b> 버튼':'<b>E</b> 키'}를 눌러 보세요. 물약과 강화석을 팔아요.`,el:T?'#touch [data-k=talk]':null,cv:()=>S.town&&shopN?{x:shopN.x,y:GROUND-120}:null,done:()=>npcOpen==='shop'},
 {t:'가방 열기',h:'오른쪽(휴대폰은 아래쪽)의 <b>[가방]</b> 탭을 눌러 받은 선물과 아이템을 확인해요.',el:'#tabs button[data-t=bag]',done:()=>tab==='bag'},
+{t:'뉴비 패키지 열기',h:'가방의 <b>[소비]</b> 칸을 누르고, <b>🎁 뉴비 패키지</b>의 <b>[열기]</b>를 눌러 선물을 받아요!',el:()=>tab!=='bag'?'#tabs button[data-t=bag]':bagSub!=='use'?'[data-a=bagSub][data-k=use]':'[data-a=nbOpen]',done:()=>!S.nbPack},
 {t:'장비와 스탯',h:'<b>[장비]</b> 탭에서는 착용한 장비와 <b>스탯 포인트</b>를 볼 수 있어요. 눌러 보세요!',el:'#tabs button[data-t=equip]',done:()=>tab==='equip'},
 {t:'사냥터로 출발',h:`마을 <b>오른쪽 끝 포탈</b>까지 걸어가서 ${T?'<b>포탈</b> 버튼':'<b>E</b> 키'}를 누르면 사냥터로 가요.`,el:T?'#tPortal':null,cv:()=>S.town?{x:PORTAL_TOWN,y:GROUND-150}:null,done:()=>!S.town},
 {t:'몬스터 잡기',h:`몬스터에게 다가가 ${T?'<b>공격</b> 버튼':'<b>Z</b> 키'}로 공격해서 한 마리를 잡아 보세요!`,el:T?'#tAtk':null,start:()=>({k:S.kills}),done:b=>S.kills>b.k},
@@ -1771,7 +1775,7 @@ const modalOpen=[...document.querySelectorAll('.modal')].some(m=>!m.hidden);if(G
 if(!st.end&&!modalOpen){if(!GD.base)GD.base=st.start?st.start():{};
 if(GD.okT>0){GD.okT-=.2;if(GD.okT<=0){GD.i++;GD.base=null;S.guide=GD.i;save();guideRender()}}
 else if(st.done(GD.base)){GD.okT=1;sfx('buy');guideRender()}}
-const el=st.el&&!modalOpen&&GD.okT<=0?document.querySelector(st.el):null,r=el&&el.offsetParent!==null?el.getBoundingClientRect():null;
+const sel=typeof st.el==='function'?st.el():st.el,el=sel&&!modalOpen&&GD.okT<=0?document.querySelector(sel):null,r=el&&el.offsetParent!==null?el.getBoundingClientRect():null;
 if(r&&r.width){if(!GD.hl){GD.hl=document.createElement('div');GD.hl.id='guideHl';document.body.appendChild(GD.hl)}GD.hl.style.display='';Object.assign(GD.hl.style,{left:(r.left-6)+'px',top:(r.top-6)+'px',width:(r.width+12)+'px',height:(r.height+12)+'px'});
 if(GD.scrolled!==GD.i&&(r.top<0||r.bottom>innerHeight)){GD.scrolled=GD.i;el.scrollIntoView({block:'center',behavior:'smooth'})}}
 else if(GD.hl)GD.hl.style.display='none'}
@@ -1915,6 +1919,7 @@ advArm=false;S.gold-=A.cost;S.jobLv=nx;ST=stats();P.hp=ST.hp;P.mp=ST.mp;fx.push(
 if(a==='xferMake'){if(!xferArm){xferArm=true;render();setTimeout(()=>{xferArm=false;if(tab==='info')render()},3000);return}xferArm=false;render();xferMake();return}
 if(a==='tutOpen'){tutShow(0);return}
 if(a==='guideGo'){guideStart(0);return}
+if(a==='nbOpen'){openNewbie();return}
 if(a==='touchMode'){const nx={auto:'on',on:'off',off:'auto'}[touchPref()]||'auto';try{localStorage.setItem('rpg_touch',nx)}catch(e){}TOUCH=nx==='on'?true:nx==='off'?false:touchAuto();document.body.classList.toggle('tch',TOUCH);try{window.__lay&&window.__lay()}catch(e){}log('화면 터치 버튼: '+(nx==='on'?'항상 켜기':nx==='off'?'끄기':'자동'),'#9aa1c4');render();return}
 if(a==='xferOpen'){xferOpenIn();return}
 if(a==='spAdd'){const k=b.dataset.k;if(!SPS.some(x=>x[0]===k))return;const fr=spFree(),n=b.dataset.n==='all'?fr:Math.min(fr,+b.dataset.n|0);if(n<=0)return;S[k]=(S[k]|0)+n;ST=stats();sfx('buy');save();render();return}
@@ -2119,6 +2124,7 @@ if(x==='tcx'){ixSend(T.u,'tcx',{tid:T.tid});return tradeEnd('교환을 취소했
 });
 /* ---------- 업데이트 소식 ---------- */
 const PATCH=[
+{id:'p20261130zv',d:'11월 30일',t:'뉴비 패키지 상자',items:['🎁 뉴비 패키지가 이제 <b>[가방] → [소비]</b> 칸에 선물 상자로 들어와요. <b>[열기]</b>를 눌러야 받을 수 있어요. 따라하기 가이드에서도 알려 줘요.']},
 {id:'p20261130zu',d:'11월 30일',t:'🧭 따라하며 배우기',items:['🧭 처음 시작하면 화면의 버튼과 NPC를 직접 반짝여서 알려 주는 <b>따라하기 가이드</b>가 나와요. 걷기 → 점프 → NPC 대화 → 가방 → 장비 → 사냥터 → 사냥 → 자동 사냥 → 귀환 → 강화 순서로 천천히 배워요.','이미 하던 모험가도 [정보] 탭의 <b>🧭 따라하며 배우기</b>로 언제든 다시 해 볼 수 있어요.']},
 {id:'p20261130zt',d:'11월 30일',t:'세트 효과 표시',items:['🟧 [장비] 탭에 세트 효과 칸이 항상 보여요. 세트 부위마다 착용 중 · 가방에 있음 · 비어 있음이 표시되고, 2·4·6세트 효과가 적용 중인지도 보여요.']},
 {id:'p20261130zs',d:'11월 30일',t:'경험치 레벨 차이 제한',items:['📉 내 레벨이 사냥터 몬스터 레벨(사냥터 권장 레벨)보다 <b>20 이상 높으면</b> 경험치를 받을 수 없어요. 골드·아이템은 그대로 나와요. 레벨에 맞는 사냥터로 가 보세요! (레이드는 제외)']},
@@ -2314,7 +2320,7 @@ addEventListener('pagehide',()=>{save();cloudSave(true)});addEventListener('befo
 }
 </script>
 <div id="verBar" hidden style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;background:#1c2140;border:1px solid #ffcf4a;color:#fff;border-radius:12px;padding:10px 14px;font:14px 'Noto Sans KR',sans-serif;box-shadow:0 8px 30px #0008">새 버전이 나왔어요. <button type="button" style="margin-left:8px;background:#ffcf4a;color:#1c0f05;border:0;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer" onclick="location.replace(location.pathname+'?v='+Date.now())">지금 업데이트</button></div>
-<script>(function(){var B='81db1b61a9bd';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
+<script>(function(){var B='65f29bf07c34';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
 if(first&&!sessionStorage.getItem('upd_'+m[1])){sessionStorage.setItem('upd_'+m[1],'1');location.replace(location.pathname+'?v='+m[1]);return}document.getElementById('verBar').hidden=false}catch(e){}}
 setTimeout(function(){chk(true)},300);setInterval(function(){chk(false)},180000)})();</script>
 </body>
