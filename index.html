@@ -465,7 +465,7 @@ const petStonePrice=()=>Math.round(petCost()*.04/10)*10;
 const petEnhCost=p=>Math.round(petCost()*.25*(1+(p.en|0))*(1+p.r*.6)/100)*100;
 const petBonus=p=>{const R=PET_R[p.r]||PET_R[0],Sp=PET_SP[p.sp]||PET_SP[0],o={},k=petMul(p),rd=v=>Math.round(v*10)/10;o[Sp.m]=rd((o[Sp.m]||0)+R.m*k);o[Sp.s]=rd((o[Sp.s]||0)+R.s*k);if(R.cr)o.critP=rd(R.cr*k);return o};
 const petTxt=p=>{const b=petBonus(p),cr=(b.crit||0)*.4+(b.critP||0);return Object.keys(b).filter(k=>k!=='crit'&&k!=='critP').map(k=>`${PSTAT[k]} +${b[k]}%`).concat(cr?[`치명타 +${Math.round(cr*10)/10}`]:[]).join(' · ')};
-const petCost=()=>Math.round(1000*TP(2.4,maxTier())/100)*100;
+const petCost=()=>Math.max(100,Math.round(500*TP(2.4,maxTier())/100)*100);
 function petRoll(min){let r=0,x=Math.random()*100;for(let i=PET_R.length-1;i>=0;i--){let acc=0;for(let j=i;j<PET_R.length;j++)acc+=PET_R[j].w;if(x<acc){r=i;break}}return Math.max(r,min|0)}
 const SP_PER=10,SPS=[['spS','힘','💪','공격력',v=>`공격력 +${fmt(v*.5)} · +${(v*.03).toFixed(1)}%`],['spV','체력','❤','최대 HP',v=>`최대 HP +${fmt(v*5)} · +${(v*.05).toFixed(1)}%`],['spD','방어','🛡','방어력',v=>`방어력 +${fmt(v*.3)} · +${(v*.05).toFixed(1)}%`],['spL','행운','🍀','치명타',v=>`치명타 +${(v*.008).toFixed(1)}%`],['spM','지혜','🔮','최대 MP',v=>`최대 MP +${fmt(v*2)} · +${(v*.05).toFixed(1)}%`]];
 const spTotal=()=>Math.max(0,((S.lv|0)-1)*SP_PER+(S.spBonus|0));
@@ -2074,6 +2074,7 @@ if(x==='tcx'){ixSend(T.u,'tcx',{tid:T.tid});return tradeEnd('교환을 취소했
 });
 /* ---------- 업데이트 소식 ---------- */
 const PATCH=[
+{id:'p20261130zr',d:'11월 30일',t:'펫 뽑기 할인',items:['💗 펫 조련사 모모의 펫 뽑기 가격이 50% 내려갔어요! (1회 · 10회 모두)']},
 {id:'p20261130zq',d:'11월 30일',t:'랭킹 정리',items:['🏆 운영자 캐릭터는 이제 랭킹에 나오지 않아요.']},
 {id:'p20261130zp',d:'11월 30일',t:'⛄ 보룸요정 하늘 등장',items:['⛄ 마을 가운데 위쪽 발판에 눈사람 요정 <b>보룸요정 하늘</b>이 나타났어요! 무뚝뚝해 보여도 하루 한 번 크리스마스 선물을 줘요. (1월 10일까지)']},
 {id:'p20261130zo',d:'11월 30일',t:'🎄 크리스마스 마을 · 레이드 개편',items:['🎄 바람 마을이 크리스마스 분위기로 바뀌었어요! 커다란 트리, 눈 덮인 지붕과 반짝이는 전구, 눈사람, 함박눈이 내려요. (1월 10일까지)','⚔️ 레이드가 <b>50레벨 구간마다 1곳씩, 총 18곳</b>으로 늘었어요. (Lv.100~150, 151~200, 201~250 … 951~1000) 레이드마다 새 보스·새 유물 세트·새 재료가 있어요.','👥 레이드는 이제 <b>2인 이상 파티</b>를 맺어야 입장할 수 있어요.','💔 레이드 보스 체력을 2/3로, 공격력·방어력을 1/3로 낮췄어요.']},
@@ -2264,7 +2265,7 @@ addEventListener('pagehide',()=>{save();cloudSave(true)});addEventListener('befo
 }
 </script>
 <div id="verBar" hidden style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;background:#1c2140;border:1px solid #ffcf4a;color:#fff;border-radius:12px;padding:10px 14px;font:14px 'Noto Sans KR',sans-serif;box-shadow:0 8px 30px #0008">새 버전이 나왔어요. <button type="button" style="margin-left:8px;background:#ffcf4a;color:#1c0f05;border:0;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer" onclick="location.replace(location.pathname+'?v='+Date.now())">지금 업데이트</button></div>
-<script>(function(){var B='267122f1fc0c';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
+<script>(function(){var B='4957c9c506ef';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
 if(first&&!sessionStorage.getItem('upd_'+m[1])){sessionStorage.setItem('upd_'+m[1],'1');location.replace(location.pathname+'?v='+m[1]);return}document.getElementById('verBar').hidden=false}catch(e){}}
 setTimeout(function(){chk(true)},300);setInterval(function(){chk(false)},180000)})();</script>
 </body>
