@@ -319,10 +319,24 @@ mobs:[{n:'지옥불 젤리',type:'slime',c:'#ff4a1a'},{n:'지옥견',type:'beast
 mobs:[{n:'신성 기사',type:'skeleton',c:'#fff0b0'},{n:'빛의 천사',type:'wisp',c:'#ffffff'},{n:'황금 성룡',type:'dragon',c:'#ffd84a'}],boss:{n:'창조신 아르케',type:'wisp',c:'#ffe86a'}}
 ];
 const RAIDS=[
-{id:'r1',n:'고대 골렘의 무덤',min:100,max:249,mi:9,it:10,set:'아틀라스',mat:'아틀라스의 핵',mc:'#e0b070',boss:{n:'고대 골렘 아틀라스',type:'golem',c:'#c8a060'}},
-{id:'r2',n:'심연룡의 둥지',min:250,max:449,mi:12,it:13,set:'레비아탄',mat:'심연룡의 비늘',mc:'#5fe0f0',boss:{n:'심연룡 레비아탄',type:'dragon',c:'#2fb8c8'}},
-{id:'r3',n:'타락한 천공 신전',min:450,max:699,mi:15,it:16,set:'세라핌',mat:'타락한 깃털',mc:'#ffa0e0',boss:{n:'타락 천사장 세라핌',type:'wisp',c:'#ff8ad8'}},
-{id:'r4',n:'혼돈의 왕좌',min:700,max:1000,mi:18,it:18,set:'아자토스',mat:'혼돈의 결정',mc:'#ff4a8a',boss:{n:'혼돈의 왕 아자토스',type:'dragon',c:'#b01060'}}];
+{id:'r1',n:'고대 골렘의 무덤',min:100,max:150,set:'아틀라스',mat:'아틀라스의 핵',mc:'#e0b070',boss:{n:'고대 골렘 아틀라스',type:'golem',c:'#c8a060'}},
+{id:'r2',n:'서리 여왕의 궁전',min:151,max:200,set:'에이라',mat:'서리 결정',mc:'#bff0ff',boss:{n:'서리 여왕 에이라',type:'wisp',c:'#9fe0ff'}},
+{id:'r3',n:'심연룡의 둥지',min:201,max:250,set:'레비아탄',mat:'심연룡의 비늘',mc:'#5fe0f0',boss:{n:'심연룡 레비아탄',type:'dragon',c:'#2fb8c8'}},
+{id:'r4',n:'독안개 사원',min:251,max:300,set:'바질',mat:'독룡의 이빨',mc:'#a8f06a',boss:{n:'독룡왕 바질',type:'dragon',c:'#6ac02a'}},
+{id:'r5',n:'태양 신전',min:301,max:350,set:'솔',mat:'태양의 파편',mc:'#ffd27a',boss:{n:'태양신의 화신 솔',type:'golem',c:'#ffb02a'}},
+{id:'r6',n:'유령 함대',min:351,max:400,set:'크라켄',mat:'망령의 닻',mc:'#a8b8d8',boss:{n:'망령 제독 크라켄',type:'skeleton',c:'#7a8aaa'}},
+{id:'r7',n:'강철 요새',min:401,max:450,set:'티타노스',mat:'강철 핵',mc:'#c0c8d8',boss:{n:'강철 거신 티타노스',type:'golem',c:'#8a96a8'}},
+{id:'r8',n:'타락한 천공 신전',min:451,max:500,set:'세라핌',mat:'타락한 깃털',mc:'#ffa0e0',boss:{n:'타락 천사장 세라핌',type:'wisp',c:'#ff8ad8'}},
+{id:'r9',n:'거인의 왕좌',min:501,max:550,set:'오르곤',mat:'거인의 심장',mc:'#e09a70',boss:{n:'거인왕 오르곤',type:'golem',c:'#a0603a'}},
+{id:'r10',n:'별의 무덤',min:551,max:600,set:'아스트라',mat:'별의 조각',mc:'#e0c8ff',boss:{n:'별을 삼킨 자 아스트라',type:'wisp',c:'#c8a0ff'}},
+{id:'r11',n:'시간의 균열',min:601,max:650,set:'크로놉스',mat:'시간의 모래',mc:'#fff0a0',boss:{n:'시간 포식자 크로놉스',type:'golem',c:'#ffd84a'}},
+{id:'r12',n:'공허의 문',min:651,max:700,set:'니힐',mat:'공허의 정수',mc:'#a89aff',boss:{n:'공허의 군주 니힐',type:'wisp',c:'#6a5aa0'}},
+{id:'r13',n:'화염 지옥의 심장',min:701,max:750,set:'이그니스',mat:'지옥불 핵',mc:'#ff8a5a',boss:{n:'지옥군주 이그니스',type:'dragon',c:'#ff3a1a'}},
+{id:'r14',n:'영원빙결 심연',min:751,max:800,set:'글라시아',mat:'영원의 얼음',mc:'#c8f0ff',boss:{n:'영원빙룡 글라시아',type:'dragon',c:'#7fd4ff'}},
+{id:'r15',n:'피의 성',min:801,max:850,set:'드라쿨',mat:'피의 결정',mc:'#ff6a7a',boss:{n:'혈왕 드라쿨',type:'skeleton',c:'#c0203a'}},
+{id:'r16',n:'신들의 전장',min:851,max:900,set:'아레스',mat:'전쟁의 훈장',mc:'#ffe08a',boss:{n:'전쟁신 아레스',type:'skeleton',c:'#ffcf4a'}},
+{id:'r17',n:'혼돈의 왕좌',min:901,max:950,set:'아자토스',mat:'혼돈의 결정',mc:'#ff4a8a',boss:{n:'혼돈의 왕 아자토스',type:'dragon',c:'#b01060'}},
+{id:'r18',n:'창세의 정원',min:951,max:1000,set:'오리진',mat:'창세의 빛',mc:'#ffffff',boss:{n:'창세신 오리진',type:'wisp',c:'#fff2a8'}}].map(R=>{let mi=0;MAPS.forEach((M,i)=>{if(M.req<=R.min+25)mi=i});return Object.assign(R,{mi,it:Math.min(TIERS.length-1,mi+1)})});
 const RAID_LIVES=10,RAID_TIME=15*60,RAID_CRAFT=30,RAID_PLATS=[{x:0,y:470,w:960},{x:70,y:352,w:190},{x:700,y:352,w:190},{x:385,y:250,w:190}];
 const raidOf=id=>RAIDS.find(R=>R.id===id)||null;
 const curRaid=()=>S.raid&&RAIDS[S.raid.i]||null;
@@ -330,13 +344,16 @@ const bossDef=()=>{const R=curRaid();return R?R.boss:MAPS[S.map].boss};
 const kstDay=()=>new Date(Date.now()+9*3600e3).toISOString().slice(0,10);
 const raidLeft=()=>(S.rDay===kstDay()&&S.rUsed?0:1)+Math.max(0,S.raidBonus|0);
 const rmat=()=>{if(!S.rmat||typeof S.rmat!=='object')S.rmat={};return S.rmat};
-const setPct=ri=>[8,10,12,14][ri]||8;
+const setPct=ri=>Math.round((6+Math.max(0,ri)*.5)*10)/10;
+function raidBossStats(ri){const a=mobStats0(9,2,true),b=mobStats0(18,2,true),o={},f=clamp(ri,0,RAIDS.length-1)/(RAIDS.length-1);for(const k in a)o[k]=Math.round(a[k]*Math.pow(Math.max(1,b[k])/Math.max(1,a[k]),f));return o}
 function setCounts(){const c={};for(const s of SLOT_ORDER){const it=S.equip[s];if(it&&it.set&&raidOf(it.set))c[it.set]=(c[it.set]|0)+1}return c}
 function setLines(ri){const p=setPct(ri);return[[2,`공격력 +${p}% · 최대 HP +${p}%`],[4,`치명타 +5% · 방어력 +${Math.round(p*1.5)}%`],[6,`공격력 +${Math.round(p*1.5)}% · 최대 HP +${Math.round(p*1.5)}% 추가`]]}
 const TOWN={name:'바람 마을',sky:['#f4a86e','#ffe6c4'],top:'#8bc56a',dirt:'#8a6a4a',deco:'town',dc:'#c98a5a',amb:'#fff3c8'};
 const NPCS=[{id:'shop',x:255,name:'상인 나래',c:'#5fe08a',line:'어서 와요! 사냥에 필요한 건 여기 다 있어요.'},{id:'smith',x:615,name:'대장장이 무쇠',c:'#ff8a3d',line:'장비를 맡겨 보게. 두드려서 더 단단하게 만들어 주지!'},{id:'quest',x:760,name:'장로 하람',c:'#ffcf4a',line:'오, 젊은 모험가여! 마을에 큰일이 났다네…'},{id:'warp',x:385,name:'이동술사 루나',c:'#c77dff',line:'어디로 모실까요? 원하는 사냥터로 바로 보내 드릴게요!'},{id:'event',x:832,name:'피자촌장',c:'#ffb347',line:'허허, 반갑네! 마을의 즐거운 이벤트 소식은 이 피자촌장에게 물어보게나!'},{id:'pet',x:495,name:'펫 조련사 모모',c:'#ff8ad8',line:'귀여운 친구를 찾고 있나요? 뽑기로 함께할 펫을 만나 보세요!'},{id:'gear',x:118,name:'장비상인 다온',c:'#5aa9ff',line:'좋은 장비 들어왔어요! 안 쓰는 장비는 제가 사 드릴게요.'},{id:'raid',x:28,name:'레이드 카론',c:'#ff6a3d',line:'강한 자만이 레이드에 도전할 수 있지. 준비됐나, 모험가?'}];
 const PORTAL_TOWN=905,PORTAL_HUNT=48;
-const curMap=()=>S.town?TOWN:MAPS[S.map];
+const XMAS=(()=>{const d=new Date(Date.now()+9*3600e3),m=d.getUTCMonth(),dd=d.getUTCDate();return m===11||(m===10&&dd>=30)||(m===0&&dd<=10)})();
+const TOWN_X=Object.assign({},TOWN,{sky:['#1b2550','#8fa6d8'],top:'#f4f8ff',dirt:'#7a6a5c',dc:'#e8f0ff',amb:'#ffffff',xmas:true});
+const curMap=()=>S.town?(XMAS?TOWN_X:TOWN):MAPS[S.map];
 const curName=()=>S.town?TOWN.name:curRaid()?'레이드 · '+curRaid().n:areaName(S.map,S.zone|0);
 const roomKey=()=>S.town?'town':S.raid?'raid-'+S.raid.room:(S.zone|0)?S.map+'-z1':S.map;
 const SIZE={slime:[46,34],beast:[52,40],wisp:[38,38],golem:[54,62],skeleton:[38,60],dragon:[78,56]};
@@ -847,7 +864,7 @@ if(window.__fb){NET.fbState=await window.__fb.state();dirty=1}
 dirty=1;
 }catch(e){}
 }
-function mobStats(t,k,b){const rb=b&&S.raid&&!S.town;if(rb){const o=mobStats0(t,k,b);o.hp=Math.round(o.hp*5/3);o.atk=Math.round(o.atk*1.8);o.def=Math.round(o.def*1.2);return o}return mobStats0(t,k,b)}
+function mobStats(t,k,b){const rb=b&&S.raid&&!S.town;if(rb){const o=raidBossStats(S.raid.i|0);o.hp=Math.round(o.hp*10/9);o.atk=Math.round(o.atk*.6);o.def=Math.round(o.def*.4);return o}return mobStats0(t,k,b)}
 function mobStats0(t,k,b){const z=!S.town&&(S.zone|0)?1:0,zh=z?1.7:1,za=z?1.3:1,zr=z?1.5:1;return{hp:Math.round(40*TP(3,t)*(1+k*.35)*(b?28:1)*zh),atk:Math.round(34*TP(1.8,t)*(t?1:.75)*(1+k*.25)*(b?1.8:1)*za),def:Math.round(2*TP(2.4,t)*(b?2:1)*za),exp:Math.round((MEXP[t]||10)*(1+k*.3)*(b?35:1)*zr),gold:Math.round(6*TP(2.7,t)*(1+k*.3)*(b?40:1)*zr)}}
 function spawnMob(isBoss,team){
 const M=MAPS[S.map];let def,k,pi;
@@ -898,14 +915,14 @@ if(!kb||kb===NET.uid||inParty(kb))reward(m);
 }
 /* ---------- 레이드 ---------- */
 let raidQuitArm=0,raidArm=null,raidSel=null,raidCardUI=null;
-function raidCanEnter(ri){const R=RAIDS[ri];if(!R)return'없는 레이드예요.';if(S.lv<R.min)return`Lv.${R.min}부터 입장할 수 있어요.`;if(S.lv>R.max)return`Lv.${R.max}까지만 입장할 수 있어요. 더 높은 레이드에 도전하세요!`;if(raidLeft()<=0)return'오늘 입장 횟수를 모두 썼어요. (매일 자정에 초기화)';if(S.rCard)return'먼저 지난 레이드 보상 카드를 골라 주세요.';if(P.dead>0)return'쓰러진 상태에서는 들어갈 수 없어요.';return''}
+function raidCanEnter(ri){const R=RAIDS[ri];if(!R)return'없는 레이드예요.';if(S.lv<R.min)return`Lv.${R.min}부터 입장할 수 있어요.`;if(S.lv>R.max)return`Lv.${R.max}까지만 입장할 수 있어요. 더 높은 레이드에 도전하세요!`;if(!IX.party||IX.party.members.length<2)return'2인 이상 파티를 맺어야 입장할 수 있어요.';if(raidLeft()<=0)return'오늘 입장 횟수를 모두 썼어요. (매일 자정에 초기화)';if(S.rCard)return'먼저 지난 레이드 보상 카드를 골라 주세요.';if(P.dead>0)return'쓰러진 상태에서는 들어갈 수 없어요.';return''}
 function raidEnter(ri){const why=raidCanEnter(ri);if(why){log(why,'#ff5d6c');return}const R=RAIDS[ri];
 if(S.rDay===kstDay()&&S.rUsed)S.raidBonus=Math.max(0,(S.raidBonus|0)-1);else{S.rDay=kstDay();S.rUsed=1}
 const room=R.id+'-'+String(IX.party?'p'+IX.party.pid:'s'+(NET.uid||'solo')).toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,30);
 if(IX.trade){ixSend(IX.trade.u,'tcx',{tid:IX.trade.tid});tradeEnd('마을을 떠나서 교환이 취소되었어요.','#ff5d6c')}
 closeNpc();S.raid={i:ri,room,lives:RAID_LIVES,t0:Date.now(),cd:4,spawned:0,done:0};S.map=R.mi;S.zone=0;S.town=false;setPlats();SND.step=0;mobs=[];projs=[];eatk=[];NET.remotes={};boss=null;queue=[];
 joinMap();P.x=160;P.dir=1;P.y=GROUND;P.vy=0;P.plat=0;P.hp=ST.hp;P.mp=ST.mp;P.inv=3;flash=.4;shake=.3;sfx('boss');
-log(`<b style="color:#ff6a3d">⚔️ 레이드 입장: ${R.n}</b> · 목숨 ${RAID_LIVES}개 · 제한 시간 ${RAID_TIME/60}분`+(IX.party?' · 파티원도 카론에게 말을 걸어 입장하면 같은 방으로 들어와요.':' · 2인 이상 파티를 권장해요!'));save();dirty=1}
+log(`<b style="color:#ff6a3d">⚔️ 레이드 입장: ${R.n}</b> · 목숨 ${RAID_LIVES}개 · 제한 시간 ${RAID_TIME/60}분`+' · 파티원도 카론에게 말을 걸어 입장하면 같은 방으로 들어와요.');save();dirty=1}
 function raidTick(dt){const Rd=S.raid;if(!Rd||S.town)return;const R=curRaid();if(!R)return;
 if(boss&&!Rd.spawned)Rd.spawned=1;
 if(!Rd.done&&!Rd.spawned){Rd.cd=(+Rd.cd||0)-dt;if(Rd.cd<=0&&!boss){const ldHere=IX.party&&!isLeader()&&others().some(p=>p.by===IX.party.leader);const mayI=!IX.party||isLeader()||(Rd.cd<-12&&!ldHere);
@@ -918,7 +935,7 @@ const ex=m.exp*evMul('exp');gainExp(ex);const base=3;rmat()[R.id]=(rmat()[R.id]|
 sfx('drop');shake=.5;flash=.4;sparks(m.x,mobY(m)-m.h/2,'#ff6a3d',50);
 log(`<b style="color:#ffcf4a">🏆 레이드 클리어! ${esc(R.n)}</b> · 경험치 +${fmt(ex)} · <span style="color:${R.mc}">${R.mat} +${base}</span>`);
 S.rCard={i:Rd.i};save();setTimeout(()=>raidCardShow(),900);dirty=1}
-function raidCardRoll(ri){const R=RAIDS[ri],r=rnd()*100,bg=mobStats0(R.mi,2,true).gold;
+function raidCardRoll(ri){const R=RAIDS[ri],r=rnd()*100,bg=raidBossStats(ri).gold;
 if(r<6)return{t:'eq',slot:SLOT_ORDER[Math.floor(rnd()*6)]};
 if(r<10)return{t:'prot',n:1};
 if(r<25)return{t:'st',n:Math.round(30+R.mi*4+rnd()*20)};
@@ -926,7 +943,7 @@ if(r<50)return{t:'gold',n:Math.round(bg*4*(.8+rnd()*.4))};
 return{t:'mat',n:8+Math.floor(rnd()*8)}}
 function raidCardTxt(c,ri){const R=RAIDS[ri];return c.t==='eq'?`<b style="color:${RAR[5].c}">[유물] ${R.set}의 ${c.slot==='weapon'?JOBS[S.job==='none'?'none':S.job].wn:SLOTS[c.slot].n}</b>`:c.t==='prot'?'<b style="color:#ffcf4a">파괴 방지 주문서 ×1</b>':c.t==='st'?`<b style="color:#9fe6ff">강화석 ×${fmt(c.n)}</b>`:c.t==='gold'?`<b style="color:#ffcf4a">${fmt(c.n)} G</b>`:`<b style="color:${R.mc}">${R.mat} ×${c.n}</b>`}
 const raidCardIco=c=>c.t==='eq'?'🗡️':c.t==='prot'?'📜':c.t==='st'?'◆':c.t==='gold'?'💰':'✦';
-function raidMakeItem(ri,slot,wj){const R=RAIDS[ri],it=makeItem(R.it,slot,5,wj||S.job||'none');it.set=R.id;it.name=R.set+'의 '+SLOTS[slot].n;return it}
+function raidMakeItem(ri,slot,wj){const R=RAIDS[ri],it=makeItem(R.it,slot,5,wj||S.job||'none'),sameT=RAIDS.findIndex(x=>x.it===R.it),bm=1+(ri-sameT)*.12;for(const k in it.base)if(k!=='crit')it.base[k]=Math.round(it.base[k]*bm);it.set=R.id;it.name=R.set+'의 '+SLOTS[slot].n;return it}
 function raidCardShow(){const C=raidCardUI||S.rCard;if(!C||!RAIDS[C.i])return;let md=document.getElementById('raidModal');if(!md){md=document.createElement('div');md.id='raidModal';md.className='modal';document.body.appendChild(md);
 md.addEventListener('click',e=>{const b=e.target.closest('[data-rc]');if(!b)return;const k=b.dataset.rc;if(k==='close'){md.hidden=true;raidCardUI=null;return}if(k!=='')raidCardPick(+k)})}
 const R=RAIDS[C.i],U=raidCardUI;
@@ -941,13 +958,14 @@ function raidCraft(ri,slot){const R=RAIDS[ri];if(!R||!SLOTS[slot])return;const g
 if(S.lv<R.min)return log(`Lv.${R.min}부터 제작할 수 있어요.`,'#ff5d6c');if((rmat()[R.id]|0)<RAID_CRAFT)return log(`${R.mat}이(가) 부족해요.`,'#ff5d6c');if(S.gold<g)return log('골드가 부족해요.','#ff5d6c');if(S.inv.length>=48)return log('가방이 가득 찼어요.','#ff5d6c');
 const key=ri+':'+slot;if(raidArm!==key){raidArm=key;renderNpc();setTimeout(()=>{if(raidArm===key){raidArm=null;renderNpc()}},3000);return}raidArm=null;
 rmat()[R.id]-=RAID_CRAFT;S.gold-=g;const it=raidMakeItem(ri,slot);S.inv.push(it);sfx('enhOk');fx.push({k:'enh',t:1,c:RAR[5].c});log(`제작 완료: <b style="color:${RAR[5].c}">[유물] ${esc(nm(it))}</b>`);save();renderNpc();dirty=1}
-const raidCraftGold=ri=>Math.round(mobStats0(RAIDS[ri].mi,2,true).gold*3);
+const raidCraftGold=ri=>Math.round(raidBossStats(ri).gold*3);
 function raidTab(){const left=raidLeft(),my=RAIDS.findIndex(R=>S.lv>=R.min&&S.lv<=R.max);if(raidSel==null)raidSel=Math.max(0,my);const cr=RAIDS[raidSel]||RAIDS[0];
 return`${S.rCard?`<div class="card" style="border-color:#ffcf4a;margin-bottom:10px"><div class="nm" style="color:#ffcf4a">🎁 받지 않은 보상 카드가 있어요!</div><div class="acts"><button class="btn primary" data-a="raidCard">보상 카드 고르기</button></div></div>`:''}
 <div class="card" style="margin-bottom:10px"><div class="nm">오늘 남은 입장 <b style="color:${left?'#5fe08a':'#ff5d6c'}">${left}회</b></div><div class="st" style="margin-top:4px">하루 1번 입장할 수 있어요(매일 자정 초기화). 들어가는 순간 횟수가 차감되고, 튕기거나 오류가 나도 돌아오지 않아요.${(S.raidBonus|0)?` · 운영자가 준 추가 입장 ${S.raidBonus|0}회 포함`:''}</div>
-<div class="st" style="margin-top:4px">👥 2인 이상 파티 권장 · 파티원도 각자 카론에게 입장하면 같은 레이드방으로 모여요 · 목숨 ${RAID_LIVES}개(쓰러지면 보스방에서 부활) · 제한 시간 ${RAID_TIME/60}분</div></div>
-<div class="sec">레이드</div>${RAIDS.map((R,i)=>{const why=raidCanEnter(i);return`<div class="card" style="margin-bottom:8px;${i===my?'border-color:#ff6a3d':''}"><div class="nm"><span style="color:#ff6a3d">${esc(R.n)}</span> <span class="lab">Lv.${R.min}~${R.max}</span></div><div class="st">보스 <b style="color:${R.boss.c}">${esc(R.boss.n)}</b> · 세트 <b style="color:${RAR[5].c}">${R.set}</b> · 재료 <span style="color:${R.mc}">${R.mat} ${fmt(rmat()[R.id]|0)}개</span></div><div class="acts"><button class="btn ${why?'':'primary'} sm" data-a="raidGo" data-k="${i}" ${why?'disabled':''}>${why?esc(why):'입장하기'}</button></div></div>`}).join('')}
-<div class="sec">유물 장비 제작</div><div class="acts" style="margin-top:0">${RAIDS.map((R,i)=>`<button class="btn sm ${i===raidSel?'primary':''}" data-a="raidSel" data-k="${i}">${R.set}</button>`).join('')}</div>
+<div class="st" style="margin-top:4px">👥 <b>2인 이상 파티 필수</b> · 파티원도 각자 카론에게 입장하면 같은 레이드방으로 모여요 · 목숨 ${RAID_LIVES}개(쓰러지면 보스방에서 부활) · 제한 시간 ${RAID_TIME/60}분</div></div>
+<div class="sec">내 레이드</div>${my<0?'<div class="empty">Lv.100부터 레이드에 입장할 수 있어요.</div>':(()=>{const R=RAIDS[my],why=raidCanEnter(my);return`<div class="card" style="margin-bottom:8px;border-color:#ff6a3d"><div class="nm"><span style="color:#ff6a3d">${esc(R.n)}</span> <span class="lab">Lv.${R.min}~${R.max}</span></div><div class="st">보스 <b style="color:${R.boss.c}">${esc(R.boss.n)}</b> · 세트 <b style="color:${RAR[5].c}">${R.set}</b> · 재료 <span style="color:${R.mc}">${R.mat} ${fmt(rmat()[R.id]|0)}개</span></div><div class="acts"><button class="btn ${why?'':'primary'}" data-a="raidGo" data-k="${my}" ${why?'disabled':''}>${why?esc(why):'⚔️ 입장하기'}</button></div></div>`})()}
+<div class="sec">전체 레이드 (${RAIDS.length}곳)</div><div class="card st" style="line-height:1.7">${RAIDS.map((R,i)=>`<div style="${i===my?'color:#ff8a5a;font-weight:700':''}">Lv.${R.min}~${R.max} · ${esc(R.n)} <span style="color:var(--muted)">(${esc(R.boss.n)} · ${R.set} 세트)</span></div>`).join('')}</div>
+<div class="sec">유물 장비 제작</div><select class="adm" data-a="raidSelS" style="width:100%">${RAIDS.map((R,i)=>`<option value="${i}" ${i===raidSel?'selected':''}>Lv.${R.min}~ ${R.set} 세트 · ${R.mat} ${fmt(rmat()[R.id]|0)}개</option>`).join('')}</select>
 <div class="card" style="margin-top:8px"><div class="st">${esc(cr.n)} 재료 <b style="color:${cr.mc}">${cr.mat}</b> ${RAID_CRAFT}개 + ${fmt(raidCraftGold(raidSel))} G로 유물 장비 1개를 만들어요. (보유 ${fmt(rmat()[cr.id]|0)}개)${S.lv<cr.min?` · <span style="color:#ff5d6c">Lv.${cr.min}부터 제작 가능</span>`:''}</div>
 <div class="acts">${SLOT_ORDER.map(sl=>{const k=raidSel+':'+sl;return`<button class="btn sm" data-a="raidCraft" data-k="${raidSel}" data-s="${sl}" ${(rmat()[cr.id]|0)>=RAID_CRAFT&&S.gold>=raidCraftGold(raidSel)&&S.lv>=cr.min?'':'disabled'}>${raidArm===k?'한 번 더 누르면 제작':SLOTS[sl].l}</button>`}).join('')}</div>
 <div class="st" style="margin-top:8px"><b style="color:${RAR[5].c}">${cr.set} 세트 효과</b><br>${setLines(raidSel).map(([n,t])=>`${n}세트: ${t}`).join('<br>')}</div></div>`}
@@ -1223,6 +1241,36 @@ else if(M.deco==='trees'){for(let i=0;i<11;i++){const x=i*95+20,h=180+(i*53%90);
 else if(M.deco==='crystals'){ctx.shadowColor=M.dc;ctx.shadowBlur=18;for(let i=0;i<9;i++){const x=i*115+30,h=70+(i*37%80);ctx.fillStyle=i%2?'rgba(143,216,255,.55)':'rgba(199,125,255,.45)';ctx.beginPath();ctx.moveTo(x,GROUND);ctx.lineTo(x+16,GROUND-h);ctx.lineTo(x+32,GROUND);ctx.fill();ctx.beginPath();ctx.moveTo(x+20,0);ctx.lineTo(x+32,h*.8);ctx.lineTo(x+44,0);ctx.fill()}}
 else if(M.deco==='pillars'){ctx.fillStyle=M.dc;for(let i=0;i<6;i++){const x=i*170+40,h=150+(i*61%120);ctx.globalAlpha=.55;ctx.fillRect(x,GROUND-h,38,h);ctx.fillRect(x-8,GROUND-h,54,12);for(let j=0;j<3;j++)ctx.fillRect(x+6+j*11,GROUND-h+12,3,h-12)}ctx.globalAlpha=1;ctx.fillStyle='rgba(255,230,190,.5)';ctx.beginPath();ctx.arc(800,90,40,0,7);ctx.fill()}
 else if(M.deco==='lava'){ctx.fillStyle='#1a0a0a';ctx.beginPath();ctx.moveTo(80,GROUND);ctx.lineTo(300,150);ctx.lineTo(360,150);ctx.lineTo(600,GROUND);ctx.fill();ctx.fillStyle='rgba(255,106,42,.8)';ctx.beginPath();ctx.moveTo(300,150);ctx.lineTo(360,150);ctx.lineTo(345,220);ctx.lineTo(318,200);ctx.fill();const lg=ctx.createLinearGradient(0,GROUND-120,0,GROUND);lg.addColorStop(0,'rgba(255,90,20,0)');lg.addColorStop(1,'rgba(255,90,20,.35)');ctx.fillStyle=lg;ctx.fillRect(0,GROUND-120,W,120)}
+else if(M.deco==='town'&&M.xmas){const t=performance.now()/1000;
+// 별 · 달
+ctx.fillStyle='#fff';for(let i=0;i<45;i++){ctx.globalAlpha=.3+.6*Math.abs(Math.sin(i*5.1+t*1.3));ctx.fillRect((i*131)%W,(i*47)%200,2,2)}ctx.globalAlpha=1;
+ctx.fillStyle='#fff6d8';ctx.shadowColor='#fff2b0';ctx.shadowBlur=30;ctx.beginPath();ctx.arc(610,64,26,0,7);ctx.fill();ctx.shadowBlur=0;ctx.fillStyle='#1b2550';ctx.beginPath();ctx.arc(600,57,22,0,7);ctx.fill();
+// 눈 덮인 언덕
+ctx.fillStyle='#dfe8f8';ctx.beginPath();ctx.ellipse(200,GROUND+40,380,190,0,Math.PI,0);ctx.fill();ctx.fillStyle='#eef3fc';ctx.beginPath();ctx.ellipse(760,GROUND+50,420,220,0,Math.PI,0);ctx.fill();
+// 뒤쪽 침엽수
+for(let i=0;i<9;i++){const x=i*118+10,h=70+(i*37%40);ctx.fillStyle='#2e5a4a';ctx.beginPath();ctx.moveTo(x,GROUND-60);ctx.lineTo(x+22,GROUND-60-h);ctx.lineTo(x+44,GROUND-60);ctx.fill();ctx.fillStyle='#fff';ctx.beginPath();ctx.moveTo(x+12,GROUND-60-h*.55);ctx.lineTo(x+22,GROUND-60-h);ctx.lineTo(x+32,GROUND-60-h*.55);ctx.fill()}
+// 집 (눈 지붕 · 리스 · 전구)
+const houses=[[40,150,'#e9d3b0','#b5523b'],[150,120,'#f2e2c4','#3f6f4f'],[400,165,'#e9d3b0','#a03040'],[790,140,'#f2e2c4','#b5523b'],[860,110,'#e9d3b0','#3f6f4f']],BL=['#ff4a4a','#ffd84a','#4ad0ff','#5fe08a','#ff8ad8'];
+for(const[x,w,wall,roof]of houses){const h=w*.7,y=GROUND-h;ctx.fillStyle='rgba(0,0,0,.12)';ctx.fillRect(x+6,y+6,w,h);ctx.fillStyle=wall;ctx.fillRect(x,y,w,h);ctx.fillStyle=roof;ctx.beginPath();ctx.moveTo(x-12,y+4);ctx.lineTo(x+w/2,y-w*.42);ctx.lineTo(x+w+12,y+4);ctx.fill();
+ctx.fillStyle='#fff';ctx.beginPath();ctx.moveTo(x-14,y+6);ctx.lineTo(x+w/2,y-w*.42-4);ctx.lineTo(x+w+14,y+6);ctx.lineTo(x+w+6,y+10);ctx.quadraticCurveTo(x+w*.75,y-w*.1,x+w/2,y-w*.3);ctx.quadraticCurveTo(x+w*.25,y-w*.1,x-6,y+10);ctx.fill();
+ctx.fillStyle='#7a5232';ctx.fillRect(x+w*.42,y+h*.45,w*.18,h*.55);ctx.fillStyle='#ffd77a';ctx.shadowColor='#ffb84a';ctx.shadowBlur=10;ctx.fillRect(x+w*.12,y+h*.25,w*.18,h*.2);ctx.fillRect(x+w*.7,y+h*.25,w*.18,h*.2);ctx.shadowBlur=0;
+ctx.strokeStyle='#2e7a4a';ctx.lineWidth=4;ctx.beginPath();ctx.arc(x+w*.51,y+h*.38,7,0,7);ctx.stroke();ctx.fillStyle='#ff3a3a';ctx.fillRect(x+w*.51-3,y+h*.38+5,6,4);
+for(let k=0;k<=8;k++){const px=x-10+(w+20)*k/8,py=y+6+Math.sin(k/8*Math.PI)*6;ctx.fillStyle=BL[(k+Math.floor(t*2))%5];ctx.globalAlpha=.6+.4*Math.sin(t*4+k);ctx.beginPath();ctx.arc(px,py,3,0,7);ctx.fill()}ctx.globalAlpha=1}
+// 큰 크리스마스 트리 (분수 자리)
+{const cx=480,by=GROUND-6;ctx.fillStyle='#6a4a2a';ctx.fillRect(cx-9,by-26,18,26);
+const lay=[[by-22,78,40],[by-58,64,40],[by-92,50,38],[by-124,36,34]];
+for(const[yy,hw,hh]of lay){ctx.fillStyle='#1f6a3a';ctx.beginPath();ctx.moveTo(cx-hw,yy);ctx.lineTo(cx,yy-hh-26);ctx.lineTo(cx+hw,yy);ctx.closePath();ctx.fill();ctx.fillStyle='#2f8a4a';ctx.beginPath();ctx.moveTo(cx-hw*.6,yy-4);ctx.lineTo(cx,yy-hh-22);ctx.lineTo(cx+hw*.2,yy-6);ctx.fill();ctx.fillStyle='#fff';ctx.fillRect(cx-hw*.8,yy-3,hw*1.6,3)}
+ctx.strokeStyle='#ffd84a';ctx.lineWidth=2;for(const[yy,hw]of lay){ctx.beginPath();ctx.moveTo(cx-hw*.75,yy-12);ctx.quadraticCurveTo(cx,yy-2,cx+hw*.75,yy-22);ctx.stroke()}
+for(let k=0;k<22;k++){const L=lay[k%4],f=((k*37)%100)/100-.5,ox=cx+f*L[1]*1.3*(1-((k*13)%10)/22),oy=L[0]-8-((k*29)%24);ctx.fillStyle=BL[k%5];ctx.globalAlpha=.55+.45*Math.sin(t*3+k*1.7);ctx.shadowColor=BL[k%5];ctx.shadowBlur=8;ctx.beginPath();ctx.arc(ox,oy,3.5,0,7);ctx.fill()}ctx.globalAlpha=1;ctx.shadowBlur=0;
+const sy=by-184;ctx.fillStyle='#ffe066';ctx.shadowColor='#ffd84a';ctx.shadowBlur=18+8*Math.sin(t*2);ctx.beginPath();for(let k=0;k<10;k++){const r=k%2?7:16,a=-Math.PI/2+k*Math.PI/5;ctx.lineTo(cx+Math.cos(a)*r,sy+Math.sin(a)*r)}ctx.closePath();ctx.fill();ctx.shadowBlur=0;
+for(const[gx,gw,gh,gc,rc]of[[-62,24,18,'#e83a4a','#ffd84a'],[-34,20,24,'#3a7ae8','#fff'],[34,26,16,'#5fbf5a','#e83a4a'],[60,18,20,'#c77dff','#ffd84a']]){ctx.fillStyle=gc;ctx.fillRect(cx+gx-gw/2,GROUND-gh,gw,gh);ctx.fillStyle=rc;ctx.fillRect(cx+gx-2,GROUND-gh,4,gh);ctx.fillRect(cx+gx-gw/2,GROUND-gh*.6,gw,3)}}
+// 눈사람
+{const sx=700,sy=GROUND;ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(sx,sy-18,19,0,7);ctx.fill();ctx.beginPath();ctx.arc(sx,sy-48,14,0,7);ctx.fill();ctx.fillStyle='#222';ctx.fillRect(sx-11,sy-70,22,5);ctx.fillRect(sx-7,sy-86,14,16);ctx.beginPath();ctx.arc(sx-5,sy-51,1.8,0,7);ctx.arc(sx+5,sy-51,1.8,0,7);ctx.fill();ctx.fillStyle='#ff8a3d';ctx.beginPath();ctx.moveTo(sx,sy-47);ctx.lineTo(sx+12,sy-45);ctx.lineTo(sx,sy-43);ctx.fill();ctx.fillStyle='#e83a4a';ctx.fillRect(sx-12,sy-37,24,5);ctx.fillRect(sx+6,sy-37,5,14)}
+// 가로등 (리본 · 리스)
+for(const x of[120,360,600,840]){ctx.fillStyle='#3a3040';ctx.fillRect(x,GROUND-90,5,90);ctx.fillStyle='#e83a4a';for(let k=0;k<5;k++)ctx.fillRect(x,GROUND-84+k*16,5,6);ctx.strokeStyle='#2e7a4a';ctx.lineWidth=4;ctx.beginPath();ctx.arc(x+2.5,GROUND-72,8,0,7);ctx.stroke();ctx.fillStyle='#ffe9a8';ctx.shadowColor='#ffd060';ctx.shadowBlur=16;ctx.beginPath();ctx.arc(x+2.5,GROUND-94,7,0,7);ctx.fill();ctx.shadowBlur=0;ctx.fillStyle='#fff';ctx.fillRect(x-4,GROUND-102,13,3)}
+// 함박눈
+ctx.fillStyle='#fff';for(let i=0;i<70;i++){ctx.globalAlpha=.45+.4*Math.sin(i);ctx.beginPath();ctx.arc((i*97+Math.sin(t+i)*22)%W,(i*61+t*28*(1+i%3))%H,1.4+i%3,0,7);ctx.fill()}ctx.globalAlpha=1;
+}
 else if(M.deco==='town'){
 ctx.fillStyle='rgba(255,255,255,.8)';[[150,70],[640,50]].forEach(([x,y])=>{ctx.beginPath();ctx.arc(x,y,24,0,7);ctx.arc(x+28,y-8,30,0,7);ctx.arc(x+60,y,22,0,7);ctx.fill()});
 ctx.fillStyle='#b9d98a';ctx.beginPath();ctx.ellipse(480,GROUND+60,620,220,0,Math.PI,0);ctx.fill();
@@ -1823,7 +1871,7 @@ if(a==='reset'){if(!resetArm){resetArm=1;render();setTimeout(()=>{resetArm=0;if(
 ST=stats();save();render();
 };
 panel.addEventListener('click',onUiClick);
-const onUiChange=e=>{const a=e.target.dataset.a;if(a==='cTier'){craftTier=clamp(+e.target.value|0,0,maxTier());craftArm=null;renderNpc();return}if(a==='admAutoBak'){try{localStorage.setItem(BK_AUTO,e.target.checked?'on':'off')}catch(_){}return}if(a==='gTier'){gearTier=clamp(+e.target.value|0,0,maxTier());renderNpc();return}if(a==='sel'){selId=+e.target.value;lastRes=null;render()}if(a==='autoDis'){S.autoDis=e.target.checked;save()}if(a==='autoPot'){S.autoPot=e.target.checked;save()}if(a==='autoCure'){S.autoCure=e.target.checked;save()}if(a==='autoMp'){S.autoMp=e.target.checked;save()}if(a==='potHp'||a==='potMp'){save()}if(a==='prot')useProt=e.target.checked;if(a==='sfxOn'||a==='bgmOn'){S[a]=e.target.checked;audioInit();applyVol();updSnd();save()}if(a==='vol'){save()}};
+const onUiChange=e=>{const a=e.target.dataset.a;if(a==='raidSelS'){raidSel=clamp(+e.target.value|0,0,RAIDS.length-1);raidArm=null;renderNpc();return}if(a==='cTier'){craftTier=clamp(+e.target.value|0,0,maxTier());craftArm=null;renderNpc();return}if(a==='admAutoBak'){try{localStorage.setItem(BK_AUTO,e.target.checked?'on':'off')}catch(_){}return}if(a==='gTier'){gearTier=clamp(+e.target.value|0,0,maxTier());renderNpc();return}if(a==='sel'){selId=+e.target.value;lastRes=null;render()}if(a==='autoDis'){S.autoDis=e.target.checked;save()}if(a==='autoPot'){S.autoPot=e.target.checked;save()}if(a==='autoCure'){S.autoCure=e.target.checked;save()}if(a==='autoMp'){S.autoMp=e.target.checked;save()}if(a==='potHp'||a==='potMp'){save()}if(a==='prot')useProt=e.target.checked;if(a==='sfxOn'||a==='bgmOn'){S[a]=e.target.checked;audioInit();applyVol();updSnd();save()}if(a==='vol'){save()}};
 panel.addEventListener('change',onUiChange);
 function updTouch(){const a=document.getElementById('tS1'),b=document.getElementById('tS2');if(a)a.textContent=jsk('x').a;if(b)b.textContent=jsk('c')?jsk('c').a:'잠김';let any=false;[['a','tS3'],['s','tS4'],['d','tS5'],['f','tS6']].forEach(([k,id])=>{const e=document.getElementById(id);if(!e)return;const sk=jsk(k);e.hidden=!sk;if(sk){e.textContent=sk.a;any=true}});const T=document.getElementById('touch');if(T)T.classList.toggle('adv',any)}
 panel.addEventListener('input',e=>{const t=e.target;if(t.dataset.a==='potHp'||t.dataset.a==='potMp'){const v=clamp(Math.round(+t.value/5)*5,5,95);S[t.dataset.a]=v;const L=document.getElementById(t.dataset.a+'V');if(L)L.textContent=v+'%';dirty=1;return}if(t.id&&/^ev/.test(t.id)){EVD[t.id]=t.value;return}if(t.dataset.a==='vol'){S.vol=clamp(+t.value/100,0,1);applyVol();return}
@@ -1995,6 +2043,7 @@ if(x==='tcx'){ixSend(T.u,'tcx',{tid:T.tid});return tradeEnd('교환을 취소했
 });
 /* ---------- 업데이트 소식 ---------- */
 const PATCH=[
+{id:'p20261130zo',d:'11월 30일',t:'🎄 크리스마스 마을 · 레이드 개편',items:['🎄 바람 마을이 크리스마스 분위기로 바뀌었어요! 커다란 트리, 눈 덮인 지붕과 반짝이는 전구, 눈사람, 함박눈이 내려요. (1월 10일까지)','⚔️ 레이드가 <b>50레벨 구간마다 1곳씩, 총 18곳</b>으로 늘었어요. (Lv.100~150, 151~200, 201~250 … 951~1000) 레이드마다 새 보스·새 유물 세트·새 재료가 있어요.','👥 레이드는 이제 <b>2인 이상 파티</b>를 맺어야 입장할 수 있어요.','💔 레이드 보스 체력을 2/3로, 공격력·방어력을 1/3로 낮췄어요.']},
 {id:'p20261130zm',d:'11월 30일',t:'고급 물약 · 지혜 스탯 추가',items:['❤ 상인 나래가 <b>고급 HP 물약</b>(HP 70% 회복)과 <b>고급 MP 물약</b>(MP 70% 회복)을 팔아요.','물약 단축키(1·2)와 자동 물약은 HP가 45%·MP가 35% 아래로 많이 빠졌을 때 고급 물약을 먼저 쓰고, 아니면 일반 물약을 써요. 가방 → 소비 탭에서 골라서 쓸 수도 있어요.','🔮 스탯에 <b>지혜</b>가 생겼어요. 최대 MP를 올려 줘요(1포인트당 MP +2 · +0.05%).']},
 {id:'p20261130zl',d:'11월 30일',t:'운영 버그 수정',items:['🛠 운영 탭의 [이 캐릭터를 옮기기]에서 고른 \'옮길 곳\'이 화면이 새로고쳐질 때마다 풀려서 옮겨지지 않던 문제를 고쳤어요.']},
 {id:'p20261130zk',d:'11월 30일',t:'스탯 포인트 · 상태이상',items:['📊 <b>스탯 포인트</b>가 생겼어요! 레벨이 오를 때마다 10포인트 · 지금까지 오른 레벨만큼 한꺼번에 받았어요. [장비] 탭에서 힘·체력·방어·행운에 찍어 보세요. 초기화는 무료!','☠ 깊은 사냥터와 레이드 몬스터가 <b>독 · 둔화 · 기절</b>을 걸어요.','✨ 상인 나래가 <b>상태이상 회복 물약</b>을 팔아요. 키보드 4 · 모바일 [해제] 버튼 · [정보] 탭에서 자동 사용을 켤 수 있어요(기본 켜짐).']},
@@ -2182,7 +2231,7 @@ addEventListener('pagehide',()=>{save();cloudSave(true)});addEventListener('befo
 }
 </script>
 <div id="verBar" hidden style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;background:#1c2140;border:1px solid #ffcf4a;color:#fff;border-radius:12px;padding:10px 14px;font:14px 'Noto Sans KR',sans-serif;box-shadow:0 8px 30px #0008">새 버전이 나왔어요. <button type="button" style="margin-left:8px;background:#ffcf4a;color:#1c0f05;border:0;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer" onclick="location.replace(location.pathname+'?v='+Date.now())">지금 업데이트</button></div>
-<script>(function(){var B='e4f4591ac960';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
+<script>(function(){var B='0aaa86dd6314';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
 if(first&&!sessionStorage.getItem('upd_'+m[1])){sessionStorage.setItem('upd_'+m[1],'1');location.replace(location.pathname+'?v='+m[1]);return}document.getElementById('verBar').hidden=false}catch(e){}}
 setTimeout(function(){chk(true)},300);setInterval(function(){chk(false)},180000)})();</script>
 </body>
