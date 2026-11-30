@@ -993,10 +993,13 @@ const evNow=()=>{const e=EVENT===undefined||EVENT===null?EV_DEFAULT:EVENT;return
 const evMul=k=>{const e=evNow();return e?clamp(+e[k]||1,1,10):1};
 const evEndTxt=e=>{const d=new Date(+e.until);return`${d.getMonth()+1}월 ${d.getDate()}일 ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`};
 const evTxt=e=>[['exp','경험치'],['drop','드랍률'],['gold','골드']].filter(([k])=>(+e[k]||1)>1).map(([k,n])=>`${n} ×${+e[k]}`).join(' · ');
+let expWarnMap=-1;
 function reward(m){
 if(m.boss&&S.raid&&!S.town){raidClear(m);return}
 S.kills++;try{questKill(S.map,m.k,!!m.boss)}catch(e){}const t=S.map;sfx('kill');setTimeout(()=>sfx('coin'),60);
-const DR=evMul('drop'),g=Math.round(m.gold*(0.8+rnd()*0.4)*evMul('gold'));S.gold+=g;gainExp(m.exp*partyMul()*evMul('exp'));
+const DR=evMul('drop'),g=Math.round(m.gold*(0.8+rnd()*0.4)*evMul('gold'));S.gold+=g;{const ml=areaReq(S.map,S.zone|0),noExp=!S.town&&S.lv-ml>=20;
+if(noExp){text(m.x,mobY(m)-m.h-24,'경험치 없음 (레벨 차이)','#9aa1c4',13,1);if(expWarnMap!==S.map*2+(S.zone|0)){expWarnMap=S.map*2+(S.zone|0);log(`이곳 몬스터(Lv.${ml})와 레벨이 20 이상 차이 나서 <b>경험치를 받을 수 없어요.</b> 더 높은 사냥터로 가 보세요!`,'#ff8a3d')}}
+else gainExp(m.exp*partyMul()*evMul('exp'))}
 text(m.x,mobY(m)-m.h-40,'+'+fmt(g)+' G','#ffcf4a',15,1.1);
 if(m.boss){
 S.bossKills++;const st=10+t*6;sfx('drop');S.stones+=st;
@@ -1642,7 +1645,7 @@ return`<div class="card"><div class="nm">강화석 거래</div><div class="st" s
 <div class="sec" style="margin:10px 0 4px">판매</div><div class="acts" style="margin:0">${[1,10,50,100].map(n=>`<button class="btn sm" data-a="stSell" data-n="${n}" ${S.stones>=n?'':'disabled'}>${n}개 · ${fmt(sv*n)} G</button>`).join('')}</div></div>
 <div class="note">강화석은 장비를 분해하거나 사냥으로도 얻을 수 있어요.</div>`}
 const warpFee=(i,z)=>Math.round(20*TP(1.8,i))*(z?2:1);
-function warpTab(){return`<div class="st" style="margin-bottom:8px">원하는 사냥터로 바로 이동해요. 이동비는 거리에 따라 달라요. (보유 ${fmt(Math.floor(S.gold))} G)</div>${MAPS.map((M,i)=>`<div class="card" style="margin-bottom:6px"><div class="mapc"><div class="sw" style="background:linear-gradient(${M.sky[0]},${M.sky[1]} 60%,${M.top} 61%)"></div><div style="flex:1"><div class="nm">${M.name}</div><div class="st">보스: ${M.boss.n}${mapCount(i)?` · <b style="color:#5fe08a">${mapCount(i)}명</b>`:''}</div></div></div><div class="acts" style="margin-top:6px">${[0,1].map(z=>{const f=warpFee(i,z),under=S.lv<areaReq(i,z);return`<button class="btn sm ${under?'danger':''}" data-a="warp" data-id="${i}" data-z="${z}" ${S.gold>=f?'':'disabled'} ${warpArm===i+'-'+z?'style="background:var(--gold);color:#1c0f05"':''}>${warpArm===i+'-'+z?'한 번 더 누르면 이동!':(z?'깊은 곳':'입구')+' · Lv.'+areaReq(i,z)+'+ · '+fmt(f)+' G'}</button>`}).join('')}</div></div>`).join('')}<div class="note">빨간 버튼은 내 레벨보다 높은 곳이에요. 몬스터가 강하니 조심하세요.</div>`}
+function warpTab(){return`<div class="st" style="margin-bottom:8px">원하는 사냥터로 바로 이동해요. 이동비는 거리에 따라 달라요. 내 레벨이 사냥터보다 20 이상 높으면 경험치를 받을 수 없어요. (보유 ${fmt(Math.floor(S.gold))} G)</div>${MAPS.map((M,i)=>`<div class="card" style="margin-bottom:6px"><div class="mapc"><div class="sw" style="background:linear-gradient(${M.sky[0]},${M.sky[1]} 60%,${M.top} 61%)"></div><div style="flex:1"><div class="nm">${M.name}</div><div class="st">보스: ${M.boss.n}${mapCount(i)?` · <b style="color:#5fe08a">${mapCount(i)}명</b>`:''}</div></div></div><div class="acts" style="margin-top:6px">${[0,1].map(z=>{const f=warpFee(i,z),under=S.lv<areaReq(i,z);return`<button class="btn sm ${under?'danger':''}" data-a="warp" data-id="${i}" data-z="${z}" ${S.gold>=f?'':'disabled'} ${warpArm===i+'-'+z?'style="background:var(--gold);color:#1c0f05"':''}>${warpArm===i+'-'+z?'한 번 더 누르면 이동!':(z?'깊은 곳':'입구')+' · Lv.'+areaReq(i,z)+'+ · '+fmt(f)+' G'+(S.lv-areaReq(i,z)>=20?' · 경험치 없음':'')}</button>`}).join('')}</div></div>`).join('')}<div class="note">빨간 버튼은 내 레벨보다 높은 곳이에요. 몬스터가 강하니 조심하세요.</div>`}
 function smithTab(){return subTabs(smithSub,[['enh','장비 강화'],['craft','장비 제작'],['stone','강화석']],'smithSub')+(smithSub==='enh'?enhTab():smithSub==='craft'?craftTab():stoneTab())}
 function shopTab(){return`<div class="sec">상점 <span class="lab" style="color:#5fe08a">${BULK_N}개 이상 사면 묶음 ${BULK_OFF*100}% 할인!</span></div>${shopList().map(s=>{
 if(!s.q)return`<div class="card shop" style="margin-bottom:8px"><div><div class="nm">${s.n}</div><div class="st">${s.d}</div></div><button class="btn sm" data-a="buy" data-id="${s.id}" ${S.gold>=s.p?'':'disabled'} style="white-space:nowrap">${fmt(s.p)} G</button></div>`;
@@ -2074,6 +2077,7 @@ if(x==='tcx'){ixSend(T.u,'tcx',{tid:T.tid});return tradeEnd('교환을 취소했
 });
 /* ---------- 업데이트 소식 ---------- */
 const PATCH=[
+{id:'p20261130zs',d:'11월 30일',t:'경험치 레벨 차이 제한',items:['📉 내 레벨이 사냥터 몬스터 레벨(사냥터 권장 레벨)보다 <b>20 이상 높으면</b> 경험치를 받을 수 없어요. 골드·아이템은 그대로 나와요. 레벨에 맞는 사냥터로 가 보세요! (레이드는 제외)']},
 {id:'p20261130zr',d:'11월 30일',t:'펫 뽑기 할인',items:['💗 펫 조련사 모모의 펫 뽑기 가격이 50% 내려갔어요! (1회 · 10회 모두)']},
 {id:'p20261130zq',d:'11월 30일',t:'랭킹 정리',items:['🏆 운영자 캐릭터는 이제 랭킹에 나오지 않아요.']},
 {id:'p20261130zp',d:'11월 30일',t:'⛄ 보룸요정 하늘 등장',items:['⛄ 마을 가운데 위쪽 발판에 눈사람 요정 <b>보룸요정 하늘</b>이 나타났어요! 무뚝뚝해 보여도 하루 한 번 크리스마스 선물을 줘요. (1월 10일까지)']},
@@ -2265,7 +2269,7 @@ addEventListener('pagehide',()=>{save();cloudSave(true)});addEventListener('befo
 }
 </script>
 <div id="verBar" hidden style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;background:#1c2140;border:1px solid #ffcf4a;color:#fff;border-radius:12px;padding:10px 14px;font:14px 'Noto Sans KR',sans-serif;box-shadow:0 8px 30px #0008">새 버전이 나왔어요. <button type="button" style="margin-left:8px;background:#ffcf4a;color:#1c0f05;border:0;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer" onclick="location.replace(location.pathname+'?v='+Date.now())">지금 업데이트</button></div>
-<script>(function(){var B='4957c9c506ef';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
+<script>(function(){var B='31c3d6826910';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
 if(first&&!sessionStorage.getItem('upd_'+m[1])){sessionStorage.setItem('upd_'+m[1],'1');location.replace(location.pathname+'?v='+m[1]);return}document.getElementById('verBar').hidden=false}catch(e){}}
 setTimeout(function(){chk(true)},300);setInterval(function(){chk(false)},180000)})();</script>
 </body>
