@@ -64,7 +64,7 @@ h1 b{color:var(--fire);font-weight:400}
 #dpad span+span{border-left:1px solid var(--line)}
 #dpad span.act{background:#5a63a0}
 #touch #tDown{left:55px;bottom:0;width:50px;height:32px;border-radius:10px;font-size:15px}
-#touch .util{top:0;width:50px;height:34px;border-radius:12px;font-size:14px}
+#touch .util{top:0;width:50px;height:34px;border-radius:12px;font-size:14px}#touch .util[data-k=cure]{top:auto;bottom:0;height:32px}
 #touch .util.hot{background:#3a2414;border-color:var(--fire);color:#ffcf4a;box-shadow:0 0 12px #ff8a3d88}
 #touch #tAtk{right:4px;bottom:8px;width:88px;height:88px;background:#3a2414;border-color:var(--fire);font-size:20px}
 #touch #tJump{right:100px;bottom:2px;width:64px;height:64px}
@@ -133,6 +133,11 @@ label.chk input{width:20px;height:20px;accent-color:var(--fire)}
 .trade{display:grid;grid-template-columns:1fr 1fr;gap:12px;text-align:left;margin-top:8px}.tcol{background:#0003;border:1px solid var(--line);border-radius:12px;padding:10px;min-width:0}
 .tpool{text-align:left;margin-top:10px}.tpool summary{cursor:pointer;color:var(--gold);padding:6px 0}
 @media(max-width:520px){.trade{grid-template-columns:1fr}}
+#guide{position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:60;width:min(440px,94vw);background:linear-gradient(160deg,#2a2150,#17142e);border:2px solid #ffcf4a;border-radius:14px;padding:10px 12px;box-shadow:0 8px 30px #0009;color:var(--ink);font-size:14px;line-height:1.55;animation:pop .35s}
+#guide .gt{font:400 16px Jua,sans-serif;color:#ffcf4a;margin-bottom:2px}#guide .gp{font-size:11px;color:var(--muted)}#guide .ok{color:#5fe08a;font-weight:700}
+#guideHl{position:fixed;z-index:59;pointer-events:none;border:3px solid #ffcf4a;border-radius:14px;box-shadow:0 0 0 4px #ffcf4a44,0 0 22px #ffcf4a;animation:ghl 1s infinite}
+@media(max-width:600px){#guide{font-size:13px;padding:7px 10px;top:6px;line-height:1.45}#guide .gt{font-size:15px}#guide .btn.sm{padding:3px 8px;font-size:12px}}
+@keyframes ghl{50%{box-shadow:0 0 0 9px #ffcf4a22,0 0 30px #ffcf4a;transform:scale(1.04)}}
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -245,7 +250,7 @@ uid:async()=>{const u=await ready;return u?u.uid:null}};
 <div id="gameWrap"><canvas id="cv" width="960" height="540"></canvas><div id="npcBox" class="npcbox" hidden></div></div>
 <div id="touch">
 <div id="dpad" aria-label="좌우 이동"><span>◀</span><span>▶</span></div><button data-k="down" id="tDown" aria-label="아래">▼</button>
-<button data-k="hp" class="util" style="left:2px">HP</button><button data-k="mp" class="util" style="left:58px">MP</button><button data-k="talk" class="util" style="left:114px">대화</button><button data-k="portal" class="util" id="tPortal" style="left:170px">포탈</button><button data-k="ts" class="util" style="left:226px">귀환</button><button data-k="cure" class="util" style="left:282px">해제</button>
+<button data-k="hp" class="util" style="left:2px">HP</button><button data-k="mp" class="util" style="left:58px">MP</button><button data-k="talk" class="util" style="left:114px">대화</button><button data-k="portal" class="util" id="tPortal" style="left:170px">포탈</button><button data-k="ts" class="util" style="left:226px">귀환</button><button data-k="cure" class="util" style="left:116px">해제</button>
 <button data-k="s6" id="tS6" hidden>5차</button><button data-k="s5" id="tS5" hidden>4차</button><button data-k="s4" id="tS4" hidden>3차</button><button data-k="s3" id="tS3" hidden>2차</button><button data-k="s2" id="tS2">스킬2</button><button data-k="s1" id="tS1">스킬1</button><button data-k="jump" id="tJump">점프</button><button data-k="attack" id="tAtk">공격</button>
 </div>
 <div class="bar">
@@ -1518,6 +1523,7 @@ if(flash>0){ctx.fillStyle='rgba(255,240,200,'+flash+')';ctx.fillRect(0,0,W,H)}
 function draw(){
 ctx.save();if(shake>0)ctx.translate((rnd()-.5)*12*shake/.3,(rnd()-.5)*12*shake/.3);
 drawBG();drawWorld();for(const m of mobs)drawMob(m);for(const k in NET.remotes){const R=NET.remotes[k];if(R.p){drawPetFor(k,R.x,R.y,R.p.d>0?1:-1,R.p.pt,R.p.dd);drawChar(remoteChar(R))}}{const q=S.pet&&petOf(S.pet);drawPetFor('me',P.x,P.y,P.dir,q?[q.sp,q.r]:0,P.dead>0)}drawChar(localChar());drawFX();
+guideDraw();
 for(const t of texts){ctx.globalAlpha=Math.min(1,t.t/t.max*2);ctx.font=t.size+'px '+JUA;ctx.textAlign='center';ctx.lineWidth=4;ctx.strokeStyle='rgba(0,0,0,.75)';ctx.strokeText(t.s,t.x,t.y);ctx.fillStyle=t.c;ctx.fillText(t.s,t.x,t.y)}ctx.globalAlpha=1;
 ctx.restore();drawHUD();
 }
@@ -1741,19 +1747,50 @@ const TUT=()=>{const T=TOUCH;return[
 ['📈 성장','레벨이 오르면 더 높은 사냥터에 갈 수 있어요. (만렙 1000)<br><br><b>Lv.10</b> 전직 → <b>Lv.60</b> 2차 → <b>Lv.100</b> 3차 → <b>Lv.200</b> 4차 → <b>Lv.500</b> 5차 전직! 전직할 때마다 전용 스킬이 생겨요.<br><br>장로 하람의 <b>에픽 퀘스트</b>를 따라가면 큰 보상과 전설 무기를 얻어요.'],
 ['👥 함께하기','같은 사냥터에 있는 친구가 보여요. 캐릭터를 누르면 <b>교환·정보·파티</b>를 할 수 있어요.<br><br>파티를 맺으면 경험치를 나눠 받고 보너스도 붙어요.<br><br>[지도] 탭에서 <b>보스를 소환</b>할 수 있어요. 보스는 소환한 사람과 파티만 잡을 수 있어요.'],
 ['💡 알아 두면 좋은 것','진행 상황은 <b>자동 저장</b>돼요.<br><br>다른 기기(PC ↔ 휴대폰)로 옮기려면 [정보] 탭의 <b>다른 기기로 옮기기</b>를 쓰세요.<br><br>업데이트 소식은 [정보] 탭에서 볼 수 있어요. 이 설명도 [정보] 탭 → <b>📖 게임 설명</b>에서 다시 볼 수 있어요.<br><br>그럼 즐거운 모험 되세요! 🍀']]};
+/* ---------- 따라하기 가이드 ---------- */
+const GD={on:false,i:0,base:null,okT:0,box:null,hl:null,scrolled:-1};
+const GSTEPS=()=>{const T=TOUCH,shopN=NPCS.find(n=>n.id==='shop'),smN=NPCS.find(n=>n.id==='smith');return[
+{t:'걸어 보기',h:T?'화면 아래 <b>◀ ▶</b> 버튼을 눌러 캐릭터를 움직여 보세요.':'키보드 <b>← →</b> 방향키로 캐릭터를 움직여 보세요.',el:T?'#dpad':null,me:1,start:()=>({x:P.x}),done:b=>Math.abs(P.x-b.x)>70},
+{t:'점프하기',h:T?'<b>점프</b> 버튼을 눌러 뛰어 보세요. 발판 위로 올라갈 수 있어요!':'<b>Space</b>(스페이스바)를 눌러 점프해 보세요. 발판 위로 올라갈 수 있어요!',el:T?'#tJump':null,me:1,done:()=>!P.onG&&P.vy<0},
+{t:'NPC와 대화',h:`초록색 이름의 <b>상인 나래</b>에게 걸어가서 ${T?'<b>대화</b> 버튼':'<b>E</b> 키'}를 눌러 보세요. 물약과 강화석을 팔아요.`,el:T?'#touch [data-k=talk]':null,cv:()=>S.town&&shopN?{x:shopN.x,y:GROUND-120}:null,done:()=>npcOpen==='shop'},
+{t:'가방 열기',h:'오른쪽(휴대폰은 아래쪽)의 <b>[가방]</b> 탭을 눌러 받은 선물과 아이템을 확인해요.',el:'#tabs button[data-t=bag]',done:()=>tab==='bag'},
+{t:'장비와 스탯',h:'<b>[장비]</b> 탭에서는 착용한 장비와 <b>스탯 포인트</b>를 볼 수 있어요. 눌러 보세요!',el:'#tabs button[data-t=equip]',done:()=>tab==='equip'},
+{t:'사냥터로 출발',h:`마을 <b>오른쪽 끝 포탈</b>까지 걸어가서 ${T?'<b>포탈</b> 버튼':'<b>E</b> 키'}를 누르면 사냥터로 가요.`,el:T?'#tPortal':null,cv:()=>S.town?{x:PORTAL_TOWN,y:GROUND-150}:null,done:()=>!S.town},
+{t:'몬스터 잡기',h:`몬스터에게 다가가 ${T?'<b>공격</b> 버튼':'<b>Z</b> 키'}로 공격해서 한 마리를 잡아 보세요!`,el:T?'#tAtk':null,start:()=>({k:S.kills}),done:b=>S.kills>b.k},
+{t:'자동 사냥',h:'<b>자동 사냥</b> 버튼을 누르면 알아서 몬스터를 찾아 싸워요. 켜 보세요!',el:'#autoBtn',done:()=>auto},
+{t:'마을로 돌아가기',h:`${T?'<b>귀환</b> 버튼':'<b>3</b> 키'}을 누르면 마을 귀환 주문서로 바로 돌아가요. (왼쪽 끝 포탈로 걸어가도 돼요)`,el:T?'#touch [data-k=ts]':null,done:()=>S.town},
+{t:'장비 강화',h:`주황색 이름의 <b>대장장이 무쇠</b>에게 말을 걸어 보세요. 강화석으로 장비를 강하게 만들 수 있어요!`,el:T?'#touch [data-k=talk]':null,cv:()=>S.town&&smN?{x:smN.x,y:GROUND-120}:null,done:()=>npcOpen==='smith'},
+{t:'준비 완료! 🎉',h:'기본은 다 배웠어요! 레벨을 올리고, 장비를 모으고, 강화해서 강해지세요.<br>더 자세한 설명은 <b>[정보] 탭 → 📖 게임 설명</b>에서 볼 수 있어요.',end:1}]};
+function guideStart(i){GD.on=true;GD.i=i|0;GD.base=null;GD.okT=0;GD.scrolled=-1;S.guide=GD.i;save();guideRender()}
+function guideEnd(done){GD.on=false;S.guide=-1;if(done)S.guideDone=1;save();if(GD.box){GD.box.remove();GD.box=null}if(GD.hl){GD.hl.remove();GD.hl=null}}
+function guideRender(){const L=GSTEPS(),st=L[GD.i];if(!st){guideEnd(true);return}
+if(!GD.box){GD.box=document.createElement('div');GD.box.id='guide';document.body.appendChild(GD.box);GD.box.addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(!b)return;if(b.dataset.g==='skip')guideEnd(false);else if(b.dataset.g==='end')guideEnd(true);else if(b.dataset.g==='next'){GD.i++;GD.base=null;GD.okT=0;S.guide=GD.i;save();guideRender()}})}
+GD.box.innerHTML=`<div class="gp">🧭 따라하기 ${GD.i+1} / ${L.length}</div><div class="gt">${st.t}</div><div>${GD.okT>0?'<span class="ok">✔ 잘했어요!</span>':st.h}</div><div style="display:flex;justify-content:flex-end;gap:6px;margin-top:6px">${st.end?'<button class="btn sm primary" data-g="end">시작하기!</button>':`<button class="btn sm" data-g="next">이 단계 건너뛰기</button><button class="btn sm" data-g="skip">가이드 끄기</button>`}</div>`}
+function guideTick(){if(!GD.on||KICKED)return;const L=GSTEPS(),st=L[GD.i];if(!st){guideEnd(true);return}
+const modalOpen=[...document.querySelectorAll('.modal')].some(m=>!m.hidden);if(GD.box)GD.box.style.display=modalOpen?'none':'';
+if(!st.end&&!modalOpen){if(!GD.base)GD.base=st.start?st.start():{};
+if(GD.okT>0){GD.okT-=.2;if(GD.okT<=0){GD.i++;GD.base=null;S.guide=GD.i;save();guideRender()}}
+else if(st.done(GD.base)){GD.okT=1;sfx('buy');guideRender()}}
+const el=st.el&&!modalOpen&&GD.okT<=0?document.querySelector(st.el):null,r=el&&el.offsetParent!==null?el.getBoundingClientRect():null;
+if(r&&r.width){if(!GD.hl){GD.hl=document.createElement('div');GD.hl.id='guideHl';document.body.appendChild(GD.hl)}GD.hl.style.display='';Object.assign(GD.hl.style,{left:(r.left-6)+'px',top:(r.top-6)+'px',width:(r.width+12)+'px',height:(r.height+12)+'px'});
+if(GD.scrolled!==GD.i&&(r.top<0||r.bottom>innerHeight)){GD.scrolled=GD.i;el.scrollIntoView({block:'center',behavior:'smooth'})}}
+else if(GD.hl)GD.hl.style.display='none'}
+setInterval(guideTick,200);
+function guideDraw(){if(!GD.on||GD.okT>0)return;const st=GSTEPS()[GD.i];if(!st)return;const t=performance.now()/1000;let tg=st.cv?st.cv():null;if(!tg&&st.me&&!TOUCH)tg={x:P.x,y:P.y-110};if(!tg)return;
+const y=tg.y+Math.sin(t*5)*8;ctx.save();ctx.fillStyle='#ffcf4a';ctx.shadowColor='#ffcf4a';ctx.shadowBlur=18;ctx.beginPath();ctx.moveTo(tg.x-14,y-18);ctx.lineTo(tg.x+14,y-18);ctx.lineTo(tg.x,y);ctx.closePath();ctx.fill();ctx.fillRect(tg.x-5,y-34,10,18);ctx.restore()}
 let tutI=0,tutExtra='';
 function tutDraw(){const L=TUT(),m=document.getElementById('tutModal'),body=document.getElementById('tutBody'),pv=document.getElementById('tutPrev'),nx=document.getElementById('tutNext'),pg=document.getElementById('tutPg');
-if(tutI<0){body.innerHTML=tutExtra;pv.style.visibility='hidden';pg.textContent='';nx.textContent='게임 설명 보기 ▶';m.hidden=false;return}
+if(tutI<0){body.innerHTML=tutExtra;pv.style.visibility='hidden';pg.textContent='';nx.textContent=S.guideDone?'게임 설명 보기 ▶':'🧭 따라하며 배우기 ▶';m.hidden=false;return}
 const [t,h]=L[tutI];body.innerHTML=`<h2>${t}</h2><p style="line-height:1.7;text-align:left">${h}</p>`;pv.style.visibility=tutI>0?'visible':'hidden';pg.textContent=`${tutI+1} / ${L.length}`;nx.textContent=tutI<L.length-1?'다음 ▶':'시작하기!';m.hidden=false}
 function tutShow(i,extra){tutI=i|0;tutExtra=extra||'';tutDraw()}
 document.getElementById('tutPrev').addEventListener('click',()=>{if(tutI>0){tutI--;tutDraw()}});
-document.getElementById('tutNext').addEventListener('click',()=>{const L=TUT();if(tutI<L.length-1){tutI++;tutDraw()}else{document.getElementById('tutModal').hidden=true;S.tutDone=1;save()}});
+document.getElementById('tutNext').addEventListener('click',()=>{const L=TUT();if(tutI<0&&!S.guideDone){document.getElementById('tutModal').hidden=true;S.tutDone=1;guideStart(0);return}if(tutI<L.length-1){tutI++;tutDraw()}else{document.getElementById('tutModal').hidden=true;S.tutDone=1;save()}});
 document.getElementById('tutClose').addEventListener('click',()=>{document.getElementById('tutModal').hidden=true;if(tutI>=0){S.tutDone=1;save()}});
 let masterArm=false;
 function masterBox(){const st=NET.fbState;if(!window.__fb||st!=='me')return'';
 if(st==='me')return`<div class="sec" style="margin-top:14px">마스터</div><div class="card"><div class="nm" style="color:var(--fire)">이 기기가 마스터(운영자)로 등록되어 있어요</div><div class="st">[운영] 탭에서 플레이어를 관리할 수 있어요. 이 브라우저의 사이트 데이터를 지우면 마스터 권한을 잃으니 주의하세요.</div></div>`;
 return`<div class="sec" style="margin-top:14px">마스터 등록</div><div class="card"><div class="nm">아직 마스터(운영자)가 없어요</div><div class="st">이 기기를 마스터로 등록하면 [운영] 탭이 생겨요. <b style="color:var(--bad)">한 번 등록하면 바꿀 수 없으니 운영자 본인만 누르세요.</b></div><button class="btn ${masterArm?'primary':'danger'}" style="width:100%;margin-top:8px" data-a="claimMaster">${masterArm?'한 번 더 누르면 이 기기를 마스터로 등록':'이 기기를 마스터로 등록'}</button></div>`}
-function infoTab(){return`<div class="mapc" style="margin-bottom:10px"><div class="sec" style="margin:0">업데이트 소식</div><button class="btn sm" data-a="patch">전체 보기</button></div>${patchHTML(PATCH[0],false)}<div class="card" style="margin-bottom:12px"><button class="btn primary" data-a="tutOpen" style="width:100%">📖 게임 설명 보기</button><button class="btn" data-a="touchMode" style="width:100%;margin-top:8px">📱 화면 터치 버튼: ${touchPref()==='on'?'항상 켜기':touchPref()==='off'?'끄기':'자동'+(TOUCH?' (켜짐)':' (꺼짐)')} · 눌러서 바꾸기</button></div>
+function infoTab(){return`<div class="mapc" style="margin-bottom:10px"><div class="sec" style="margin:0">업데이트 소식</div><button class="btn sm" data-a="patch">전체 보기</button></div>${patchHTML(PATCH[0],false)}<div class="card" style="margin-bottom:12px"><button class="btn primary" data-a="guideGo" style="width:100%;margin-bottom:8px">🧭 따라하며 배우기 (처음부터)</button><button class="btn primary" data-a="tutOpen" style="width:100%">📖 게임 설명 보기</button><button class="btn" data-a="touchMode" style="width:100%;margin-top:8px">📱 화면 터치 버튼: ${touchPref()==='on'?'항상 켜기':touchPref()==='off'?'끄기':'자동'+(TOUCH?' (켜짐)':' (꺼짐)')} · 눌러서 바꾸기</button></div>
 <div class="sec">기기 이동</div><div class="card" style="margin-bottom:12px"><div class="st">휴대폰 ↔ PC처럼 다른 기기에서 이 캐릭터로 이어서 하고 싶을 때 써요. 이 기기에서 코드를 만들고, 새 기기에서 코드를 입력하면 캐릭터가 그대로 옮겨져요.</div><div class="acts" style="margin-top:8px"><button class="btn sm ${xferArm?'primary':''}" data-a="xferMake">${xferArm?'한 번 더 누르면 코드를 만들어요':'📤 다른 기기로 옮기기'}</button><button class="btn sm" data-a="xferOpen">📲 다른 기기 캐릭터 불러오기</button></div></div>
 <div class="sec">기록</div><table class="sumtbl"><tr><td>모험가 이름</td><td>${esc(S.nick||'-')}</td></tr><tr><td>처치한 몬스터</td><td>${fmt(S.kills)}</td></tr><tr><td>처치한 보스</td><td>${fmt(S.bossKills)}</td></tr><tr><td>강화 시도</td><td>${fmt(S.enhTry)}</td></tr><tr><td>최고 강화</td><td>+${S.bestEnh}</td></tr><tr><td>파괴된 장비</td><td>${S.destroyed}</td></tr></table>
 ${masterBox()}<div class="sec" style="margin-top:14px">소리</div>
@@ -1877,6 +1914,7 @@ if(a==='jobAdv'){const cur=S.jobLv|0||1,nx=cur+1,A=JADV[nx];if(S.job==='none'||!
 advArm=false;S.gold-=A.cost;S.jobLv=nx;ST=stats();P.hp=ST.hp;P.mp=ST.mp;fx.push({k:'lv',t:2});fx.push({k:'enh',t:1.2,c:job().color});fx.push({k:'enh',t:.8,c:'#ffcf4a'});sfx('job');sparks(P.x,P.y-40,job().color,60);flash=.5;shake=.4;text(P.x,P.y-100,nx+'차 전직! '+job().n,job().color,32,2.4);log(`<b style="color:${job().color}">${nx}차 전직 성공! 이제 ${job().n}입니다!</b>`);NET.presSig='';NET.lpSig='';pushRank(true);save();updTouch();log(`새 스킬 <b style="color:#ffcf4a">${jsk(['','','a','s','d','f'][nx]).n}</b> 습득! (${['','','A','S','D','F'][nx]} 키)`);render();return}
 if(a==='xferMake'){if(!xferArm){xferArm=true;render();setTimeout(()=>{xferArm=false;if(tab==='info')render()},3000);return}xferArm=false;render();xferMake();return}
 if(a==='tutOpen'){tutShow(0);return}
+if(a==='guideGo'){guideStart(0);return}
 if(a==='touchMode'){const nx={auto:'on',on:'off',off:'auto'}[touchPref()]||'auto';try{localStorage.setItem('rpg_touch',nx)}catch(e){}TOUCH=nx==='on'?true:nx==='off'?false:touchAuto();document.body.classList.toggle('tch',TOUCH);try{window.__lay&&window.__lay()}catch(e){}log('화면 터치 버튼: '+(nx==='on'?'항상 켜기':nx==='off'?'끄기':'자동'),'#9aa1c4');render();return}
 if(a==='xferOpen'){xferOpenIn();return}
 if(a==='spAdd'){const k=b.dataset.k;if(!SPS.some(x=>x[0]===k))return;const fr=spFree(),n=b.dataset.n==='all'?fr:Math.min(fr,+b.dataset.n|0);if(n<=0)return;S[k]=(S[k]|0)+n;ST=stats();sfx('buy');save();render();return}
@@ -2081,6 +2119,7 @@ if(x==='tcx'){ixSend(T.u,'tcx',{tid:T.tid});return tradeEnd('교환을 취소했
 });
 /* ---------- 업데이트 소식 ---------- */
 const PATCH=[
+{id:'p20261130zu',d:'11월 30일',t:'🧭 따라하며 배우기',items:['🧭 처음 시작하면 화면의 버튼과 NPC를 직접 반짝여서 알려 주는 <b>따라하기 가이드</b>가 나와요. 걷기 → 점프 → NPC 대화 → 가방 → 장비 → 사냥터 → 사냥 → 자동 사냥 → 귀환 → 강화 순서로 천천히 배워요.','이미 하던 모험가도 [정보] 탭의 <b>🧭 따라하며 배우기</b>로 언제든 다시 해 볼 수 있어요.']},
 {id:'p20261130zt',d:'11월 30일',t:'세트 효과 표시',items:['🟧 [장비] 탭에 세트 효과 칸이 항상 보여요. 세트 부위마다 착용 중 · 가방에 있음 · 비어 있음이 표시되고, 2·4·6세트 효과가 적용 중인지도 보여요.']},
 {id:'p20261130zs',d:'11월 30일',t:'경험치 레벨 차이 제한',items:['📉 내 레벨이 사냥터 몬스터 레벨(사냥터 권장 레벨)보다 <b>20 이상 높으면</b> 경험치를 받을 수 없어요. 골드·아이템은 그대로 나와요. 레벨에 맞는 사냥터로 가 보세요! (레이드는 제외)']},
 {id:'p20261130zr',d:'11월 30일',t:'펫 뽑기 할인',items:['💗 펫 조련사 모모의 펫 뽑기 가격이 50% 내려갔어요! (1회 · 10회 모두)']},
@@ -2259,6 +2298,7 @@ b.addEventListener('pointerdown',on);b.addEventListener('pointerup',off);b.addEv
 /* ---------- 시작 ---------- */
 if(!MAPS[S.map])S.map=0;
 document.getElementById('patchOk').addEventListener('click',closePatch);
+if(typeof S.guide==='number'&&S.guide>=0&&!S.guideDone)setTimeout(()=>guideStart(S.guide),1200);
 if(S.seenPatch!==PATCH[0].id){if(S.lv<=1&&S.kills===0){S.seenPatch=PATCH[0].id}else setTimeout(()=>{if(nickModal.hidden&&!KICKED)showPatch()},1500)}
 setPlats();ST=stats();P.hp=ST.hp;P.mp=ST.mp;if(S.town)P.x=470;else for(let k=0;k<6;k++)spawnMob(false);
 log('강화의 길에 오신 걸 환영합니다! 몬스터를 사냥해 보세요.');updTouch();updSnd();if(!validNick(S.nick))openNick();
@@ -2274,7 +2314,7 @@ addEventListener('pagehide',()=>{save();cloudSave(true)});addEventListener('befo
 }
 </script>
 <div id="verBar" hidden style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;background:#1c2140;border:1px solid #ffcf4a;color:#fff;border-radius:12px;padding:10px 14px;font:14px 'Noto Sans KR',sans-serif;box-shadow:0 8px 30px #0008">새 버전이 나왔어요. <button type="button" style="margin-left:8px;background:#ffcf4a;color:#1c0f05;border:0;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer" onclick="location.replace(location.pathname+'?v='+Date.now())">지금 업데이트</button></div>
-<script>(function(){var B='5e5350eb1379';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
+<script>(function(){var B='81db1b61a9bd';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
 if(first&&!sessionStorage.getItem('upd_'+m[1])){sessionStorage.setItem('upd_'+m[1],'1');location.replace(location.pathname+'?v='+m[1]);return}document.getElementById('verBar').hidden=false}catch(e){}}
 setTimeout(function(){chk(true)},300);setInterval(function(){chk(false)},180000)})();</script>
 </body>
