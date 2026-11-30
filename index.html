@@ -648,7 +648,7 @@ const db=NET.db,uid=NET.uid;
 try{const es=await db.doc('edits/'+uid).get();if(es.exists){const d=es.data()||{},rev=+d.rev||0;if(rev>(+S.adminRev||0))adoptEdit(d,rev)}}catch(e){}
 try{const sn=await db.doc('saves/'+uid).get();
 if(sn.exists){const d=sn.data();if(d&&d.data&&typeof d.data==='object'&&(+d.at||0)>(+S.savedAt||0)+1000)adoptSave(d.data,'서버에 저장된 캐릭터를 불러왔어요.')}
-CLOUD.on=true;cloudSave(true)}catch(e){return}
+CLOUD.on=true;cloudSave(true);setTimeout(()=>{if(!KICKED&&!S.newbie&&validNick(S.nick)&&S.lv<=50&&(S.kills|0)>0&&nickModal.hidden){giveNewbie(true);render()}},2500)}catch(e){return}
 if(validNick(S.nick)&&NICK_CHECK()){const r=await claimNick(S.nick);if(r==='taken'){S.nick='';save();openNick();nickNote('다른 모험가와 이름이 겹쳐요. 새 이름을 정해 주세요.','bad')}}
 db.doc('edits/'+uid).onSnapshot(sn=>{if(!sn.exists)return;const d=sn.data()||{},rev=+d.rev||0;
 if(rev>(+S.adminRev||0)&&(d.ops||d.data)){adoptEdit(d,rev);CLOUD.last=0;CLOUD.sig='';cloudSave(true);pushRank(true)}},()=>{});
@@ -1480,13 +1480,14 @@ document.getElementById('xferGo').addEventListener('click',()=>xferClaim());docu
 document.getElementById('xferIn').addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter'){e.preventDefault();xferClaim()}});
 /* ---------- 뉴비 패키지 · 튜토리얼 ---------- */
 const NEWBIE_LV=30;
-function giveNewbie(){if(S.newbie)return;S.newbie=1;S.gold+=30000;S.hpPot+=50;S.mpPot+=30;S.stones+=100;S.townScroll=(S.townScroll|0)+5;S.prot18=(S.prot18|0)+3;S.petStone=(S.petStone|0)+10;
+function giveNewbie(late){if(S.newbie)return;S.newbie=late?2:1;S.gold+=30000;S.hpPot+=50;S.mpPot+=30;S.stones+=100;S.townScroll=(S.townScroll|0)+5;S.prot18=(S.prot18|0)+3;S.petStone=(S.petStone|0)+10;
 if(!Array.isArray(S.pets))S.pets=[];const pt={id:S.nextId++,sp:0,r:1};S.pets.push(pt);if(!S.pet)S.pet=pt.id;
-['helmet','armor','gloves','shoes','ring'].forEach(sl=>{if(!S.equip[sl]){const it=makeItem(0,sl,2);it.enh=3;S.equip[sl]=it}});
-{const w=makeItem(0,'weapon',2,S.job||'none');w.enh=3;if(!S.equip.weapon||S.equip.weapon.rar<2)S.equip.weapon=w;else addLoot(w)}
+if(late){const t=maxTier();SLOT_ORDER.forEach(sl=>{const it=makeItem(t,sl,2,sl==='weapon'?(S.job||'none'):undefined);it.enh=3;if(!S.equip[sl])S.equip[sl]=it;else if(S.inv.length<48)S.inv.push(it)})}
+else{['helmet','armor','gloves','shoes','ring'].forEach(sl=>{if(!S.equip[sl]){const it=makeItem(0,sl,2);it.enh=3;S.equip[sl]=it}});
+{const w=makeItem(0,'weapon',2,S.job||'none');w.enh=3;if(!S.equip.weapon||S.equip.weapon.rar<2)S.equip.weapon=w;else addLoot(w)}}
 ST=stats();P.hp=ST.hp;P.mp=ST.mp;save();
-const L=['💰 30,000 G','❤ HP 물약 50개 · 💧 MP 물약 30개','◆ 강화석 100개 · 🛡 파괴 방지 주문서(18강용) 3개','📜 마을 귀환 주문서 5개','💗 펫 강화석 10개 · 🐾 [레어] 아기 슬라임 펫','⚔️ 희귀 등급 +3 장비 한 세트 (바로 착용됨)',`🚀 Lv.${NEWBIE_LV}까지 경험치 +30% 뉴비 버프`];
-tutShow(-1,`<h2>🎁 뉴비 패키지 도착!</h2><p>새로운 모험가를 위한 선물이에요. 모두 가방과 장비에 들어갔어요.</p><div class="card st" style="line-height:1.9">${L.join('<br>')}</div><p style="margin-top:10px">처음이라면 <b>게임 설명</b>을 한 번 보고 시작하세요!</p>`)}
+const L=['💰 30,000 G','❤ HP 물약 50개 · 💧 MP 물약 30개','◆ 강화석 100개 · 🛡 파괴 방지 주문서(18강용) 3개','📜 마을 귀환 주문서 5개','💗 펫 강화석 10개 · 🐾 [레어] 아기 슬라임 펫',late?`⚔️ ${TIERS[maxTier()]} 등급(지금 레벨에 맞는) 희귀 +3 장비 한 세트 (빈 부위는 착용, 나머지는 가방에)`:'⚔️ 희귀 등급 +3 장비 한 세트 (바로 착용됨)'].concat(S.lv<NEWBIE_LV?[`🚀 Lv.${NEWBIE_LV}까지 경험치 +30% 뉴비 버프`]:[]);
+tutShow(-1,`<h2>🎁 뉴비 패키지 도착!</h2><p>${late?'Lv.50 이하 모험가 모두에게 드리는 선물이에요!':'새로운 모험가를 위한 선물이에요.'} 모두 가방과 장비에 들어갔어요.</p><div class="card st" style="line-height:1.9">${L.join('<br>')}</div><p style="margin-top:10px">처음이라면 <b>게임 설명</b>을 한 번 보고 시작하세요!</p>`)}
 const TUT=()=>{const T=TOUCH;return[
 ['🎮 기본 조작',T?'<b>◀ ▶</b> 버튼으로 걷고, <b>점프</b>로 발판에 올라가요. <b>▼ + 점프</b>는 발판 아래로 내려가기예요.<br><br><b>대화</b> 버튼으로 NPC와 이야기하고, <b>포탈</b> 버튼으로 다른 곳으로 이동해요.':'<kbd>←</kbd><kbd>→</kbd> 이동 · <kbd>Space</kbd> 점프 · <kbd>↓</kbd>+<kbd>Space</kbd> 발판 아래로<br><br><kbd>E</kbd> NPC와 대화 · 포탈 이용<br><kbd>M</kbd> 소리 켜기/끄기'],
 ['⚔️ 사냥과 스킬',T?'<b>공격</b> 버튼으로 기본 공격, <b>스킬</b> 버튼으로 강한 기술을 써요(MP 사용).<br><br><b>HP / MP</b> 버튼으로 물약을 먹어요.<br><br><b>자동 사냥</b>을 켜면 알아서 몬스터를 찾아 싸워요!':'<kbd>Z</kbd> 기본 공격 · <kbd>X</kbd><kbd>C</kbd> 스킬 (MP 사용)<br><kbd>1</kbd> HP 물약 · <kbd>2</kbd> MP 물약 · <kbd>3</kbd> 마을 귀환<br><br><kbd>Q</kbd> <b>자동 사냥</b>을 켜면 알아서 몬스터를 찾아 싸워요!'],
@@ -1826,6 +1827,7 @@ if(x==='tcx'){ixSend(T.u,'tcx',{tid:T.tid});return tradeEnd('교환을 취소했
 });
 /* ---------- 업데이트 소식 ---------- */
 const PATCH=[
+{id:'p20261130zc',d:'11월 30일',t:'뉴비 패키지 특별 지급',items:['🎁 Lv.50 이하 모험가 모두에게 뉴비 패키지를 한 번씩 드렸어요! (접속하면 자동 지급)','⚔️ 이미 키우던 모험가는 지금 레벨에 맞는 희귀 +3 장비 세트를 받아요. 빈 부위는 바로 착용되고 나머지는 가방에 들어가요.']},
 {id:'p20261130zb',d:'11월 30일',t:'이벤트 NPC 피자촌장',items:['🍕 마을 오른쪽에 이벤트 NPC 피자촌장이 생겼어요! 진행 중인 이벤트 안내를 볼 수 있어요.','🎟️ 피자촌장의 이벤트 퀘스트도 곧 열릴 예정이에요!']},
 {id:'p20261130za',d:'11월 30일',t:'물약 자동 사용 설정',items:['🧪 [정보] 탭 → 설정에서 HP·MP 물약을 자동으로 먹을 비율을 직접 정할 수 있어요 (5% ~ 95%).','💧 MP 물약 자동 사용도 따로 켜고 끌 수 있어요.']},
 {id:'p20261130z',d:'11월 30일',t:'게임 설명 추가',items:['📖 게임 설명에 "💪 전투력 올리는 방법"이 추가됐어요. [정보] 탭 → 📖 게임 설명 보기에서 확인하세요!']},
@@ -2002,7 +2004,7 @@ addEventListener('pagehide',()=>{save();cloudSave(true)});addEventListener('befo
 }
 </script>
 <div id="verBar" hidden style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;background:#1c2140;border:1px solid #ffcf4a;color:#fff;border-radius:12px;padding:10px 14px;font:14px 'Noto Sans KR',sans-serif;box-shadow:0 8px 30px #0008">새 버전이 나왔어요. <button type="button" style="margin-left:8px;background:#ffcf4a;color:#1c0f05;border:0;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer" onclick="location.replace(location.pathname+'?v='+Date.now())">지금 업데이트</button></div>
-<script>(function(){var B='c937eb0de6b6';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
+<script>(function(){var B='e323ca59dc40';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
 if(first&&!sessionStorage.getItem('upd_'+m[1])){sessionStorage.setItem('upd_'+m[1],'1');location.replace(location.pathname+'?v='+m[1]);return}document.getElementById('verBar').hidden=false}catch(e){}}
 setTimeout(function(){chk(true)},300);setInterval(function(){chk(false)},180000)})();</script>
 </body>
