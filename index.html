@@ -26,6 +26,7 @@ h1{font:400 26px/1.05 Jua,sans-serif;margin:0;letter-spacing:.5px}
 h1 b{color:var(--fire);font-weight:400}
 .head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:2px 4px 10px;flex-wrap:wrap}
 .head small{color:var(--muted)}
+#touch button[data-cd]::after{content:attr(data-cd);position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.6);border-radius:inherit;color:#ffcf4a;font:400 18px Jua,sans-serif;pointer-events:none}
 #homeBtn{position:absolute;top:15.5%;right:1.3%;z-index:5;font:400 clamp(12px,1.7vw,16px) Jua,sans-serif;padding:.35em .9em;border-radius:10px;background:rgba(12,14,30,.78);color:#9fe6ff;border:1.5px solid #9fe6ff99;cursor:pointer;box-shadow:0 2px 8px #0006}#homeBtn:active{transform:scale(.95)}
 #gameWrap{position:relative;width:100%;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#000;box-shadow:0 0 0 2px #2b3156,0 14px 40px rgba(0,0,0,.5)}
 #cv{position:absolute;inset:0;width:100%;height:100%;display:block}
@@ -1550,7 +1551,7 @@ const need=expNeed(S.lv);bar(0,H-14,W,14,S.lv>=MAX_LV?1:S.exp/need,'#ffcf4a',S.l
 const sk=[['Z',jsk('z').a,'z'],['X',jsk('x').a,'x'],['C',jsk('c')?jsk('c').a:'???','c']].concat(['a','s','d','f'].filter(k=>jsk(k)).map(k=>[k.toUpperCase(),jsk(k).a,k]),[['1','HP','hp'],['2','MP','mp'],['3','귀환','ts']]);
 if(!TOUCH)sk.forEach((s,i)=>{const x=W-12-sk.length*54+i*54,y=H-74;ctx.fillStyle='rgba(12,14,30,.75)';rr(x,y,48,48,9);ctx.fill();ctx.strokeStyle='#4a5180';ctx.lineWidth=1.5;ctx.stroke();ctx.textAlign='center';
 const locked=s[2]==='c'&&!jsk('c');ctx.fillStyle=locked?'#666':'#fff';ctx.font='15px '+JUA;ctx.fillText(s[1],x+24,y+28);ctx.font='11px '+FONT;ctx.fillStyle='#aab';ctx.fillText(s[2]==='hp'?(S.hpPot+(S.hpPot2|0))+'개':s[2]==='mp'?(S.mpPot+(S.mpPot2|0))+'개':s[2]==='ts'?'무료':locked?'전직':s[0],x+24,y+43);
-if(cd[s[2]]>0){ctx.fillStyle='rgba(0,0,0,.6)';const p=cd[s[2]]/(s[2]==='hp'||s[2]==='mp'?POT_CD:jsk(s[2]).cd);ctx.fillRect(x,y+48*(1-p),48,48*p)}});
+if(cd[s[2]]>0){ctx.fillStyle='rgba(0,0,0,.6)';const p=Math.min(1,cd[s[2]]/(s[2]==='hp'||s[2]==='mp'?POT_CD:jsk(s[2]).cd));ctx.fillRect(x,y+48*(1-p),48,48*p);if(cd[s[2]]>.05&&s[2]!=='z'){ctx.font='17px '+JUA;ctx.lineWidth=4;ctx.strokeStyle='rgba(0,0,0,.85)';const t=cd[s[2]]>=1?String(Math.ceil(cd[s[2]])):cd[s[2]].toFixed(1);ctx.strokeText(t,x+24,y+29);ctx.fillStyle='#ffcf4a';ctx.fillText(t,x+24,y+29)}}});
 if(S.job==='none'&&S.lv>=JOB_LV&&Math.floor(performance.now()/500)%2){ctx.textAlign='left';ctx.fillStyle='rgba(255,207,74,.95)';rr(12,auto?128:98,150,24,8);ctx.fill();ctx.fillStyle='#1c0f05';ctx.font='14px '+JUA;ctx.fillText('전직 가능! [전직] 탭',22,(auto?128:98)+17)}
 if(auto){ctx.textAlign='left';ctx.fillStyle='rgba(255,138,61,.9)';rr(12,98,92,24,8);ctx.fill();ctx.fillStyle='#1c0f05';ctx.font='14px '+JUA;ctx.fillText('자동 사냥 중',22,115)}
 const party=Object.values(NET.remotes).filter(R=>R.p).slice(0,5);
@@ -1738,13 +1739,14 @@ return`<div class="sec">접속 현황 <span class="lab">전체 ${total}명</span
 ${S.raid?'':S.town?'<div class="note">보스는 사냥터에서 소환할 수 있어요.</div>':`<div class="card" style="margin-top:12px"><div class="nm">보스 소환 — ${bossDef().n}</div><div class="st">처치 시 희귀 이상 장비 2개, 강화석 대량, 파괴 방지 주문서(35%) · 소환한 사람과 파티만 공격·보상 가능</div><button class="btn primary" style="width:100%;margin-top:8px" data-a="boss" ${boss||S.gold<bossCost()?'disabled':''}>${boss?'보스 전투 중':'소환하기 · '+fmt(bossCost())+' G'}</button></div>`}`}
 let jobArm=null;
 const jobCost=()=>S.job==='none'?0:3000+S.lv*500;
+const cdTxt=v=>v>=1?Math.ceil(v)+'초':v.toFixed(1)+'초';
 function jobCard(id){const J=JOBS[id],cur=S.job===id,can=S.lv>=JOB_LV&&!cur&&S.gold>=jobCost();
 return`<div class="card ${cur?'sel':''}" style="margin-bottom:8px"><div class="mapc"><div><div class="nm" style="font:400 20px Jua,sans-serif;color:${J.color}">${J.n}</div><div class="st">무기: ${J.wn} · ${J.bonus}</div></div>${cur?'<span class="lab">현재 직업</span>':''}</div>
 <div class="st" style="margin:6px 0;color:var(--ink)">${J.desc}</div>
-<table class="sumtbl">${['z','x','c'].map(k=>`<tr><td><b>${k.toUpperCase()}</b> ${J.sk[k].n}</td><td style="color:var(--muted);font-size:12px">${J.sk[k].d}</td></tr>`).join('')}</table>
+<table class="sumtbl">${['z','x','c'].map(k=>`<tr><td><b>${k.toUpperCase()}</b> ${J.sk[k].n}</td><td style="color:var(--muted);font-size:12px">${J.sk[k].d} <span style="color:#9fe6ff">· 재사용 ${J.sk[k].cd}초</span></td></tr>`).join('')}</table>
 ${cur?'':`<button class="btn ${jobArm===id?'primary':''}" style="width:100%;margin-top:8px" data-a="job" data-j="${id}" ${can?'':'disabled'}>${S.lv<JOB_LV?'Lv.'+JOB_LV+'에 전직 가능':jobArm===id?'한 번 더 누르면 '+J.n+'(으)로 전직':S.job==='none'?J.n+'(으)로 전직하기':'직업 변경 · '+fmt(jobCost())+' G'}</button>`}</div>`}
 function advCard(){if(S.job==='none'||!JN[S.job])return'';const cur=S.jobLv|0||1,nx=cur+1,J=JOBS[S.job];
-const steps=[2,3,4,5].map(l=>{const A=JADV[l],done=cur>=l;return`<div class="mapc" style="margin:5px 0;opacity:${done||l===nx?1:.55}"><div style="flex:1"><div class="nm" style="color:${done?J.color:'var(--ink)'}">${l}차 · ${JN[S.job][l-1]} ${done?'✔':''}</div><div class="st">Lv.${A.lv} · ${fmt(A.cost)} G · 공격 ×${A.atk} · 체력 ×${A.hp} · 방어 ×${A.def} · 치명 +${A.crit}%</div>${(()=>{const K=['','','a','s','d','f'][l],X=ADV_SK[S.job][K];return`<div class="st" style="color:var(--ink)">✨ 전용 스킬 <b>${K.toUpperCase()}</b> ${X.n} · ${X.d}</div>`})()}</div></div>`}).join('');
+const steps=[2,3,4,5].map(l=>{const A=JADV[l],done=cur>=l;return`<div class="mapc" style="margin:5px 0;opacity:${done||l===nx?1:.55}"><div style="flex:1"><div class="nm" style="color:${done?J.color:'var(--ink)'}">${l}차 · ${JN[S.job][l-1]} ${done?'✔':''}</div><div class="st">Lv.${A.lv} · ${fmt(A.cost)} G · 공격 ×${A.atk} · 체력 ×${A.hp} · 방어 ×${A.def} · 치명 +${A.crit}%</div>${(()=>{const K=['','','a','s','d','f'][l],X=ADV_SK[S.job][K];return`<div class="st" style="color:var(--ink)">✨ 전용 스킬 <b>${K.toUpperCase()}</b> ${X.n} · ${X.d} <span style="color:#9fe6ff">· 재사용 ${X.cd}초</span></div>`})()}</div></div>`}).join('');
 const A=JADV[nx],can=A&&S.lv>=A.lv&&S.gold>=A.cost;
 return`<div class="sec">상위 전직</div><div class="card" style="margin-bottom:12px"><div class="nm" style="font:400 20px Jua,sans-serif;color:${J.color}">현재 ${cur}차 · ${job().n}</div>${steps}
 ${A?`<button class="btn ${advArm?'primary':''}" style="width:100%;margin-top:8px" data-a="jobAdv" ${can?'':'disabled'}>${S.lv<A.lv?`Lv.${A.lv}에 ${nx}차 전직 가능 (지금 Lv.${S.lv})`:S.gold<A.cost?`골드가 부족해요 (${fmt(A.cost)} G 필요)`:advArm?`한 번 더 누르면 ${JN[S.job][nx-1]}(으)로 전직!`:`${nx}차 전직 · ${JN[S.job][nx-1]} · ${fmt(A.cost)} G`}</button>`:'<div class="st" style="margin-top:6px;color:var(--gold)">최고 단계에 올랐어요!</div>'}
@@ -1909,7 +1911,8 @@ const nearNpc=()=>S.town&&P.dead<=0&&P.onG?NPCS.find(n=>(n.plat|0)===P.plat&&Mat
 function useTownScroll(){if(npcOpen)closeNpc();if(P.dead>0)return;if(S.raid&&!S.raid.done){text(P.x,P.y-90,'레이드 중에는 바로 나갈 수 없어요 (왼쪽 포탈로 포기할 수 있어요)','#ff8a3d',15,1.8);return}if(S.raid){goTown();return}if(S.town){text(P.x,P.y-90,'이미 마을이에요','#fff',15,1.2);return}
 sfx('job');flash=.3;sparks(P.x,P.y-30,'#9fe6ff',30);goTown();log('바람 마을로 돌아왔어요.','#9fe6ff');dirty=1}
 const homeBtn=document.getElementById('homeBtn');homeBtn.addEventListener('click',e=>{e.preventDefault();useTownScroll();homeBtn.blur()});
-let homeVis=null;function homeTick(){const v=!S.town&&P.dead<=0&&!(S.raid&&!S.raid.done)&&!KICKED;if(v!==homeVis){homeVis=v;homeBtn.hidden=!v}}
+const CD_BTN=[['x','tS1'],['c','tS2'],['a','tS3'],['s','tS4'],['d','tS5'],['f','tS6'],['hp','tHp'],['mp','tMp']];let cdLast={};function cdTick(){if(!TOUCH)return;for(const[k,id]of CD_BTN){const v=cd[k]>.05?(cd[k]>=1?String(Math.ceil(cd[k])):cd[k].toFixed(1)):'';if(cdLast[id]===v)continue;cdLast[id]=v;const e=document.getElementById(id)||document.querySelector('#touch [data-k='+k+']');if(!e)continue;if(v)e.setAttribute('data-cd',v);else e.removeAttribute('data-cd')}}
+let homeVis=null;function homeTick(){cdTick();const v=!S.town&&P.dead<=0&&!(S.raid&&!S.raid.done)&&!KICKED;if(v!==homeVis){homeVis=v;homeBtn.hidden=!v}}
 function usePortal(){if(npcOpen)closeNpc();if(P.dead>0)return;const pt=nearPortal();if(pt){takePortal(pt);return}text(P.x,P.y-90,S.town?'포탈은 오른쪽 끝 ▶ · 가까이 가서 누르세요':'◀ 왼쪽 끝 · 오른쪽 끝 ▶ 포탈로 다른 사냥터에 갈 수 있어요','#fff',15,1.6)}
 setInterval(()=>{const tp=document.getElementById('tPortal'),tt=document.querySelector('#touch [data-k=talk]');if(tp)tp.classList.toggle('hot',!!nearPortal()&&P.dead<=0);if(tt)tt.classList.toggle('hot',!!nearNpc()&&!npcOpen)},200);
 const PORTAL_R=912;
@@ -2192,6 +2195,7 @@ if(x==='tcx'){ixSend(T.u,'tcx',{tid:T.tid});return tradeEnd('교환을 취소했
 });
 /* ---------- 업데이트 소식 ---------- */
 const PATCH=[
+{id:'p20261201d',d:'12월 1일',t:'⏱ 스킬 재사용 시간 표시',items:['⏱ 스킬을 쓰면 스킬 칸(모바일은 스킬 버튼)에 <b>남은 재사용 시간(초)</b>이 숫자로 보여요.','[전직] 탭의 스킬 설명에도 재사용 시간이 적혀 있어요.']},
 {id:'p20261201c',d:'12월 1일',t:'🔨 강화 계승',items:['대장장이 무쇠에게 <b>강화 계승</b>이 생겼어요! 강화된 장비의 강화 단계를 <b>같은 부위</b>의 다른 장비로 옮길 수 있어요. 실패·파괴 없이 옮겨지고, 재료 장비는 사라져요.','비용: 그 단계까지 강화하는 데 드는 골드·강화석의 30%.']},
 {id:'p20261201b',d:'12월 1일',t:'🆕 신규 직업 2종',items:['✝️ <b>성직자</b> (프리스트 → 비숍 → 대주교 → 대천사): 힐로 나와 같은 사냥터의 파티원을 치유하고, <b>축복</b>으로 파티 전체 공격력 +20% · 받는 피해 -15%! 성광탄으로 싸울 수도 있어요.','🔫 <b>총잡이</b> (건슬링어 → 샤프슈터 → 데드아이 → 건 마스터): 아주 빠른 총알, 산탄, 유탄, 레일건, 폭격 지원으로 몰아치는 원거리 직업.','Lv.10 전직 때 고를 수 있어요. 이미 전직한 모험가는 [전직] 탭에서 직업을 바꿀 수 있어요(비용 있음).']},
 {id:'p20261201a',d:'12월 1일',t:'🏠 마을로 버튼',items:['🏠 사냥터 화면 오른쪽 위(정보 상자 아래)에 <b>[🏠 마을로]</b> 버튼이 생겼어요. 누르면 언제든 무료로 바로 바람 마을로 돌아가요. (키보드 3 · 모바일 [귀환]도 같아요)','📜 이제 마을 귀환 주문서는 필요 없어서 상점과 가방에서 사라졌어요.']},
@@ -2391,7 +2395,7 @@ addEventListener('pagehide',()=>{save();cloudSave(true)});addEventListener('befo
 }
 </script>
 <div id="verBar" hidden style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;background:#1c2140;border:1px solid #ffcf4a;color:#fff;border-radius:12px;padding:10px 14px;font:14px 'Noto Sans KR',sans-serif;box-shadow:0 8px 30px #0008">새 버전이 나왔어요. <button type="button" style="margin-left:8px;background:#ffcf4a;color:#1c0f05;border:0;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer" onclick="location.replace(location.pathname+'?v='+Date.now())">지금 업데이트</button></div>
-<script>(function(){var B='00bdf11540ee';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
+<script>(function(){var B='3523ee169c3c';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
 if(first&&!sessionStorage.getItem('upd_'+m[1])){sessionStorage.setItem('upd_'+m[1],'1');location.replace(location.pathname+'?v='+m[1]);return}document.getElementById('verBar').hidden=false}catch(e){}}
 setTimeout(function(){chk(true)},300);setInterval(function(){chk(false)},180000)})();</script>
 </body>
