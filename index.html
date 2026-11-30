@@ -1485,13 +1485,14 @@ const TUT=()=>{const T=TOUCH;return[
 ['🐾 몬스터','몬스터는 <b>먼저 때리기 전에는</b> 공격해 오지 않아요. 다만 몸에 부딪히면 아파요.<br><br>잡으면 경험치·골드·강화석·재료·장비가 나와요.<br><br>높은 사냥터의 몬스터는 <b>스킬</b>을 써요. 바닥이 빨갛게 깜빡이면 피하세요!'],
 ['🏘️ 바람 마을 NPC','<b style="color:#5fe08a">상인 나래</b> 물약·강화석·주문서 구매 (10개 이상 10% 할인)<br><b style="color:#5aa9ff">장비상인 다온</b> 장비 사고팔기<br><b style="color:#ff8a3d">대장장이 무쇠</b> 장비 강화·제작·강화석<br><b style="color:#c77dff">이동술사 루나</b> 원하는 사냥터로 바로 이동<br><b style="color:#ff8ad8">펫 조련사 모모</b> 펫 뽑기·펫 강화석<br><b style="color:#ffcf4a">장로 하람</b> 에픽·일일 퀘스트'],
 ['🔨 장비와 강화','대장장이에게서 강화석과 골드로 장비를 강화해요. 강할수록 확률이 낮아져요.<br><br>+10부터 실패하면 1단계 내려가고, <b>무기는 +12, 방어구는 +15부터 파괴</b>될 수 있어요.<br><br><b>파괴 방지 주문서</b>를 켜면 파괴를 막아 줘요. (상점 주문서는 +18까지)<br><br>필요 없는 장비는 가방에서 <b>분해</b>하면 강화석이 나와요.'],
+['💪 전투력 올리는 방법','전투력은 <b>공격력·방어력·체력·치명타</b>를 합쳐 계산해요. 이렇게 올릴 수 있어요!<br><br>① <b>장비 6부위 모두 착용</b> 무기·투구·갑옷·장갑·신발·반지<br>② <b>더 좋은 장비</b> 높은 사냥터 장비일수록, 희귀 → 영웅 → 전설 등급일수록 강해요. (사냥·보스·장비상인 다온·장비 상자·대장장이 제작)<br>③ <b>강화</b> 대장장이 무쇠에게서 +1씩 올리면 능력치가 크게 늘어요.<br>④ <b>레벨업</b> 레벨마다 기본 능력치가 올라요.<br>⑤ <b>전직·상위 전직</b> 직업 보너스와 공격·체력 배율이 붙어요.<br>⑥ <b>펫</b> 높은 등급 펫을 데리고 다니고 펫 강화로 더 키워요.<br><br>💡 장비 탭의 능력치와 위쪽 전투력 숫자로 얼마나 올랐는지 바로 확인할 수 있어요.'],
 ['📈 성장','레벨이 오르면 더 높은 사냥터에 갈 수 있어요. (만렙 1000)<br><br><b>Lv.10</b> 전직 → <b>Lv.60</b> 2차 → <b>Lv.100</b> 3차 → <b>Lv.200</b> 4차 전직! 전직할 때마다 전용 스킬이 생겨요.<br><br>장로 하람의 <b>에픽 퀘스트</b>를 따라가면 큰 보상과 전설 무기를 얻어요.'],
 ['👥 함께하기','같은 사냥터에 있는 친구가 보여요. 캐릭터를 누르면 <b>교환·정보·파티</b>를 할 수 있어요.<br><br>파티를 맺으면 경험치를 나눠 받고 보너스도 붙어요.<br><br>[지도] 탭에서 <b>보스를 소환</b>할 수 있어요. 보스는 소환한 사람과 파티만 잡을 수 있어요.'],
 ['💡 알아 두면 좋은 것','진행 상황은 <b>자동 저장</b>돼요.<br><br>다른 기기(PC ↔ 휴대폰)로 옮기려면 [정보] 탭의 <b>다른 기기로 옮기기</b>를 쓰세요.<br><br>업데이트 소식은 [정보] 탭에서 볼 수 있어요. 이 설명도 [정보] 탭 → <b>📖 게임 설명</b>에서 다시 볼 수 있어요.<br><br>그럼 즐거운 모험 되세요! 🍀']]};
 let tutI=0,tutExtra='';
 function tutDraw(){const L=TUT(),m=document.getElementById('tutModal'),body=document.getElementById('tutBody'),pv=document.getElementById('tutPrev'),nx=document.getElementById('tutNext'),pg=document.getElementById('tutPg');
 if(tutI<0){body.innerHTML=tutExtra;pv.style.visibility='hidden';pg.textContent='';nx.textContent='게임 설명 보기 ▶';m.hidden=false;return}
-const [t,h]=L[tutI];body.innerHTML=`<h2>${t}</h2><p style="line-height:1.7">${h}</p>`;pv.style.visibility=tutI>0?'visible':'hidden';pg.textContent=`${tutI+1} / ${L.length}`;nx.textContent=tutI<L.length-1?'다음 ▶':'시작하기!';m.hidden=false}
+const [t,h]=L[tutI];body.innerHTML=`<h2>${t}</h2><p style="line-height:1.7;text-align:left">${h}</p>`;pv.style.visibility=tutI>0?'visible':'hidden';pg.textContent=`${tutI+1} / ${L.length}`;nx.textContent=tutI<L.length-1?'다음 ▶':'시작하기!';m.hidden=false}
 function tutShow(i,extra){tutI=i|0;tutExtra=extra||'';tutDraw()}
 document.getElementById('tutPrev').addEventListener('click',()=>{if(tutI>0){tutI--;tutDraw()}});
 document.getElementById('tutNext').addEventListener('click',()=>{const L=TUT();if(tutI<L.length-1){tutI++;tutDraw()}else{document.getElementById('tutModal').hidden=true;S.tutDone=1;save()}});
@@ -1812,6 +1813,7 @@ if(x==='tcx'){ixSend(T.u,'tcx',{tid:T.tid});return tradeEnd('교환을 취소했
 });
 /* ---------- 업데이트 소식 ---------- */
 const PATCH=[
+{id:'p20261130z',d:'11월 30일',t:'게임 설명 추가',items:['📖 게임 설명에 "💪 전투력 올리는 방법"이 추가됐어요. [정보] 탭 → 📖 게임 설명 보기에서 확인하세요!']},
 {id:'p20261130y',d:'11월 30일',t:'뉴비 패키지 · 게임 설명',items:['🎁 새로 캐릭터를 만들면 뉴비 패키지를 받아요: 3만 G, 물약, 강화석 100개, 귀환·파괴 방지 주문서, 레어 펫, 희귀 +3 장비 한 세트, 그리고 Lv.30까지 경험치 +30% 버프!','📖 처음 시작하면 게임 설명(튜토리얼)이 나와요. [정보] 탭 → 📖 게임 설명 보기로 언제든 다시 볼 수 있어요.']},
 {id:'p20261130x',d:'11월 30일',t:'파괴 방지 주문서 조정',items:['🛡️ 상인 나래가 파는 파괴 방지 주문서는 이제 "18강용"이에요. +18 강화까지만 쓸 수 있어요.','✨ 사냥·보스·퀘스트로 얻는 파괴 방지 주문서는 "만능"으로, 강화 단계 상관없이 쓸 수 있어요. (지금까지 갖고 있던 주문서는 모두 만능으로 유지돼요)','🔨 +18까지는 18강용이 먼저 쓰여서 만능 주문서를 아낄 수 있어요.']},
 {id:'p20261130w',d:'11월 30일',t:'🎉 1.5배 이벤트 · 상점 수량 구매 · 펫 확률 조정',items:['🎉 12월 2일 23:59까지 경험치 · 드랍률 · 골드 1.5배 이벤트!','🛒 상인 나래에게서 물약·강화석·주문서를 원하는 개수만큼 숫자로 입력해서 살 수 있어요. 10개 이상 사면 묶음 10% 할인, 사기 전에 한 번 더 확인해요.','🐾 펫 뽑기 확률 조정: 노말 58% · 레어 28% · 에픽 10.5% · 유니크 3.3% · 전설 0.2%']},
@@ -1985,7 +1987,7 @@ addEventListener('pagehide',()=>{save();cloudSave(true)});addEventListener('befo
 }
 </script>
 <div id="verBar" hidden style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;background:#1c2140;border:1px solid #ffcf4a;color:#fff;border-radius:12px;padding:10px 14px;font:14px 'Noto Sans KR',sans-serif;box-shadow:0 8px 30px #0008">새 버전이 나왔어요. <button type="button" style="margin-left:8px;background:#ffcf4a;color:#1c0f05;border:0;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer" onclick="location.replace(location.pathname+'?v='+Date.now())">지금 업데이트</button></div>
-<script>(function(){var B='95df87cb38eb';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
+<script>(function(){var B='51fc5d3a2f03';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
 if(first&&!sessionStorage.getItem('upd_'+m[1])){sessionStorage.setItem('upd_'+m[1],'1');location.replace(location.pathname+'?v='+m[1]);return}document.getElementById('verBar').hidden=false}catch(e){}}
 setTimeout(function(){chk(true)},300);setInterval(function(){chk(false)},180000)})();</script>
 </body>
