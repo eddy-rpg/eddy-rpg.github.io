@@ -653,6 +653,8 @@ if(!R)R=NET.remotes[p.peer]={x:+pr.x,y:+pr.y,walk:0,swing:0,swN:pr.sw,peer:p.pee
 const k=Math.min(1,dt*12),nx=R.x+(clamp(+pr.x,0,W)-R.x)*k;R.walk+=Math.abs(nx-R.x)*.05;R.x=nx;R.y+=(clamp(+pr.y,0,H)-R.y)*k;
 if(pr.sw!==R.swN){R.swN=pr.sw;R.swing=.25}R.swing-=dt;R.p=pr;R.by=p.by}
 }
+let RANK_HIDE={u:[],n:[]};
+const rankHidden=r=>RANK_HIDE.u.includes(r.id)||RANK_HIDE.n.includes(r.nick)||(CLOUD.owner&&r.id===NET.uid);
 async function pushRank(force){
 if(CLOUD.owner||CLOUD.noRank||NET.banned||KICKED||!validNick(S.nick)||!NET.db||!NET.uid||NET.rankBusy||NET.rankDenied)return;const now=Date.now();
 const d={nick:S.nick,lv:S.lv,job:S.job,jl:S.jobLv|0,cp:cpOf(ST),best:S.bestEnh,boss:S.bossKills,kills:S.kills,map:S.map,at:now};const sig=[d.nick,d.lv,d.job,d.cp,d.best,d.boss].join('|');
@@ -700,8 +702,11 @@ db.doc('edits/'+uid).onSnapshot(sn=>{if(!sn.exists)return;const d=sn.data()||{},
 if(rev>(+S.adminRev||0)&&(d.ops||d.data)){adoptEdit(d,rev);CLOUD.last=0;CLOUD.sig='';cloudSave(true);pushRank(true)}},()=>{});
 db.doc('bans/'+uid).onSnapshot(sn=>{const d=sn.exists?sn.data()||{}:{};CLOUD.noRank=!!d.noRank;setBan(!!d.banned,String(d.reason||'').slice(0,100))},()=>{});
 db.doc('admin/notice').onSnapshot(sn=>showNotice(sn.exists?sn.data():null),()=>{});
+db.doc('admin/rankHide').onSnapshot(sn=>{const d=sn.exists?sn.data()||{}:{};RANK_HIDE={u:Array.isArray(d.uids)?d.uids.filter(x=>typeof x==='string'):[],n:Array.isArray(d.nicks)?d.nicks.filter(x=>typeof x==='string'):[]};if(tab==='rank')dirty=1},()=>{});
 db.doc('admin/event').onSnapshot(sn=>{const was=evNow();EVENT=sn.exists?(sn.data()||null):null;const e=evNow();if(e&&(!was||was.at!==e.at))log(`🎉 <b style="color:#ffcf4a">${esc(e.name||'이벤트')}</b> 진행 중! ${evTxt(e)} (${evEndTxt(e)}까지)`);render();if(CLOUD.owner&&tab==='admin')render()},()=>{});
-if(NET.user&&await NET.user.isOwner()){CLOUD.owner=true;{const del=()=>NET.db&&NET.uid&&NET.db.doc('ranking/'+NET.uid).delete().catch(()=>{});del();setTimeout(del,5000);setTimeout(del,30000)}document.getElementById('adminTabBtn').hidden=false;admAutoBackup();
+if(NET.user&&await NET.user.isOwner()){CLOUD.owner=true;{const del=()=>NET.db&&NET.uid&&NET.db.doc('ranking/'+NET.uid).delete().catch(()=>{});del();setTimeout(del,5000);setTimeout(del,30000);
+setTimeout(async()=>{try{const sn=await NET.db.doc('admin/rankHide').get(),d=sn.exists?sn.data()||{}:{};const uids=[...new Set([...(Array.isArray(d.uids)?d.uids:[]),NET.uid])].slice(-10),nicks=[...new Set([...(Array.isArray(d.nicks)?d.nicks:[]),...(validNick(S.nick)?[S.nick]:[])])].slice(-10);
+await NET.db.doc('admin/rankHide').set({uids,nicks,at:Date.now()});for(const r of NET.rank||[])if(uids.includes(r.id)||nicks.includes(r.nick))NET.db.doc('ranking/'+r.id).delete().catch(()=>{})}catch(e){}},3000)}document.getElementById('adminTabBtn').hidden=false;admAutoBackup();
 const t=setTimeout(()=>{if(CLOUD.savesState==='loading'){CLOUD.savesState='slow';dirty=1}},10000);
 db.collection('saves').orderBy('at','desc').limit(500).onSnapshot(sn=>{clearTimeout(t);CLOUD.saves=sn.docs.map(d=>Object.assign({},d.data()||{},{id:d.id}));CLOUD.savesState='ok';if(tab==='admin')dirty=1},()=>{clearTimeout(t);CLOUD.savesState='error';dirty=1});
 db.collection('bans').onSnapshot(sn=>{CLOUD.bans={};sn.docs.forEach(d=>CLOUD.bans[d.id]=d.data()||{});if(tab==='admin')dirty=1},()=>{});}
@@ -1775,7 +1780,7 @@ if(st==='off')return`<div class="sec">랭킹</div><div class="empty">서버에 �
 if(st==='noid')return`<div class="sec">랭킹</div><div class="empty">이 계정으로는 랭킹에 참여할 수 없어요.</div>`;
 if(st==='error')return`<div class="sec">랭킹</div><div class="empty">랭킹을 불러오지 못했어요.</div>`;
 const keyF={cp:r=>+r.cp||0,lv:r=>+r.lv||0,best:r=>+r.best||0,boss:r=>+r.boss||0}[rankSort];
-const rows=NET.rank.filter(r=>r&&typeof r.id==='string').sort((a,b)=>keyF(b)-keyF(a)||(+b.cp||0)-(+a.cp||0)).slice(0,50);
+const rows=NET.rank.filter(r=>r&&typeof r.id==='string'&&!rankHidden(r)).sort((a,b)=>keyF(b)-keyF(a)||(+b.cp||0)-(+a.cp||0)).slice(0,50);
 const lab={cp:'전투력',lv:'레벨',best:'최고 강화',boss:'보스 처치'};
 return`<div class="sec">랭킹</div><div class="seg">${Object.keys(lab).map(k=>`<button class="btn sm ${rankSort===k?'on':''}" data-a="rsort" data-id="${k}">${lab[k]}</button>`).join('')}</div>
 ${st==='loading'?'<div class="empty">불러오는 중…</div>':st==='slow'&&!rows.length?'<div class="empty">랭킹 서버에 아직 연결되지 않았어요.</div>':!rows.length?'<div class="empty">아직 등록된 기록이 없어요. 레벨을 올리면 자동으로 등록돼요.</div>':rows.map((r,i)=>{const J=JOBS[r.job]&&Object.hasOwn(JOBS,r.job)?JOBS[r.job]:JOBS.none,me=r.id===NET.uid,v=rankSort==='cp'?fmt(+r.cp||0):rankSort==='lv'?'Lv.'+(r.lv|0):rankSort==='best'?'+'+(r.best|0):fmt(+r.boss||0)+'회';
@@ -2259,7 +2264,7 @@ addEventListener('pagehide',()=>{save();cloudSave(true)});addEventListener('befo
 }
 </script>
 <div id="verBar" hidden style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;background:#1c2140;border:1px solid #ffcf4a;color:#fff;border-radius:12px;padding:10px 14px;font:14px 'Noto Sans KR',sans-serif;box-shadow:0 8px 30px #0008">새 버전이 나왔어요. <button type="button" style="margin-left:8px;background:#ffcf4a;color:#1c0f05;border:0;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer" onclick="location.replace(location.pathname+'?v='+Date.now())">지금 업데이트</button></div>
-<script>(function(){var B='cd4b13ebe92d';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
+<script>(function(){var B='267122f1fc0c';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
 if(first&&!sessionStorage.getItem('upd_'+m[1])){sessionStorage.setItem('upd_'+m[1],'1');location.replace(location.pathname+'?v='+m[1]);return}document.getElementById('verBar').hidden=false}catch(e){}}
 setTimeout(function(){chk(true)},300);setInterval(function(){chk(false)},180000)})();</script>
 </body>
