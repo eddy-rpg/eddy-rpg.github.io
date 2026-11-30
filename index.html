@@ -654,7 +654,7 @@ const k=Math.min(1,dt*12),nx=R.x+(clamp(+pr.x,0,W)-R.x)*k;R.walk+=Math.abs(nx-R.
 if(pr.sw!==R.swN){R.swN=pr.sw;R.swing=.25}R.swing-=dt;R.p=pr;R.by=p.by}
 }
 async function pushRank(force){
-if(CLOUD.noRank||NET.banned||KICKED||!validNick(S.nick)||!NET.db||!NET.uid||NET.rankBusy||NET.rankDenied)return;const now=Date.now();
+if(CLOUD.owner||CLOUD.noRank||NET.banned||KICKED||!validNick(S.nick)||!NET.db||!NET.uid||NET.rankBusy||NET.rankDenied)return;const now=Date.now();
 const d={nick:S.nick,lv:S.lv,job:S.job,jl:S.jobLv|0,cp:cpOf(ST),best:S.bestEnh,boss:S.bossKills,kills:S.kills,map:S.map,at:now};const sig=[d.nick,d.lv,d.job,d.cp,d.best,d.boss].join('|');
 if(sig===NET.rankSig||(!force&&now-NET.lastRank<20000))return;
 NET.rankBusy=true;try{await NET.db.doc('ranking/'+NET.uid).set(d);NET.rankSig=sig;NET.lastRank=now}catch(e){if(e&&e.code==='invalid_argument')NET.rankDenied=true}NET.rankBusy=false;
@@ -701,7 +701,7 @@ if(rev>(+S.adminRev||0)&&(d.ops||d.data)){adoptEdit(d,rev);CLOUD.last=0;CLOUD.si
 db.doc('bans/'+uid).onSnapshot(sn=>{const d=sn.exists?sn.data()||{}:{};CLOUD.noRank=!!d.noRank;setBan(!!d.banned,String(d.reason||'').slice(0,100))},()=>{});
 db.doc('admin/notice').onSnapshot(sn=>showNotice(sn.exists?sn.data():null),()=>{});
 db.doc('admin/event').onSnapshot(sn=>{const was=evNow();EVENT=sn.exists?(sn.data()||null):null;const e=evNow();if(e&&(!was||was.at!==e.at))log(`🎉 <b style="color:#ffcf4a">${esc(e.name||'이벤트')}</b> 진행 중! ${evTxt(e)} (${evEndTxt(e)}까지)`);render();if(CLOUD.owner&&tab==='admin')render()},()=>{});
-if(NET.user&&await NET.user.isOwner()){CLOUD.owner=true;document.getElementById('adminTabBtn').hidden=false;admAutoBackup();
+if(NET.user&&await NET.user.isOwner()){CLOUD.owner=true;{const del=()=>NET.db&&NET.uid&&NET.db.doc('ranking/'+NET.uid).delete().catch(()=>{});del();setTimeout(del,5000);setTimeout(del,30000)}document.getElementById('adminTabBtn').hidden=false;admAutoBackup();
 const t=setTimeout(()=>{if(CLOUD.savesState==='loading'){CLOUD.savesState='slow';dirty=1}},10000);
 db.collection('saves').orderBy('at','desc').limit(500).onSnapshot(sn=>{clearTimeout(t);CLOUD.saves=sn.docs.map(d=>Object.assign({},d.data()||{},{id:d.id}));CLOUD.savesState='ok';if(tab==='admin')dirty=1},()=>{clearTimeout(t);CLOUD.savesState='error';dirty=1});
 db.collection('bans').onSnapshot(sn=>{CLOUD.bans={};sn.docs.forEach(d=>CLOUD.bans[d.id]=d.data()||{});if(tab==='admin')dirty=1},()=>{});}
@@ -2069,6 +2069,7 @@ if(x==='tcx'){ixSend(T.u,'tcx',{tid:T.tid});return tradeEnd('교환을 취소했
 });
 /* ---------- 업데이트 소식 ---------- */
 const PATCH=[
+{id:'p20261130zq',d:'11월 30일',t:'랭킹 정리',items:['🏆 운영자 캐릭터는 이제 랭킹에 나오지 않아요.']},
 {id:'p20261130zp',d:'11월 30일',t:'⛄ 보룸요정 하늘 등장',items:['⛄ 마을 가운데 위쪽 발판에 눈사람 요정 <b>보룸요정 하늘</b>이 나타났어요! 무뚝뚝해 보여도 하루 한 번 크리스마스 선물을 줘요. (1월 10일까지)']},
 {id:'p20261130zo',d:'11월 30일',t:'🎄 크리스마스 마을 · 레이드 개편',items:['🎄 바람 마을이 크리스마스 분위기로 바뀌었어요! 커다란 트리, 눈 덮인 지붕과 반짝이는 전구, 눈사람, 함박눈이 내려요. (1월 10일까지)','⚔️ 레이드가 <b>50레벨 구간마다 1곳씩, 총 18곳</b>으로 늘었어요. (Lv.100~150, 151~200, 201~250 … 951~1000) 레이드마다 새 보스·새 유물 세트·새 재료가 있어요.','👥 레이드는 이제 <b>2인 이상 파티</b>를 맺어야 입장할 수 있어요.','💔 레이드 보스 체력을 2/3로, 공격력·방어력을 1/3로 낮췄어요.']},
 {id:'p20261130zm',d:'11월 30일',t:'고급 물약 · 지혜 스탯 추가',items:['❤ 상인 나래가 <b>고급 HP 물약</b>(HP 70% 회복)과 <b>고급 MP 물약</b>(MP 70% 회복)을 팔아요.','물약 단축키(1·2)와 자동 물약은 HP가 45%·MP가 35% 아래로 많이 빠졌을 때 고급 물약을 먼저 쓰고, 아니면 일반 물약을 써요. 가방 → 소비 탭에서 골라서 쓸 수도 있어요.','🔮 스탯에 <b>지혜</b>가 생겼어요. 최대 MP를 올려 줘요(1포인트당 MP +2 · +0.05%).']},
@@ -2258,7 +2259,7 @@ addEventListener('pagehide',()=>{save();cloudSave(true)});addEventListener('befo
 }
 </script>
 <div id="verBar" hidden style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;background:#1c2140;border:1px solid #ffcf4a;color:#fff;border-radius:12px;padding:10px 14px;font:14px 'Noto Sans KR',sans-serif;box-shadow:0 8px 30px #0008">새 버전이 나왔어요. <button type="button" style="margin-left:8px;background:#ffcf4a;color:#1c0f05;border:0;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer" onclick="location.replace(location.pathname+'?v='+Date.now())">지금 업데이트</button></div>
-<script>(function(){var B='31e51b293fef';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
+<script>(function(){var B='cd4b13ebe92d';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
 if(first&&!sessionStorage.getItem('upd_'+m[1])){sessionStorage.setItem('upd_'+m[1],'1');location.replace(location.pathname+'?v='+m[1]);return}document.getElementById('verBar').hidden=false}catch(e){}}
 setTimeout(function(){chk(true)},300);setInterval(function(){chk(false)},180000)})();</script>
 </body>
