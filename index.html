@@ -394,7 +394,7 @@ mage:{n:'마법사',wn:'지팡이',range:300,color:'#5aa9ff',body:'#4b3f9a',desc
 priest:{n:'성직자',wn:'성홀',range:250,color:'#ffe08a',body:'#efe6d0',desc:'아군을 치유하고 축복으로 파티를 강하게 만드는 지원 직업. 성스러운 빛으로 싸울 수도 있어요.',bonus:'체력 +20% · 방어 +15% · MP 1.6배 · 공격 -5%',mod:{hp:1.2,def:1.15,mp:1.6,atk:.95},sk:{z:{n:'성광탄',a:'성광',cd:.48,d:'성스러운 빛 구체 발사'},x:{n:'힐',a:'힐',cd:3,d:'나와 같은 사냥터 파티원 HP 25% 회복 + 주변 적에게 120%'},c:{n:'축복',a:'축복',cd:25,d:'20초간 나와 파티원 공격력 +20% · 받는 피해 -15%'}}},
 gunner:{n:'총잡이',wn:'권총',range:360,color:'#ffb84a',body:'#5a4636',desc:'빠른 총알과 폭발물로 멀리서 몰아치는 원거리 직업.',bonus:'공격 +18% · 치명타 +8%',mod:{atk:1.18,crit:8},sk:{z:{n:'사격',a:'사격',cd:.34,d:'아주 빠른 총알 한 발'},x:{n:'산탄 사격',a:'산탄',cd:1,d:'앞쪽 가까운 적에게 산탄 5발 (각 55%)'},c:{n:'유탄 발사',a:'유탄',cd:7,d:'멀리 유탄을 쏘아 넓게 폭발 (280%)'}}},
 summoner:{n:'소환사',wn:'소환서',range:300,color:'#b78cff',body:'#3b2d5c',desc:'정령·골렘·불사조를 불러 함께 싸우는 직업. 소환수가 알아서 적을 공격해요.',bonus:'체력 +5% · MP 1.4배 · 소환수가 대신 싸워요',mod:{hp:1.05,mp:1.4},sk:{z:{n:'영혼탄',a:'영혼탄',cd:.5,d:'보랏빛 영혼 구체 발사'},x:{n:'정령 소환',a:'정령',cd:4,d:'20초간 정령 1마리 소환(최대 3) · 1초마다 가까운 적에게 55%'},c:{n:'골렘 소환',a:'골렘',cd:18,d:'25초간 돌 골렘 소환 · 1.6초마다 주변 적을 내려찍어 160%'}}},
-necro:{n:'사령술사',wn:'해골 지팡이',range:300,color:'#7dff9a',body:'#1c2620',desc:'죽은 자를 일으켜 해골 병사와 망령을 부리는 언데드 마법사. 적의 생명을 빨아들여 버텨요.',bonus:'공격 +5% · MP 1.3배 · 적을 쓰러뜨리면 20% 확률로 해골 병사가 일어나요',mod:{atk:1.05,mp:1.3},sk:{z:{n:'흡혼탄',a:'흡혼탄',cd:.5,d:'초록빛 해골 구체 발사'},x:{n:'시체 일으키기',a:'해골',cd:3,d:'18초간 해골 병사 소환(최대 4) · 달려가 0.9초마다 베기 70%'},c:{n:'생명 흡수',a:'흡수',cd:8,d:'가까운 적 3마리에게 180% · 최대 HP 8% 회복'}}},
+necro:{n:'사령술사',wn:'해골 지팡이',range:300,color:'#7dff9a',body:'#1c2620',desc:'죽은 자를 일으켜 해골 병사와 망령을 부리는 언데드 마법사. 적의 생명을 빨아들여 버텨요.',bonus:'공격 +5% · MP 1.3배 · 적을 쓰러뜨리면 20% 확률로 해골 병사가 일어나요',mod:{atk:1.05,mp:1.3},sk:{z:{n:'흡혼탄',a:'흡혼탄',cd:.5,d:'초록빛 해골 구체 발사'},x:{n:'시체 일으키기',a:'해골',cd:3,d:'18초간 해골 병사 소환(최대 4, 내 HP의 60%) · 달려가 0.9초마다 베기 70% · 몬스터에게 맞으면 부서져요'},c:{n:'생명 흡수',a:'흡수',cd:8,d:'가까운 적 3마리에게 180% · 최대 HP 8% 회복'}}},
 thief:{n:'도적',wn:'단검',range:70,color:'#c77dff',body:'#2b2b3e',desc:'빠른 연타와 치명타로 몰아치는 직업.',bonus:'공격 +10% · 치명타 +15% · 이동 속도 +20%',mod:{atk:1.1,crit:15,spd:1.2},sk:{z:{n:'급소 찌르기',a:'찌르기',cd:.24,d:'아주 빠른 근접 공격'},x:{n:'표창 던지기',a:'표창',cd:.8,d:'관통 표창 2개'},c:{n:'그림자 난무',a:'난무',cd:6,d:'돌진하며 주변 6연타'}}}
 };
 const JOB_ORDER=['warrior','archer','mage','thief','priest','gunner','summoner','necro'];
@@ -926,7 +926,7 @@ function hitMob(m,mult){
 if(m.dying)return;if(locked(m)){if(performance.now()-lockMsgT>2500){lockMsgT=performance.now();text(m.x,mobY(m)-m.h-20,'소환한 사람·파티만 공격할 수 있어요','#ffcf4a',15,1.4)}return}
 const crit=rnd()*100<ST.crit+(P.forceCrit?100:0);let d=ST.atk*mult*(0.85+rnd()*0.3)*(P.buff>0?1.3:1)*(P.bless>0?1.2:1)*(m.curse>0?1.3:1);if(crit)d*=1.8;
 d=Math.max(1,Math.round(d-m.def*0.5));m.hp-=d;sfx(crit?'crit':'hit');m.hitT=.15;m.aggro=8;
-if(!m.boss)m.kb=(m.x>P.x?1:-1)*140;
+if(!m.boss&&!NOKB)m.kb=(m.x>P.x?1:-1)*140;
 if(m.stackT<=0)m.stack=0;m.stackT=.5;
 text(m.x+(rnd()-.5)*16,mobY(m)-m.h-10-m.stack*22,fmt(d)+(crit?'!':''),crit?'#ff9a3d':'#fff',crit?26:20,.9);m.stack++;
 sparks(m.x,mobY(m)-m.h/2,crit?'#ffb84a':'#ffffff',crit?10:5);
@@ -1138,8 +1138,8 @@ function partyBless(t){blessSelf(t);partyEmit('bless',0,t)}
 function sanctTick(){const ts=nearMobs(P.x,260,140);ts.forEach(m=>hitMob(m,1.4));fx.push({k:'ring',x:P.x,y:P.y,t:.5});partyHeal(.05,false)}
 let SUMS=[];const SUM_LIFE={sp:20,gl:25,ph:12,dr:3.6,sk:18,gh:10},SUM_MAX={sp:3,gh:3};
 function sumAdd(k,x){const life=SUM_LIFE[k],mx=k==='sk'?(P.lich>0?6:4):SUM_MAX[k];if(mx){const sp=SUMS.filter(u=>u.k===k);if(sp.length>=mx)SUMS.splice(SUMS.indexOf(sp[0]),1)}else SUMS=SUMS.filter(u=>u.k!==k);
-const u={k,x:x!=null?x:P.x-P.dir*30,y:P.y-(k==='gl'||k==='sk'?0:k==='ph'?130:70),t:life,cd:.4,a:rnd()*6};SUMS.push(u);sparks(u.x,u.y-20,'#c8a8ff',14);fx.push({k:'ring',x:u.x,y:k==='gl'?P.y:u.y+20,t:.5});return u}
-function sumHit(m,mult){hitMob(m,mult*(P.sumBuf>0?1.6:1))}
+const u={k,x:x!=null?x:P.x-P.dir*30,y:P.y-(k==='gl'||k==='sk'?0:k==='ph'?130:70),t:life,cd:.4,a:rnd()*6};if(k==='sk'){u.mhp=u.hp=Math.max(1,ST.hp*.6);u.ht=.6}SUMS.push(u);sparks(u.x,u.y-20,'#c8a8ff',14);fx.push({k:'ring',x:u.x,y:k==='gl'?P.y:u.y+20,t:.5});return u}
+let NOKB=false;function sumHit(m,mult){NOKB=true;try{hitMob(m,mult*(P.sumBuf>0?1.6:1))}finally{NOKB=false}}
 function sumTick(dt){if(P.sumBuf>0)P.sumBuf-=dt;if(P.lich>0)P.lich-=dt;if(P.bone>0)P.bone-=dt;if(S.town||(S.job!=='summoner'&&S.job!=='necro')||P.dead>0){if(SUMS.length)SUMS=[];return}
 const sp=(P.sumBuf>0?1.6:1);let si=0;
 for(const u of SUMS){u.t-=dt;u.a+=dt;u.cd-=dt*sp;
@@ -1151,6 +1151,7 @@ else if(u.k==='ph'){const tx=P.x+Math.sin(u.a*1.3)*90,ty=P.y-140+Math.sin(u.a*2.
 if(u.cd<=0){u.cd=.5;nearMobs(u.x,190,170).forEach(m=>{sumHit(m,.9);sparks(m.x,mobY(m)-m.h/2,'#ff8a3d',4)})}}
 else if(u.k==='dr'){u.x=W/2;u.y=110}
 else if(u.k==='sk'){const m=nearMobs(u.x,600,200,1)[0];let tx=m?m.x+(u.x<m.x?-26:26):P.x-P.dir*(40+si*20);si++;const dx=tx-u.x;u.mv=Math.abs(dx)>6;if(u.mv){u.x+=Math.sign(dx)*Math.min(Math.abs(dx),(m?190:230)*dt);u.dir=Math.sign(dx)}u.y=m&&Math.abs(mobY(m)-P.y)<160?mobY(m):P.y;
+if(m&&!m.dying&&Math.abs(m.x-u.x)<40&&Math.abs(mobY(m)-u.y)<60){u.ht-=dt;if(u.ht<=0){u.ht=1;const raw=m.atk*(m.boss?.8:.5),red=Math.min(.7,ST.def/(ST.def+3*raw)),d=Math.max(1,Math.round(raw*(1-red)*(P.bone>0?.7:1)));u.hp-=d;u.hit=.15;text(u.x,u.y-56,fmt(d),'#ff7a7a',13,.6);if(u.hp<=0){u.t=0;sparks(u.x,u.y-20,'#e8eadc',14);text(u.x,u.y-70,'와르르…','#c8d0c8',13,.8)}}}
 if(u.cd<=0){if(m&&Math.abs(m.x-u.x)<46){u.cd=.9;u.sl=.3;u.dir=m.x>u.x?1:-1;sumHit(m,.7);sparks(m.x,mobY(m)-m.h/2,'#7dff9a',4)}else u.cd=.15}}
 else if(u.k==='gh'){const tx=P.x+Math.cos(u.a*1.7+u.t)*110,ty=P.y-90+Math.sin(u.a*2.3+u.t)*30;u.dx=tx-u.x;u.x+=(tx-u.x)*Math.min(1,dt*3);u.y+=(ty-u.y)*Math.min(1,dt*3);
 if(u.cd<=0){const m=nearMobs(u.x,360,200,1)[0];if(m){u.cd=.6;fx.push({k:'chain',pts:[[u.x,u.y],[m.x,mobY(m)-m.h/2]],t:.15});sumHit(m,.6);P.hp=Math.min(ST.hp,P.hp+ST.hp*.004)}else u.cd=.2}}
@@ -1165,7 +1166,7 @@ const ang=sl>0?-1.4+(.3-sl)/.3*2.4:.3;ctx.save();ctx.translate(6,-24);ctx.rotate
 else if(k==='gh'){ctx.scale(dir,1);ctx.globalAlpha=.75;ctx.shadowColor='#7dff9a';ctx.shadowBlur=18;ctx.fillStyle='#b8ffd0';ctx.beginPath();ctx.arc(0,-6,11,Math.PI,0);for(let i=0;i<=4;i++)ctx.lineTo(11-i*5.5,8+Math.sin(a*8+i)*3*(i%2?1:-1));ctx.fill();ctx.shadowBlur=0;ctx.globalAlpha=1;ctx.fillStyle='#1c2620';ctx.beginPath();ctx.arc(-3,-7,2.2,0,7);ctx.arc(5,-7,2.2,0,7);ctx.fill();ctx.beginPath();ctx.ellipse(1,0,2.5,3.5,0,0,7);ctx.fill()}
 else if(k==='dr'){const f=Math.sin(a*4)*16;ctx.globalAlpha=Math.max(0,Math.min(1,(a%100)*3));ctx.shadowColor='#b78cff';ctx.shadowBlur=30;ctx.fillStyle='#4a2f86';ctx.beginPath();ctx.moveTo(-40,-10);ctx.lineTo(-170,-70-f);ctx.lineTo(-90,0);ctx.fill();ctx.beginPath();ctx.moveTo(40,-10);ctx.lineTo(170,-70-f);ctx.lineTo(90,0);ctx.fill();ctx.fillStyle='#6b47c2';ctx.beginPath();ctx.ellipse(0,0,70,28,0,0,7);ctx.fill();ctx.beginPath();ctx.ellipse(0,34,30,24,0,0,7);ctx.fill();ctx.fillStyle='#8c6be0';ctx.beginPath();ctx.ellipse(0,46,20,12,0,0,7);ctx.fill();ctx.fillStyle='#ffe066';ctx.fillRect(-14,26,8,5);ctx.fillRect(6,26,8,5);ctx.fillStyle='#d9c6ff';ctx.beginPath();ctx.moveTo(-18,14);ctx.lineTo(-30,-12);ctx.lineTo(-10,10);ctx.fill();ctx.beginPath();ctx.moveTo(18,14);ctx.lineTo(30,-12);ctx.lineTo(10,10);ctx.fill()}
 ctx.restore()}
-function drawSums(list){for(const u of list)drawSum(u[0],u[1],u[2],u[3]||0,u[4]||1,u[5]||0)}
+function drawSums(list){for(const u of list){drawSum(u[0],u[1],u[2],u[3]||0,u[4]||1,u[5]||0);const r=u[6];if(r!=null&&r<1){ctx.fillStyle='rgba(0,0,0,.55)';ctx.fillRect(u[1]-14,u[2]-58,28,4);ctx.fillStyle=r>.4?'#7dff9a':'#ff6a6a';ctx.fillRect(u[1]-14,u[2]-58,28*Math.max(0,r),4)}}}
 const SUMK=['sp','gl','ph','dr','sk','gh'];
 function sumNet(){return SUMS.length?SUMS.map(u=>[SUMK.indexOf(u.k),Math.round(u.x),Math.round(u.y),u.k==='ph'||u.k==='gh'?((u.dx||0)>=0?1:-1):u.k==='sk'?(u.dir||1):P.dir]):0}
 function remoteSums(sm){if(!Array.isArray(sm))return[];const t=performance.now()/1000;return sm.slice(0,6).filter(v=>Array.isArray(v)&&SUMK[v[0]]).map((v,i)=>[SUMK[v[0]],+v[1]||0,+v[2]||0,SUMK[v[0]]==='dr'?99:t+i*1.7,v[3]<0?-1:1,0])}
@@ -1641,7 +1642,7 @@ if(flash>0){ctx.fillStyle='rgba(255,240,200,'+flash+')';ctx.fillRect(0,0,W,H)}
 }
 function draw(){
 ctx.save();if(shake>0)ctx.translate((rnd()-.5)*12*shake/.3,(rnd()-.5)*12*shake/.3);
-drawBG();drawWorld();for(const m of mobs)drawMob(m);for(const k in NET.remotes){const R=NET.remotes[k];if(R.p){drawPetFor(k,R.x,R.y,R.p.d>0?1:-1,R.p.pt,R.p.dd);drawSums(remoteSums(R.p.sm));drawChar(remoteChar(R))}}drawSums(SUMS.map(u=>[u.k,u.x,u.y,u.a,u.k==='ph'||u.k==='gh'?((u.dx||0)>=0?1:-1):u.k==='sk'?(u.dir||1):P.dir,u.sl||0]));{const q=S.pet&&petOf(S.pet);drawPetFor('me',P.x,P.y,P.dir,q?[q.sp,q.r]:0,P.dead>0)}drawChar(localChar());drawFX();
+drawBG();drawWorld();for(const m of mobs)drawMob(m);for(const k in NET.remotes){const R=NET.remotes[k];if(R.p){drawPetFor(k,R.x,R.y,R.p.d>0?1:-1,R.p.pt,R.p.dd);drawSums(remoteSums(R.p.sm));drawChar(remoteChar(R))}}drawSums(SUMS.map(u=>[u.k,u.x,u.y,u.a,u.k==='ph'||u.k==='gh'?((u.dx||0)>=0?1:-1):u.k==='sk'?(u.dir||1):P.dir,u.sl||0,u.mhp?u.hp/u.mhp:1]));{const q=S.pet&&petOf(S.pet);drawPetFor('me',P.x,P.y,P.dir,q?[q.sp,q.r]:0,P.dead>0)}drawChar(localChar());drawFX();
 guideDraw();
 for(const t of texts){ctx.globalAlpha=Math.min(1,t.t/t.max*2);ctx.font=t.size+'px '+JUA;ctx.textAlign='center';ctx.lineWidth=4;ctx.strokeStyle='rgba(0,0,0,.75)';ctx.strokeText(t.s,t.x,t.y);ctx.fillStyle=t.c;ctx.fillText(t.s,t.x,t.y)}ctx.globalAlpha=1;
 ctx.restore();drawHUD();
@@ -2294,6 +2295,7 @@ if(x==='tcx'){ixSend(T.u,'tcx',{tid:T.tid});return tradeEnd('교환을 취소했
 });
 /* ---------- 업데이트 소식 ---------- */
 const PATCH=[
+{id:'p20261201l',d:'12월 1일',t:'해골 병사 손질',items:['🦴 해골 병사에게 체력이 생겼어요(내 최대 HP의 60%). 몬스터 옆에 붙어 있으면 공격을 받아 체력이 줄고, 0이 되면 부서져요. 머리 위에 체력 막대가 보여요.','↔️ 소환수(해골 병사·망령·정령·골렘·불사조)의 공격은 이제 몬스터를 밀어내지 않아요.']},
 {id:'p20261201k',d:'12월 1일',t:'💀 신규 직업 사령술사',items:['💀 새 직업 <b>사령술사</b>가 생겼어요! 죽은 자를 일으켜 해골 병사와 망령을 부리는 언데드 마법사예요.','🦴 X 시체 일으키기 · C 생명 흡수 · A 저주의 낙인 · S 망령 군단 · D 뼈의 갑옷 · F 리치 강림','☠️ 적을 쓰러뜨리면 20% 확률로 그 자리에서 해골 병사가 일어나요.']},
 {id:'p20261201j',d:'12월 1일',t:'전투력 계산 손질',items:['⚔️ 전투력에 <b>최대 MP</b>도 반영돼요. 이제 지혜(MP) 스탯을 올려도 전투력이 올라가요. (모두 조금씩 올라요)','🛠️ 운영자 화면의 친구 전투력이, 친구가 접속하지 않아도 저장된 캐릭터 기준으로 바로 계산돼요. 운영자가 스탯을 조정하면 즉시 반영돼요.']},
 {id:'p20261201i',d:'12월 1일',t:'🆕 새 사냥터 13곳 · 몬스터 수 자동 조절',items:['🗺️ Lv.70 이상 사냥터마다 <b>새 사냥터</b>가 하나씩 생겼어요 (총 13곳): 오로라 빙하 · 구름 정원 · 산호 해구 · 핏빛 달의 성 · 버섯 숲 · 신기루 사막 · 해적섬 · 네온 지하철 · 고대 숲 · 은하 정거장 · 꿈의 서재 · 얼음 지옥 · 무한의 탑','📈 새 사냥터는 <b>깊은 곳과 다음 사냥터 사이 레벨</b>이라, 레벨 차이로 경험치가 끊기던 구간을 메워 줘요. 몬스터·보스도 새로 나와요.','🚪 깊은 곳 오른쪽 포탈이나 이동술사 루나에게서 갈 수 있어요.','👥 같은 사냥터에 사람이 많을수록 <b>몬스터가 더 많이(최대 27마리), 더 빨리</b> 다시 나와요.']},
@@ -2501,7 +2503,7 @@ addEventListener('pagehide',()=>{save();cloudSave(true)});addEventListener('befo
 }
 </script>
 <div id="verBar" hidden style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;background:#1c2140;border:1px solid #ffcf4a;color:#fff;border-radius:12px;padding:10px 14px;font:14px 'Noto Sans KR',sans-serif;box-shadow:0 8px 30px #0008">새 버전이 나왔어요. <button type="button" style="margin-left:8px;background:#ffcf4a;color:#1c0f05;border:0;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer" onclick="location.replace(location.pathname+'?v='+Date.now())">지금 업데이트</button></div>
-<script>(function(){var B='983373137b61';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
+<script>(function(){var B='7cedfeef0b3b';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
 if(first&&!sessionStorage.getItem('upd_'+m[1])){sessionStorage.setItem('upd_'+m[1],'1');location.replace(location.pathname+'?v='+m[1]);return}document.getElementById('verBar').hidden=false}catch(e){}}
 setTimeout(function(){chk(true)},300);setInterval(function(){chk(false)},180000)})();</script>
 </body>
