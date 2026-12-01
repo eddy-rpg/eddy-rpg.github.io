@@ -405,7 +405,8 @@ time:{n:'시간을 걷는 자',c:'#fff0a0',ef:{atk:9,hp:9,crit:2},how:'에픽 4�
 savior:{n:'세계의 구원자',c:'#ffffff',ef:{atk:12,hp:12,crit:3},how:'에픽 5부 「무한의 끝」 완료'},
 duel10:{n:'결투가',c:'#ff8a3d',ef:{atk:3,crit:1},how:'대련 10승'},
 duel50:{n:'대련장의 강자',c:'#ff5d3d',ef:{atk:6,hp:4,crit:1},how:'대련 50승'},
-duel100:{n:'무패의 투신',c:'#ff2a4a',ef:{atk:9,hp:6,crit:2},how:'대련 100승'}};
+duel100:{n:'무패의 투신',c:'#ff2a4a',ef:{atk:9,hp:6,crit:2},how:'대련 100승'},
+attend:{n:'개근상',c:'#ffb03a',ef:{exp:5,gold:5,hp:3},how:'출석 체크 28일 달성'}};
 const TTL_EF={atk:'공격력',hp:'최대 HP',def:'방어력',crit:'치명타',exp:'경험치',gold:'골드'};
 const ttlOwn=()=>{if(!S.titles||typeof S.titles!=='object')S.titles={};return S.titles};
 const ttlTxt=id=>{const T=TITLES[id];return T?Object.entries(T.ef).map(([k,v])=>`${TTL_EF[k]} +${v}${k==='crit'?'':'%'}`).join(' · '):''};
@@ -1407,7 +1408,7 @@ function ail(k,t){if(P.dead>0||!AIL[k])return;P.ail=P.ail||{po:0,sl:0,stn:0};con
 function ailClear(){P.ail={po:0,sl:0,stn:0}}
 function useCure(silent){if(P.dead>0||cd.cure>0)return;if(!ailing()){if(!silent)text(P.x,P.y-80,'걸린 상태이상이 없어요','#fff',14,1);return}if((S.curePot|0)<=0){if(!silent)log('상태이상 회복 물약이 없어요. 상인 나래에게 살 수 있어요.','#ff5d6c');return}
 S.curePot--;ailClear();cd.cure=2;text(P.x,P.y-80,'✨ 상태이상 회복','#c8ffb0',16);sparks(P.x,P.y-40,'#c8ffb0',14);sfx('potion');dirty=1}
-function usePot(type,force){if(DUEL){text(P.x,P.y-80,'대련 중에는 물약을 쓸 수 없어요','#ff8a3d',14,1);return}
+let potMsgT=0;function usePot(type,force){if(DUEL){const n=performance.now();if(n-potMsgT>1500){potMsgT=n;text(P.x,P.y-80,'대련 중에는 물약을 쓸 수 없어요','#ff8a3d',14,1)}return}
 if(P.dead>0||cd[type]>0)return;
 if(type==='hp'){if((S.hpPot<=0&&(S.hpPot2|0)<=0)||P.hp>=ST.hp)return;const big=(S.hpPot2|0)>0&&(S.hpPot<=0||P.hp<ST.hp*.45||force==='big');if(force==='small'&&S.hpPot<=0)return;if(big&&force!=='small'){S.hpPot2--;P.hp=Math.min(ST.hp,P.hp+ST.hp*.7);text(P.x,P.y-80,'+HP 70%','#ff5d7a',17)}else{S.hpPot--;P.hp=Math.min(ST.hp,P.hp+ST.hp*.3);text(P.x,P.y-80,'+HP','#ff8a96',16)}}
 else{if((S.mpPot<=0&&(S.mpPot2|0)<=0)||P.mp>=ST.mp)return;const big=(S.mpPot2|0)>0&&(S.mpPot<=0||P.mp<ST.mp*.35||force==='big');if(force==='small'&&S.mpPot<=0)return;if(big&&force!=='small'){S.mpPot2--;P.mp=Math.min(ST.mp,P.mp+ST.mp*.7);text(P.x,P.y-80,'+MP 70%','#5a9cff',17)}else{S.mpPot--;P.mp=Math.min(ST.mp,P.mp+ST.mp*.4);text(P.x,P.y-80,'+MP','#7fb2ff',16)}}
@@ -1465,7 +1466,7 @@ if(mv)P.dir=mv;P.vx=mv*235*(job().mod.spd||1);
 if(I.jump&&P.onG){if(I.down&&P.plat>0){P.drop=.25;P.onG=false}else{P.vy=-650;P.onG=false;sfx('jump')}}
 if(I.attack)attack('z');if(I.s1)attack('x');if(I.s2)attack('c');if(I.s3)attack('a');if(I.s4)attack('s');if(I.s5)attack('d');if(I.s6)attack('f');
 P.walk+=Math.abs(P.vx)*dt*.05;
-{const ph=clamp(S.potHp==null?35:+S.potHp,5,95)/100,pm=clamp(S.potMp==null?20:+S.potMp,5,95)/100;if(S.autoPot&&P.hp<ST.hp*ph)usePot('hp');if((S.autoMp!==false)&&(S.autoPot||auto)&&P.mp<ST.mp*pm)usePot('mp')}
+{const ph=clamp(S.potHp==null?35:+S.potHp,5,95)/100,pm=clamp(S.potMp==null?20:+S.potMp,5,95)/100;if(!DUEL){if(S.autoPot&&P.hp<ST.hp*ph)usePot('hp');if((S.autoMp!==false)&&(S.autoPot||auto)&&P.mp<ST.mp*pm)usePot('mp')}}
 }
 // 물리
 const prevY=P.y;P.vy+=1550*dt;P.x+=(P.vx+P.kb)*dt;P.kb*=Math.pow(.02,dt);P.y+=P.vy*dt;
@@ -2631,7 +2632,7 @@ let masterArm=false;
 function masterBox(){const st=NET.fbState;if(!window.__fb||st!=='me')return'';
 if(st==='me')return`<div class="sec" style="margin-top:14px">마스터</div><div class="card"><div class="nm" style="color:var(--fire)">이 기기가 마스터(운영자)로 등록되어 있어요</div><div class="st">[운영] 탭에서 플레이어를 관리할 수 있어요. 이 브라우저의 사이트 데이터를 지우면 마스터 권한을 잃으니 주의하세요.</div></div>`;
 return`<div class="sec" style="margin-top:14px">마스터 등록</div><div class="card"><div class="nm">아직 마스터(운영자)가 없어요</div><div class="st">이 기기를 마스터로 등록하면 [운영] 탭이 생겨요. <b style="color:var(--bad)">한 번 등록하면 바꿀 수 없으니 운영자 본인만 누르세요.</b></div><button class="btn ${masterArm?'primary':'danger'}" style="width:100%;margin-top:8px" data-a="claimMaster">${masterArm?'한 번 더 누르면 이 기기를 마스터로 등록':'이 기기를 마스터로 등록'}</button></div>`}
-function infoTab(){return`<div class="mapc" style="margin-bottom:10px"><div class="sec" style="margin:0">업데이트 소식</div><button class="btn sm" data-a="patch">전체 보기</button></div>${patchHTML(PATCH[0],false)}<div class="card" style="margin-bottom:12px"><button class="btn primary" data-a="guideGo" style="width:100%;margin-bottom:8px">🧭 따라하며 배우기 (처음부터)</button><button class="btn primary" data-a="tutOpen" style="width:100%">📖 게임 설명 보기</button><button class="btn" data-a="touchMode" style="width:100%;margin-top:8px">📱 화면 터치 버튼: ${touchPref()==='on'?'항상 켜기':touchPref()==='off'?'끄기':'자동'+(TOUCH?' (켜짐)':' (꺼짐)')} · 눌러서 바꾸기</button></div>
+function infoTab(){return`<button class="btn ${attToday()?'':'primary'}" data-a="attOpen" style="width:100%;margin-bottom:12px">📅 출석 체크 ${attToday()?'· 오늘 완료 ✔ ('+attRec().n+'/28일)':'· 오늘 보상 받기!'}</button><div class="mapc" style="margin-bottom:10px"><div class="sec" style="margin:0">업데이트 소식</div><button class="btn sm" data-a="patch">전체 보기</button></div>${patchHTML(PATCH[0],false)}<div class="card" style="margin-bottom:12px"><button class="btn primary" data-a="guideGo" style="width:100%;margin-bottom:8px">🧭 따라하며 배우기 (처음부터)</button><button class="btn primary" data-a="tutOpen" style="width:100%">📖 게임 설명 보기</button><button class="btn" data-a="touchMode" style="width:100%;margin-top:8px">📱 화면 터치 버튼: ${touchPref()==='on'?'항상 켜기':touchPref()==='off'?'끄기':'자동'+(TOUCH?' (켜짐)':' (꺼짐)')} · 눌러서 바꾸기</button></div>
 <div class="sec">기기 이동</div><div class="card" style="margin-bottom:12px"><div class="st">휴대폰 ↔ PC처럼 다른 기기에서 이 캐릭터로 이어서 하고 싶을 때 써요. 이 기기에서 코드를 만들고, 새 기기에서 코드를 입력하면 캐릭터가 그대로 옮겨져요.</div><div class="acts" style="margin-top:8px"><button class="btn sm ${xferArm?'primary':''}" data-a="xferMake">${xferArm?'한 번 더 누르면 코드를 만들어요':'📤 다른 기기로 옮기기'}</button><button class="btn sm" data-a="xferOpen">📲 다른 기기 캐릭터 불러오기</button></div></div>
 <div class="sec">기록</div><table class="sumtbl"><tr><td>모험가 이름</td><td>${esc(S.nick||'-')}</td></tr><tr><td>처치한 몬스터</td><td>${fmt(S.kills)}</td></tr><tr><td>처치한 보스</td><td>${fmt(S.bossKills)}</td></tr><tr><td>강화 시도</td><td>${fmt(S.enhTry)}</td></tr><tr><td>최고 강화</td><td>+${S.bestEnh}</td></tr><tr><td>파괴된 장비</td><td>${S.destroyed}</td></tr></table>
 ${masterBox()}<div class="sec" style="margin-top:14px">소리</div>
@@ -2806,6 +2807,7 @@ if(a==='cosUn'){const k=b.dataset.s;delete cosTry[k];if(S.cos&&S.cos[k]){delete 
 if(a==='petUn'){S.pet=0;ST=stats();P.hp=Math.min(P.hp,ST.hp);NET.presSig='';save();render();return}
 if(a==='petRoll'){const p=petOf(+b.dataset.id);if(!p)return;const c=petRollCost(p);if((S.petStone|0)<c.st)return log(`펫 강화석이 부족해요 (${c.st}개 필요).`,'#ff5d6c');if(S.gold<c.g)return log('골드가 부족해요.','#ff5d6c');S.petStone-=c.st;S.gold-=c.g;const old=petOpTxt(p);p.op=petGenOp(p.r);const best=Math.max(...p.op.map(o=>o[1]/petOpMax(p,o)));sparks(P.x,P.y-40,best>=.9?'#ffcf4a':PET_R[p.r].c,best>=.9?40:16);sfx(best>=.9?'enhOk':'potion');if(best>=.9)text(P.x,P.y-100,'최상급 옵션!','#ffcf4a',22,1.4);log(`🎲 <b style="color:${PET_R[p.r].c}">${PET_SP[p.sp].n}</b> 옵션 변경: ${petOpTxt(p)}`);ST=stats();save();render();return}
 if(a==='petFree'){const id=+b.dataset.id,p=petOf(id);if(!p||S.pet===id)return;if(petArm!==String(id)){petArm=String(id);render();setTimeout(()=>{if(petArm===String(id)){petArm='';render()}},3000);return}petArm='';const rf=Math.round(petCost()*PET_R[p.r].rf);S.pets=S.pets.filter(q=>q.id!==id);S.gold+=rf;log(`${PET_SP[p.sp].n}을(를) 놓아줬어요. +${fmt(rf)} G`);save();render();return}
+if(a==='attOpen'){attShow();return}
 if(a==='rsort'){rankSort=b.dataset.id;render();return}
 if(a==='go'){if(!MAPS[id])return;changeMap(id,+b.dataset.z===1)}
 if(a==='boss'){summonBoss();render()}
@@ -2998,6 +3000,7 @@ if(x==='tcx'){ixSend(T.u,'tcx',{tid:T.tid});return tradeEnd('교환을 취소했
 });
 /* ---------- 업데이트 소식 ---------- */
 const PATCH=[
+{id:'p20261202m',d:'12월 2일',t:'📅 출석 체크 시작!',items:['📅 하루에 한 번 접속하면 <b>출석 보상</b>을 받아요! 접속하면 출석 창이 자동으로 떠요. ([정보] 탭에서도 열 수 있어요)','🎁 골드 · 강화석 · 파괴 방지 주문서 · 펫 강화석 · 유물 정수 등 28일 동안 매일 다른 보상!','🌟 7일 <b>개근 망토</b> · 14일 <b>꽃잎 오라</b> · 21일 <b>무지개 요정 날개</b> (출석 한정 치장) · 28일 칭호 <b>「개근상」</b>','📌 빠진 날이 있어도 끊기지 않고 다음 날짜부터 이어서 받아요. 매일 0시(한국 시간)에 초기화돼요.']},
 {id:'p20261202l',d:'12월 2일',t:'⚔️ 대련장 오픈!',items:['⚔️ 다른 플레이어를 눌러 <b>[⚔️ 대련 신청]</b>을 하면 1:1 대련을 할 수 있어요! 상대가 수락하면 둘만의 대련장으로 이동해요.','⏱️ 90초 동안 상대 HP를 0으로 만들면 승리! 시간이 끝나면 남은 HP가 많은 쪽이 이겨요.','⚖️ 데미지는 상대 최대 HP의 %로 들어가고 전투력 차이는 일부만 반영돼서, 레벨이 달라도 실력으로 이길 수 있어요. 물약은 못 쓰고, 져도 경험치를 잃지 않아요.','🏷️ 10승 「결투가」 · 50승 「대련장의 강자」 · 100승 「무패의 투신」 칭호! [랭킹] 탭에 <b>대련</b> 순위도 생겼어요.','🏳️ 왼쪽 포탈이나 귀환(3)을 두 번 누르면 기권해요.']},
 {id:'p20261202k',d:'12월 2일',t:'👹 보스 소환 단축키',items:['⌨️ 사냥터에서 <b>B</b> 키를 누르면 바로 보스를 소환해요! (골드는 그대로 들어요)','📱 터치 화면에는 <b>[보스]</b> 버튼이 생겼어요. 마을·레이드·보스 전투 중에는 흐리게 보여요.']},
 {id:'p20261202j',d:'12월 2일',t:'👥 레이드 파티 보너스',items:['👥 레이드를 <b>함께 깬 파티원 수</b>만큼 보상이 커져요! 2인 <b>+20%</b> · 3인 <b>+40%</b> · 4인 <b>+60%</b>','📦 경험치 · 유물 정수 · 보상 카드(골드·강화석·재료)가 모두 늘어나요. 4인 파티는 파괴 방지 카드가 2장!','⚠️ 클리어 순간 같은 레이드 방에 있는 파티원만 세요.']},
@@ -3324,7 +3327,7 @@ if(res==='win')R.w=(R.w|0)+1;else if(res==='lose')R.l=(R.l|0)+1;else if(res==='d
 if(res==='win'){if(R.w>=10)ttlGive('duel10');if(R.w>=50)ttlGive('duel50');if(R.w>=100)ttlGive('duel100')}
 const T={win:['🏆','승리!','#ffcf4a'],lose:['💥','패배…','#ff5d6c'],draw:['🤝','무승부','#9fe6ff'],cx:['⚠️','대련 무효','#9aa1c4']}[res];
 log(`⚔️ 대련 ${T[1]} vs <b>${esc(D.nk)}</b>${why?' · '+why:''} · 전적 ${R.w|0}승 ${R.l|0}패 ${R.d|0}무`,T[2]);sfx(res==='win'?'job':res==='lose'?'die':'coin');
-if(res!=='cx')showModal(`<div style="text-align:center;font-size:48px">${T[0]}</div><h2 style="text-align:center;margin:6px 0;color:${T[2]}">${T[1]}</h2><p style="text-align:center;line-height:1.7">상대: <b>${esc(D.nk)}</b>${why?'<br>'+esc(why):''}<br>내 전적 <b>${R.w|0}승 ${R.l|0}패 ${R.d|0}무</b></p><div class="acts" style="justify-content:center"><button class="btn primary" data-mc>확인</button></div>`);
+if(res!=='cx')showModal(`<div style="text-align:center;font-size:48px">${T[0]}</div><h2 style="text-align:center;margin:6px 0;color:${T[2]}">${T[1]}</h2><p style="text-align:center;line-height:1.7">상대: <b>${esc(D.nk)}</b>${why?'<br>'+esc(why):''}<br>내 전적 <b>${R.w|0}승 ${R.l|0}패 ${R.d|0}무</b></p>`);
 P.hp=Math.max(1,P.hp);if(!noGo)setTimeout(()=>{if(!DUEL&&!S.town&&!S.raid){goTown(true);P.hp=ST.hp;P.mp=ST.mp}},2200);pushRank(true);save();dirty=1}
 function duelLeave(){const D=DUEL;if(!D)return;ixSend(D.u,'dend',{did:D.id,r:'quit'});duelFinish(D.st==='on'?'lose':'cx','대련장을 떠났어요.',1)}
 function duelQuit(){const D=DUEL;if(!D)return;if(D.st==='on'&&D.quitArm<performance.now()){D.quitArm=performance.now()+3000;text(P.x,P.y-90,'한 번 더 누르면 기권해요 (패배로 기록돼요)','#ff8a3d',15,2.2);return}
@@ -3346,6 +3349,41 @@ bar(W/2-bw-25,mh,'#5fe08a',(S.nick||'나')+' '+Math.round(mh*100)+'%',false);bar
 ctx.textAlign='center';ctx.fillStyle='#ffcf4a';ctx.font='22px '+JUA;const tl=D.st==='cd'?DUEL_TIME:Math.max(0,DUEL_TIME-(D.st==='on'?(Date.now()-D.t0)/1000:DUEL_TIME));ctx.fillText(D.st==='cd'?'VS':String(Math.ceil(tl)),W/2,Y+44);
 if(D.st==='cd'&&D.cd>0){ctx.font='72px '+JUA;ctx.lineWidth=6;ctx.strokeStyle='rgba(0,0,0,.7)';const s=String(Math.ceil(D.cd-.5)||'');if(D.cd<3.5&&s!=='0'){ctx.strokeText(s,W/2,H/2);ctx.fillStyle='#fff';ctx.fillText(s,W/2,H/2)}else if(D.cd>=3.5){ctx.font='40px '+JUA;ctx.strokeText('⚔️ 대련장',W/2,H/2);ctx.fillStyle='#ff8a3d';ctx.fillText('⚔️ 대련장',W/2,H/2)}}
 ctx.restore()}
+/* ---------- 출석 체크 ---------- */
+Object.assign(COSDB,{
+attcape:{s:'cape',n:'개근 망토',ic:'📅',c:'#ff8a3d',p:0,ev:1,d:'출석 7일째 보상. 노을빛으로 반짝이는 망토.',cg:['#ffb03a','#e8442a'],pat:'shine'},
+attaura:{s:'wing',n:'꽃잎 오라',ic:'🌸',c:'#ff9ad8',p:0,ev:1,d:'출석 14일째 보상. 머리 위로 꽃잎이 살랑살랑.',au:'fall',sh:'petal',ac:['#ffb0d8','#ff7ab8','#ffe0f0']},
+attwing:{s:'wing',n:'무지개 요정 날개',ic:'🌈',c:'#8ad8ff',p:0,ev:1,d:'출석 21일째 보상. 무지갯빛 요정 날개.',wt:'fairy',wc:['#a8e8ff','#ffc8f0'],gl:'#c8f0ff'}});
+const ATT_N=28;
+const attGold=k=>Math.round(1600*TP(2.6,growTier(S.lv))*k/100)*100;
+const ATT_RW=[['g',1],['st',50],['hp',30],['ps',5],['g',1.5],['pr',1],['cos','attcape'],
+['g',2],['st',80],['es',5],['ps',8],['g',2.5],['pr',1],['cos','attaura'],
+['g',3],['st',120],['cp',5],['ps',12],['es',8],['pr',2],['cos','attwing'],
+['g',4],['st',180],['es',12],['ps',15],['g',5],['pr',3],['ttl','attend']];
+const attRec=()=>{if(!S.att||typeof S.att!=='object')S.att={n:0,last:'',tot:0};return S.att};
+const attToday=()=>attRec().last===kstDay();
+function attInfo(r){const[k,v]=r;switch(k){
+case'g':return['💰',fmt(attGold(v))+' G','#ffcf4a'];case'st':return['◆','강화석 '+v,'#9fe6ff'];case'hp':return['❤️','HP 물약 '+v,'#ff5d7a'];
+case'ps':return['🐾','펫 강화석 '+v,'#c9a8ff'];case'pr':return['📜','파괴 방지 '+v,'#ffcf4a'];case'es':return['✦',ESS+' '+v,ESS_C];case'cp':return['💊','해제 물약 '+v,'#7dffb0'];
+case'cos':{const D=COSDB[v];return[D.ic,D.n,D.c]}case'ttl':{const T=TITLES[v];return['🏷️','칭호 「'+T.n+'」',T.c]}}return['?','','#fff']}
+function attGive(r){const[k,v]=r;switch(k){
+case'g':S.gold+=attGold(v);break;case'st':S.stones+=v;break;case'hp':S.hpPot+=v;break;case'ps':S.petStone=(S.petStone|0)+v;break;
+case'pr':S.protect=(S.protect|0)+v;break;case'es':rmat().ess=(rmat().ess|0)+v;break;case'cp':S.curePot=(S.curePot|0)+v;break;
+case'cos':{if(cosOwned(v)||(S.cosInv||[]).length>=COS_MAX){S.stones+=150;return' (이미 있어서 강화석 150개로 바꿔 줬어요)'}if(!Array.isArray(S.cosInv))S.cosInv=[];S.cosInv.push({k:v,slot:COSDB[v].s});return' · [치장] 가방에서 입어 보세요!'}
+case'ttl':{if(ttlOwn()[v]){S.protect=(S.protect|0)+2;return' (이미 있어서 파괴 방지 2장으로 바꿔 줬어요)'}ttlGive(v,true);return''}}return''}
+function attClaim(){if(attToday())return;const A=attRec();if(A.n>=ATT_N)A.n=0;const r=ATT_RW[A.n];A.n++;A.tot=(A.tot|0)+1;A.last=kstDay();const extra=attGive(r),I=attInfo(r);
+sfx(r[0]==='cos'||r[0]==='ttl'?'job':'drop');fx.push({k:'enh',t:1,c:I[2]});sparks(P.x,P.y-40,I[2],26);
+log(`📅 출석 ${A.n}일째! <b style="color:${I[2]}">${I[0]} ${I[1]}</b>을(를) 받았어요.${extra}`+(A.n>=ATT_N?' <b style="color:#ffb03a">🎉 28일 개근 달성! 내일부터 1일째로 다시 시작해요.</b>':''),'#ffcf4a');save();attShow();dirty=1}
+function attHTML(){const A=attRec(),td=attToday(),cur=A.n>=ATT_N&&!td?0:A.n,next=td?-1:cur;
+return`<div style="text-align:center"><h2 style="margin:0 0 4px">📅 출석 체크</h2><div class="st">하루 한 번! 28일 동안 모으면 한정 치장과 칭호를 받아요. (매일 0시 초기화 · 빠진 날이 있어도 이어서 받아요)</div></div>
+<div style="display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin:12px 0">${ATT_RW.map((r,i)=>{const I=attInfo(r),got=i<cur||(A.n>=ATT_N&&td),now=i===next,big=r[0]==='cos'||r[0]==='ttl';
+return`<div style="position:relative;border-radius:10px;padding:6px 2px;min-height:64px;text-align:center;background:${now?'linear-gradient(160deg,#5a3a1a,#3a2030)':big?'#2a2440':'#1c1f38'};border:2px solid ${now?'#ffcf4a':big?I[2]+'99':'#2f3558'};${got?'opacity:.45':''}"><div style="font-size:10px;color:#9aa1c4">${i+1}일</div><div style="font-size:20px;line-height:1.3">${I[0]}</div><div style="font-size:10px;line-height:1.2;color:${I[2]};word-break:keep-all">${I[1]}</div>${got?'<div style="position:absolute;inset:0;display:grid;place-items:center;font-size:28px;color:#5fe08a">✔</div>':''}</div>`}).join('')}</div>
+<div class="acts" style="justify-content:center">${td?`<button class="btn" disabled>오늘은 받았어요 · 내일 또 만나요!</button>`:`<button class="btn primary" data-att="get">🎁 ${next+1}일째 보상 받기</button>`}<button class="btn" data-att="close">닫기</button></div><div class="note" style="text-align:center">총 출석 ${A.tot|0}일</div>`}
+function attShow(){let md=document.getElementById('attModal');if(!md){md=document.createElement('div');md.id='attModal';md.className='modal';document.body.appendChild(md);
+md.addEventListener('click',e=>{const b=e.target.closest('[data-att]');if(e.target===md||(b&&b.dataset.att==='close')){md.hidden=true;return}if(b&&b.dataset.att==='get')attClaim()})}
+md.innerHTML=`<div class="mbox" style="max-width:560px">${attHTML()}</div>`;md.hidden=false}
+function attAuto(){if(attToday()||!validNick(S.nick)||KICKED)return;const pm=document.getElementById('patchModal');if((pm&&!pm.hidden)||!nickModal.hidden){setTimeout(attAuto,1500);return}attShow()}
+let attAskDay='';setTimeout(()=>{if(validNick(S.nick)&&!attToday()){attAskDay=kstDay();attAuto()}},3000);setInterval(()=>{if(validNick(S.nick)&&!attToday()&&attAskDay!==kstDay()){attAskDay=kstDay();attAuto()}},20000);
 /* ---------- 입력 ---------- */
 const GAME_KEYS=['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Space','KeyZ','KeyX','KeyC','KeyA','KeyS','KeyD','KeyF'];
 addEventListener('keydown',e=>{if(e.target.tagName==='SELECT'||e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA'||e.target.isContentEditable)return;if(GAME_KEYS.includes(e.code)){e.preventDefault();keys[e.code]=true}
@@ -3385,7 +3423,7 @@ addEventListener('pagehide',()=>{save();cloudSave(true)});addEventListener('befo
 }
 </script>
 <div id="verBar" hidden style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;background:#1c2140;border:1px solid #ffcf4a;color:#fff;border-radius:12px;padding:10px 14px;font:14px 'Noto Sans KR',sans-serif;box-shadow:0 8px 30px #0008">새 버전이 나왔어요. <button type="button" style="margin-left:8px;background:#ffcf4a;color:#1c0f05;border:0;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer" onclick="location.replace(location.pathname+'?v='+Date.now())">지금 업데이트</button></div>
-<script>(function(){var B='a5e8ce5befc9';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
+<script>(function(){var B='2e1193396420';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
 if(first&&!sessionStorage.getItem('upd_'+m[1])){sessionStorage.setItem('upd_'+m[1],'1');location.replace(location.pathname+'?v='+m[1]);return}document.getElementById('verBar').hidden=false}catch(e){}}
 setTimeout(function(){chk(true)},300);setInterval(function(){chk(false)},180000)})();</script>
 </body>
