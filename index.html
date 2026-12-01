@@ -560,7 +560,9 @@ if(it.rar>=2)sfx('drop');S.inv.push(it);log(`장비 획득: <b style="color:${RA
 }
 if(!S.equip.weapon&&!S.inv.length&&S.kills===0)S.equip.weapon=makeItem(0,'weapon',0,'none');
 if(S.townScroll===undefined)S.townScroll=3;
-if(S.raid){if(!S.raid.done)setTimeout(()=>log('지난 레이드가 중간에 끊겨 마을로 돌아왔어요. (입장 횟수는 이미 사용되었어요)','#ff8a3d'),1500);S.raid=null;S.town=true}
+function resumeSnap(){try{const j=JSON.parse(sessionStorage.getItem('rpg_snap')||'null');if(j&&Date.now()-j.t<120000&&j.nick===S.nick)return j}catch(e){}return null}
+if(S.raid&&(()=>{const sn=resumeSnap();return sn&&sn.raid&&sn.raid.room===S.raid.room&&Date.now()-S.raid.t0<RAID_TIME*1000})()){S.town=false}
+else if(S.raid){if(!S.raid.done)setTimeout(()=>log('지난 레이드가 중간에 끊겨 마을로 돌아왔어요. (입장 횟수는 이미 사용되었어요)','#ff8a3d'),1500);S.raid=null;S.town=true}
 function migrateWj(){for(const it of[...Object.values(S.equip),...(S.inv||[])])if(it&&it.slot==='weapon'&&!it.wj)it.wj=S.job&&JOBS[S.job]?S.job:'none'}
 migrateWj();
 /* ---------- 스탯 ---------- */
@@ -3013,6 +3015,7 @@ if(x==='tcx'){ixSend(T.u,'tcx',{tid:T.tid});return tradeEnd('교환을 취소했
 });
 /* ---------- 업데이트 소식 ---------- */
 const PATCH=[
+{id:'p20261202p',d:'12월 2일',t:'🔄 업데이트해도 이어서!',items:['🔄 [지금 업데이트]를 누르거나 새로고침해도 <b>하던 곳에서 그대로 이어서</b> 해요. (2분 안에 다시 들어오면)','👹 사냥터 보스 · 레이드 보스가 <b>남은 HP 그대로</b> 남아 있고, 레이드 목숨과 시간도 이어져요.','🌍 월드 보스 전장에 있었다면 자동으로 다시 들어가요.']},
 {id:'p20261202o',d:'12월 2일',t:'🌍 월드 보스 출현!',items:['🌍 <b>3시간마다 정각</b>(0·3·6·9·12·15·18·21시)에 <b>15분 동안</b> 월드 보스가 나타나요! 출현하면 알림이 뜨고, [지도] 탭이나 <b>W</b> 키로 참가해요.','⚔️ 접속한 모두가 한 보스를 함께 때려요. 데미지는 <b>각자 레벨에 맞게</b> 계산돼서 레벨이 낮아도 똑같이 활약할 수 있어요. 보스는 모습에 맞는 레이드 패턴을 써요.','🏆 쓰러뜨리면 참가한 모두가 골드·강화석·유물 정수·펫 강화석을 받고, 기여도 1위는 ×2, 2~3위는 ×1.5 + 파괴 방지 주문서!','💀 전장에서 쓰러져도 경험치를 잃지 않고 5초 뒤 다시 일어나요.','🏷️ 10번 격파 「월드 보스 헌터」 · 기여도 1위 5번 「세계의 영웅」 칭호']},
 {id:'p20261202n',d:'12월 2일',t:'🏪 거래소 오픈!',items:['🏪 [가방] → <b>[🏪 거래소]</b>에서 다른 모험가와 장비를 <b>골드로 사고팔 수</b> 있어요! 상대가 접속하지 않아도 거래돼요.','💰 [팔기]에서 장비를 고르고 가격을 정해 올려요. 팔리면 수수료 5%를 뺀 골드가 자동으로 들어와요. (최대 8개 · 3일 동안)','🛒 [사기]에서 부위·가격·등급별로 찾아보고 바로 살 수 있어요. 지금 착용한 장비보다 얼마나 좋은지도 보여 줘요.','📦 [내 등록]에서 언제든 내릴 수 있고, 3일 안에 안 팔리면 가방으로 돌아와요.']},
 {id:'p20261202m',d:'12월 2일',t:'📅 출석 체크 시작!',items:['📅 하루에 한 번 접속하면 <b>출석 보상</b>을 받아요! 접속하면 출석 창이 자동으로 떠요. ([정보] 탭에서도 열 수 있어요)','🎁 골드 · 강화석 · 파괴 방지 주문서 · 펫 강화석 · 유물 정수 등 28일 동안 매일 다른 보상!','🌟 7일 <b>개근 망토</b> · 14일 <b>꽃잎 오라</b> · 21일 <b>무지개 요정 날개</b> (출석 한정 치장) · 28일 칭호 <b>「개근상」</b>','📌 빠진 날이 있어도 끊기지 않고 다음 날짜부터 이어서 받아요. 매일 0시(한국 시간)에 초기화돼요.']},
@@ -3479,6 +3482,16 @@ save();cloudSave(true);setTimeout(()=>{if(WB&&!S.town)goTown(true)},6000);dirty=
 function drawWbHud(){if(!WB)return;const a=wbActive(),all=[[S.nick||'나',WB.pts,1]].concat(NET.mapPeers.map(p=>[validNick((p.presence||{}).nk)?p.presence.nk:'모험가',+((p.presence||{}).wd)||0,0])).sort((x,y)=>y[1]-x[1]).slice(0,6),tot=all.reduce((s,x)=>s+x[1],0);
 ctx.save();ctx.textAlign='right';ctx.fillStyle='rgba(30,12,8,.8)';rr(W-232,132,220,40+all.length*19,12);ctx.fill();ctx.font='14px '+JUA;ctx.fillStyle='#ff8a3d';ctx.fillText(`🌍 기여도 순위 · ${a?Math.floor(a.left/60)+':'+String(a.left%60).padStart(2,'0'):'종료'}`,W-24,154);
 ctx.font='13px '+FONT;all.forEach((x,i)=>{ctx.fillStyle=x[2]?'#5fe08a':'#dde';ctx.fillText(`${i+1}. ${x[0]}  ${tot?Math.round(x[1]/tot*100):0}%`,W-24,175+i*19)});ctx.restore()}
+/* ---------- 업데이트·새로고침 후 이어하기 ---------- */
+function resumeSave(){try{if(!validNick(S.nick)||KICKED)return;const b=boss&&!boss.dying&&!boss.wb?{id:boss.id,k:boss.k,plat:boss.plat,x:Math.round(boss.x),hp:boss.hp,team:boss.team||null,rage:boss.rage||0}:null;
+sessionStorage.setItem('rpg_snap',JSON.stringify({t:Date.now(),nick:S.nick,key:String(roomKey()),town:!!S.town,raid:S.raid?{room:S.raid.room}:null,boss:b,wb:WB?{id:WB.id,pm:WB.pm,pz:WB.pz,pts:WB.pts,done:WB.done}:null,P:{x:Math.round(P.x),hp:P.hp,mp:P.mp,dead:P.dead>0}}))}catch(e){}}
+addEventListener('pagehide',resumeSave);addEventListener('beforeunload',resumeSave);setInterval(resumeSave,3000);
+function resumeApply(){const sn=resumeSnap();try{sessionStorage.removeItem('rpg_snap')}catch(e){}if(!sn)return;
+if(sn.wb){S.map=sn.wb.pm|0;S.zone=sn.wb.pz|0;if(!MAPS[S.map])S.map=0;const a=wbActive();if(a&&a.id===sn.wb.id&&sn.wb.done!==2){S.town=true;setPlats();mobs=[];setTimeout(()=>{wbJoin().then(()=>{if(WB&&WB.id===sn.wb.id)WB.pts=+sn.wb.pts||0})},2500);log('🔄 업데이트 후 월드 보스 전장으로 다시 들어가요…','#9fe6ff');return}save();return}
+if(String(roomKey())!==sn.key||sn.town!==!!S.town)return;
+if(sn.P&&!sn.P.dead){P.x=clamp(+sn.P.x||P.x,16,W-16);P.hp=clamp(+sn.P.hp||ST.hp,1,ST.hp);P.mp=clamp(+sn.P.mp||0,0,ST.mp)}
+const b=sn.boss;if(b&&typeof b.id==='string'&&!S.town&&plats[b.plat]&&+b.hp>0){const m=makeMob(true,2,b.plat|0,clamp(+b.x||W/2,0,W),b.id);m.hp=Math.min(m.maxhp,+b.hp);if(Array.isArray(b.team)&&b.team.length)m.team=b.team.filter(u=>typeof u==='string').slice(0,5);if(b.rage)m.rage=1;if(S.raid)S.raid.spawned=1}
+log('🔄 업데이트 후 하던 곳에서 이어서 해요.'+(b?' (보스 그대로!)':''),'#9fe6ff')}
 /* ---------- 입력 ---------- */
 const GAME_KEYS=['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Space','KeyZ','KeyX','KeyC','KeyA','KeyS','KeyD','KeyF'];
 addEventListener('keydown',e=>{if(e.target.tagName==='SELECT'||e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA'||e.target.isContentEditable)return;if(GAME_KEYS.includes(e.code)){e.preventDefault();keys[e.code]=true}
@@ -3504,7 +3517,7 @@ if(!MAPS[S.map])S.map=0;if((S.zone|0)>=zonesOf(S.map))S.zone=0;
 document.getElementById('patchOk').addEventListener('click',closePatch);
 if(typeof S.guide==='number'&&S.guide>=0&&!S.guideDone)setTimeout(()=>guideStart(S.guide),1200);
 if(S.seenPatch!==PATCH[0].id){if(S.lv<=1&&S.kills===0){S.seenPatch=PATCH[0].id}else setTimeout(()=>{if(nickModal.hidden&&!KICKED)showPatch()},1500)}
-setPlats();ST=stats();P.hp=ST.hp;P.mp=ST.mp;if(S.town)P.x=470;else for(let k=0;k<6;k++)spawnMob(false);
+setPlats();ST=stats();P.hp=ST.hp;P.mp=ST.mp;if(S.town)P.x=470;else for(let k=0;k<6;k++)spawnMob(false);resumeApply();
 log('강화의 길에 오신 걸 환영합니다! 몬스터를 사냥해 보세요.');updTouch();updSnd();if(!validNick(S.nick))openNick();
 render();
 let last=performance.now(),uiT=0,saveT=0;
@@ -3518,7 +3531,7 @@ addEventListener('pagehide',()=>{save();cloudSave(true)});addEventListener('befo
 }
 </script>
 <div id="verBar" hidden style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;background:#1c2140;border:1px solid #ffcf4a;color:#fff;border-radius:12px;padding:10px 14px;font:14px 'Noto Sans KR',sans-serif;box-shadow:0 8px 30px #0008">새 버전이 나왔어요. <button type="button" style="margin-left:8px;background:#ffcf4a;color:#1c0f05;border:0;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer" onclick="location.replace(location.pathname+'?v='+Date.now())">지금 업데이트</button></div>
-<script>(function(){var B='da81c74d1a87';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
+<script>(function(){var B='930ec825ebf5';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
 if(first&&!sessionStorage.getItem('upd_'+m[1])){sessionStorage.setItem('upd_'+m[1],'1');location.replace(location.pathname+'?v='+m[1]);return}document.getElementById('verBar').hidden=false}catch(e){}}
 setTimeout(function(){chk(true)},300);setInterval(function(){chk(false)},180000)})();</script>
 </body>
