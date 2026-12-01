@@ -102,6 +102,7 @@ body.land #gameWrap{width:min(100vw,calc(100vh * 16 / 9));height:auto;margin:0 a
 .card.sel{border-color:var(--fire);box-shadow:0 0 0 1px var(--fire) inset}
 .slot{display:flex;gap:9px;align-items:flex-start}
 .rtag{display:inline-block;font:400 11px Jua,sans-serif;padding:0 6px;border:1px solid;border-radius:8px;margin-left:5px;vertical-align:1px;line-height:16px}
+#accLoginModal input,#acId,#acPw,#acPw2{box-sizing:border-box;background:#1c1f38;color:#fff;border:1.5px solid #555c80;border-radius:10px;padding:10px 12px;font:16px 'Noto Sans KR',sans-serif}#accLoginModal input:focus,#acId:focus,#acPw:focus,#acPw2:focus{outline:none;border-color:#ffcf4a}
 .ico{flex:none;width:38px;height:38px;border-radius:9px;display:grid;place-items:center;font:400 16px Jua,sans-serif;background:#2a3054;border:2px solid #555c80}
 .nm{font-weight:700;font-size:14px;line-height:1.3}
 .st{font-size:12px;color:var(--muted)}
@@ -243,8 +244,16 @@ uid:async()=>{const u=await ready;return u?u.uid:null}};
 <input id="nickIn" autocomplete="off" spellcheck="false" lang="ko" placeholder="예: 용사" aria-label="닉네임 (한글 두 글자)" aria-describedby="nickMsg">
 <div id="nickMsg" class="nmsg" role="status"></div>
 <button class="btn primary" id="nickBtn" type="submit" style="width:100%;font-size:17px">이 이름으로 시작하기</button>
+<button class="btn" type="button" id="accLoginOpen" style="width:100%;margin-top:8px;border-color:#5fe08a;color:#5fe08a">🔐 계정으로 로그인 (아이디·비밀번호)</button>
 <button class="btn" type="button" data-xo="1" style="width:100%;margin-top:8px">📲 기존 캐릭터 불러오기 (기기 이동 코드)</button>
 </form></div>
+<div id="accLoginModal" class="modal" hidden><form class="mbox" id="accLoginForm" novalidate style="max-width:420px"><h2>🔐 계정으로 로그인</h2><p>다른 기기에서 만든 <b>아이디·비밀번호</b>를 입력하면 그 캐릭터를 그대로 불러와요.</p>
+<input id="alId" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="아이디" maxlength="16" style="width:100%;margin-bottom:8px">
+<input id="alPw" type="password" autocomplete="current-password" placeholder="비밀번호" style="width:100%;margin-bottom:8px">
+<div id="alMsg" class="nmsg" role="status"></div>
+<button class="btn primary" type="submit" id="alGo" style="width:100%;font-size:17px">로그인</button>
+<button class="btn" type="button" id="alBack" style="width:100%;margin-top:8px">뒤로</button>
+<p class="st" style="font-size:12px;margin-top:8px">계정은 원래 기기의 [정보] 탭 → 🔐 계정에서 만들 수 있어요.</p></form></div>
 <div id="tutModal" class="modal" hidden><div class="mbox" style="max-width:460px"><div id="tutBody"></div><div class="acts" style="margin-top:12px;justify-content:space-between"><button class="btn" type="button" id="tutPrev">◀ 이전</button><span id="tutPg" class="lab"></span><button class="btn primary" type="button" id="tutNext">다음 ▶</button></div><button class="btn" type="button" id="tutClose" style="width:100%;margin-top:8px">닫기</button></div></div>
 <div id="xferModal" class="modal" hidden><div class="mbox"><h2>다른 기기로 옮기기</h2><div id="xferBody"></div></div></div>
 <div id="xferInModal" class="modal" hidden><div class="mbox"><h2>기존 캐릭터 불러오기</h2><p>원래 쓰던 기기에서 <b>[정보] 탭 → 다른 기기로 옮기기</b>를 누르면 나오는 6자리 코드를 입력해 주세요. 원래 기기의 게임 창은 켜 둔 채로 해 주세요.</p>
@@ -3038,6 +3047,7 @@ if(x==='tcx'){ixSend(T.u,'tcx',{tid:T.tid});return tradeEnd('교환을 취소했
 /* ---------- 업데이트 소식 ---------- */
 const PATCH=[
 {id:'p20261202t',d:'12월 2일',t:'📉 경험치 레벨 차이 조정',items:['📉 내 레벨이 사냥터 몬스터보다 <b>50 이상</b> 높을 때만 경험치를 받을 수 없도록 바뀌었어요. (기존 20 → 50)']},
+{id:'p20261202w',d:'12월 2일',t:'🔐 첫 화면에서 로그인',items:['🔐 새 기기의 <b>이름 정하기 화면</b>에서 바로 <b>[계정으로 로그인]</b>을 누를 수 있어요.']},
 {id:'p20261202v',d:'12월 2일',t:'🔐 아이디·비밀번호 계정',items:['🔐 [정보] 탭에서 <b>내 캐릭터로 계정(아이디·비밀번호)</b>을 만들 수 있어요!','📱💻 다른 기기에서 <b>[계정으로 로그인]</b>만 하면 캐릭터를 그대로 이어서 해요. 코드를 만들 필요가 없어요.','⚠️ 아이디와 비밀번호는 꼭 기억해 두세요. (기존 코드로 옮기기도 그대로 쓸 수 있어요)']},
 {id:'p20261202u',d:'12월 2일',t:'⚔️ 레이드 하루 5번',items:['⚔️ 레이드를 하루 <b>5번</b>까지 입장할 수 있어요! (기존 3번 → 5번 · 매일 자정 초기화)']},
 {id:'p20261202s',d:'12월 2일',t:'⚖️ 레벨 차이 규칙 조정',items:['⚖️ 사냥터 몬스터가 내 레벨보다 <b>150 이상</b> 높을 때만 경험치·보상을 받을 수 없도록 바뀌었어요. (기존 50 → 150)']},
@@ -3544,6 +3554,13 @@ const msg=ACC.msg?`<div class="st" style="margin-top:6px;color:${ACC.bad?'#ff8a3
 if(!I)return`<div class="sec">🔐 계정</div><div class="card" style="margin-bottom:12px"><div class="st">불러오는 중…</div></div>`;
 if(!I.anon)return`<div class="sec">🔐 계정</div><div class="card" style="margin-bottom:12px;border-color:#5fe08a88"><div class="nm" style="color:#5fe08a">✅ <b>${esc(I.id)}</b> 계정으로 로그인 중</div><div class="st">휴대폰·PC 등 어떤 기기에서든 이 아이디와 비밀번호로 로그인하면 이 캐릭터를 그대로 이어서 할 수 있어요.</div>${ACC.mode?form:`<div class="acts" style="margin-top:8px"><button class="btn sm" data-a="accMode" data-k="pw">🔑 비밀번호 바꾸기</button><button class="btn sm" data-a="accOut">로그아웃</button></div>`}${msg}</div>`;
 return`<div class="sec">🔐 계정 (아이디·비밀번호)</div><div class="card" style="margin-bottom:12px;border-color:#9fe6ff88"><div class="st"><b>계정을 만들면</b> 다른 기기에서 아이디·비밀번호로 로그인만 하면 이 캐릭터를 그대로 이어서 할 수 있어요. 코드 없이 휴대폰 ↔ PC를 자유롭게 오가요!</div>${ACC.mode?form:`<div class="acts" style="margin-top:8px"><button class="btn sm primary" data-a="accMode" data-k="make">✨ 이 캐릭터로 계정 만들기</button><button class="btn sm" data-a="accMode" data-k="login">🔑 계정으로 로그인</button></div>`}${msg}</div>`}
+{const am=document.getElementById('accLoginModal'),msg=t=>{document.getElementById('alMsg').textContent=t};
+document.getElementById('accLoginOpen').addEventListener('click',()=>{if(!accOn()){const nm=document.getElementById('nickMsg');if(nm)nm.textContent='지금은 계정 로그인을 쓸 수 없어요.';return}nickModal.hidden=true;am.hidden=false;msg('');setTimeout(()=>{try{document.getElementById('alId').focus()}catch(e){}},50)});
+document.getElementById('alBack').addEventListener('click',()=>{am.hidden=true;if(!validNick(S.nick))nickModal.hidden=false});
+let busy=0;document.getElementById('accLoginForm').addEventListener('submit',async e=>{e.preventDefault();if(busy)return;const id=document.getElementById('alId').value.trim().toLowerCase(),pw=document.getElementById('alPw').value;
+if(!/^[a-z0-9]{4,16}$/.test(id))return msg('아이디는 영어 소문자·숫자 4~16자예요.');if(pw.length<6)return msg('비밀번호는 6자 이상이에요.');busy=1;msg('로그인하는 중…');
+const r=await window.__acct.login(id,pw);busy=0;if(r==='ok'){msg('✅ 로그인했어요! 캐릭터를 불러와요…');accLeave(`🔐 <b>${esc(id)}</b> 계정으로 로그인했어요.`);return}msg(ACC_ERR[r]||ACC_ERR.err)});
+am.addEventListener('keydown',e=>e.stopPropagation())}
 /* ---------- 입력 ---------- */
 const GAME_KEYS=['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Space','KeyZ','KeyX','KeyC','KeyA','KeyS','KeyD','KeyF'];
 addEventListener('keydown',e=>{if(e.target.tagName==='SELECT'||e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA'||e.target.isContentEditable)return;if(GAME_KEYS.includes(e.code)){e.preventDefault();keys[e.code]=true}
@@ -3583,7 +3600,7 @@ addEventListener('pagehide',()=>{save();cloudSave(true)});addEventListener('befo
 }
 </script>
 <div id="verBar" hidden style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;background:#1c2140;border:1px solid #ffcf4a;color:#fff;border-radius:12px;padding:10px 14px;font:14px 'Noto Sans KR',sans-serif;box-shadow:0 8px 30px #0008">새 버전이 나왔어요. <button type="button" style="margin-left:8px;background:#ffcf4a;color:#1c0f05;border:0;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer" onclick="location.replace(location.pathname+'?v='+Date.now())">지금 업데이트</button></div>
-<script>(function(){var B='8bb58026853a';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
+<script>(function(){var B='fca01f4b60cf';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
 if(first&&!sessionStorage.getItem('upd_'+m[1])){sessionStorage.setItem('upd_'+m[1],'1');location.replace(location.pathname+'?v='+m[1]);return}document.getElementById('verBar').hidden=false}catch(e){}}
 setTimeout(function(){chk(true)},300);setInterval(function(){chk(false)},180000)})();</script>
 </body>
