@@ -450,8 +450,8 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 function defState(){return{cos:{},cosInv:[],prot18:0,pets:[],pet:0,petStone:0,lv:1,exp:0,gold:500,stones:10,protect:0,hpPot:10,mpPot:6,map:0,equip:{weapon:null,helmet:null,armor:null,gloves:null,shoes:null,ring:null},inv:[],nextId:1,autoDis:false,autoPot:true,autoMp:true,potHp:35,potMp:20,kills:0,bossKills:0,bestEnh:0,destroyed:0,enhTry:0,job:'none',nick:'',town:true,sfxOn:true,bgmOn:true,vol:.7}}
 let S=defState();S.born=Date.now();
 const GRANTS=[{id:'jt1201',jobTicket:2,before:Date.parse('2026-12-01T19:00:00+09:00'),msg:'🎫 직업 변경권 2장이 지급되었어요! (기존 플레이어 감사 선물)'}];
-function tk495(){if(S.tk495||S.job==='none'||S.lv<495||S.lv>=500)return;S.tk495=1;S.jobTicket=(S.jobTicket|0)+1;setTimeout(()=>{try{log('<b style="color:#ffcf4a">🎫 Lv.495 달성! 직업 변경권 1장을 받았어요. Lv.500부터는 직업을 바꿀 수 없으니 마지막 기회예요.</b>','#ffcf4a');save()}catch(e){}},300)}
-function applyGrants(){if(!S.gr||typeof S.gr!=='object')S.gr={};const out=[];tk495();for(const g of GRANTS){if(S.gr[g.id])continue;S.gr[g.id]=1;if((S.born|0)&&S.born>=g.before)continue;if(g.jobTicket)S.jobTicket=(S.jobTicket|0)+g.jobTicket;out.push(g.msg)}return out}
+function tk500(){if(S.tk500||S.lv<500)return'';S.tk500=1;S.jobTicket=(S.jobTicket|0)+1;return'🎫 Lv.500 달성 보상! 직업 변경권 1장을 받았어요.'}
+function applyGrants(){if(!S.gr||typeof S.gr!=='object')S.gr={};const out=[];{const m=tk500();if(m)out.push(m)}for(const g of GRANTS){if(S.gr[g.id])continue;S.gr[g.id]=1;if((S.born|0)&&S.born>=g.before)continue;if(g.jobTicket)S.jobTicket=(S.jobTicket|0)+g.jobTicket;out.push(g.msg)}return out}
 try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d&&d.lv){S=Object.assign(defState(),d);S.equip=Object.assign(defState().equip,d.equip||{});}}catch(e){}
 applyGrants().forEach(t=>setTimeout(()=>{try{log('<b style="color:#ffcf4a">'+t+'</b>','#ffcf4a');save()}catch(e){}},1500));
 let lastSaved='';
@@ -1071,7 +1071,7 @@ dirty=1;
 function gainExp(n){
 if(S.lv<NEWBIE_LV&&S.newbie)n*=1.3;S.exp+=n;let up=false;
 if(S.lv>=MAX_LV){S.exp=0;return}
-while(S.lv<MAX_LV&&S.exp>=expNeed(S.lv)){S.exp-=expNeed(S.lv);S.lv++;tk495();if(S.lv>=MAX_LV){S.exp=0;log('<b style="color:#ffcf4a">🎉 만렙 Lv.'+MAX_LV+' 달성! 축하합니다!</b>')}up=true;const nm=MAPS.find(M=>M.req===S.lv);if(nm)log(`이제 <b style="color:#ffcf4a">${nm.name}</b> 권장 레벨이 되었어요!`)}
+while(S.lv<MAX_LV&&S.exp>=expNeed(S.lv)){S.exp-=expNeed(S.lv);S.lv++;{const m=tk500();if(m)setTimeout(()=>{try{log('<b style="color:#ffcf4a">'+m+'</b>','#ffcf4a');save()}catch(e){}},300)}if(S.lv>=MAX_LV){S.exp=0;log('<b style="color:#ffcf4a">🎉 만렙 Lv.'+MAX_LV+' 달성! 축하합니다!</b>')}up=true;const nm=MAPS.find(M=>M.req===S.lv);if(nm)log(`이제 <b style="color:#ffcf4a">${nm.name}</b> 권장 레벨이 되었어요!`)}
 if(up){sfx('levelup');ST=stats();P.hp=ST.hp;P.mp=ST.mp;fx.push({k:'lv',t:1.6});text(P.x,P.y-90,'LEVEL UP!','#ffcf4a',30,1.6);log(`<b style="color:#ffcf4a">레벨 업! Lv.${S.lv}</b> · 스탯 포인트 <b>${fmt(spFree())}</b>점 사용 가능 ([장비] 탭)`);pushRank(true);cloudSave(true);if(S.lv===JOB_LV&&S.job==='none')log('<b style="color:#ffcf4a">전직할 수 있습니다! 오른쪽 [전직] 탭을 열어 보세요.</b>');dirty=1;save()}
 }
 /* ---------- 몬스터 스킬 ---------- */
@@ -1714,7 +1714,7 @@ bagRow('🛡','#c3c7d6','파괴 방지 주문서 (18강용)',S.prot18,'+18 강�
 `<div class="note">소비 아이템은 상인 나래에게서 살 수 있어요. 물약은 사냥터에서만 쓸 수 있어요.</div>`}
 function bagEtcTab(){const ms=MATS.map((n,i)=>[n,i]).filter(([n,i])=>(mats()[i]|0)>0);
 return`<div class="sec" style="margin-top:0">기타 아이템</div>`+bagRow('◆','#c0d0ff','강화석',S.stones,'장비 강화에 쓰는 돌이에요. 대장장이에게서 사고팔 수 있어요.','')+
-((S.rn|0)>0&&!S.rnDone?bagRow('🔴','#ff4d5e','반짝이는 코',S.rn,`루돌프가 잃어버린 코 조각이에요. ${RN_NEED}개를 모아 피자촌장에게 가져가요. (12월 25일까지)`,''):'')+((S.jobTicket|0)>0?bagRow('🎫','#ffcf4a','직업 변경권',S.jobTicket,'골드 없이 직업을 1번 바꿀 수 있어요. [전직] 탭에서 직업을 바꾸면 자동으로 사용돼요. (Lv.'+JOB_LOCK+' 미만만 사용 가능 · 교환 불가)',''):'')+bagRow('💗','#ff8ad8','펫 강화석',S.petStone,'펫 강화에 쓰는 돌이에요. 펫 조련사 모모에게서 사거나 사냥으로 모아요.','')+
+((S.rn|0)>0&&!S.rnDone?bagRow('🔴','#ff4d5e','반짝이는 코',S.rn,`루돌프가 잃어버린 코 조각이에요. ${RN_NEED}개를 모아 피자촌장에게 가져가요. (12월 25일까지)`,''):'')+((S.jobTicket|0)>0?bagRow('🎫','#ffcf4a','직업 변경권',S.jobTicket,'골드 없이 직업을 1번 바꿀 수 있어요. [전직] 탭에서 직업을 바꾸면 자동으로 사용돼요. Lv.'+JOB_LOCK+' 이상도 변경권으로는 바꿀 수 있어요. (교환 불가)',''):'')+bagRow('💗','#ff8ad8','펫 강화석',S.petStone,'펫 강화에 쓰는 돌이에요. 펫 조련사 모모에게서 사거나 사냥으로 모아요.','')+
 (RAIDS.some(R=>rmat()[R.id]|0)?`<div class="sec">레이드 재료</div>`+RAIDS.filter(R=>rmat()[R.id]|0).map(R=>bagRow('✦',R.mc,`<span style="color:${R.mc}">${R.mat}</span>`,rmat()[R.id],`${esc(R.n)} 레이드 보상이에요. 레이드 카론에게 ${RAID_CRAFT}개를 가져가면 유물 장비를 만들 수 있어요.`,'')).join(''):'')+
 `<div class="sec">재료</div>`+(ms.length?ms.map(([n,i])=>bagRow('✦',MAT_C[i],`<span style="color:${MAT_C[i]}">${n}</span>`,mats()[i],`${MAPS[i]?MAPS[i].name:''} 몬스터가 떨어뜨려요. 대장장이의 장비 제작에 쓰여요.`,'')).join(''):'<div class="empty">아직 모은 재료가 없어요. 사냥하면 가끔 떨어져요.</div>')}
 let petLast=null,petArm='';
@@ -1864,13 +1864,13 @@ return`<div class="sec">접속 현황 <span class="lab">전체 ${total}명</span
 <div class="note">사냥터 이동은 마을의 이동술사 루나나, 사냥터 양쪽 끝 포탈을 이용해 주세요.</div>
 ${S.raid?'':S.town?'<div class="note">보스는 사냥터에서 소환할 수 있어요.</div>':`<div class="card" style="margin-top:12px"><div class="nm">보스 소환 — ${bossDef().n}</div><div class="st">처치 시 희귀 이상 장비 2개, 강화석 대량, 파괴 방지 주문서(35%) · 소환한 사람과 파티만 공격·보상 가능</div><button class="btn primary" style="width:100%;margin-top:8px" data-a="boss" ${boss||S.gold<bossCost()?'disabled':''}>${boss?'보스 전투 중':'소환하기 · '+fmt(bossCost())+' G'}</button></div>`}`}
 let jobArm=null;
-const JOB_LOCK=500,jobCost=()=>S.job==='none'?0:Math.round(20000*Math.pow(1.022,S.lv)/1000)*1000,jobUseTk=()=>S.job!=='none'&&(S.jobTicket|0)>0,jobLocked=()=>S.job!=='none'&&S.lv>=JOB_LOCK,jobPay=()=>jobUseTk()||S.gold>=jobCost();
+const JOB_LOCK=500,jobCost=()=>S.job==='none'?0:Math.round(20000*Math.pow(1.022,S.lv)/1000)*1000,jobUseTk=()=>S.job!=='none'&&(S.jobTicket|0)>0,jobLocked=()=>S.job!=='none'&&S.lv>=JOB_LOCK&&!((S.jobTicket|0)>0),jobPay=()=>jobUseTk()||S.gold>=jobCost();
 const cdTxt=v=>v>=1?Math.ceil(v)+'초':v.toFixed(1)+'초';
 function jobCard(id){const J=JOBS[id],cur=S.job===id,can=S.lv>=JOB_LV&&!cur&&!jobLocked()&&jobPay();
 return`<div class="card ${cur?'sel':''}" style="margin-bottom:8px"><div class="mapc"><div><div class="nm" style="font:400 20px Jua,sans-serif;color:${J.color}">${J.n}</div><div class="st">무기: ${J.wn} · ${J.bonus}</div></div>${cur?'<span class="lab">현재 직업</span>':''}</div>
 <div class="st" style="margin:6px 0;color:var(--ink)">${J.desc}</div>
 <table class="sumtbl">${['z','x','c'].map(k=>`<tr><td style="white-space:nowrap;vertical-align:top;padding-right:10px"><b>${k.toUpperCase()}</b> ${J.sk[k].n}</td><td style="color:var(--muted);font-size:12px;white-space:normal;word-break:keep-all;overflow-wrap:anywhere">${J.sk[k].d} <span style="color:#9fe6ff;white-space:nowrap">· 재사용 ${J.sk[k].cd}초</span></td></tr>`).join('')}</table>
-${cur?'':`<button class="btn ${jobArm===id?'primary':''}" style="width:100%;margin-top:8px" data-a="job" data-j="${id}" ${can?'':'disabled'}>${S.lv<JOB_LV?'Lv.'+JOB_LV+'에 전직 가능':jobLocked()?'🔒 Lv.'+JOB_LOCK+'부터는 직업 변경 불가':jobArm===id?'한 번 더 누르면 '+J.n+'(으)로 '+(S.job==='none'?'전직':'변경'):S.job==='none'?J.n+'(으)로 전직하기':jobUseTk()?'🎫 직업 변경권 1장 사용 (보유 '+(S.jobTicket|0)+'장)':'직업 변경 · '+fmt(jobCost())+' G'}</button>`}</div>`}
+${cur?'':`<button class="btn ${jobArm===id?'primary':''}" style="width:100%;margin-top:8px" data-a="job" data-j="${id}" ${can?'':'disabled'}>${S.lv<JOB_LV?'Lv.'+JOB_LV+'에 전직 가능':jobLocked()?'🔒 Lv.'+JOB_LOCK+'부터는 직업 변경 불가':jobArm===id?'한 번 더 누르면 '+J.n+'(으)로 '+(S.job==='none'?'전직':'변경'):S.job==='none'?J.n+'(으)로 전직하기':jobUseTk()?(S.lv>=JOB_LOCK?'🎫 변경권으로만 가능 · ':'🎫 ')+'직업 변경권 1장 사용 (보유 '+(S.jobTicket|0)+'장)':'직업 변경 · '+fmt(jobCost())+' G'}</button>`}</div>`}
 function advCard(){if(S.job==='none'||!JN[S.job])return'';const cur=S.jobLv|0||1,nx=cur+1,J=JOBS[S.job];
 const steps=[2,3,4,5,6,7,8,9,10].map(l=>{const A=JADV[l],done=cur>=l;return`<div class="mapc" style="margin:5px 0;opacity:${done||l===nx?1:.55}"><div style="flex:1"><div class="nm" style="color:${done?J.color:'var(--ink)'}">${l}차 · ${JN[S.job][l-1]} ${done?'✔':''}</div><div class="st">Lv.${A.lv} · ${fmt(A.cost)} G · 공격 ×${A.atk} · 체력 ×${A.hp} · 방어 ×${A.def} · 치명 +${A.crit}%</div>${(()=>{if(l>5)return`<div class="st" style="color:#ffcf4a">🌟 각성 ${l-5}단계 · 모든 스킬 재사용 대기시간 -${(l-5)*4}%</div>`;const K=['','','a','s','d','f'][l],X=ADV_SK[S.job][K];return`<div class="st" style="color:var(--ink)">✨ 전용 스킬 <b>${K.toUpperCase()}</b> ${X.n} · ${X.d} <span style="color:#9fe6ff">· 재사용 ${X.cd}초</span></div>`})()}</div></div>`}).join('');
 const A=JADV[nx],can=A&&S.lv>=A.lv&&S.gold>=A.cost;
@@ -1878,7 +1878,7 @@ return`<div class="sec">상위 전직</div><div class="card" style="margin-botto
 ${A?`<button class="btn ${advArm?'primary':''}" style="width:100%;margin-top:8px" data-a="jobAdv" ${can?'':'disabled'}>${S.lv<A.lv?`Lv.${A.lv}에 ${nx}차 전직 가능 (지금 Lv.${S.lv})`:S.gold<A.cost?`골드가 부족해요 (${fmt(A.cost)} G 필요)`:advArm?`한 번 더 누르면 ${JN[S.job][nx-1]}(으)로 전직!`:`${nx}차 전직 · ${JN[S.job][nx-1]} · ${fmt(A.cost)} G`}</button>`:'<div class="st" style="margin-top:6px;color:var(--gold)">최고 단계에 올랐어요!</div>'}
 <div class="note">상위 전직을 할 때마다 능력치가 크게 올라가고 이름이 바뀌어요. 다른 직업으로 바꿔도 전직 단계는 유지돼요.</div></div>`}
 let advArm=false;
-function jobTab(){return advCard()+`<div class="sec">전직</div><div class="st" style="margin-bottom:10px">${S.job==='none'?(S.lv>=JOB_LV?'전직할 직업을 골라 주세요. 무기는 직업에 맞게 바뀌고(공격력·강화 수치는 그대로), C 스킬이 열립니다.':'Lv.'+JOB_LV+'가 되면 전직할 수 있어요. (현재 Lv.'+S.lv+')'):'현재 직업은 <b style="color:'+job().color+'">'+job().n+'</b>입니다. '+(jobLocked()?'<b style="color:#ff8a3d">🔒 Lv.'+JOB_LOCK+'부터는 직업을 바꿀 수 없어요.</b>':'골드나 직업 변경권으로 다른 직업으로 바꿀 수 있어요. 변경 비용은 레벨이 오를수록 크게 늘어나요 (지금 '+fmt(jobCost())+' G). <b>Lv.'+JOB_LOCK+'부터는 직업을 바꿀 수 없어요.</b>')+((S.jobTicket|0)>0?'<br>🎫 직업 변경권 <b style="color:#ffcf4a">'+(S.jobTicket|0)+'장</b> 보유 · 변경할 때 골드 대신 먼저 사용돼요.':'')}</div>${JOB_ORDER.map(jobCard).join('')}`}
+function jobTab(){return advCard()+`<div class="sec">전직</div><div class="st" style="margin-bottom:10px">${S.job==='none'?(S.lv>=JOB_LV?'전직할 직업을 골라 주세요. 무기는 직업에 맞게 바뀌고(공격력·강화 수치는 그대로), C 스킬이 열립니다.':'Lv.'+JOB_LV+'가 되면 전직할 수 있어요. (현재 Lv.'+S.lv+')'):'현재 직업은 <b style="color:'+job().color+'">'+job().n+'</b>입니다. '+(jobLocked()?'<b style="color:#ff8a3d">🔒 Lv.'+JOB_LOCK+'부터는 골드로 직업을 바꿀 수 없어요. (직업 변경권이 있으면 가능)</b>':S.lv>=JOB_LOCK?'<b style="color:#ffcf4a">Lv.'+JOB_LOCK+' 이상이라 골드로는 바꿀 수 없지만, 직업 변경권으로는 바꿀 수 있어요.</b>':'골드나 직업 변경권으로 다른 직업으로 바꿀 수 있어요. 변경 비용은 레벨이 오를수록 크게 늘어나요 (지금 '+fmt(jobCost())+' G). <b>Lv.'+JOB_LOCK+'부터는 직업을 바꿀 수 없어요.</b>')+((S.jobTicket|0)>0?'<br>🎫 직업 변경권 <b style="color:#ffcf4a">'+(S.jobTicket|0)+'장</b> 보유 · 변경할 때 골드 대신 먼저 사용돼요.':'')}</div>${JOB_ORDER.map(jobCard).join('')}`}
 const bossCost=()=>Math.round(800*TP(2.6,S.map));
 /* ---------- 기기 이동 코드 ---------- */
 let xferArm=false,XF=null,xferInArm='';
@@ -2322,7 +2322,7 @@ if(x==='tcx'){ixSend(T.u,'tcx',{tid:T.tid});return tradeEnd('교환을 취소했
 });
 /* ---------- 업데이트 소식 ---------- */
 const PATCH=[
-{id:'p20261201p',d:'12월 1일',t:'직업 변경 규칙 변경 · 직업 변경권',items:['💰 직업 변경 비용이 레벨이 오를수록 크게 늘어나요. (Lv.100 약 18만 G · Lv.200 약 157만 G · Lv.300 약 1,380만 G · Lv.400 약 1.2억 G)','🔒 <b>Lv.500부터는 직업을 바꿀 수 없어요.</b> (처음 전직은 그대로 가능)','⏱️ 직업을 바꿀 때 스킬 재사용 대기시간이 초기화되던 문제를 고쳤어요.','🎫 기존 플레이어 모두에게 <b>직업 변경권 2장</b>을 드렸어요! 직업을 바꿀 때 골드 대신 자동으로 사용돼요. 변경권은 사냥으로 얻을 수 없어요.','🎫 <b>Lv.495</b>에 도달하면 직업 변경권 1장을 더 받아요. (Lv.500 전 마지막 기회 · 1번만)']},
+{id:'p20261201p',d:'12월 1일',t:'직업 변경 규칙 변경 · 직업 변경권',items:['💰 직업 변경 비용이 레벨이 오를수록 크게 늘어나요. (Lv.100 약 18만 G · Lv.200 약 157만 G · Lv.300 약 1,380만 G · Lv.400 약 1.2억 G)','🔒 <b>Lv.500부터는 골드로 직업을 바꿀 수 없어요.</b> 직업 변경권이 있으면 레벨과 상관없이 바꿀 수 있어요. (처음 전직은 그대로 가능)','🎫 <b>Lv.500을 달성하면 직업 변경권 1장</b>을 받아요. (1번만 · 이미 Lv.500 이상이면 다음 접속 때 지급)','⏱️ 직업을 바꿀 때 스킬 재사용 대기시간이 초기화되던 문제를 고쳤어요.','🎫 기존 플레이어 모두에게 <b>직업 변경권 2장</b>을 드렸어요! 직업을 바꿀 때 골드 대신 자동으로 사용돼요. 변경권은 사냥으로 얻을 수 없어요.']},
 {id:'p20261201o',d:'12월 1일',t:'⚔️ 레이드 혼자 입장 · 레이드 10곳 추가',items:['👤 레이드에 <b>혼자서도</b> 들어갈 수 있어요. 대신 혼자 들어가면 보스가 더 강해져요 (체력 +40% · 공격력 +30% · 방어력 +20%).','👥 파티로 들어가면 지금까지와 같은 난이도예요.','⚠️ 혼자 입장할 때는 난이도 상승 경고창이 떠요. [혼자 입장]을 눌러야 들어가요.','🗺️ Lv.1001~1500 레이드 <b>10곳</b>이 새로 생겼어요 (50레벨마다 1곳): 혼원의 심해 · 수몰된 왕국 · 태초의 화산 · 폭군룡의 둥지 · 폭풍의 왕좌 · 극광의 성채 · 초월의 심판장 · 균열의 심장부 · 종언의 제단 · 무한의 근원','💎 새 유물 세트 10종과 레이드 재료 10종도 함께 생겼어요.']},
 {id:'p20261201n',d:'12월 1일',t:'🌟 10차 전직 · 만렙 1500 · 새 사냥터 10곳',items:['🌟 상위 전직이 <b>10차</b>까지 늘었어요! 6차 Lv.700 · 7차 Lv.900 · 8차 Lv.1100 · 9차 Lv.1300 · 10차 Lv.1500','💪 6차부터는 전직할 때마다 능력치가 크게 오르고, <b>각성</b>으로 모든 스킬 재사용 대기시간이 4%씩 줄어요 (10차에 -20%).','🏆 만렙이 <b>Lv.1500</b>으로 늘었어요.','🗺️ Lv.1000 이후 새 사냥터 10곳: 혼원의 바다(1050) · 잊혀진 수중도시 · 태초의 대지(1150) · 화석 협곡 · 영겁의 하늘섬(1250) · 오로라 회랑 · 초월의 신전(1350) · 혼돈의 균열 · 무한의 끝(1450) · 별의 무덤','⚔️ 새 장비 등급: 혼원 · 태초 · 영겁 · 초월 · 무한']},
 {id:'p20261201m',d:'12월 1일',t:'해골 병사 움직임 손질',items:['⚔️ 해골 병사가 스스로 돌아다니며 다른 발판의 몬스터까지 찾아가 공격해요.','🦴 해골 병사가 발판 사이를 순간이동하던 문제를 고쳤어요. 이제 위아래로 자연스럽게 따라와요.','👥 친구 화면에서 소환수가 1초마다 뚝뚝 끊겨 움직이던 것도 부드럽게 보이게 했어요.']},
@@ -2534,7 +2534,7 @@ addEventListener('pagehide',()=>{save();cloudSave(true)});addEventListener('befo
 }
 </script>
 <div id="verBar" hidden style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;background:#1c2140;border:1px solid #ffcf4a;color:#fff;border-radius:12px;padding:10px 14px;font:14px 'Noto Sans KR',sans-serif;box-shadow:0 8px 30px #0008">새 버전이 나왔어요. <button type="button" style="margin-left:8px;background:#ffcf4a;color:#1c0f05;border:0;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer" onclick="location.replace(location.pathname+'?v='+Date.now())">지금 업데이트</button></div>
-<script>(function(){var B='067061fbd8ad';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
+<script>(function(){var B='f9f075404315';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
 if(first&&!sessionStorage.getItem('upd_'+m[1])){sessionStorage.setItem('upd_'+m[1],'1');location.replace(location.pathname+'?v='+m[1]);return}document.getElementById('verBar').hidden=false}catch(e){}}
 setTimeout(function(){chk(true)},300);setInterval(function(){chk(false)},180000)})();</script>
 </body>
