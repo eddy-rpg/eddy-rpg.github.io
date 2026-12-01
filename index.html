@@ -659,7 +659,7 @@ if(kb===NET.uid||inParty(kb))reward(m);
 function netTick(dt){
 const now=performance.now();NET.lpT+=dt;if(NET.lpT>1){NET.lpT=0;lobbyPresence();pushRank(false);cloudSave(false);ixTick()}
 const r=NET.mapRoom;if(!r)return;
-if(now-NET.lastPres>66){NET.lastPres=now;const c=localChar();const p={x:Math.round(P.x),y:Math.round(P.y),d:P.dir,j:S.job,mv:c.mv?1:0,sw:NET.swingN%1000,dd:P.dead>0?1:0,w:c.w||0,a:c.a,h:c.h,g:c.g,s:c.s,hp:Math.round(P.hp/ST.hp*100),lv:S.lv,jl:S.jobLv|0,pt:(()=>{const q=S.pet&&petOf(S.pet);return q?[q.sp,q.r]:0})(),nk:S.nick,st:TAB_ST,sm:sumNet()};const sig=JSON.stringify(p);if(sig!==NET.presSig){NET.presSig=sig;r.presence(p).catch(()=>{})}}
+if(now-NET.lastPres>66){NET.lastPres=now;const c=localChar();const p={x:Math.round(P.x),y:Math.round(P.y),d:P.dir,j:S.job,mv:c.mv?1:0,sw:NET.swingN%1000,dd:P.dead>0?1:0,w:c.w||0,a:c.a,h:c.h,g:c.g,s:c.s,hp:Math.round(P.hp/ST.hp*100),lv:S.lv,jl:S.jobLv|0,pt:(()=>{const q=S.pet&&petOf(S.pet);return q?[q.sp,q.r]:0})(),nk:S.nick,st:TAB_ST,sm:sumNet(),cf:S.cos&&S.cos.face&&S.cos.face.k||0};const sig=JSON.stringify(p);if(sig!==NET.presSig){NET.presSig=sig;r.presence(p).catch(()=>{})}}
 if(!online()){NET.hitBuf.length=0;return}
 if(NET.hitBuf.length&&now-NET.lastHit>100){NET.lastHit=now;r.emit('hit',{h:NET.hitBuf.splice(0,60)}).catch(()=>{})}
 if(!S.town&&isHost()&&now-NET.lastSnap>125){NET.lastSnap=now;r.emit('mobs',{rc:S.raid&&S.raid.done?1:0,m:mobs.filter(m=>!m.dying).slice(0,30).map(m=>m.boss&&m.team?[m.id,m.k,m.plat,Math.round(m.x),Math.round(m.hp),1,m.dir>0?1:-1,m.team]:[m.id,m.k,m.plat,Math.round(m.x),Math.round(m.hp),m.boss?1:0,m.dir>0?1:-1])}).catch(()=>{})}
@@ -1023,7 +1023,7 @@ addLoot(makeItem(t,null,rollRar(12,2)));addLoot(makeItem(t,null,rollRar(6,2)));
 if(rnd()<Math.min(1,.35*DR)){S.protect++;log('파괴 방지 주문서 획득!','#ffcf4a')}
 {const n=5+t*2;mats()[t]=(mats()[t]|0)+n;log(`재료 획득: <b style="color:${MAT_C[t]}">${MATS[t]} ×${n}</b>`)}
 {const n=5+Math.floor(t/2);S.petStone=(S.petStone|0)+n;log(`<b style="color:#ff8ad8">펫 강화석 ×${n}</b> 획득!`)}
-shake=.4;flash=.3;
+rnDrop(m,5);shake=.4;flash=.3;
 }else{
 if(rnd()<.22*DR){const n=1+((S.zone|0)&&!S.town?1:0);mats()[t]=(mats()[t]|0)+n;text(m.x,mobY(m)-m.h-90,MATS[t]+' +'+n,MAT_C[t],14,1.1)}
 if(rnd()<((S.zone|0)?.05:.03)*DR){S.petStone=(S.petStone|0)+1;text(m.x,mobY(m)-m.h-108,'펫 강화석 +1','#ff8ad8',14,1.1)}
@@ -1031,6 +1031,7 @@ if(rnd()<.3*DR){const n=1+Math.floor(t/2);S.stones+=n;text(m.x,mobY(m)-m.h-58,'�
 if(rnd()<.075*DR)addLoot(makeItem(t,null,rollRar(0,0)));
 if(rnd()<.04*DR){S.hpPot++;text(m.x,mobY(m)-m.h-74,'HP 물약','#ff8a96',14,1.1)}
 if(rnd()<.003*DR){S.protect++;log('파괴 방지 주문서 획득!','#ffcf4a')}
+if(rnd()<.05)rnDrop(m,1);
 }
 dirty=1;
 }
@@ -1475,7 +1476,7 @@ ctx.font='12px '+FONT;ctx.textAlign='center';const tw=ctx.measureText(n.name).wi
 if(nearNpc()===n&&npcOpen!==n.id){const by=y-104+Math.sin(t*4)*3;ctx.fillStyle='rgba(255,255,255,.95)';rr(x-38,by,76,22,8);ctx.fill();ctx.fillStyle='#1c2139';ctx.font='13px '+JUA;ctx.fillText(TOUCH?'대화 버튼':'E  대화하기',x,by+16)}
 }
 function drawWorld(){
-if(S.town)NPCS.forEach(drawNPC);
+if(S.town){NPCS.forEach(drawNPC);drawRudolph()}
 for(const q of portalsHere())drawPortal(q.x,q.label);
 const pt=nearPortal();if(pt&&P.dead<=0){ctx.fillStyle='rgba(255,255,255,.95)';const x=pt.x;rr(x-40,GROUND-140,80,22,8);ctx.fill();ctx.fillStyle='#1c2139';ctx.font='13px '+JUA;ctx.textAlign='center';ctx.fillText(TOUCH?'포탈 버튼':'E  이동',x,GROUND-124)}
 if(S.town&&(P.hp<ST.hp||P.mp<ST.mp)&&P.dead<=0){ctx.textAlign='center';ctx.font='14px '+JUA;ctx.fillStyle='#5fe08a';ctx.fillText('휴식 중 · HP/MP 회복',P.x,P.y-82)}
@@ -1537,7 +1538,7 @@ else if(J==='summoner'){ctx.fillStyle=hc||'#4a3878';ctx.beginPath();ctx.arc(0,-5
 else if(J==='priest'){ctx.fillStyle=hc||'#f4efe0';ctx.beginPath();ctx.arc(0,-52,14.5,Math.PI*.9,Math.PI*2.1);ctx.lineTo(-14,-42);ctx.fill();ctx.strokeStyle='#ffd84a';ctx.lineWidth=2.5;ctx.shadowColor='#ffe08a';ctx.shadowBlur=10;ctx.beginPath();ctx.ellipse(0,-72,11,3.5,0,0,7);ctx.stroke();ctx.shadowBlur=0}
 else if(J==='gunner'){ctx.fillStyle=hc||'#6a4a2a';ctx.beginPath();ctx.ellipse(0,-60,21,4.5,0,0,7);ctx.fill();rr(-11,-74,22,15,6);ctx.fill();ctx.fillStyle='#3a2a1e';ctx.fillRect(-11,-63,22,3)}
 else if(hc||J==='warrior'){ctx.fillStyle=hc||'#aab3c8';ctx.beginPath();ctx.arc(0,-53,13.5,Math.PI,0);ctx.fill();ctx.fillRect(-14,-54,28,4);if(J==='warrior'){ctx.fillRect(-2,-70,4,8)}}
-ctx.fillStyle=J==='thief'?'#ff5d6c':'#1a1a2a';ctx.fillRect(5,-51,3,4);
+ctx.fillStyle=J==='thief'?'#ff5d6c':'#1a1a2a';ctx.fillRect(5,-51,3,4);if(c.cf==='rnose')drawRNose();
 // 무기
 const wc=wp?RAR[wp[0]].c:'#999',sw=c.swing>0?c.swing/.25:0,glow=wp&&wp[1]>=10;
 ctx.save();
@@ -1555,9 +1556,9 @@ const tag=c.tag;ctx.font='12px '+FONT;ctx.textAlign='center';ctx.fillStyle=c.me?
 if(!c.me&&c.hp!=null){ctx.fillStyle='rgba(0,0,0,.6)';ctx.fillRect(x-20,y+22,40,5);ctx.fillStyle='#ef4458';ctx.fillRect(x-19,y+23,38*clamp(c.hp/100,0,1),3)}
 }
 const rarOf=sl=>S.equip[sl]?S.equip[sl].rar:-1;
-function localChar(){return{x:P.x,y:P.y,dir:P.dir,job:S.job,walk:P.walk,mv:P.onG&&Math.abs(P.vx)>1,swing:P.swing,dead:P.dead>0,blink:P.inv>0&&!(P.dashT>0)&&Math.floor(P.inv*14)%2===1,w:S.equip.weapon?[S.equip.weapon.rar,S.equip.weapon.enh]:null,a:rarOf('armor'),h:rarOf('helmet'),g:rarOf('gloves'),s:rarOf('shoes'),tag:S.nick||NET.me||job().n,me:true,peer:NET.myPeer}}
+function localChar(){return{x:P.x,y:P.y,dir:P.dir,job:S.job,walk:P.walk,mv:P.onG&&Math.abs(P.vx)>1,swing:P.swing,dead:P.dead>0,blink:P.inv>0&&!(P.dashT>0)&&Math.floor(P.inv*14)%2===1,w:S.equip.weapon?[S.equip.weapon.rar,S.equip.weapon.enh]:null,a:rarOf('armor'),h:rarOf('helmet'),g:rarOf('gloves'),s:rarOf('shoes'),tag:S.nick||NET.me||job().n,cf:S.cos&&S.cos.face&&S.cos.face.k||0,me:true,peer:NET.myPeer}}
 const rarN=v=>Number.isInteger(v)&&v>=0&&v<RAR.length?v:-1;
-function remoteChar(R){const p=R.p;return{x:R.x,y:R.y,dir:p.d>0?1:-1,job:JOBS[p.j]&&Object.hasOwn(JOBS,p.j)?p.j:'none',walk:R.walk,mv:!!p.mv,swing:R.swing,dead:!!p.dd,blink:false,w:Array.isArray(p.w)&&rarN(p.w[0])>=0?[p.w[0],clamp(p.w[1]|0,0,20)]:null,a:rarN(p.a),h:rarN(p.h),g:rarN(p.g),s:rarN(p.s),tag:(inParty(R.by)?'★':'')+(validNick(p.nk)?p.nk:nameOf(R.by)),me:false,hp:+p.hp||0,peer:R.peer}}
+function remoteChar(R){const p=R.p;return{x:R.x,y:R.y,dir:p.d>0?1:-1,job:JOBS[p.j]&&Object.hasOwn(JOBS,p.j)?p.j:'none',walk:R.walk,mv:!!p.mv,swing:R.swing,dead:!!p.dd,blink:false,w:Array.isArray(p.w)&&rarN(p.w[0])>=0?[p.w[0],clamp(p.w[1]|0,0,20)]:null,a:rarN(p.a),h:rarN(p.h),g:rarN(p.g),s:rarN(p.s),tag:(inParty(R.by)?'★':'')+(validNick(p.nk)?p.nk:nameOf(R.by)),cf:p.cf==='rnose'?'rnose':0,me:false,hp:+p.hp||0,peer:R.peer}}
 function drawFX(){
 drawEatk();if((P.bless>0||P.sanct>0)&&P.dead<=0){ctx.save();ctx.strokeStyle='rgba(255,224,138,.7)';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(P.x,P.y-2,P.sanct>0?60:22,P.sanct>0?14:6,0,0,7);ctx.stroke();ctx.restore()}if(ailing()&&P.dead<=0){ctx.save();ctx.textAlign='center';ctx.font='15px '+FONT;const ic=Object.keys(AIL).filter(k=>P.ail[k]>0).map(k=>AIL[k].i+Math.ceil(P.ail[k])).join(' ');ctx.fillStyle='rgba(12,14,30,.7)';const tw=ctx.measureText(ic).width+12;rr(P.x-tw/2,P.y-122,tw,20,6);ctx.fill();ctx.fillStyle='#fff';ctx.fillText(ic,P.x,P.y-107);ctx.restore()}
 const wc=S.equip.weapon?RAR[S.equip.weapon.rar].c:'#fff';
@@ -1656,14 +1657,38 @@ bagRow('🛡','#c3c7d6','파괴 방지 주문서 (18강용)',S.prot18,'+18 강�
 `<div class="note">소비 아이템은 상인 나래에게서 살 수 있어요. 물약은 사냥터에서만 쓸 수 있어요.</div>`}
 function bagEtcTab(){const ms=MATS.map((n,i)=>[n,i]).filter(([n,i])=>(mats()[i]|0)>0);
 return`<div class="sec" style="margin-top:0">기타 아이템</div>`+bagRow('◆','#c0d0ff','강화석',S.stones,'장비 강화에 쓰는 돌이에요. 대장장이에게서 사고팔 수 있어요.','')+
-bagRow('💗','#ff8ad8','펫 강화석',S.petStone,'펫 강화에 쓰는 돌이에요. 펫 조련사 모모에게서 사거나 사냥으로 모아요.','')+
+((S.rn|0)>0&&!S.rnDone?bagRow('🔴','#ff4d5e','반짝이는 코',S.rn,`루돌프가 잃어버린 코 조각이에요. ${RN_NEED}개를 모아 피자촌장에게 가져가요. (12월 25일까지)`,''):'')+bagRow('💗','#ff8ad8','펫 강화석',S.petStone,'펫 강화에 쓰는 돌이에요. 펫 조련사 모모에게서 사거나 사냥으로 모아요.','')+
 (RAIDS.some(R=>rmat()[R.id]|0)?`<div class="sec">레이드 재료</div>`+RAIDS.filter(R=>rmat()[R.id]|0).map(R=>bagRow('✦',R.mc,`<span style="color:${R.mc}">${R.mat}</span>`,rmat()[R.id],`${esc(R.n)} 레이드 보상이에요. 레이드 카론에게 ${RAID_CRAFT}개를 가져가면 유물 장비를 만들 수 있어요.`,'')).join(''):'')+
 `<div class="sec">재료</div>`+(ms.length?ms.map(([n,i])=>bagRow('✦',MAT_C[i],`<span style="color:${MAT_C[i]}">${n}</span>`,mats()[i],`${MAPS[i]?MAPS[i].name:''} 몬스터가 떨어뜨려요. 대장장이의 장비 제작에 쓰여요.`,'')).join(''):'<div class="empty">아직 모은 재료가 없어요. 사냥하면 가끔 떨어져요.</div>')}
 let petLast=null,petArm='';
 function petCard(p,acts){const R=PET_R[p.r],Sp=PET_SP[p.sp];return`<div class="item" style="${S.pet===p.id?'border-color:'+R.c:''}"><div class="ico" style="border-color:${R.c};color:${Sp.c};font-size:20px;${p.r>=3?'box-shadow:0 0 10px '+R.c:''}">${['●','▲','◆','✦'][Sp.e]}</div><div class="grow"><div class="nm"><span style="color:${R.c}">[${R.n}]</span> ${Sp.n}${p.en?` <b style="color:#ffcf4a">+${p.en}</b>`:''}${S.pet===p.id?' <span class="lab" style="color:#5fe08a">함께하는 중</span>':''}</div><div class="st">${petTxt(p)}</div>${acts?`<div class="acts">${acts}</div>`:''}</div></div>`}
+function showModal(h){let md=document.getElementById('msgModal');if(!md){md=document.createElement('div');md.id='msgModal';md.className='modal';document.body.appendChild(md);md.addEventListener('click',e=>{if(e.target===md||e.target.closest('[data-mc]'))md.hidden=true})}
+md.innerHTML=`<div class="mbox" style="max-width:420px">${h}<div style="text-align:center;margin-top:14px"><button class="btn primary" data-mc="1">확인</button></div></div>`;md.hidden=false}
+const RN_END='2026-12-25',RN_NEED=200,rnOn=()=>kstDay()<=RN_END;
+function rnDrop(m,n){if(!rnOn()||S.rnDone||S.town)return;S.rn=(S.rn|0)+n;text(m.x,mobY(m)-m.h-126,'🔴 반짝이는 코 +'+n,'#ff4d5e',15,1.2);if(S.rn>=RN_NEED&&!S.rnTold){S.rnTold=1;log('🔴 반짝이는 코를 <b>'+RN_NEED+'개</b> 모았어요! 마을의 <b style="color:#ffb347">피자촌장</b>에게 가져다주세요.','#ff4d5e')}}
+function rnClaim(){if(S.rnDone||(S.rn|0)<RN_NEED)return;if(!Array.isArray(S.cosInv))S.cosInv=[];if(S.cosInv.length>=COS_MAX){log('치장 가방이 가득 찼어요.','#ff8a3d');return}
+S.rn-=RN_NEED;S.rnDone=1;const c={id:Date.now()+Math.floor(rnd()*1000),slot:'face',k:'rnose',n:'루돌프의 반짝이는 코',ic:'🔴',c:'#ff4d5e',d:'루돌프가 고마워하며 나눠 준 반짝이는 코. 얼굴에 착용하면 코가 빨갛게 빛나요. (크리스마스 이벤트 보상)'};S.cosInv.push(c);
+if(!S.cos||typeof S.cos!=='object')S.cos={};S.cos.face=c;NET.presSig='';save();sfx('job');flash=.3;
+showModal(`<div style="text-align:center;font-size:44px">🦌🔴</div><h3 style="text-align:center;margin:6px 0">루돌프가 다시 날 수 있게 됐어요!</h3><p style="text-align:center;line-height:1.7">"고마워! 이제 썰매를 끌 수 있겠어!"<br>보상으로 <b style="color:#ff4d5e">루돌프의 반짝이는 코</b>를 받았어요.<br><span class="st">치장 · 얼굴 장식 칸에 바로 착용했어요.</span></p>`);render()}
+function rnQuestCard(){const n=Math.min(S.rn|0,RN_NEED),on=rnOn();
+const story=`<div class="st" style="line-height:1.75;color:var(--ink)">🍕 <b style="color:#ffb347">피자촌장</b>: "허허, 큰일이라네! 내 오랜 친구 <b>산타</b>의 썰매를 끄는 <b style="color:#ff4d5e">루돌프</b>가 그만 <b>반짝이는 코</b>를 잃어버렸다지 뭔가."<br>🦌 <b style="color:#c98a52">루돌프</b>: "코가 반짝여야 깜깜한 밤하늘을 날 수 있는데… 몬스터들이 내 코 조각을 주워 갔나 봐요. 크리스마스 전까지 꼭 찾아 주세요!"</div>`;
+if(S.rnDone)return`<div class="card" style="border-color:#ff4d5e"><div class="nm" style="color:#ff4d5e">🎄 루돌프의 반짝이는 코 · 완료 ✔</div><div class="st" style="margin-top:6px">루돌프가 다시 하늘을 날 수 있게 됐어요! 보상 <b style="color:#ff4d5e">루돌프의 반짝이는 코</b>는 치장 가방에 있어요.</div></div>`;
+return`<div class="card" style="border-color:#ff4d5e"><div class="nm" style="color:#ff4d5e">🎄 루돌프의 반짝이는 코</div><div class="st" style="margin:2px 0 8px">기간: 12월 25일까지 · ${on?'진행 중':'<b style="color:var(--bad)">종료</b>'}</div>${story}
+<div class="sec" style="margin:10px 0 4px">목표</div><div class="st">사냥터 몬스터를 잡으면 일정 확률로 <b style="color:#ff4d5e">🔴 반짝이는 코</b>가 나와요. (보스는 5개)</div>
+<div style="margin:8px 0 4px;height:12px;border-radius:6px;background:#2a3052;overflow:hidden"><div style="height:100%;width:${n/RN_NEED*100}%;background:linear-gradient(90deg,#ff4d5e,#ffb347)"></div></div><div class="st" style="text-align:right"><b style="color:#ff4d5e">${fmt(n)}</b> / ${RN_NEED}</div>
+<div class="sec" style="margin:10px 0 4px">보상</div><div class="item"><div class="ico" style="font-size:20px;border-color:#ff4d5e">🔴</div><div class="grow"><div class="nm" style="color:#ff4d5e">루돌프의 반짝이는 코 <span class="lab">치장 · 얼굴 장식</span></div><div class="st">착용하면 캐릭터 코가 빨갛게 반짝여요. 친구들 화면에도 보여요!</div></div></div>
+<button class="btn primary" style="width:100%;margin-top:10px" data-a="rnClaim" ${(S.rn|0)>=RN_NEED?'':'disabled'}>${(S.rn|0)>=RN_NEED?'🦌 루돌프에게 코 전해 주기':`반짝이는 코 ${RN_NEED-n}개 더 필요해요`}</button></div>`}
+function drawRudolph(){if(!rnOn())return;const n=NPCS.find(q=>q.id==='xmas');if(!n)return;const x=n.x+82,y=npcY(n),t=performance.now()/1000,b=Math.sin(t*2)*1.5;ctx.save();ctx.translate(x,y);ctx.scale(-1,1);
+ctx.fillStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.ellipse(0,0,24,5,0,0,7);ctx.fill();ctx.fillStyle='#8a5a34';for(const lx of[-15,-8,8,15])ctx.fillRect(lx-2,-18,4,18);ctx.fillStyle='#a8703f';ctx.beginPath();ctx.ellipse(0,-24+b*.3,22,11,0,0,7);ctx.fill();ctx.fillStyle='#e8d3b0';ctx.beginPath();ctx.ellipse(2,-20+b*.3,12,5,0,0,7);ctx.fill();
+ctx.fillStyle='#a8703f';ctx.beginPath();ctx.moveTo(14,-28+b*.3);ctx.lineTo(22,-44+b);ctx.lineTo(28,-40+b);ctx.lineTo(22,-24+b*.3);ctx.fill();ctx.beginPath();ctx.ellipse(27,-46+b,9,7,.3,0,7);ctx.fill();ctx.beginPath();ctx.ellipse(35,-43+b,6,4.5,.2,0,7);ctx.fill();
+ctx.strokeStyle='#6a4022';ctx.lineWidth=2.5;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(24,-52+b);ctx.lineTo(20,-64+b);ctx.lineTo(14,-68+b);ctx.moveTo(20,-64+b);ctx.lineTo(24,-70+b);ctx.moveTo(29,-52+b);ctx.lineTo(32,-63+b);ctx.lineTo(38,-66+b);ctx.stroke();
+ctx.fillStyle='#1a1a2a';ctx.fillRect(28,-49+b,2.5,3);ctx.fillStyle='#d23a3a';ctx.fillRect(-2,-34+b*.3,10,3);
+const glow=S.rnDone;ctx.fillStyle=glow?'#ff3344':'#5a4038';if(glow){ctx.shadowColor='#ff3344';ctx.shadowBlur=14+Math.sin(t*5)*6}ctx.beginPath();ctx.arc(41,-43+b,3.6,0,7);ctx.fill();ctx.shadowBlur=0;ctx.restore();
+if(!glow){ctx.font='12px '+FONT;ctx.textAlign='center';ctx.fillStyle='#fff';ctx.fillText(['코가 어디 갔지…','반짝이는 코를 찾아 줘!','🔴?'][Math.floor(t/3)%3],x,y-84)}}
+function drawRNose(){const t=performance.now()/1000;ctx.save();ctx.shadowColor='#ff3344';ctx.shadowBlur=10+Math.sin(t*5)*5;ctx.fillStyle='#ff3344';ctx.beginPath();ctx.arc(12,-45,3.4,0,7);ctx.fill();ctx.shadowBlur=0;ctx.fillStyle='rgba(255,255,255,.8)';ctx.fillRect(11,-47,1.5,1.5);ctx.restore()}
 function eventNpcTab(){const e=evNow();
 return`<div class="sec" style="margin-top:0">🍕 진행 중인 이벤트</div>${e?`<div class="card" style="border-color:#ffb347"><div class="nm" style="color:#ffb347">${esc(e.name||'이벤트')}</div><div class="st" style="margin-top:4px">${evTxt(e)||'특별 이벤트'} · <b>${evEndTxt(e)}</b>까지</div>${e.msg?`<p style="margin:8px 0 0;line-height:1.6;white-space:pre-wrap">${esc(e.msg)}</p>`:''}</div>`:'<div class="card st">지금은 진행 중인 이벤트가 없다네. 다음 이벤트를 기대해 주게나!</div>'}
-<div class="sec">🎟️ 이벤트 퀘스트</div><div class="card st">이벤트 퀘스트를 준비하고 있다네. 조금만 기다려 주게나! 🍕</div>`}
+<div class="sec">🎟️ 이벤트 퀘스트</div>${rnQuestCard()}`}
 function petShopTab(){const c=petCost(),c10=c*9;
 return`<div class="sec" style="margin-top:0">펫 뽑기</div><div class="card"><div class="st">펫은 함께 다니며 능력치를 올려 줘요. 한 번에 한 마리만 데리고 다닐 수 있어요.</div>
 <div class="st" style="margin-top:6px">${PET_R.map(R=>`<span style="color:${R.c}">${R.n} ${R.w}%</span>`).join(' · ')}</div>
@@ -2054,6 +2079,7 @@ if(ok){p.en=(p.en|0)+1;sparks(P.x,P.y-40,PET_R[p.r].c,40);sfx('enhOk');text(P.x,
 ST=stats();save();render();return}
 if(a==='petStoneBuy'){if(npcOpen!=='pet')return;const n=[1,10,50].includes(+b.dataset.k)?+b.dataset.k:1,c=petStonePrice()*n;if(S.gold<c)return log('골드가 부족해요.','#ff5d6c');S.gold-=c;S.petStone=(S.petStone|0)+n;sfx('buy');log(`펫 강화석 ${n}개를 샀어요.`);save();renderNpc();render();return}
 if(a==='cosEq'){const c=cosOf(+b.dataset.id);if(!c||!COS_SLOTS.some(x=>x[0]===c.slot))return;if(!S.cos||typeof S.cos!=='object')S.cos={};S.cos[c.slot]=c;NET.presSig='';save();render();return}
+if(a==='rnClaim'){rnClaim();return}
 if(a==='cosUn'){const k=b.dataset.s;if(S.cos&&S.cos[k]){delete S.cos[k];NET.presSig='';save();render()}return}
 if(a==='petUn'){S.pet=0;ST=stats();P.hp=Math.min(P.hp,ST.hp);NET.presSig='';save();render();return}
 if(a==='petFree'){const id=+b.dataset.id,p=petOf(id);if(!p||S.pet===id)return;if(petArm!==String(id)){petArm=String(id);render();setTimeout(()=>{if(petArm===String(id)){petArm='';render()}},3000);return}petArm='';const rf=Math.round(petCost()*PET_R[p.r].rf);S.pets=S.pets.filter(q=>q.id!==id);S.gold+=rf;log(`${PET_SP[p.sp].n}을(를) 놓아줬어요. +${fmt(rf)} G`);save();render();return}
@@ -2239,6 +2265,7 @@ if(x==='tcx'){ixSend(T.u,'tcx',{tid:T.tid});return tradeEnd('교환을 취소했
 });
 /* ---------- 업데이트 소식 ---------- */
 const PATCH=[
+{id:'p20261201h',d:'12월 1일',t:'🎄 이벤트: 루돌프의 반짝이는 코',items:['🦌 산타의 루돌프가 <b>반짝이는 코</b>를 잃어버렸어요! 마을의 <b style="color:#ffb347">피자촌장</b>에게 이야기를 들어 보세요.','🔴 사냥터 몬스터를 잡으면 일정 확률로 <b>반짝이는 코</b>가 나와요. (보스는 5개)','🎁 200개를 모아 피자촌장에게 가져가면 치장 얼굴 장식 <b style="color:#ff4d5e">루돌프의 반짝이는 코</b>를 받아요. 코가 빨갛게 빛나요!','📅 기간: 12월 25일까지']},
 {id:'p20261201g',d:'12월 1일',t:'🔮 신규 직업 소환사',items:['🔮 새 직업 <b>소환사</b>가 생겼어요! 정령·골렘·불사조를 불러 함께 싸워요. 소환수는 알아서 가까운 적을 공격해요.','✨ X 정령 소환(최대 3마리) · C 골렘 소환 · A 정령 일제 사격 · S 불사조 소환 · D 계약 강화 · F 고대 용 소환','👥 내 소환수는 같은 사냥터 친구들 화면에도 보여요. 마을로 가거나 사냥터를 옮기면 사라져요.']},
 {id:'p20261201f',d:'12월 1일',t:'몬스터 이름표 · 레이드 하루 3번',items:['🏷️ 몬스터 발밑에 레벨과 이름이 작게 표시돼요. 내 레벨보다 20 이상 낮아 경험치를 주지 않는 몬스터는 회색으로 보여요.','⚔️ 레이드를 하루 3번까지 입장할 수 있어요. (매일 자정 초기화)']},
 {id:'p20261201e',d:'12월 1일',t:'자동 분해 단계 · 가방 100칸',items:['♻️ [가방] 자동 분해를 단계별로 고를 수 있어요: 끄기 / 일반만 / 고급까지 / 희귀까지. 고른 등급 이하 장비는 주우면 바로 강화석으로 바뀌어요.','🎒 장비 가방이 48칸에서 100칸으로 늘었어요.']},
@@ -2442,7 +2469,7 @@ addEventListener('pagehide',()=>{save();cloudSave(true)});addEventListener('befo
 }
 </script>
 <div id="verBar" hidden style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;background:#1c2140;border:1px solid #ffcf4a;color:#fff;border-radius:12px;padding:10px 14px;font:14px 'Noto Sans KR',sans-serif;box-shadow:0 8px 30px #0008">새 버전이 나왔어요. <button type="button" style="margin-left:8px;background:#ffcf4a;color:#1c0f05;border:0;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer" onclick="location.replace(location.pathname+'?v='+Date.now())">지금 업데이트</button></div>
-<script>(function(){var B='2bd4bbe4fe0b';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
+<script>(function(){var B='65d57278cf87';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
 if(first&&!sessionStorage.getItem('upd_'+m[1])){sessionStorage.setItem('upd_'+m[1],'1');location.replace(location.pathname+'?v='+m[1]);return}document.getElementById('verBar').hidden=false}catch(e){}}
 setTimeout(function(){chk(true)},300);setInterval(function(){chk(false)},180000)})();</script>
 </body>
