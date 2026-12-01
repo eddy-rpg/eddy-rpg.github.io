@@ -499,7 +499,8 @@ const ad=S.job!=='none'&&JADV[S.jobLv|0];if(ad){o.atk*=ad.atk;o.hp*=ad.hp;o.def*
 const pt=S.pet&&petOf(S.pet);if(pt){const b=petBonus(pt);for(const k in b){if(k==='critP')o.crit+=b[k];else if(k==='crit')o.crit+=b[k]*.4;else o[k]*=1+b[k]/100}}
 o.crit=Math.min(o.crit,80);return o;
 }
-const cpOf=s=>Math.floor(s.atk*8+s.def*5+s.hp*0.8+s.crit*s.atk*0.1);
+const cpOf=s=>{const v=Math.floor((+s.atk||0)*8+(+s.def||0)*5+(+s.hp||0)*0.8+(+s.mp||0)*0.4+(+s.crit||0)*(+s.atk||0)*0.1);return Number.isFinite(v)&&v>0?v:0};
+function cpOfState(st){if(!st||typeof st!=='object')return 0;const keep=S;try{S=Object.assign(defState(),st);S.equip=Object.assign(defState().equip,st.equip||{});return cpOf(stats())}catch(e){return 0}finally{S=keep}}
 const MEXP=MAPS.map((M,t)=>10*(t<=9?TP(2.8,t):TP(2.8,9)*Math.pow(1.6,t-9)));
 const EXPT=(()=>{const a=[0];const R=MAPS.map(M=>M.req);for(let lv=1;lv<=MAX_LV;lv++){let i=0;while(i+1<R.length&&R[i+1]<=lv)i++;let le;
 if(i+1<R.length){const f=(lv-R[i])/(R[i+1]-R[i]);le=Math.log(MEXP[i])*(1-f)+Math.log(MEXP[i+1])*f}else le=Math.log(MEXP[i])+Math.log(1.6)*(lv-R[i])/60;
@@ -755,7 +756,7 @@ ${backupCard()}
 <div class="mapc"><div class="sec" style="margin:0">플레이어 ${rows.length}명</div></div>
 <input id="admSearch" class="txt" style="margin:8px 0" placeholder="닉네임 검색" value="${esc(CLOUD.search)}" autocomplete="off">
 ${CLOUD.savesState==='loading'?'<div class="empty">불러오는 중…</div>':CLOUD.savesState==='error'?'<div class="empty">플레이어 목록을 불러오지 못했어요.</div>':!rows.length?'<div class="empty">아직 서버에 저장된 플레이어가 없어요.</div>':rows.map(r=>{const d=r.data,J=JOBS[d.job]&&Object.hasOwn(JOBS,d.job)?JOBS[d.job]:JOBS.none,b=CLOUD.bans[r.id]||{};
-return`<div class="item"><div class="grow"><div class="nm">${esc(validNick(d.nick)?d.nick:'(이름 없음)')}${r.id===NET.uid?' <span class="lab">나</span>':''}${b.banned?' <span class="tag bad">차단</span>':''}${b.noRank?' <span class="tag">랭킹 제외</span>':''}</div><div class="st">Lv.${d.lv|0} <span style="color:${J.color}">${J.n}</span> · ${fmt(+d.gold||0)} G · 전투력 ${fmt(+r.cp||0)} · 최고 +${d.bestEnh|0} · 최근 ${tsKo(r.at)}</div></div><button class="btn sm" data-a="admSel" data-id="${esc(r.id)}">관리</button></div>`}).join('')}
+return`<div class="item"><div class="grow"><div class="nm">${esc(validNick(d.nick)?d.nick:'(이름 없음)')}${r.id===NET.uid?' <span class="lab">나</span>':''}${b.banned?' <span class="tag bad">차단</span>':''}${b.noRank?' <span class="tag">랭킹 제외</span>':''}</div><div class="st">Lv.${d.lv|0} <span style="color:${J.color}">${J.n}</span> · ${fmt(+d.gold||0)} G · 전투력 ${fmt(cpOfState(d)||+r.cp||0)} · 최고 +${d.bestEnh|0} · 최근 ${tsKo(r.at)}</div></div><button class="btn sm" data-a="admSel" data-id="${esc(r.id)}">관리</button></div>`}).join('')}
 <div class="note">플레이어가 한 번 이상 접속하면 이 목록에 나타나요.</div>`;
 }
 const BK_AUTO='enhance_road_autobak';
@@ -786,7 +787,7 @@ function adminDetail(r){
 const d=CLOUD.draft,J=JOBS[d.job]&&Object.hasOwn(JOBS,d.job)?JOBS[d.job]:JOBS.none,b=CLOUD.bans[r.id]||{},g=CLOUD.give;
 const sel=(id,opts,v)=>`<select id="${id}" class="adm">${opts.map(([k,l])=>`<option value="${k}" ${String(k)===String(v)?'selected':''}>${l}</option>`).join('')}</select>`;
 return`<button class="btn sm" data-a="admBack">← 목록으로</button>
-<div class="sec" style="margin-top:10px">${esc(validNick(d.nick)?d.nick:'(이름 없음)')} <span class="lab">Lv.${d.lv|0} ${J.n} · 전투력 ${(()=>{const rk=(NET.rank||[]).find(x=>x.id===r.id);return rk&&rk.cp?fmt(rk.cp):'?'})()} · 최근 ${tsKo(r.at)}</span></div>
+<div class="sec" style="margin-top:10px">${esc(validNick(d.nick)?d.nick:'(이름 없음)')} <span class="lab">Lv.${d.lv|0} ${J.n} · 전투력 ${fmt(cpOfState(d))} · 최근 ${tsKo(r.at)}</span></div>
 ${CLOUD.dirtyDraft?'<div class="note" style="color:var(--gold)">저장하지 않은 변경이 있어요. 아래 [변경 내용 저장]을 눌러야 반영돼요.</div>':''}
 <div class="card" style="margin-bottom:10px"><div class="nm">닉네임 변경</div><div class="st" style="margin:2px 0 6px">한글 두 글자 · 다른 모험가와 겹치는 이름은 쓸 수 없어요 · 누르면 바로 반영돼요</div><input id="admNick" class="txt" maxlength="2" value="${esc(validNick(d.nick)?d.nick:'')}" autocomplete="off"><div class="acts"><button class="btn sm" data-a="admNick">닉네임 바꾸기</button></div></div>
 ${(()=>{const xc=b.xc&&+b.xc.exp>Date.now()?b.xc:null;return`<div class="card" style="margin-bottom:10px"><div class="nm">기기 이동 코드</div><div class="st" style="margin:2px 0 6px">친구가 새 기기(폰↔PC)에서 이 캐릭터를 이어서 하게 해 줘요. 새 기기에서 <b>기존 캐릭터 불러오기</b>에 코드를 넣으면 돼요. 원래 기기가 켜져 있지 않아도 돼요. (24시간 유효 · 한 번만 사용)</div>${xc?`<div style="font:400 34px Jua,sans-serif;letter-spacing:6px;text-align:center;color:#ffcf4a">${esc(xc.code)}</div><div class="st" style="text-align:center">${tsKo(+xc.exp)}까지 · 만든 시점의 캐릭터 상태로 옮겨져요</div>`:''}<div class="acts"><button class="btn sm" data-a="admXfer">${CLOUD.armXfer===r.id?'한 번 더 누르면 만들어요':xc?'코드 새로 만들기':'코드 만들기'}</button>${xc?'<button class="btn sm danger" data-a="admXferDel">코드 취소</button>':''}</div><div class="note">코드를 만들면 원래 기기의 랭킹·닉네임 등록이 풀려요. 친구에게 원래 기기에서는 더 이상 플레이하지 말라고 알려 주세요.</div></div>`})()}
@@ -820,7 +821,7 @@ async function admWrite(uid,data,note){
 const db=NET.db;let rev=0;try{const e=await db.doc('edits/'+uid).get();rev=e.exists?(+(e.data()||{}).rev||0):0}catch(_){}
 rev=Math.max(rev,+data.adminRev||0)+1;const nd=Object.assign({},data,{adminRev:rev,savedAt:Date.now()});
 await db.doc('edits/'+uid).set({rev,data:nd,note:note||'',at:Date.now()});
-const cur=CLOUD.saves.find(x=>x.id===uid);await db.doc('saves/'+uid).set({uid,data:nd,at:Date.now(),nick:nd.nick||'',lv:nd.lv|0,job:nd.job||'none',gold:Math.floor(+nd.gold||0),cp:cur?+cur.cp||0:0});
+const cur=CLOUD.saves.find(x=>x.id===uid);await db.doc('saves/'+uid).set({uid,data:nd,at:Date.now(),nick:nd.nick||'',lv:nd.lv|0,job:nd.job||'none',gold:Math.floor(+nd.gold||0),cp:cpOfState(nd)});
 }
 async function admBanSet(uid,patch){const db=NET.db,cur=CLOUD.bans[uid]||{};const nb=Object.assign({},cur,patch,{at:Date.now()});await db.doc('bans/'+uid).set(nb);if(nb.noRank||nb.banned)await db.doc('ranking/'+uid).delete().catch(()=>{})}
 async function admAction(a,b){
@@ -2268,6 +2269,7 @@ if(x==='tcx'){ixSend(T.u,'tcx',{tid:T.tid});return tradeEnd('교환을 취소했
 });
 /* ---------- 업데이트 소식 ---------- */
 const PATCH=[
+{id:'p20261201j',d:'12월 1일',t:'전투력 계산 손질',items:['⚔️ 전투력에 <b>최대 MP</b>도 반영돼요. 이제 지혜(MP) 스탯을 올려도 전투력이 올라가요. (모두 조금씩 올라요)','🛠️ 운영자 화면의 친구 전투력이, 친구가 접속하지 않아도 저장된 캐릭터 기준으로 바로 계산돼요. 운영자가 스탯을 조정하면 즉시 반영돼요.']},
 {id:'p20261201i',d:'12월 1일',t:'🆕 새 사냥터 13곳 · 몬스터 수 자동 조절',items:['🗺️ Lv.70 이상 사냥터마다 <b>새 사냥터</b>가 하나씩 생겼어요 (총 13곳): 오로라 빙하 · 구름 정원 · 산호 해구 · 핏빛 달의 성 · 버섯 숲 · 신기루 사막 · 해적섬 · 네온 지하철 · 고대 숲 · 은하 정거장 · 꿈의 서재 · 얼음 지옥 · 무한의 탑','📈 새 사냥터는 <b>깊은 곳과 다음 사냥터 사이 레벨</b>이라, 레벨 차이로 경험치가 끊기던 구간을 메워 줘요. 몬스터·보스도 새로 나와요.','🚪 깊은 곳 오른쪽 포탈이나 이동술사 루나에게서 갈 수 있어요.','👥 같은 사냥터에 사람이 많을수록 <b>몬스터가 더 많이(최대 27마리), 더 빨리</b> 다시 나와요.']},
 {id:'p20261201h',d:'12월 1일',t:'🎄 이벤트: 루돌프의 반짝이는 코',items:['🦌 산타의 루돌프가 <b>반짝이는 코</b>를 잃어버렸어요! 마을의 <b style="color:#ffb347">피자촌장</b>에게 이야기를 들어 보세요.','🔴 사냥터 몬스터를 잡으면 일정 확률로 <b>반짝이는 코</b>가 나와요. (보스는 5개)','🎁 200개를 모아 피자촌장에게 가져가면 치장 얼굴 장식 <b style="color:#ff4d5e">루돌프의 반짝이는 코</b>를 받아요. 코가 빨갛게 빛나요!','📅 기간: 12월 25일까지']},
 {id:'p20261201g',d:'12월 1일',t:'🔮 신규 직업 소환사',items:['🔮 새 직업 <b>소환사</b>가 생겼어요! 정령·골렘·불사조를 불러 함께 싸워요. 소환수는 알아서 가까운 적을 공격해요.','✨ X 정령 소환(최대 3마리) · C 골렘 소환 · A 정령 일제 사격 · S 불사조 소환 · D 계약 강화 · F 고대 용 소환','👥 내 소환수는 같은 사냥터 친구들 화면에도 보여요. 마을로 가거나 사냥터를 옮기면 사라져요.']},
@@ -2473,7 +2475,7 @@ addEventListener('pagehide',()=>{save();cloudSave(true)});addEventListener('befo
 }
 </script>
 <div id="verBar" hidden style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;background:#1c2140;border:1px solid #ffcf4a;color:#fff;border-radius:12px;padding:10px 14px;font:14px 'Noto Sans KR',sans-serif;box-shadow:0 8px 30px #0008">새 버전이 나왔어요. <button type="button" style="margin-left:8px;background:#ffcf4a;color:#1c0f05;border:0;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer" onclick="location.replace(location.pathname+'?v='+Date.now())">지금 업데이트</button></div>
-<script>(function(){var B='e90d0c29bb16';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
+<script>(function(){var B='d7d3697bebbc';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
 if(first&&!sessionStorage.getItem('upd_'+m[1])){sessionStorage.setItem('upd_'+m[1],'1');location.replace(location.pathname+'?v='+m[1]);return}document.getElementById('verBar').hidden=false}catch(e){}}
 setTimeout(function(){chk(true)},300);setInterval(function(){chk(false)},180000)})();</script>
 </body>
