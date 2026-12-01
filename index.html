@@ -154,7 +154,7 @@ firebase.initializeApp(CFG);
 const auth=firebase.auth(),fdb=firebase.database(),TS=firebase.database.ServerValue.TIMESTAMP;
 let offset=0;fdb.ref('.info/serverTimeOffset').on('value',s=>{offset=s.val()||0});
 const now=()=>Date.now()+offset;
-const ready=new Promise(res=>{let done=false;auth.onAuthStateChanged(u=>{if(u&&!done){done=true;res(u)}});auth.signInAnonymously().catch(e=>{console.error(e);if(!done){done=true;res(null)}})});
+const ready=new Promise(res=>{let done=false;auth.onAuthStateChanged(u=>{if(done)return;if(u){done=true;res(u)}else auth.signInAnonymously().catch(e=>{console.error(e);if(!done){done=true;res(null)}})})});
 const clean=o=>o===undefined?null:JSON.parse(JSON.stringify(o));
 const errOf=e=>({code:/permission/i.test(String(e&&(e.code||e.message)))?'invalid_argument':'unavailable',message:String(e&&e.message||e)});
 // --- db
@@ -221,6 +221,14 @@ window.claude={use:async n=>{const u=await ready;if(!u)return null;
 if(n==='db')return DB;if(n==='user')return USER;
 if(n==='room'){if(!lobby){lobby=mkRoom('lobby',u.uid);lobby.join=async nm=>{if(!/^[a-z0-9][a-z0-9_.-]{0,47}$/.test(nm))throw{code:'invalid_argument'};return rooms[nm]||(rooms[nm]=mkRoom(nm,u.uid,()=>{delete rooms[nm]}))}}return lobby}
 return null}};
+const acMail=id=>String(id||'').toLowerCase()+'@eddy-rpg.game';
+const acErr=e=>{const c=String(e&&e.code||'');return c.includes('email-already-in-use')||c.includes('credential-already-in-use')?'taken':c.includes('weak-password')?'weak':c.includes('wrong-password')||c.includes('user-not-found')||c.includes('invalid-credential')||c.includes('invalid-login')?'bad':c.includes('too-many')?'many':c.includes('provider-already-linked')?'linked':c.includes('network')?'net':'err'};
+window.__acct={
+info:async()=>{const u=await ready;return u?{anon:!!u.isAnonymous,id:u.email?u.email.split('@')[0]:'',uid:u.uid}:null},
+link:async(id,pw)=>{const u=await ready;if(!u)return'err';try{await u.linkWithCredential(firebase.auth.EmailAuthProvider.credential(acMail(id),pw));return'ok'}catch(e){return acErr(e)}},
+login:async(id,pw)=>{try{const r=await auth.signInWithEmailAndPassword(acMail(id),pw);return r&&r.user?'ok':'err'}catch(e){return acErr(e)}},
+pw:async(npw)=>{const u=await ready;if(!u||u.isAnonymous)return'err';try{await u.updatePassword(npw);return'ok'}catch(e){return String(e&&e.code||'').includes('requires-recent-login')?'relogin':acErr(e)}},
+logout:async()=>{try{await auth.signOut();return'ok'}catch(e){return'err'}}};
 window.__fb={
 state:async()=>{const u=await ready;if(!u)return'off';const m=await masterOf();return!m?'none':m===u.uid?'me':'other'},
 claim:async()=>{const u=await ready;if(!u)throw new Error('no auth');await fdb.ref('meta/master').set(u.uid)},
@@ -2652,7 +2660,7 @@ function masterBox(){const st=NET.fbState;if(!window.__fb||st!=='me')return'';
 if(st==='me')return`<div class="sec" style="margin-top:14px">마스터</div><div class="card"><div class="nm" style="color:var(--fire)">이 기기가 마스터(운영자)로 등록되어 있어요</div><div class="st">[운영] 탭에서 플레이어를 관리할 수 있어요. 이 브라우저의 사이트 데이터를 지우면 마스터 권한을 잃으니 주의하세요.</div></div>`;
 return`<div class="sec" style="margin-top:14px">마스터 등록</div><div class="card"><div class="nm">아직 마스터(운영자)가 없어요</div><div class="st">이 기기를 마스터로 등록하면 [운영] 탭이 생겨요. <b style="color:var(--bad)">한 번 등록하면 바꿀 수 없으니 운영자 본인만 누르세요.</b></div><button class="btn ${masterArm?'primary':'danger'}" style="width:100%;margin-top:8px" data-a="claimMaster">${masterArm?'한 번 더 누르면 이 기기를 마스터로 등록':'이 기기를 마스터로 등록'}</button></div>`}
 function infoTab(){return`<button class="btn ${attToday()?'':'primary'}" data-a="attOpen" style="width:100%;margin-bottom:12px">📅 출석 체크 ${attToday()?'· 오늘 완료 ✔ ('+attRec().n+'/28일)':'· 오늘 보상 받기!'}</button><div class="mapc" style="margin-bottom:10px"><div class="sec" style="margin:0">업데이트 소식</div><button class="btn sm" data-a="patch">전체 보기</button></div>${patchHTML(PATCH[0],false)}<div class="card" style="margin-bottom:12px"><button class="btn primary" data-a="guideGo" style="width:100%;margin-bottom:8px">🧭 따라하며 배우기 (처음부터)</button><button class="btn" data-a="guideNew" style="width:100%;margin-bottom:8px;border-color:#5fe08a;color:#5fe08a">✨ 새 기능만 따라하기 (출석·거래소·월드 보스·대련…)</button><button class="btn primary" data-a="tutOpen" style="width:100%">📖 게임 설명 보기</button><button class="btn" data-a="touchMode" style="width:100%;margin-top:8px">📱 화면 터치 버튼: ${touchPref()==='on'?'항상 켜기':touchPref()==='off'?'끄기':'자동'+(TOUCH?' (켜짐)':' (꺼짐)')} · 눌러서 바꾸기</button></div>
-<div class="sec">기기 이동</div><div class="card" style="margin-bottom:12px"><div class="st">휴대폰 ↔ PC처럼 다른 기기에서 이 캐릭터로 이어서 하고 싶을 때 써요. 이 기기에서 코드를 만들고, 새 기기에서 코드를 입력하면 캐릭터가 그대로 옮겨져요.</div><div class="acts" style="margin-top:8px"><button class="btn sm ${xferArm?'primary':''}" data-a="xferMake">${xferArm?'한 번 더 누르면 코드를 만들어요':'📤 다른 기기로 옮기기'}</button><button class="btn sm" data-a="xferOpen">📲 다른 기기 캐릭터 불러오기</button></div></div>
+${accHTML()}<div class="sec">기기 이동 (코드)</div><div class="card" style="margin-bottom:12px"><div class="st">휴대폰 ↔ PC처럼 다른 기기에서 이 캐릭터로 이어서 하고 싶을 때 써요. 이 기기에서 코드를 만들고, 새 기기에서 코드를 입력하면 캐릭터가 그대로 옮겨져요.</div><div class="acts" style="margin-top:8px"><button class="btn sm ${xferArm?'primary':''}" data-a="xferMake">${xferArm?'한 번 더 누르면 코드를 만들어요':'📤 다른 기기로 옮기기'}</button><button class="btn sm" data-a="xferOpen">📲 다른 기기 캐릭터 불러오기</button></div></div>
 <div class="sec">기록</div><table class="sumtbl"><tr><td>모험가 이름</td><td>${esc(S.nick||'-')}</td></tr><tr><td>처치한 몬스터</td><td>${fmt(S.kills)}</td></tr><tr><td>처치한 보스</td><td>${fmt(S.bossKills)}</td></tr><tr><td>강화 시도</td><td>${fmt(S.enhTry)}</td></tr><tr><td>최고 강화</td><td>+${S.bestEnh}</td></tr><tr><td>파괴된 장비</td><td>${S.destroyed}</td></tr></table>
 ${masterBox()}<div class="sec" style="margin-top:14px">소리</div>
 <label class="chk" style="justify-content:flex-start"><input type="checkbox" data-a="sfxOn" ${S.sfxOn?'checked':''}> 효과음</label>
@@ -2828,6 +2836,9 @@ if(a==='petUn'){S.pet=0;ST=stats();P.hp=Math.min(P.hp,ST.hp);NET.presSig='';save
 if(a==='petRoll'){const p=petOf(+b.dataset.id);if(!p)return;const c=petRollCost(p);if((S.petStone|0)<c.st)return log(`펫 강화석이 부족해요 (${c.st}개 필요).`,'#ff5d6c');if(S.gold<c.g)return log('골드가 부족해요.','#ff5d6c');S.petStone-=c.st;S.gold-=c.g;const old=petOpTxt(p);p.op=petGenOp(p.r);const best=Math.max(...p.op.map(o=>o[1]/petOpMax(p,o)));sparks(P.x,P.y-40,best>=.9?'#ffcf4a':PET_R[p.r].c,best>=.9?40:16);sfx(best>=.9?'enhOk':'potion');if(best>=.9)text(P.x,P.y-100,'최상급 옵션!','#ffcf4a',22,1.4);log(`🎲 <b style="color:${PET_R[p.r].c}">${PET_SP[p.sp].n}</b> 옵션 변경: ${petOpTxt(p)}`);ST=stats();save();render();return}
 if(a==='petFree'){const id=+b.dataset.id,p=petOf(id);if(!p||S.pet===id)return;if(petArm!==String(id)){petArm=String(id);render();setTimeout(()=>{if(petArm===String(id)){petArm='';render()}},3000);return}petArm='';const rf=Math.round(petCost()*PET_R[p.r].rf);S.pets=S.pets.filter(q=>q.id!==id);S.gold+=rf;log(`${PET_SP[p.sp].n}을(를) 놓아줬어요. +${fmt(rf)} G`);save();render();return}
 if(a==='attOpen'){attShow();return}
+if(a==='accMode'){ACC.mode=['make','login','pw'].includes(b.dataset.k)?b.dataset.k:'';ACC.msg='';ACC.arm=0;render();return}
+if(a==='accGo'){accGo();return}
+if(a==='accOut'){accOut();return}
 if(a==='wbJoin'){wbJoin();return}
 if(a==='mkSub'){mkSub=['buy','sell','mine'].includes(b.dataset.k)?b.dataset.k:'buy';if(mkSub==='buy')mkLoad();else if(mkSub==='mine')mkCheck();render();return}
 if(a==='mkLoad'){mkLoad();return}
@@ -3027,6 +3038,7 @@ if(x==='tcx'){ixSend(T.u,'tcx',{tid:T.tid});return tradeEnd('교환을 취소했
 /* ---------- 업데이트 소식 ---------- */
 const PATCH=[
 {id:'p20261202t',d:'12월 2일',t:'📉 경험치 레벨 차이 조정',items:['📉 내 레벨이 사냥터 몬스터보다 <b>50 이상</b> 높을 때만 경험치를 받을 수 없도록 바뀌었어요. (기존 20 → 50)']},
+{id:'p20261202v',d:'12월 2일',t:'🔐 아이디·비밀번호 계정',items:['🔐 [정보] 탭에서 <b>내 캐릭터로 계정(아이디·비밀번호)</b>을 만들 수 있어요!','📱💻 다른 기기에서 <b>[계정으로 로그인]</b>만 하면 캐릭터를 그대로 이어서 해요. 코드를 만들 필요가 없어요.','⚠️ 아이디와 비밀번호는 꼭 기억해 두세요. (기존 코드로 옮기기도 그대로 쓸 수 있어요)']},
 {id:'p20261202u',d:'12월 2일',t:'⚔️ 레이드 하루 5번',items:['⚔️ 레이드를 하루 <b>5번</b>까지 입장할 수 있어요! (기존 3번 → 5번 · 매일 자정 초기화)']},
 {id:'p20261202s',d:'12월 2일',t:'⚖️ 레벨 차이 규칙 조정',items:['⚖️ 사냥터 몬스터가 내 레벨보다 <b>150 이상</b> 높을 때만 경험치·보상을 받을 수 없도록 바뀌었어요. (기존 50 → 150)']},
 {id:'p20261202r',d:'12월 2일',t:'🧭 따라하며 배우기 업데이트',items:['🧭 <b>따라하며 배우기</b>에 출석 체크 · 퀘스트 · 칭호 · 거래소 · 월드 보스 · 파티/대련 · 레이드 단계가 추가됐어요!','✨ 이미 해 본 분들은 [정보] 탭의 <b>✨ 새 기능만 따라하기</b>로 새로 생긴 것만 배워 볼 수 있어요.','📖 <b>게임 설명</b>에도 「매일 할 일」 · 「강해지는 콘텐츠」 · 레벨 차이 규칙 설명이 추가됐어요.']},
@@ -3508,6 +3520,30 @@ if(String(roomKey())!==sn.key||sn.town!==!!S.town)return;
 if(sn.P&&!sn.P.dead){P.x=clamp(+sn.P.x||P.x,16,W-16);P.hp=clamp(+sn.P.hp||ST.hp,1,ST.hp);P.mp=clamp(+sn.P.mp||0,0,ST.mp)}
 const b=sn.boss;if(b&&typeof b.id==='string'&&!S.town&&plats[b.plat]&&+b.hp>0){const m=makeMob(true,2,b.plat|0,clamp(+b.x||W/2,0,W),b.id);m.hp=Math.min(m.maxhp,+b.hp);if(Array.isArray(b.team)&&b.team.length)m.team=b.team.filter(u=>typeof u==='string').slice(0,5);if(b.rage)m.rage=1;if(S.raid)S.raid.spawned=1}
 log('🔄 업데이트 후 하던 곳에서 이어서 해요.'+(b?' (보스 그대로!)':''),'#9fe6ff')}
+/* ---------- 계정 (아이디·비밀번호) ---------- */
+const ACC={info:null,ld:0,mode:'',msg:'',bad:0,busy:0,arm:0};
+const accOn=()=>!!window.__acct;
+function accLoad(){if(!accOn()||ACC.ld)return;ACC.ld=1;window.__acct.info().then(i=>{ACC.info=i||{anon:true,id:''};if(tab==='info')render()}).catch(()=>{ACC.ld=0})}
+const accMsg=(m,bad)=>{ACC.msg=m;ACC.bad=bad?1:0;render()};
+const ACC_ERR={taken:'이미 있는 아이디예요. 다른 아이디를 써 주세요.',weak:'비밀번호가 너무 짧아요. 6자 이상으로 해 주세요.',bad:'아이디 또는 비밀번호가 맞지 않아요.',many:'너무 여러 번 시도했어요. 잠시 후 다시 해 주세요.',linked:'이미 계정이 연결되어 있어요.',net:'인터넷 연결을 확인해 주세요.',err:'잠시 후 다시 시도해 주세요.',relogin:'보안을 위해 로그아웃 후 다시 로그인하고 바꿔 주세요.'};
+function accLeave(msg){try{const cur=localStorage.getItem(KEY);if(cur)localStorage.setItem('rpg_bak',cur);localStorage.removeItem(KEY);sessionStorage.removeItem('rpg_snap')}catch(e){}KICKED=true;log(msg,'#9fe6ff');setTimeout(()=>location.reload(),900)}
+async function accGo(){if(ACC.busy)return;const id=String((document.getElementById('acId')||{}).value||'').trim().toLowerCase(),pw=String((document.getElementById('acPw')||{}).value||''),pw2=String((document.getElementById('acPw2')||{}).value||'');
+if(ACC.mode!=='pw'&&!/^[a-z0-9]{4,16}$/.test(id))return accMsg('아이디는 영어 소문자·숫자 4~16자로 정해 주세요.',1);if(pw.length<6)return accMsg('비밀번호는 6자 이상이어야 해요.',1);
+if((ACC.mode==='make'||ACC.mode==='pw')&&pw!==pw2)return accMsg('비밀번호 확인이 달라요.',1);
+if(ACC.mode==='login'&&validNick(S.nick)&&ACC.info&&ACC.info.anon&&ACC.arm!==1){ACC.arm=1;return accMsg(`⚠️ 로그인하면 이 기기의 '${S.nick}' (Lv.${S.lv}) 캐릭터 대신 계정의 캐릭터로 바뀌어요. 이 캐릭터를 지키려면 먼저 [계정 만들기]를 하세요. 그래도 로그인하려면 한 번 더 누르세요.`,1)}
+ACC.busy=1;accMsg('잠시만요…');let r;
+try{if(ACC.mode==='make'){if(!validNick(S.nick)){ACC.busy=0;return accMsg('먼저 모험가 이름을 정해 주세요.',1)}r=await window.__acct.link(id,pw);if(r==='ok'){ACC.info={anon:false,id};ACC.mode='';ACC.busy=0;save();cloudSave(true);sfx('job');log(`🔐 계정 <b>${esc(id)}</b>을(를) 만들었어요! 이제 다른 기기에서 이 아이디·비밀번호로 로그인하면 '${esc(S.nick)}' 캐릭터를 그대로 이어서 할 수 있어요.`,'#5fe08a');return accMsg('✅ 계정을 만들었어요! 아이디와 비밀번호를 꼭 기억해 두세요.')}}
+else if(ACC.mode==='login'){save();try{await cloudSave(true)}catch(e){}r=await window.__acct.login(id,pw);if(r==='ok'){accMsg('✅ 로그인했어요! 계정의 캐릭터를 불러와요…');accLeave(`🔐 <b>${esc(id)}</b> 계정으로 로그인했어요. 캐릭터를 불러오는 중…`);return}}
+else if(ACC.mode==='pw'){r=await window.__acct.pw(pw);if(r==='ok'){ACC.mode='';ACC.busy=0;return accMsg('✅ 비밀번호를 바꿨어요.')}}}catch(e){r='err'}
+ACC.busy=0;accMsg(ACC_ERR[r]||ACC_ERR.err,1)}
+async function accOut(){if(ACC.arm!==2){ACC.arm=2;return accMsg('한 번 더 누르면 로그아웃해요. 이 기기는 새 캐릭터로 시작하고, 다시 하려면 아이디로 로그인하면 돼요.',1)}
+save();try{await cloudSave(true)}catch(e){}const r=await window.__acct.logout();if(r!=='ok')return accMsg(ACC_ERR.err,1);accLeave('🔐 로그아웃했어요.')}
+function accHTML(){if(!accOn())return'';accLoad();const I=ACC.info;
+const form=ACC.mode?`<div style="margin-top:8px">${ACC.mode!=='pw'?'<input id="acId" type="text" autocomplete="username" placeholder="아이디 (영어 소문자·숫자 4~16자)" maxlength="16" style="width:100%;margin-bottom:6px">':''}<input id="acPw" type="password" autocomplete="${ACC.mode==='login'?'current-password':'new-password'}" placeholder="${ACC.mode==='pw'?'새 비밀번호':'비밀번호'} (6자 이상)" style="width:100%;margin-bottom:6px">${ACC.mode!=='login'?'<input id="acPw2" type="password" autocomplete="new-password" placeholder="비밀번호 확인" style="width:100%;margin-bottom:6px">':''}<div class="acts"><button class="btn primary" data-a="accGo" style="flex:1">${ACC.mode==='make'?'계정 만들기':ACC.mode==='login'?'로그인':'비밀번호 바꾸기'}</button><button class="btn" data-a="accMode" data-k="">취소</button></div></div>`:'';
+const msg=ACC.msg?`<div class="st" style="margin-top:6px;color:${ACC.bad?'#ff8a3d':'#5fe08a'}">${esc(ACC.msg)}</div>`:'';
+if(!I)return`<div class="sec">🔐 계정</div><div class="card" style="margin-bottom:12px"><div class="st">불러오는 중…</div></div>`;
+if(!I.anon)return`<div class="sec">🔐 계정</div><div class="card" style="margin-bottom:12px;border-color:#5fe08a88"><div class="nm" style="color:#5fe08a">✅ <b>${esc(I.id)}</b> 계정으로 로그인 중</div><div class="st">휴대폰·PC 등 어떤 기기에서든 이 아이디와 비밀번호로 로그인하면 이 캐릭터를 그대로 이어서 할 수 있어요.</div>${ACC.mode?form:`<div class="acts" style="margin-top:8px"><button class="btn sm" data-a="accMode" data-k="pw">🔑 비밀번호 바꾸기</button><button class="btn sm" data-a="accOut">로그아웃</button></div>`}${msg}</div>`;
+return`<div class="sec">🔐 계정 (아이디·비밀번호)</div><div class="card" style="margin-bottom:12px;border-color:#9fe6ff88"><div class="st"><b>계정을 만들면</b> 다른 기기에서 아이디·비밀번호로 로그인만 하면 이 캐릭터를 그대로 이어서 할 수 있어요. 코드 없이 휴대폰 ↔ PC를 자유롭게 오가요!</div>${ACC.mode?form:`<div class="acts" style="margin-top:8px"><button class="btn sm primary" data-a="accMode" data-k="make">✨ 이 캐릭터로 계정 만들기</button><button class="btn sm" data-a="accMode" data-k="login">🔑 계정으로 로그인</button></div>`}${msg}</div>`}
 /* ---------- 입력 ---------- */
 const GAME_KEYS=['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Space','KeyZ','KeyX','KeyC','KeyA','KeyS','KeyD','KeyF'];
 addEventListener('keydown',e=>{if(e.target.tagName==='SELECT'||e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA'||e.target.isContentEditable)return;if(GAME_KEYS.includes(e.code)){e.preventDefault();keys[e.code]=true}
@@ -3547,7 +3583,7 @@ addEventListener('pagehide',()=>{save();cloudSave(true)});addEventListener('befo
 }
 </script>
 <div id="verBar" hidden style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;background:#1c2140;border:1px solid #ffcf4a;color:#fff;border-radius:12px;padding:10px 14px;font:14px 'Noto Sans KR',sans-serif;box-shadow:0 8px 30px #0008">새 버전이 나왔어요. <button type="button" style="margin-left:8px;background:#ffcf4a;color:#1c0f05;border:0;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer" onclick="location.replace(location.pathname+'?v='+Date.now())">지금 업데이트</button></div>
-<script>(function(){var B='4ecd3c6bd06b';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
+<script>(function(){var B='8bb58026853a';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
 if(first&&!sessionStorage.getItem('upd_'+m[1])){sessionStorage.setItem('upd_'+m[1],'1');location.replace(location.pathname+'?v='+m[1]);return}document.getElementById('verBar').hidden=false}catch(e){}}
 setTimeout(function(){chk(true)},300);setInterval(function(){chk(false)},180000)})();</script>
 </body>
