@@ -509,6 +509,13 @@ const petStoneNeed=p=>((p.en|0)+1)*(1+p.r);
 const petStonePrice=()=>Math.round(petCost()*.04/10)*10;
 const petEnhCost=p=>Math.round(petCost()*.25*(1+(p.en|0))*(1+p.r*.6)/100)*100;
 const petBonus=p=>{const R=PET_R[p.r]||PET_R[0],Sp=PET_SP[p.sp]||PET_SP[0],o={},k=petMul(p),rd=v=>Math.round(v*10)/10;o[Sp.m]=rd((o[Sp.m]||0)+R.m*k);o[Sp.s]=rd((o[Sp.s]||0)+R.s*k);if(R.cr)o.critP=rd(R.cr*k);return o};
+const POP={atk:{n:'공격력',b:3,u:'%'},def:{n:'방어력',b:4,u:'%'},hp:{n:'체력',b:4,u:'%'},mp:{n:'마나',b:5,u:'%'},crit:{n:'치명타',b:1,u:''},exp:{n:'경험치 획득',b:4,u:'%'},gold:{n:'골드 획득',b:6,u:'%'}},POP_K=Object.keys(POP),POP_RM=[1,1.5,2.2,3.2,4.5],POP_N=[1,2,2,3,3];
+function petGenOp(r){r=clamp(r|0,0,PET_R.length-1);const ks=[];const out=[];for(let i=0;i<POP_N[r];i++){let k;do{k=POP_K[Math.floor(Math.random()*POP_K.length)]}while(ks.includes(k)&&ks.length<POP_K.length);ks.push(k);const mx=POP[k].b*POP_RM[r],v=Math.max(k==='crit'?.5:1,Math.round((.35+Math.random()*.65)*mx*10)/10);out.push([k,v])}return out}
+function petOpOk(p){if(!Array.isArray(p.op)||p.op.length!==POP_N[p.r]||p.op.some(o=>!Array.isArray(o)||!POP[o[0]]))p.op=petGenOp(p.r);return p.op}
+const petOpSum=k=>{const p=S.pet&&petOf(S.pet);if(!p||!Array.isArray(p.op))return 0;let v=0;for(const o of p.op)if(o[0]===k)v+=+o[1]||0;return v};
+const petOpMax=(p,o)=>POP[o[0]].b*POP_RM[p.r];
+const petOpTxt=p=>Array.isArray(p.op)&&p.op.length?p.op.map(o=>{const q=o[1]/petOpMax(p,o);return`<span style="color:${q>=.9?'#ffcf4a':q>=.7?'#c77dff':'#9fe6ff'}">${POP[o[0]].n} +${o[1]}${POP[o[0]].u}</span>`}).join(' · '):'<span style="color:#9aa0c0">옵션 없음</span>';
+const petRollCost=p=>({st:3+p.r*3,g:Math.round(petCost()*.15*(p.r+1)/100)*100});
 const petTxt=p=>{const b=petBonus(p),cr=(b.crit||0)*.4+(b.critP||0);return Object.keys(b).filter(k=>k!=='crit'&&k!=='critP').map(k=>`${PSTAT[k]} +${b[k]}%`).concat(cr?[`치명타 +${Math.round(cr*10)/10}`]:[]).join(' · ')};
 const petCost=()=>Math.max(100,Math.round(500*TP(2.4,maxTier())/100)*100);
 function petRoll(min){let r=0,x=Math.random()*100;for(let i=PET_R.length-1;i>=0;i--){let acc=0;for(let j=i;j<PET_R.length;j++)acc+=PET_R[j].w;if(x<acc){r=i;break}}return Math.max(r,min|0)}
@@ -524,7 +531,7 @@ const xa=clamp(+S.xAtk||0,-90,1e5),xd=clamp(+S.xDef||0,-90,1e5),xh=clamp(+S.xHp|
 {const sc=setCounts();for(const id in sc){const n=sc[id],p=setPct(RAIDS.findIndex(R=>R.id===id))/100;if(n>=2){o.atk*=1+p;o.hp*=1+p}if(n>=4){o.crit+=5;o.def*=1+p*1.5}if(n>=6){o.atk*=1+p*1.5;o.hp*=1+p*1.5}}}
 const md=job().mod;o.atk*=md.atk||1;o.def*=md.def||1;o.hp*=md.hp||1;o.mp*=md.mp||1;o.crit+=md.crit||0;
 const ad=S.job!=='none'&&JADV[S.jobLv|0];if(ad){o.atk*=ad.atk;o.hp*=ad.hp;o.def*=ad.def;o.crit+=ad.crit}
-const pt=S.pet&&petOf(S.pet);if(pt){const b=petBonus(pt);for(const k in b){if(k==='critP')o.crit+=b[k];else if(k==='crit')o.crit+=b[k]*.4;else o[k]*=1+b[k]/100}}
+const pt=S.pet&&petOf(S.pet);if(pt){const b=petBonus(pt);for(const k in b){if(k==='critP')o.crit+=b[k];else if(k==='crit')o.crit+=b[k]*.4;else o[k]*=1+b[k]/100}petOpOk(pt);for(const q of pt.op){const v=+q[1]||0;if(q[0]==='crit')o.crit+=v;else if(q[0]==='atk'||q[0]==='def'||q[0]==='hp'||q[0]==='mp')o[q[0]]*=1+v/100}}
 o.crit=Math.min(o.crit,80);return o;
 }
 const cpOf=s=>{const v=Math.floor((+s.atk||0)*8+(+s.def||0)*5+(+s.hp||0)*0.8+(+s.mp||0)*0.4+(+s.crit||0)*(+s.atk||0)*0.1);return Number.isFinite(v)&&v>0?v:0};
@@ -726,7 +733,7 @@ await NET.db.doc('saves/'+NET.uid).set({uid:NET.uid,data,at:now,nick:S.nick,lv:S
 CLOUD.sig=JSON.stringify(S);CLOUD.last=now}catch(e){if(e&&e.code==='invalid_argument')CLOUD.on=false}CLOUD.busy=false;
 }
 function adoptSave(data,msg){
-S=Object.assign(defState(),data);S.equip=Object.assign(defState().equip,data.equip||{});if(!Array.isArray(S.inv))S.inv=[];if(!MAPS[S.map])S.map=0;if((S.zone|0)>=zonesOf(S.map))S.zone=0;if(S.raid){S.raid=null;S.town=true}migrateWj();if(S.townScroll===undefined)S.townScroll=3;applyGrants().forEach(t=>setTimeout(()=>log('<b style="color:#ffcf4a">'+t+'</b>','#ffcf4a'),800));
+S=Object.assign(defState(),data);S.equip=Object.assign(defState().equip,data.equip||{});if(!Array.isArray(S.inv))S.inv=[];if(!MAPS[S.map])S.map=0;if((S.zone|0)>=zonesOf(S.map))S.zone=0;if(S.raid){S.raid=null;S.town=true}migrateWj();if(S.townScroll===undefined)S.townScroll=3;(S.pets||[]).forEach(petOpOk);applyGrants().forEach(t=>setTimeout(()=>log('<b style="color:#ffcf4a">'+t+'</b>','#ffcf4a'),800));
 ST=stats();P.hp=ST.hp;P.mp=ST.mp;P.dead=0;lastRes=null;selId=null;NET.rankSig='';
 if(S.town)goTown(true);else changeMap(S.map,S.zone|0);
 if(validNick(S.nick))nickModal.hidden=true;else openNick();
@@ -838,7 +845,7 @@ const all=()=>[...Object.values(st.equip).filter(Boolean),...st.inv];
 for(const id in o.enh||{}){const it=all().find(x=>x.id===+id);if(it)it.enh=clamp(+o.enh[id]|0,0,20)}
 for(const id of o.del||[]){for(const sl of SLOT_ORDER)if(st.equip[sl]&&st.equip[sl].id===id)st.equip[sl]=null;st.inv=st.inv.filter(i=>i.id!==id)}
 for(const it0 of o.give||[]){const it=JSON.parse(JSON.stringify(it0));st.nextId=Math.max(+st.nextId||1,1+Math.max(0,...all().map(x=>x.id|0)));it.id=st.nextId++;st.inv.push(it)}
-for(const p0 of o.pets||[]){st.pets=Array.isArray(st.pets)?st.pets:[];if(st.pets.length>=PET_MAX)break;st.nextId=Math.max(+st.nextId||1,1+Math.max(0,...all().map(x=>x.id|0),...st.pets.map(x=>x.id|0)));st.pets.push({id:st.nextId++,sp:clamp(p0.sp|0,0,PET_SP.length-1),r:clamp(p0.r|0,0,PET_R.length-1),en:clamp(p0.en|0,0,PET_EMAX)})}
+for(const p0 of o.pets||[]){st.pets=Array.isArray(st.pets)?st.pets:[];if(st.pets.length>=PET_MAX)break;st.nextId=Math.max(+st.nextId||1,1+Math.max(0,...all().map(x=>x.id|0),...st.pets.map(x=>x.id|0)));{const r=clamp(p0.r|0,0,PET_R.length-1);st.pets.push({id:st.nextId++,sp:clamp(p0.sp|0,0,PET_SP.length-1),r,en:clamp(p0.en|0,0,PET_EMAX),op:petGenOp(r)})}}
 if(o.nick&&validNick(o.nick))st.nick=o.nick}
 async function admWriteOps(uid,ops,note){const db=NET.db;let rev=0;try{const e=await db.doc('edits/'+uid).get();rev=e.exists?(+(e.data()||{}).rev||0):0}catch(_){}
 const cur=await db.doc('saves/'+uid).get().catch(()=>null),sv=cur&&cur.exists?cur.data():null;rev=Math.max(rev,sv&&sv.data?+sv.data.adminRev||0:0)+1;
@@ -1048,9 +1055,9 @@ function reward(m){
 if(m.boss&&S.raid&&!S.town){raidClear(m);return}
 if(S.job==='necro'&&!m.boss&&rnd()<.2)necroRaise(m.x,mobY(m));
 S.kills++;try{if((S.zone|0)<2)questKill(S.map,m.k,!!m.boss)}catch(e){}const t=S.map;sfx('kill');setTimeout(()=>sfx('coin'),60);
-const DR=evMul('drop'),g=Math.round(m.gold*(0.8+rnd()*0.4)*evMul('gold'));S.gold+=g;{const ml=areaReq(S.map,S.zone|0),noExp=!S.town&&S.lv-ml>=20;
+const DR=evMul('drop'),g=Math.round(m.gold*(0.8+rnd()*0.4)*evMul('gold')*(1+petOpSum('gold')/100));S.gold+=g;{const ml=areaReq(S.map,S.zone|0),noExp=!S.town&&S.lv-ml>=20;
 if(noExp){text(m.x,mobY(m)-m.h-24,'경험치 없음 (레벨 차이)','#9aa1c4',13,1);if(expWarnMap!==S.map*3+(S.zone|0)){expWarnMap=S.map*3+(S.zone|0);log(`이곳 몬스터(Lv.${ml})와 레벨이 20 이상 차이 나서 <b>경험치를 받을 수 없어요.</b> 더 높은 사냥터로 가 보세요!`,'#ff8a3d')}}
-else gainExp(m.exp*partyMul()*evMul('exp'))}
+else gainExp(m.exp*partyMul()*evMul('exp')*(1+petOpSum('exp')/100))}
 text(m.x,mobY(m)-m.h-40,'+'+fmt(g)+' G','#ffcf4a',15,1.1);
 if(m.boss){
 S.bossKills++;const st=10+t*6;sfx('drop');S.stones+=st;
@@ -1721,7 +1728,7 @@ return`<div class="sec" style="margin-top:0">기타 아이템</div>`+bagRow('◆
 (RAIDS.some(R=>rmat()[R.id]|0)?`<div class="sec">레이드 재료</div>`+RAIDS.filter(R=>rmat()[R.id]|0).map(R=>bagRow('✦',R.mc,`<span style="color:${R.mc}">${R.mat}</span>`,rmat()[R.id],`${esc(R.n)} 레이드 보상이에요. 레이드 카론에게 ${RAID_CRAFT}개를 가져가면 유물 장비를 만들 수 있어요.`,'')).join(''):'')+
 `<div class="sec">재료</div>`+(ms.length?ms.map(([n,i])=>bagRow('✦',MAT_C[i],`<span style="color:${MAT_C[i]}">${n}</span>`,mats()[i],`${MAPS[i]?MAPS[i].name:''} 몬스터가 떨어뜨려요. 대장장이의 장비 제작에 쓰여요.`,'')).join(''):'<div class="empty">아직 모은 재료가 없어요. 사냥하면 가끔 떨어져요.</div>')}
 let petLast=null,petArm='';
-function petCard(p,acts){const R=PET_R[p.r],Sp=PET_SP[p.sp];return`<div class="item" style="${S.pet===p.id?'border-color:'+R.c:''}"><div class="ico" style="border-color:${R.c};color:${Sp.c};font-size:20px;${p.r>=3?'box-shadow:0 0 10px '+R.c:''}">${['●','▲','◆','✦'][Sp.e]}</div><div class="grow"><div class="nm"><span style="color:${R.c}">[${R.n}]</span> ${Sp.n}${p.en?` <b style="color:#ffcf4a">+${p.en}</b>`:''}${S.pet===p.id?' <span class="lab" style="color:#5fe08a">함께하는 중</span>':''}</div><div class="st">${petTxt(p)}</div>${acts?`<div class="acts">${acts}</div>`:''}</div></div>`}
+function petCard(p,acts){const R=PET_R[p.r],Sp=PET_SP[p.sp];return`<div class="item" style="${S.pet===p.id?'border-color:'+R.c:''}"><div class="ico" style="border-color:${R.c};color:${Sp.c};font-size:20px;${p.r>=3?'box-shadow:0 0 10px '+R.c:''}">${['●','▲','◆','✦'][Sp.e]}</div><div class="grow"><div class="nm"><span style="color:${R.c}">[${R.n}]</span> ${Sp.n}${p.en?` <b style="color:#ffcf4a">+${p.en}</b>`:''}${S.pet===p.id?' <span class="lab" style="color:#5fe08a">함께하는 중</span>':''}</div><div class="st">${petTxt(p)}</div><div class="st">✨ ${petOpTxt(p)}</div>${acts?`<div class="acts">${acts}</div>`:''}</div></div>`}
 let MD_OK=null;function showModal(h,o){let md=document.getElementById('msgModal');if(!md){md=document.createElement('div');md.id='msgModal';md.className='modal';document.body.appendChild(md);md.addEventListener('click',e=>{const ok=e.target.closest('[data-mok]');if(e.target===md||e.target.closest('[data-mc]')||ok){md.hidden=true;const f=MD_OK;MD_OK=null;if(ok&&f)f()}})}
 MD_OK=o&&o.onOk||null;md.innerHTML=`<div class="mbox" style="max-width:420px">${h}<div style="display:flex;gap:8px;justify-content:center;margin-top:14px">${o&&o.onOk?`<button class="btn" data-mc="1">${o.cancel||'취소'}</button><button class="btn primary" data-mok="1">${o.ok||'확인'}</button>`:'<button class="btn primary" data-mc="1">확인</button>'}</div></div>`;md.hidden=false}
 const RN_END='2026-12-25',RN_NEED=200,rnOn=()=>kstDay()<=RN_END;
@@ -1771,9 +1778,9 @@ function petBulkUI(){const sel=psel(),L=petBulkPick(),v=L.reduce((a,p)=>a+Math.r
 return`<div class="mapc" style="display:block;margin-bottom:10px"><div class="st" style="margin-bottom:6px">한 번에 놓아줄 등급을 골라요 · 데리고 다니는 펫은 제외</div><div class="acts" style="margin:0;flex-wrap:wrap">${PET_R.map((R,i)=>{const n=(S.pets||[]).filter(p=>p.r===i).length;return`<button class="btn sm" data-a="psel" data-i="${i}" style="color:${R.c};${sel[i]?`border-color:${R.c};background:${R.c}26;font-weight:700`:'opacity:.75'}">${sel[i]?'✔ ':''}${R.n} ${n}</button>`}).join('')}</div>
 <div class="acts" style="margin:6px 0 0;align-items:center"><button class="btn sm" data-a="pselEnh" style="${S.petSelEnh?'border-color:#ff8a3d;color:#ff8a3d':''}">${S.petSelEnh?'✔ ':''}강화된 펫도 포함</button><span class="st">${S.petSelEnh?'<b style="color:#ff8a3d">강화한 펫도 놓아줘요!</b>':'+1 이상 강화한 펫은 빼고 해요'}</span></div>
 <button class="btn ${armed?'danger':'primary'}" style="width:100%;margin-top:8px" data-a="petFreeBulk" ${L.length?'':'disabled'}>${!L.length?'놓아줄 펫이 없어요':armed?`⚠️ 한 번 더 누르면 ${L.length}마리 놓아주기 (되돌릴 수 없어요)`:`선택한 등급 ${L.length}마리 한 번에 놓아주기 → +${fmt(v)} G`}</button></div>`}
-function petBagTab(){const L=[...(S.pets||[])].sort((a,b)=>(b.id===S.pet)-(a.id===S.pet)||b.r-a.r||a.sp-b.sp);
+function petBagTab(){(S.pets||[]).forEach(petOpOk);const L=[...(S.pets||[])].sort((a,b)=>(b.id===S.pet)-(a.id===S.pet)||b.r-a.r||a.sp-b.sp);
 if(!L.length)return'<div class="empty">아직 펫이 없어요. 마을의 펫 조련사 모모에게서 뽑아 보세요!</div>';
-return`<div class="sec" style="margin-top:0">펫 ${L.length}/${PET_MAX} <span class="lab" style="color:#ff8ad8">💗 펫 강화석 ${fmt(S.petStone|0)}개</span></div>`+petBulkUI()+L.map(p=>{const rf=Math.round(petCost()*PET_R[p.r].rf);const ec=petEnhCost(p),sn=petStoneNeed(p),full=(p.en|0)>=PET_EMAX;return petCard(p,(full?`<span class="lab" style="color:#ffcf4a">최대 강화</span>`:`<button class="btn sm" data-a="petEnh" data-id="${p.id}" ${S.gold>=ec&&(S.petStone|0)>=sn?'':'disabled'}>강화 +${(p.en|0)+1} · ${petRate(p).toFixed(1)}% · 💗${sn} · ${fmt(ec)} G</button>`)+(S.pet===p.id?`<button class="btn sm" data-a="petUn">쉬게 하기</button>`:`<button class="btn sm primary" data-a="petEq" data-id="${p.id}">데리고 다니기</button>`)+(S.pet===p.id?'':`<button class="btn sm" data-a="petFree" data-id="${p.id}">${petArm===String(p.id)?'한 번 더 누르면 놓아줘요':'놓아주기 +'+fmt(rf)+' G'}</button>`))}).join('')+'<div class="note">놓아주면 펫이 사라지고 골드를 조금 돌려받아요. 펫 강화는 실패해도 파괴되지 않아요(강화석과 골드만 사라져요). 강화 1단계마다 펫 능력치 +10%, 최대 +10.</div>'}
+return`<div class="sec" style="margin-top:0">펫 ${L.length}/${PET_MAX} <span class="lab" style="color:#ff8ad8">💗 펫 강화석 ${fmt(S.petStone|0)}개</span></div>`+petBulkUI()+L.map(p=>{const rf=Math.round(petCost()*PET_R[p.r].rf);const ec=petEnhCost(p),sn=petStoneNeed(p),full=(p.en|0)>=PET_EMAX;return petCard(p,(full?`<span class="lab" style="color:#ffcf4a">최대 강화</span>`:`<button class="btn sm" data-a="petEnh" data-id="${p.id}" ${S.gold>=ec&&(S.petStone|0)>=sn?'':'disabled'}>강화 +${(p.en|0)+1} · ${petRate(p).toFixed(1)}% · 💗${sn} · ${fmt(ec)} G</button>`)+(()=>{const c=petRollCost(p);return`<button class="btn sm" data-a="petRoll" data-id="${p.id}" ${(S.petStone|0)>=c.st&&S.gold>=c.g?'':'disabled'}>🎲 옵션 돌리기 · 💗${c.st} · ${fmt(c.g)} G</button>`})()+(S.pet===p.id?`<button class="btn sm" data-a="petUn">쉬게 하기</button>`:`<button class="btn sm primary" data-a="petEq" data-id="${p.id}">데리고 다니기</button>`)+(S.pet===p.id?'':`<button class="btn sm" data-a="petFree" data-id="${p.id}">${petArm===String(p.id)?'한 번 더 누르면 놓아줘요':'놓아주기 +'+fmt(rf)+' G'}</button>`))}).join('')+'<div class="note">놓아주면 펫이 사라지고 골드를 조금 돌려받아요. 펫 강화는 실패해도 파괴되지 않아요(강화석과 골드만 사라져요). 강화 1단계마다 펫 능력치 +10%, 최대 +10.</div>'}
 function bagTab(){
 const tabs=subTabs(bagSub,[['eq','장비 '+S.inv.length],['use','소비'],['etc','기타'],['pet','펫 '+(S.pets||[]).length],['cos','치장 '+(S.cosInv||[]).length]],'bagSub');
 if(bagSub==='cos')return tabs+cosBagTab();if(bagSub==='pet')return tabs+petBagTab();if(bagSub==='use')return tabs+bagUseTab();if(bagSub==='etc')return tabs+bagEtcTab();
@@ -2149,7 +2156,7 @@ if(a==='raidSel'){raidSel=clamp(+b.dataset.k|0,0,RAIDS.length-1);raidArm=null;re
 if(a==='raidCraft'){if(npcOpen!=='raid')return;raidCraft(clamp(+b.dataset.k|0,0,RAIDS.length-1),b.dataset.s);return}
 if(a==='raidCard'){raidCardUI=null;raidCardShow();return}
 if(a==='petPull'){if(npcOpen!=='pet')return;const n=b.dataset.k==='10'?10:1,c=petCost()*(n===10?9:1);if(S.gold<c)return log('골드가 부족해요.','#ff5d6c');if(!Array.isArray(S.pets))S.pets=[];if(S.pets.length+n>PET_MAX)return log(`펫이 너무 많아요 (최대 ${PET_MAX}). 가방 → 펫에서 놓아준 뒤 뽑아 주세요.`,'#ff5d6c');
-S.gold-=c;const got=[];let best=0;for(let i=0;i<n;i++){let r=petRoll(n===10&&i===9&&!got.some(id=>petOf(id).r>=1)?1:0);const p={id:S.nextId++,sp:Math.floor(Math.random()*PET_SP.length),r};S.pets.push(p);got.push(p.id);best=Math.max(best,r)}
+S.gold-=c;const got=[];let best=0;for(let i=0;i<n;i++){let r=petRoll(n===10&&i===9&&!got.some(id=>petOf(id).r>=1)?1:0);const p={id:S.nextId++,sp:Math.floor(Math.random()*PET_SP.length),r,op:petGenOp(r)};S.pets.push(p);got.push(p.id);best=Math.max(best,r)}
 petLast=got;const R=PET_R[best];sparks(P.x,P.y-40,R.c,best>=3?60:20);if(best>=3){flash=.3;shake=.3;text(P.x,P.y-110,R.n+' 펫 등장!',R.c,28,2)}sfx(best>=3?'job':'enhOk');
 log(`펫 ${n}마리를 뽑았어요! ${got.map(id=>{const p=petOf(id);return`<b style="color:${PET_R[p.r].c}">[${PET_R[p.r].n}] ${PET_SP[p.sp].n}</b>`}).join(', ')}`);if(!S.pet)S.pet=got.slice().sort((x,y)=>petOf(y).r-petOf(x).r)[0];ST=stats();save();renderNpc();render();return}
 if(a==='petEq'){const p=petOf(+b.dataset.id);if(!p)return;S.pet=p.id;ST=stats();P.hp=Math.min(P.hp,ST.hp);NET.presSig='';log(`<b style="color:${PET_R[p.r].c}">${PET_SP[p.sp].n}</b>와(과) 함께해요!`);save();render();if(npcOpen==='pet')renderNpc();return}
@@ -2161,6 +2168,7 @@ if(a==='cosEq'){const c=cosOf(+b.dataset.id);if(!c||!COS_SLOTS.some(x=>x[0]===c.
 if(a==='rnClaim'){rnClaim();return}
 if(a==='cosUn'){const k=b.dataset.s;if(S.cos&&S.cos[k]){delete S.cos[k];NET.presSig='';save();render()}return}
 if(a==='petUn'){S.pet=0;ST=stats();P.hp=Math.min(P.hp,ST.hp);NET.presSig='';save();render();return}
+if(a==='petRoll'){const p=petOf(+b.dataset.id);if(!p)return;const c=petRollCost(p);if((S.petStone|0)<c.st)return log(`펫 강화석이 부족해요 (${c.st}개 필요).`,'#ff5d6c');if(S.gold<c.g)return log('골드가 부족해요.','#ff5d6c');S.petStone-=c.st;S.gold-=c.g;const old=petOpTxt(p);p.op=petGenOp(p.r);const best=Math.max(...p.op.map(o=>o[1]/petOpMax(p,o)));sparks(P.x,P.y-40,best>=.9?'#ffcf4a':PET_R[p.r].c,best>=.9?40:16);sfx(best>=.9?'enhOk':'potion');if(best>=.9)text(P.x,P.y-100,'최상급 옵션!','#ffcf4a',22,1.4);log(`🎲 <b style="color:${PET_R[p.r].c}">${PET_SP[p.sp].n}</b> 옵션 변경: ${petOpTxt(p)}`);ST=stats();save();render();return}
 if(a==='petFree'){const id=+b.dataset.id,p=petOf(id);if(!p||S.pet===id)return;if(petArm!==String(id)){petArm=String(id);render();setTimeout(()=>{if(petArm===String(id)){petArm='';render()}},3000);return}petArm='';const rf=Math.round(petCost()*PET_R[p.r].rf);S.pets=S.pets.filter(q=>q.id!==id);S.gold+=rf;log(`${PET_SP[p.sp].n}을(를) 놓아줬어요. +${fmt(rf)} G`);save();render();return}
 if(a==='rsort'){rankSort=b.dataset.id;render();return}
 if(a==='go'){if(!MAPS[id])return;changeMap(id,+b.dataset.z===1)}
@@ -2344,6 +2352,7 @@ if(x==='tcx'){ixSend(T.u,'tcx',{tid:T.tid});return tradeEnd('교환을 취소했
 });
 /* ---------- 업데이트 소식 ---------- */
 const PATCH=[
+{id:'p20261201s',d:'12월 1일',t:'🎲 펫 옵션 · 옵션 돌리기',items:['✨ 모든 펫에 <b>추가 옵션</b>이 생겼어요! 노말 1줄 · 레어/에픽 2줄 · 유니크/전설 3줄','📋 옵션 종류: 공격력% · 방어력% · 체력% · 마나% · 치명타 · 경험치 획득% · 골드 획득% (등급이 높을수록 수치가 커요)','🎲 [가방 → 펫]에서 <b>옵션 돌리기</b>로 다시 뽑을 수 있어요 (펫 강화석 + 골드). 금색 옵션은 최상급이에요!','🐾 지금 가진 펫에도 옵션이 하나씩 자동으로 붙었어요. 데리고 다니는 펫의 옵션만 적용돼요.']},
 {id:'p20261201r',d:'12월 1일',t:'일괄 분해·판매·놓아주기 · 가방 200칸 · 펫 300마리',items:['♻️ [가방 → 장비]에서 <b>분해할 등급을 골라</b> 한 번에 분해할 수 있어요. (일반~유물 중 여러 개 선택)','💰 장비상인 다온의 [장비 판매]에도 등급을 골라 <b>한 번에 판매</b>하는 기능이 생겼어요.','🛡️ 강화된 장비는 기본으로 빠지고, [강화된 장비도 포함]을 눌러야 같이 처리돼요. 실수 방지를 위해 버튼을 두 번 눌러야 실행돼요.','🎒 장비 가방이 <b>200칸</b>으로 늘었어요.','🐾 펫을 <b>300마리</b>까지 가질 수 있고, [가방 → 펫]에서 등급을 골라 <b>한 번에 놓아주기</b>할 수 있어요. (데리고 다니는 펫은 제외)']},
 {id:'p20261201q',d:'12월 1일',t:'⚔️ 레이드 난이도 상향',items:['💪 모든 레이드 보스가 강해졌어요: 체력 <b>2.5배</b> · 공격력 <b>약 2.9배</b> · 방어력 <b>약 1.75배</b>','🧪 레이드 안에서는 물약 재사용 대기시간이 <b>3초</b>예요. 물약만 마시며 버티기는 어려워요!','🌀 보스 패턴(낙석·지진·광선)이 더 자주 나와요. (10초 → 7.5초마다, 분노 시 7초 → 5초)','👤 혼자 입장하면 여기서 체력 +40% · 공격력 +30% · 방어력 +20%가 더 붙어요.']},
 {id:'p20261201p',d:'12월 1일',t:'직업 변경 규칙 변경 · 직업 변경권',items:['💰 직업 변경 비용이 레벨이 오를수록 크게 늘어나요. (Lv.100 약 18만 G · Lv.200 약 157만 G · Lv.300 약 1,380만 G · Lv.400 약 1.2억 G)','🔒 <b>Lv.500부터는 골드로 직업을 바꿀 수 없어요.</b> 직업 변경권이 있으면 레벨과 상관없이 바꿀 수 있어요. (처음 전직은 그대로 가능)','🎫 <b>Lv.500을 달성하면 직업 변경권 1장</b>을 받아요. (1번만 · 이미 Lv.500 이상이면 다음 접속 때 지급)','⏱️ 직업을 바꿀 때 스킬 재사용 대기시간이 초기화되던 문제를 고쳤어요.','🎫 기존 플레이어 모두에게 <b>직업 변경권 2장</b>을 드렸어요! 직업을 바꿀 때 골드 대신 자동으로 사용돼요. 변경권은 사냥으로 얻을 수 없어요.']},
@@ -2558,7 +2567,7 @@ addEventListener('pagehide',()=>{save();cloudSave(true)});addEventListener('befo
 }
 </script>
 <div id="verBar" hidden style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;background:#1c2140;border:1px solid #ffcf4a;color:#fff;border-radius:12px;padding:10px 14px;font:14px 'Noto Sans KR',sans-serif;box-shadow:0 8px 30px #0008">새 버전이 나왔어요. <button type="button" style="margin-left:8px;background:#ffcf4a;color:#1c0f05;border:0;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer" onclick="location.replace(location.pathname+'?v='+Date.now())">지금 업데이트</button></div>
-<script>(function(){var B='e6a6e88e752f';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
+<script>(function(){var B='776beb3799a3';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
 if(first&&!sessionStorage.getItem('upd_'+m[1])){sessionStorage.setItem('upd_'+m[1],'1');location.replace(location.pathname+'?v='+m[1]);return}document.getElementById('verBar').hidden=false}catch(e){}}
 setTimeout(function(){chk(true)},300);setInterval(function(){chk(false)},180000)})();</script>
 </body>
