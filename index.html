@@ -1073,30 +1073,31 @@ if(mayI&&!(Rd.req>0)){if(isHost()){spawnMob(true,myTeam());log(`<b style="color:
 if(Rd.req>0)Rd.req-=dt}
 if(!Rd.done&&(Date.now()-Rd.t0)/1000>RAID_TIME)raidEnd('fail','제한 시간이 지나 레이드에 실패했어요.')}
 function raidEnd(kind,msg){const R=curRaid();if(S.raid)S.raid=null;log(msg,kind==='fail'?'#ff5d6c':'#9aa1c4');goTown(true);save();dirty=1}
+const RAID_PB=[0,1,1.2,1.4,1.6],raidPartyN=()=>{let n=1;try{const L=others()||[];n+=(Array.isArray(L)?L:Object.values(L)).filter(p=>p&&p.by&&p.by!==NET.uid&&inParty(p.by)).length}catch(e){}return clamp(n,1,4)};
 function raidClear(m){const Rd=S.raid,R0=curRaid();if(!Rd||Rd.done||!R0)return;Rd.done=1;S.kills++;S.bossKills++;S.raidClears=(S.raidClears|0)+1;
-const mi=myRaidIdx(),R=RAIDS[mi];const ex=raidBossStats(mi).exp*evMul('exp');gainExp(ex);const base=3;rmat().ess=(rmat().ess|0)+base;const nw=!rdex()[R0.id];rdex()[R0.id]=1;
+const mi=myRaidIdx(),R=RAIDS[mi];const pn=raidPartyN(),pb=RAID_PB[pn];const ex=Math.round(raidBossStats(mi).exp*evMul('exp')*pb);gainExp(ex);const base=Math.round(3*pb);rmat().ess=(rmat().ess|0)+base;const nw=!rdex()[R0.id];rdex()[R0.id]=1;
 sfx('drop');shake=.5;flash=.4;sparks(m.x,mobY(m)-m.h/2,'#ff6a3d',50);
-log(`<b style="color:#ffcf4a">🏆 레이드 클리어! ${esc(R0.n)}</b> · 경험치 +${fmt(ex)} · <span style="color:${ESS_C}">${ESS} +${base}</span>`+(nw?` · <b style="color:#5fe08a">📖 레이드 도감 등록! (${rdexN()}/${RAIDS.length})</b>`:''));
-S.rCard={i:mi};save();setTimeout(()=>raidCardShow(),900);dirty=1}
-function raidCardRoll(ri){const R=RAIDS[ri],r=rnd()*100,bg=raidBossStats(ri).gold;
+log(`<b style="color:#ffcf4a">🏆 레이드 클리어! ${esc(R0.n)}</b> · 경험치 +${fmt(ex)} · <span style="color:${ESS_C}">${ESS} +${base}</span>`+(pn>1?` · <b style="color:#5ad8ff">👥 ${pn}인 파티 보상 +${Math.round((pb-1)*100)}%</b>`:'')+(nw?` · <b style="color:#5fe08a">📖 레이드 도감 등록! (${rdexN()}/${RAIDS.length})</b>`:''));
+S.rCard={i:mi,pb};save();setTimeout(()=>raidCardShow(),900);dirty=1}
+function raidCardRoll(ri,pb){pb=pb||1;const R=RAIDS[ri],r=rnd()*100,bg=raidBossStats(ri).gold;
 if(r<6)return{t:'eq',slot:SLOT_ORDER[Math.floor(rnd()*6)]};
-if(r<10)return{t:'prot',n:1};
-if(r<25)return{t:'st',n:Math.round(30+R.mi*4+rnd()*20)};
-if(r<50)return{t:'gold',n:Math.round(bg*4*(.8+rnd()*.4))};
-return{t:'mat',n:8+Math.floor(rnd()*8)}}
-function raidCardTxt(c,ri){const R=RAIDS[ri];return c.t==='eq'?`<b style="color:${RAR[5].c}">[유물] ${GROW_SET}의 ${c.slot==='weapon'?JOBS[S.job==='none'?'none':S.job].wn:SLOTS[c.slot].n}</b>`:c.t==='prot'?'<b style="color:#ffcf4a">파괴 방지 주문서 ×1</b>':c.t==='st'?`<b style="color:#9fe6ff">강화석 ×${fmt(c.n)}</b>`:c.t==='gold'?`<b style="color:#ffcf4a">${fmt(c.n)} G</b>`:`<b style="color:${ESS_C}">${ESS} ×${c.n}</b>`}
+if(r<10)return{t:'prot',n:pb>=1.6?2:1};
+if(r<25)return{t:'st',n:Math.round((30+R.mi*4+rnd()*20)*pb)};
+if(r<50)return{t:'gold',n:Math.round(bg*4*(.8+rnd()*.4)*pb)};
+return{t:'mat',n:Math.round((8+Math.floor(rnd()*8))*pb)}}
+function raidCardTxt(c,ri){const R=RAIDS[ri];return c.t==='eq'?`<b style="color:${RAR[5].c}">[유물] ${GROW_SET}의 ${c.slot==='weapon'?JOBS[S.job==='none'?'none':S.job].wn:SLOTS[c.slot].n}</b>`:c.t==='prot'?`<b style="color:#ffcf4a">파괴 방지 주문서 ×${c.n||1}</b>`:c.t==='st'?`<b style="color:#9fe6ff">강화석 ×${fmt(c.n)}</b>`:c.t==='gold'?`<b style="color:#ffcf4a">${fmt(c.n)} G</b>`:`<b style="color:${ESS_C}">${ESS} ×${c.n}</b>`}
 const raidCardIco=c=>c.t==='eq'?'🗡️':c.t==='prot'?'📜':c.t==='st'?'◆':c.t==='gold'?'💰':'✦';
 function raidMakeItem(ri,slot,wj){const R=RAIDS[ri],it=makeItem(R.it,slot,5,wj||S.job||'none'),sameT=RAIDS.findIndex(x=>x.it===R.it),bm=1+(ri-sameT)*.12;for(const k in it.base)if(k!=='crit')it.base[k]=Math.round(it.base[k]*bm);it.set=R.id;it.name=R.set+'의 '+SLOTS[slot].n;return it}
 function raidCardShow(){const C=raidCardUI||S.rCard;if(!C||!RAIDS[C.i])return;let md=document.getElementById('raidModal');if(!md){md=document.createElement('div');md.id='raidModal';md.className='modal';document.body.appendChild(md);
 md.addEventListener('click',e=>{const b=e.target.closest('[data-rc]');if(!b)return;const k=b.dataset.rc;if(k==='close'){md.hidden=true;raidCardUI=null;return}if(k!=='')raidCardPick(+k)})}
 const R=RAIDS[C.i],U=raidCardUI;
-md.innerHTML=`<div class="mbox" style="max-width:520px;text-align:center"><h2 style="color:#ffcf4a">🏆 레이드 클리어!</h2><div class="st" style="margin:4px 0 12px">카드 3장 중 1장을 골라 보상을 받으세요. <span style="color:${R.mc}">(내 레벨 보상)</span></div>
+md.innerHTML=`<div class="mbox" style="max-width:520px;text-align:center"><h2 style="color:#ffcf4a">🏆 레이드 클리어!</h2><div class="st" style="margin:4px 0 12px">카드 3장 중 1장을 골라 보상을 받으세요. <span style="color:${R.mc}">(내 레벨 보상)</span>${(C.pb||1)>1?`<br><b style="color:#5ad8ff">👥 파티 보너스 +${Math.round((C.pb-1)*100)}%</b>`:''}</div>
 <div style="display:flex;gap:10px;justify-content:center">${[0,1,2].map(k=>{const res=U&&U.cards[k],pick=U&&U.pick===k;return`<button class="btn" data-rc="${U?'':k}" style="flex:1;min-height:150px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;border:2px solid ${pick?'#ffcf4a':res?'#555c80':'#ff6a3d'};${res&&!pick?'opacity:.5;':''}background:${res?'#1c1f38':'linear-gradient(160deg,#5a1a2a,#2a1030)'}" ${U?'disabled':''}><span style="font-size:34px">${res?raidCardIco(res):'❔'}</span><span style="font-size:13px;line-height:1.4">${res?raidCardTxt(res,C.i):'카드 '+(k+1)}</span>${pick?'<span class="lab" style="color:#ffcf4a">선택!</span>':''}</button>`}).join('')}</div>
 ${U?`<div class="acts" style="justify-content:center;margin-top:14px"><button class="btn primary" data-rc="close">확인</button></div><div class="note">오른쪽 위 [🏠 마을로] 버튼이나 왼쪽 포탈로 마을에 돌아갈 수 있어요.</div>`:`<div class="note" style="margin-top:12px">장비 6% · 파괴 방지 4% · 강화석 15% · 골드 25% · 레이드 재료 50%</div>`}</div>`;md.hidden=false}
-function raidCardPick(k){const C=S.rCard;if(!C||!RAIDS[C.i]||k<0||k>2)return;const cards=[raidCardRoll(C.i),raidCardRoll(C.i),raidCardRoll(C.i)],c=cards[k],R=RAIDS[C.i];
+function raidCardPick(k){const C=S.rCard;if(!C||!RAIDS[C.i]||k<0||k>2)return;const cards=[0,1,2].map(()=>raidCardRoll(C.i,C.pb)),c=cards[k],R=RAIDS[C.i];
 if(c.t==='eq'){const it=growMake(c.slot);S.inv.push(it);sfx('drop')}
-else if(c.t==='prot')S.protect=(S.protect|0)+1;else if(c.t==='st')S.stones+=c.n;else if(c.t==='gold')S.gold+=c.n;else rmat().ess=(rmat().ess|0)+c.n;
-S.rCard=null;raidCardUI={i:C.i,cards,pick:k};sfx(c.t==='eq'?'enhOk':'coin');log(`보상 카드: ${raidCardTxt(c,C.i)}`);save();dirty=1;if(npcOpen==='raid')renderNpc();raidCardShow()}
+else if(c.t==='prot')S.protect=(S.protect|0)+c.n;else if(c.t==='st')S.stones+=c.n;else if(c.t==='gold')S.gold+=c.n;else rmat().ess=(rmat().ess|0)+c.n;
+S.rCard=null;raidCardUI={i:C.i,cards,pick:k,pb:C.pb};sfx(c.t==='eq'?'enhOk':'coin');log(`보상 카드: ${raidCardTxt(c,C.i)}`);save();dirty=1;if(npcOpen==='raid')renderNpc();raidCardShow()}
 function raidCraft(ri,slot){if(!SLOTS[slot])return;const g=raidCraftGold();
 if(S.lv<100)return log('Lv.100부터 제작할 수 있어요.','#ff5d6c');if((rmat().ess|0)<RAID_CRAFT)return log(`${ESS}가 부족해요.`,'#ff5d6c');if(S.gold<g)return log('골드가 부족해요.','#ff5d6c');if(S.inv.length>=BAG)return log('가방이 가득 찼어요.','#ff5d6c');
 const key='g:'+slot;if(raidArm!==key){raidArm=key;renderNpc();setTimeout(()=>{if(raidArm===key){raidArm=null;renderNpc()}},3000);return}raidArm=null;
@@ -1106,7 +1107,7 @@ function raidTab(){const left=raidLeft(),my=RAIDS.findIndex(R=>S.lv>=R.min&&S.lv
 return`${S.rCard?`<div class="card" style="border-color:#ffcf4a;margin-bottom:10px"><div class="nm" style="color:#ffcf4a">🎁 받지 않은 보상 카드가 있어요!</div><div class="acts"><button class="btn primary" data-a="raidCard">보상 카드 고르기</button></div></div>`:''}
 <div class="card" style="margin-bottom:10px"><div class="nm">오늘 남은 입장 <b style="color:${left?'#5fe08a':'#ff5d6c'}">${left}회</b></div><div class="st" style="margin-top:4px">하루 ${RAID_DAY}번 입장할 수 있어요(매일 자정 초기화). 들어가는 순간 횟수가 차감되고, 튕기거나 오류가 나도 돌아오지 않아요.${(S.raidBonus|0)?` · 운영자가 준 추가 입장 ${S.raidBonus|0}회 포함`:''}</div>
 <div class="st" style="margin-top:4px">👤 <b>혼자 입장 가능</b> (혼자 들어가면 보스 체력 +40% · 공격력 +30% · 방어력 +20%) · 👥 파티로 들어가면 원래 난이도 · 파티원도 각자 카론에게 입장하면 같은 레이드방으로 모여요 · 목숨 ${RAID_LIVES}개(쓰러지면 보스방에서 부활) · 제한 시간 ${RAID_TIME/60}분</div></div>
-<div class="sec">레이드 고르기 <span class="lab">레벨 제한 없음 · 누구나 함께</span></div>${S.lv<100?'<div class="empty">Lv.100부터 레이드에 입장할 수 있어요.</div>':(()=>{const rec=raidRecIdx(),pl=raidPartyLv(),inP=IX.party&&IX.party.members.length>1;if(raidPick==null)raidPick=rec;const ri=clamp(raidPick|0,0,RAIDS.length-1),R=RAIDS[ri],why=raidCanEnter(ri),sy=raidSyncOf(R,S.lv),mr=RAIDS[myRaidIdx()];
+<div class="sec">레이드 고르기 <span class="lab">레벨 제한 없음 · 누구나 함께 · 👥 2인 +20% · 3인 +40% · 4인 +60% 보상</span></div>${S.lv<100?'<div class="empty">Lv.100부터 레이드에 입장할 수 있어요.</div>':(()=>{const rec=raidRecIdx(),pl=raidPartyLv(),inP=IX.party&&IX.party.members.length>1;if(raidPick==null)raidPick=rec;const ri=clamp(raidPick|0,0,RAIDS.length-1),R=RAIDS[ri],why=raidCanEnter(ri),sy=raidSyncOf(R,S.lv),mr=RAIDS[myRaidIdx()];
 return`<select class="adm" data-a="raidPickS" style="width:100%">${RAIDS.map((Q,k)=>`<option value="${k}" ${k===ri?'selected':''}>${k===rec?'⭐ ':''}Lv.${Q.min}~${Q.max} · ${Q.n}${k===myRaidIdx()?' (내 레벨)':''}</option>`).join('')}</select>
 <div class="card" style="margin:8px 0;border-color:#ff6a3d"><div class="nm"><span style="color:#ff6a3d">${esc(R.n)}</span> <span class="lab">보스 Lv.${R.min}~${R.max}</span>${ri===rec?' <span class="lab" style="color:#ffcf4a">⭐ 추천</span>':''}</div>
 <div class="st">보스 <b style="color:${R.boss.c}">${esc(R.boss.n)}</b></div>
@@ -2991,6 +2992,7 @@ if(x==='tcx'){ixSend(T.u,'tcx',{tid:T.tid});return tradeEnd('교환을 취소했
 });
 /* ---------- 업데이트 소식 ---------- */
 const PATCH=[
+{id:'p20261202j',d:'12월 2일',t:'👥 레이드 파티 보너스',items:['👥 레이드를 <b>함께 깬 파티원 수</b>만큼 보상이 커져요! 2인 <b>+20%</b> · 3인 <b>+40%</b> · 4인 <b>+60%</b>','📦 경험치 · 유물 정수 · 보상 카드(골드·강화석·재료)가 모두 늘어나요. 4인 파티는 파괴 방지 카드가 2장!','⚠️ 클리어 순간 같은 레이드 방에 있는 파티원만 세요.']},
 {id:'p20261202i',d:'12월 2일',t:'🎨 장비 등급 색상 정리',items:['🎨 착용 장비 칸이 <b>등급 색</b>으로 테두리·배경이 물들고, 이름 옆에 <b>등급 이름</b>(일반·고급·희귀·영웅·전설·유물)이 표시돼요.','✨ 전설·유물 장비는 아이콘이 은은하게 빛나요.','🗡️ 무기 칸 아이콘이 「검」 대신 <b>「무」</b>로 표시돼요.']},
 {id:'p20261202h',d:'12월 2일',t:'🐉 레이드 보스 새 모습 · 새 패턴',items:['🐉 28개 레이드 보스가 모두 <b>새 모습</b>으로 바뀌었어요! 지구를 든 거인, 서리 여왕, 바다뱀, 머리 셋 히드라, 태양신, 거대한 눈, 시계 괴물, 로봇, 천사, 악마 등이에요.','⚔️ 보스 모습에 맞는 <b>패턴</b>이 생겼어요: 용·히드라·악마는 <b>브레스</b>(부채꼴 공격 · 보스 등 뒤나 다른 층으로 피하기), 바다·폭풍 보스는 <b>파도</b>(바닥을 쓸고 지나감 · 점프하거나 발판 위로), 그 밖에 얼음 창·독 비·성창 낙하·태양 광선·레이저 등','🎯 패턴마다 색과 이름이 달라서 어떤 공격인지 알아보기 쉬워요.']},
 {id:'p20261202g',d:'12월 2일',t:'👾 몬스터 모습 다양화',items:['👾 몬스터들의 생김새가 훨씬 다양해졌어요! 토끼·박쥐·요정·매머드·구름 양·그리핀·상어·해파리·문어·버섯·전갈·게·스핑크스·미라·해적·로봇·드론·열차·사슴·마법책·고래·거북·천사·악마·나무 정령·공룡·인어·늑대·기사·웜 등 30가지 모습이 생겼어요.','✨ 얼음·불꽃·독·수정·네온·차원·황금 몬스터에는 저마다 특별한 효과가 붙어요.']},
@@ -3312,7 +3314,7 @@ addEventListener('pagehide',()=>{save();cloudSave(true)});addEventListener('befo
 }
 </script>
 <div id="verBar" hidden style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;background:#1c2140;border:1px solid #ffcf4a;color:#fff;border-radius:12px;padding:10px 14px;font:14px 'Noto Sans KR',sans-serif;box-shadow:0 8px 30px #0008">새 버전이 나왔어요. <button type="button" style="margin-left:8px;background:#ffcf4a;color:#1c0f05;border:0;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer" onclick="location.replace(location.pathname+'?v='+Date.now())">지금 업데이트</button></div>
-<script>(function(){var B='fe949ca72587';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
+<script>(function(){var B='5fd0c07c5b06';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
 if(first&&!sessionStorage.getItem('upd_'+m[1])){sessionStorage.setItem('upd_'+m[1],'1');location.replace(location.pathname+'?v='+m[1]);return}document.getElementById('verBar').hidden=false}catch(e){}}
 setTimeout(function(){chk(true)},300);setInterval(function(){chk(false)},180000)})();</script>
 </body>
