@@ -918,7 +918,7 @@ if(window.__fb){NET.fbState=await window.__fb.state();dirty=1}
 dirty=1;
 }catch(e){}
 }
-function mobStats(t,k,b){const rb=b&&S.raid&&!S.town;if(rb){const o=raidBossStats(S.raid.i|0),solo=(S.raid.ps|0)<=1;o.hp=Math.round(o.hp*10/9*(solo?1.4:1));o.atk=Math.round(o.atk*.6*(solo?1.3:1));o.def=Math.round(o.def*.4*(solo?1.2:1));return o}return mobStats0(t,k,b)}
+function mobStats(t,k,b){const rb=b&&S.raid&&!S.town;if(rb){const o=raidBossStats(S.raid.i|0),solo=(S.raid.ps|0)<=1;o.hp=Math.round(o.hp*25/9*(solo?1.4:1));o.atk=Math.round(o.atk*1.75*(solo?1.3:1));o.def=Math.round(o.def*.7*(solo?1.2:1));return o}return mobStats0(t,k,b)}
 function mobStats0(t,k,b){const z=S.town||S.raid?0:(S.zone|0),zh=[1,1.7,2.4][z]||1,za=[1,1.3,1.6][z]||1,zr=[1,1.5,2][z]||1;return{hp:Math.round(40*TP(3,t)*(1+k*.35)*(b?28:1)*zh),atk:Math.round(34*TP(1.8,t)*(t?1:.75)*(1+k*.25)*(b?1.8:1)*za),def:Math.round(2*TP(2.4,t)*(b?2:1)*za),exp:Math.round((MEXP[t]||10)*(1+k*.3)*(b?35:1)*zr),gold:Math.round(6*TP(2.7,t)*(1+k*.3)*(b?40:1)*zr)}}
 function spawnMob(isBoss,team){
 const M=curMap();let def,k,pi;
@@ -1279,7 +1279,7 @@ function usePot(type,force){
 if(P.dead>0||cd[type]>0)return;
 if(type==='hp'){if((S.hpPot<=0&&(S.hpPot2|0)<=0)||P.hp>=ST.hp)return;const big=(S.hpPot2|0)>0&&(S.hpPot<=0||P.hp<ST.hp*.45||force==='big');if(force==='small'&&S.hpPot<=0)return;if(big&&force!=='small'){S.hpPot2--;P.hp=Math.min(ST.hp,P.hp+ST.hp*.7);text(P.x,P.y-80,'+HP 70%','#ff5d7a',17)}else{S.hpPot--;P.hp=Math.min(ST.hp,P.hp+ST.hp*.3);text(P.x,P.y-80,'+HP','#ff8a96',16)}}
 else{if((S.mpPot<=0&&(S.mpPot2|0)<=0)||P.mp>=ST.mp)return;const big=(S.mpPot2|0)>0&&(S.mpPot<=0||P.mp<ST.mp*.35||force==='big');if(force==='small'&&S.mpPot<=0)return;if(big&&force!=='small'){S.mpPot2--;P.mp=Math.min(ST.mp,P.mp+ST.mp*.7);text(P.x,P.y-80,'+MP 70%','#5a9cff',17)}else{S.mpPot--;P.mp=Math.min(ST.mp,P.mp+ST.mp*.4);text(P.x,P.y-80,'+MP','#7fb2ff',16)}}
-cd[type]=POT_CD;dirty=1;sfx('potion');
+cd[type]=S.raid?Math.max(POT_CD,3):POT_CD;dirty=1;sfx('potion');
 }
 /* ---------- 자동 사냥 ---------- */
 const AT={id:null,t:0,prog:1e9,stuck:0,pl:null,plT:0,mv:false};
@@ -1359,7 +1359,7 @@ if(!host){if(m.tx!=null)m.x+=(m.tx-m.x)*Math.min(1,dt*8)}
 else if(m.boss){
 {const rage=m.hp<m.maxhp*.3;if(rage&&!m.rage){m.rage=1;text(m.x,mobY(m)-m.h-40,'분노 상태!','#ff3a3a',24,1.6);shake=.4;flash=.2;if(online()&&NET.mapRoom)NET.mapRoom.emit('mskill',{k:'ch',x:Math.round(m.x),y:Math.round(mobY(m)-m.h-40)}).catch(()=>{})}
 m.sk=(m.sk==null?3+rnd()*2:m.sk)-dt;if(m.sk<=0){m.sk=((rage?2.6:Math.max(3.5,6-(S.map|0)*.25))+rnd()*2)*(S.raid?.75:1);mskCast(m)}
-if(S.raid){m.pt=(m.pt==null?7:m.pt)-dt;if(m.pt<=0){m.pt=(rage?7:10)+rnd()*2;raidPattern(m)}}}
+if(S.raid){m.pt=(m.pt==null?7:m.pt)-dt;if(m.pt<=0){m.pt=(rage?5:7.5)+rnd()*2;raidPattern(m)}}}
 const dx=P.x-m.x;if(!locked(m)&&Math.abs(dx)>50){m.dir=Math.sign(dx);m.x+=m.dir*m.spd*dt}else if(locked(m)){m.t-=dt;if(m.t<=0){m.t=2+rnd()*2;m.vx=rnd()<.5?-1:1}m.x+=m.vx*m.spd*.4*dt;if(m.vx)m.dir=m.vx}
 m.slam-=dt;
 if(m.slam<=0){m.slam=4.5+rnd()*1.5;shake=.35;sfx('slam');if(online())NET.mapRoom.emit('slam',{x:Math.round(m.x)}).catch(()=>{});fx.push({k:'wave',x:m.x,y:GROUND,t:.6});if(!locked(m)&&P.onG&&P.plat===0&&Math.abs(P.x-m.x)<320)hurtP(m.atk*1.4,m.x)}
@@ -2322,6 +2322,7 @@ if(x==='tcx'){ixSend(T.u,'tcx',{tid:T.tid});return tradeEnd('교환을 취소했
 });
 /* ---------- 업데이트 소식 ---------- */
 const PATCH=[
+{id:'p20261201q',d:'12월 1일',t:'⚔️ 레이드 난이도 상향',items:['💪 모든 레이드 보스가 강해졌어요: 체력 <b>2.5배</b> · 공격력 <b>약 2.9배</b> · 방어력 <b>약 1.75배</b>','🧪 레이드 안에서는 물약 재사용 대기시간이 <b>3초</b>예요. 물약만 마시며 버티기는 어려워요!','🌀 보스 패턴(낙석·지진·광선)이 더 자주 나와요. (10초 → 7.5초마다, 분노 시 7초 → 5초)','👤 혼자 입장하면 여기서 체력 +40% · 공격력 +30% · 방어력 +20%가 더 붙어요.']},
 {id:'p20261201p',d:'12월 1일',t:'직업 변경 규칙 변경 · 직업 변경권',items:['💰 직업 변경 비용이 레벨이 오를수록 크게 늘어나요. (Lv.100 약 18만 G · Lv.200 약 157만 G · Lv.300 약 1,380만 G · Lv.400 약 1.2억 G)','🔒 <b>Lv.500부터는 골드로 직업을 바꿀 수 없어요.</b> 직업 변경권이 있으면 레벨과 상관없이 바꿀 수 있어요. (처음 전직은 그대로 가능)','🎫 <b>Lv.500을 달성하면 직업 변경권 1장</b>을 받아요. (1번만 · 이미 Lv.500 이상이면 다음 접속 때 지급)','⏱️ 직업을 바꿀 때 스킬 재사용 대기시간이 초기화되던 문제를 고쳤어요.','🎫 기존 플레이어 모두에게 <b>직업 변경권 2장</b>을 드렸어요! 직업을 바꿀 때 골드 대신 자동으로 사용돼요. 변경권은 사냥으로 얻을 수 없어요.']},
 {id:'p20261201o',d:'12월 1일',t:'⚔️ 레이드 혼자 입장 · 레이드 10곳 추가',items:['👤 레이드에 <b>혼자서도</b> 들어갈 수 있어요. 대신 혼자 들어가면 보스가 더 강해져요 (체력 +40% · 공격력 +30% · 방어력 +20%).','👥 파티로 들어가면 지금까지와 같은 난이도예요.','⚠️ 혼자 입장할 때는 난이도 상승 경고창이 떠요. [혼자 입장]을 눌러야 들어가요.','🗺️ Lv.1001~1500 레이드 <b>10곳</b>이 새로 생겼어요 (50레벨마다 1곳): 혼원의 심해 · 수몰된 왕국 · 태초의 화산 · 폭군룡의 둥지 · 폭풍의 왕좌 · 극광의 성채 · 초월의 심판장 · 균열의 심장부 · 종언의 제단 · 무한의 근원','💎 새 유물 세트 10종과 레이드 재료 10종도 함께 생겼어요.']},
 {id:'p20261201n',d:'12월 1일',t:'🌟 10차 전직 · 만렙 1500 · 새 사냥터 10곳',items:['🌟 상위 전직이 <b>10차</b>까지 늘었어요! 6차 Lv.700 · 7차 Lv.900 · 8차 Lv.1100 · 9차 Lv.1300 · 10차 Lv.1500','💪 6차부터는 전직할 때마다 능력치가 크게 오르고, <b>각성</b>으로 모든 스킬 재사용 대기시간이 4%씩 줄어요 (10차에 -20%).','🏆 만렙이 <b>Lv.1500</b>으로 늘었어요.','🗺️ Lv.1000 이후 새 사냥터 10곳: 혼원의 바다(1050) · 잊혀진 수중도시 · 태초의 대지(1150) · 화석 협곡 · 영겁의 하늘섬(1250) · 오로라 회랑 · 초월의 신전(1350) · 혼돈의 균열 · 무한의 끝(1450) · 별의 무덤','⚔️ 새 장비 등급: 혼원 · 태초 · 영겁 · 초월 · 무한']},
@@ -2534,7 +2535,7 @@ addEventListener('pagehide',()=>{save();cloudSave(true)});addEventListener('befo
 }
 </script>
 <div id="verBar" hidden style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;background:#1c2140;border:1px solid #ffcf4a;color:#fff;border-radius:12px;padding:10px 14px;font:14px 'Noto Sans KR',sans-serif;box-shadow:0 8px 30px #0008">새 버전이 나왔어요. <button type="button" style="margin-left:8px;background:#ffcf4a;color:#1c0f05;border:0;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer" onclick="location.replace(location.pathname+'?v='+Date.now())">지금 업데이트</button></div>
-<script>(function(){var B='f9f075404315';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
+<script>(function(){var B='6eb4b74f5580';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
 if(first&&!sessionStorage.getItem('upd_'+m[1])){sessionStorage.setItem('upd_'+m[1],'1');location.replace(location.pathname+'?v='+m[1]);return}document.getElementById('verBar').hidden=false}catch(e){}}
 setTimeout(function(){chk(true)},300);setInterval(function(){chk(false)},180000)})();</script>
 </body>
