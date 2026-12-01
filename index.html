@@ -1148,7 +1148,7 @@ const evTxt=e=>[['exp','경험치'],['drop','드랍률'],['gold','골드']].filt
 let expWarnMap=-1;
 let hiWarnMap=-1;function reward(m){
 if(m.boss&&S.raid&&!S.town){raidClear(m);return}
-{const ml=areaReq(S.map,S.zone|0);if(!S.town&&!S.raid&&ml-S.lv>=50){text(m.x,mobY(m)-m.h-24,'보상 없음 (레벨 차이 50 이상)','#9aa1c4',13,1);if(hiWarnMap!==S.map*3+(S.zone|0)){hiWarnMap=S.map*3+(S.zone|0);log(`이곳 몬스터(Lv.${ml})가 내 레벨보다 50 이상 높아서 <b>경험치와 보상을 받을 수 없어요.</b> 레벨에 맞는 사냥터로 가 보세요!`,'#ff8a3d')}return}}
+{const ml=areaReq(S.map,S.zone|0);if(!S.town&&!S.raid&&ml-S.lv>=150){text(m.x,mobY(m)-m.h-24,'보상 없음 (레벨 차이 150 이상)','#9aa1c4',13,1);if(hiWarnMap!==S.map*3+(S.zone|0)){hiWarnMap=S.map*3+(S.zone|0);log(`이곳 몬스터(Lv.${ml})가 내 레벨보다 150 이상 높아서 <b>경험치와 보상을 받을 수 없어요.</b> 레벨에 맞는 사냥터로 가 보세요!`,'#ff8a3d')}return}}
 if(S.job==='necro'&&!m.boss&&rnd()<.2)necroRaise(m.x,mobY(m));
 S.kills++;try{if((S.zone|0)<2)questKill(S.map,m.k,!!m.boss)}catch(e){}const t=S.map;sfx('kill');setTimeout(()=>sfx('coin'),60);
 const DR=evMul('drop'),g=Math.round(m.gold*(0.8+rnd()*0.4)*evMul('gold')*(1+(petOpSum('gold')+titleEf('gold'))/100));S.gold+=g;{const ml=areaReq(S.map,S.zone|0),noExp=!S.town&&S.lv-ml>=20;
@@ -2591,7 +2591,7 @@ log(`<b style="color:#ffcf4a">🎁 뉴비 패키지를 열었어요!</b> ${nbLis
 const TUT=()=>{const T=TOUCH;return[
 ['🎮 기본 조작',T?'<b>◀ ▶</b> 버튼으로 걷고, <b>점프</b>로 발판에 올라가요. <b>▼ + 점프</b>는 발판 아래로 내려가기예요.<br><br><b>대화</b> 버튼으로 NPC와 이야기하고, <b>포탈</b> 버튼으로 다른 곳으로 이동해요.':'<kbd>←</kbd><kbd>→</kbd> 이동 · <kbd>Space</kbd> 점프 · <kbd>↓</kbd>+<kbd>Space</kbd> 발판 아래로<br><br><kbd>E</kbd> NPC와 대화 · 포탈 이용<br><kbd>M</kbd> 소리 켜기/끄기'],
 ['⚔️ 사냥과 스킬',T?'<b>공격</b> 버튼으로 기본 공격, <b>스킬</b> 버튼으로 강한 기술을 써요(MP 사용).<br><br><b>HP / MP</b> 버튼으로 물약을 먹어요.<br><br><b>자동 사냥</b>을 켜면 알아서 몬스터를 찾아 싸워요!':'<kbd>Z</kbd> 기본 공격 · <kbd>X</kbd><kbd>C</kbd> 스킬 (MP 사용)<br><kbd>1</kbd> HP 물약 · <kbd>2</kbd> MP 물약 · <kbd>3</kbd> 마을 귀환<br><br><kbd>Q</kbd> <b>자동 사냥</b>을 켜면 알아서 몬스터를 찾아 싸워요!'],
-['🐾 몬스터','몬스터는 <b>먼저 때리기 전에는</b> 공격해 오지 않아요. 다만 몸에 부딪히면 아파요.<br><br>잡으면 경험치·골드·강화석·재료·장비가 나와요.<br><br>높은 사냥터의 몬스터는 <b>스킬</b>을 써요. 바닥이 빨갛게 깜빡이면 피하세요!<br><br>⚖️ <b>레벨 차이 규칙</b>: 내가 몬스터보다 <b>20 이상 높으면</b> 경험치를 받을 수 없고, 몬스터가 나보다 <b>50 이상 높으면</b> 경험치와 보상을 모두 받을 수 없어요. 내 레벨에 맞는 사냥터에서 사냥하세요!'],
+['🐾 몬스터','몬스터는 <b>먼저 때리기 전에는</b> 공격해 오지 않아요. 다만 몸에 부딪히면 아파요.<br><br>잡으면 경험치·골드·강화석·재료·장비가 나와요.<br><br>높은 사냥터의 몬스터는 <b>스킬</b>을 써요. 바닥이 빨갛게 깜빡이면 피하세요!<br><br>⚖️ <b>레벨 차이 규칙</b>: 내가 몬스터보다 <b>20 이상 높으면</b> 경험치를 받을 수 없고, 몬스터가 나보다 <b>150 이상 높으면</b> 경험치와 보상을 모두 받을 수 없어요. 내 레벨에 맞는 사냥터에서 사냥하세요!'],
 ['🏘️ 바람 마을 NPC','<b style="color:#5fe08a">상인 나래</b> 물약·강화석·주문서 구매 (10개 이상 10% 할인)<br><b style="color:#5aa9ff">장비상인 다온</b> 장비 사고팔기<br><b style="color:#ff8a3d">대장장이 무쇠</b> 장비 강화·제작·강화석<br><b style="color:#c77dff">이동술사 루나</b> 원하는 사냥터로 바로 이동<br><b style="color:#ff8ad8">펫 조련사 모모</b> 펫 뽑기·펫 강화석<br><b style="color:#ffcf4a">장로 하람</b> 에픽·일일 퀘스트'],
 ['🔨 장비와 강화','대장장이에게서 강화석과 골드로 장비를 강화해요. 강할수록 확률이 낮아져요.<br><br>+10부터 실패하면 1단계 내려가고, <b>무기는 +12, 방어구는 +15부터 파괴</b>될 수 있어요.<br><br><b>파괴 방지 주문서</b>를 켜면 파괴를 막아 줘요. (상점 주문서는 +18까지)<br><br>필요 없는 장비는 가방에서 <b>분해</b>하면 강화석이 나와요.'],
 ['💪 전투력 올리는 방법','전투력은 <b>공격력·방어력·체력·치명타</b>를 합쳐 계산해요. 이렇게 올릴 수 있어요!<br><br>① <b>장비 6부위 모두 착용</b> 무기·투구·갑옷·장갑·신발·반지<br>② <b>더 좋은 장비</b> 높은 사냥터 장비일수록, 희귀 → 영웅 → 전설 등급일수록 강해요. (사냥·보스·장비상인 다온·장비 상자·대장장이 제작)<br>③ <b>강화</b> 대장장이 무쇠에게서 +1씩 올리면 능력치가 크게 늘어요.<br>④ <b>레벨업</b> 레벨마다 기본 능력치가 올라요.<br>⑤ <b>전직·상위 전직</b> 직업 보너스와 공격·체력 배율이 붙어요.<br>⑥ <b>펫</b> 높은 등급 펫을 데리고 다니고 펫 강화로 더 키워요.<br><br>💡 장비 탭의 능력치와 위쪽 전투력 숫자로 얼마나 올랐는지 바로 확인할 수 있어요.'],
@@ -2621,7 +2621,7 @@ const GSTEPS=()=>{const T=TOUCH,shopN=NPCS.find(n=>n.id==='shop'),smN=NPCS.find(
 {t:'🗺️ 지도와 월드 보스',h:`<b>[지도]</b> 탭에서 누가 어디 있는지 보고, <b>🌍 월드 보스</b> 시간을 확인해요. 월드 보스는 <b>3시간마다 정각에 15분</b> 동안 나타나고 모두 함께 싸워요! ${T?'':'(<b>W</b> 키로 참가)'}`,el:'#tabs button[data-t=map]',done:()=>tab==='map'},
 {t:'👥 친구와 함께',h:'<b>[함께]</b> 탭에서 파티를 관리해요. 다른 모험가 캐릭터를 누르면 <b>파티 초대 · 교환 · 정보 · ⚔️ 대련 · 💍 청혼</b>을 할 수 있어요!',el:'#tabs button[data-t=party]',done:()=>tab==='party'},
 {t:'⚔️ 레이드 알아보기',h:'마을 왼쪽 끝의 <b>레이드 카론</b>에게 말을 걸어 보세요. <b>Lv.100</b>부터 레벨에 맞춰진 레이드 보스에 도전해요. 파티원이 많을수록 보상이 커져요(최대 +60%)!',el:T?'#touch [data-k=talk]':null,cv:()=>{const n=NPCS.find(x=>x.id==='raid');return S.town&&n?{x:n.x,y:GROUND-120}:null},done:()=>npcOpen==='raid'},
-{t:'준비 완료! 🎉',h:'기본은 다 배웠어요! 이제 이렇게 해 보세요.<br>① 매일 <b>출석</b>과 <b>오늘의 도전</b> 하기<br>② 내 레벨에 맞는 사냥터에서 레벨 올리기 <span class="st">(내가 몬스터보다 20 이상 높으면 경험치 없음 · 몬스터가 나보다 50 이상 높으면 보상 없음)</span><br>③ 장비 강화 · 레이드 · 월드 보스로 강해지기<br>더 자세한 설명은 <b>[정보] 탭 → 📖 게임 설명</b>에서 볼 수 있어요.',end:1}]};
+{t:'준비 완료! 🎉',h:'기본은 다 배웠어요! 이제 이렇게 해 보세요.<br>① 매일 <b>출석</b>과 <b>오늘의 도전</b> 하기<br>② 내 레벨에 맞는 사냥터에서 레벨 올리기 <span class="st">(내가 몬스터보다 20 이상 높으면 경험치 없음 · 몬스터가 나보다 150 이상 높으면 보상 없음)</span><br>③ 장비 강화 · 레이드 · 월드 보스로 강해지기<br>더 자세한 설명은 <b>[정보] 탭 → 📖 게임 설명</b>에서 볼 수 있어요.',end:1}]};
 function guideStart(i){GD.on=true;GD.i=i|0;GD.base=null;GD.okT=0;GD.scrolled=-1;S.guide=GD.i;save();guideRender()}
 function guideEnd(done){GD.on=false;S.guide=-1;if(done)S.guideDone=1;save();if(GD.box){GD.box.remove();GD.box=null}if(GD.hl){GD.hl.remove();GD.hl=null}}
 function guideRender(){const L=GSTEPS(),st=L[GD.i];if(!st){guideEnd(true);return}
@@ -2693,7 +2693,7 @@ return`<div class="rk ${me?'me':''}"><div class="n" style="${i<3?'color:'+['#ffc
 ${NET.rankDenied?'<div class="note">지금은 내 기록을 랭킹에 올릴 수 없어요.</div>':'<div class="note">내 기록은 레벨업·전직 때와 20초마다 자동으로 올라가요.</div>'}`;
 }
 function render(){renderTop();renderNpc();if(lastRes&&npcOpen==='smith')setTimeout(()=>{if(lastRes)lastRes.fresh=false},0);const f={quest:questTab,admin:adminTab,party:partyTab,rank:rankTab,job:jobTab,equip:equipTab,bag:bagTab,map:mapTab,info:infoTab}[tab]||equipTab;const sc=panel.scrollTop;panel.innerHTML=f();panel.scrollTop=sc;dirty=0}
-function changeMap(i,z,side){duelLeave();wbLeave();SUMS=[];if(IX.trade){ixSend(IX.trade.u,'tcx',{tid:IX.trade.tid});tradeEnd('마을을 떠나서 교환이 취소되었어요.','#ff5d6c')}S.raid=null;S.map=i;S.zone=clamp(z|0,0,zonesOf(i)-1);S.town=false;setPlats();closeNpc();SND.step=0;mobs=[];projs=[];eatk=[];NET.remotes={};joinMap(i);boss=null;queue=[];P.x=side==='R'?W-130:130;P.dir=side==='R'?-1:1;P.y=GROUND;P.vy=0;P.plat=0;spawnT=0;for(let k=0;k<6;k++)spawnMob(false);log(`<b>${areaName(i,S.zone)}</b>(으)로 이동했습니다.`+(areaReq(i,S.zone)-S.lv>=50?` <span style="color:#ff5d6c">권장 Lv.${areaReq(i,S.zone)} · 레벨 차이가 50 이상이라 <b>경험치·보상을 받을 수 없어요!</b></span>`:S.lv<areaReq(i,S.zone)?` <span style="color:#ff5d6c">권장 Lv.${areaReq(i,S.zone)} · 몬스터가 강해요!</span>`:''));save();dirty=1}
+function changeMap(i,z,side){duelLeave();wbLeave();SUMS=[];if(IX.trade){ixSend(IX.trade.u,'tcx',{tid:IX.trade.tid});tradeEnd('마을을 떠나서 교환이 취소되었어요.','#ff5d6c')}S.raid=null;S.map=i;S.zone=clamp(z|0,0,zonesOf(i)-1);S.town=false;setPlats();closeNpc();SND.step=0;mobs=[];projs=[];eatk=[];NET.remotes={};joinMap(i);boss=null;queue=[];P.x=side==='R'?W-130:130;P.dir=side==='R'?-1:1;P.y=GROUND;P.vy=0;P.plat=0;spawnT=0;for(let k=0;k<6;k++)spawnMob(false);log(`<b>${areaName(i,S.zone)}</b>(으)로 이동했습니다.`+(areaReq(i,S.zone)-S.lv>=150?` <span style="color:#ff5d6c">권장 Lv.${areaReq(i,S.zone)} · 레벨 차이가 150 이상이라 <b>경험치·보상을 받을 수 없어요!</b></span>`:S.lv<areaReq(i,S.zone)?` <span style="color:#ff5d6c">권장 Lv.${areaReq(i,S.zone)} · 몬스터가 강해요!</span>`:''));save();dirty=1}
 function goTown(silent){duelLeave();wbLeave();SUMS=[];ailClear();S.raid=null;S.town=true;setPlats();closeNpc();SND.step=0;mobs=[];projs=[];eatk=[];boss=null;queue=[];NET.remotes={};P.x=silent?470:PORTAL_TOWN-60;P.y=GROUND;P.vy=0;P.plat=0;joinMap();
 if(!silent)log('<b>바람 마을</b>에 도착했습니다. 몬스터가 없고 HP·MP가 빠르게 회복돼요. 상인과 대장장이에게 E로 말을 걸어 보세요.');save();dirty=1}
 let npcOpen=null;
@@ -3026,8 +3026,9 @@ if(x==='tcx'){ixSend(T.u,'tcx',{tid:T.tid});return tradeEnd('교환을 취소했
 });
 /* ---------- 업데이트 소식 ---------- */
 const PATCH=[
+{id:'p20261202s',d:'12월 2일',t:'⚖️ 레벨 차이 규칙 조정',items:['⚖️ 사냥터 몬스터가 내 레벨보다 <b>150 이상</b> 높을 때만 경험치·보상을 받을 수 없도록 바뀌었어요. (기존 50 → 150)']},
 {id:'p20261202r',d:'12월 2일',t:'🧭 따라하며 배우기 업데이트',items:['🧭 <b>따라하며 배우기</b>에 출석 체크 · 퀘스트 · 칭호 · 거래소 · 월드 보스 · 파티/대련 · 레이드 단계가 추가됐어요!','✨ 이미 해 본 분들은 [정보] 탭의 <b>✨ 새 기능만 따라하기</b>로 새로 생긴 것만 배워 볼 수 있어요.','📖 <b>게임 설명</b>에도 「매일 할 일」 · 「강해지는 콘텐츠」 · 레벨 차이 규칙 설명이 추가됐어요.']},
-{id:'p20261202q',d:'12월 2일',t:'⚖️ 레벨 차이 보상 규칙',items:['⚖️ 사냥터 몬스터가 <b>내 레벨보다 50 이상 높으면</b> 경험치·골드·아이템 등 <b>보상을 받을 수 없어요.</b> (높은 레벨 친구가 끌어주는 쩔 방지)','📉 원래 규칙도 그대로예요: 몬스터보다 내 레벨이 20 이상 높으면 경험치를 받을 수 없어요.','🗺️ 너무 높은 사냥터에 들어가면 바로 알려 줘요. 레이드·월드 보스는 레벨이 맞춰져서 해당되지 않아요.']},
+{id:'p20261202q',d:'12월 2일',t:'⚖️ 레벨 차이 보상 규칙',items:['⚖️ 사냥터 몬스터가 <b>내 레벨보다 150 이상 높으면</b> 경험치·골드·아이템 등 <b>보상을 받을 수 없어요.</b> (높은 레벨 친구가 끌어주는 쩔 방지)','📉 원래 규칙도 그대로예요: 몬스터보다 내 레벨이 20 이상 높으면 경험치를 받을 수 없어요.','🗺️ 너무 높은 사냥터에 들어가면 바로 알려 줘요. 레이드·월드 보스는 레벨이 맞춰져서 해당되지 않아요.']},
 {id:'p20261202p',d:'12월 2일',t:'🔄 업데이트해도 이어서!',items:['🔄 [지금 업데이트]를 누르거나 새로고침해도 <b>하던 곳에서 그대로 이어서</b> 해요. (2분 안에 다시 들어오면)','👹 사냥터 보스 · 레이드 보스가 <b>남은 HP 그대로</b> 남아 있고, 레이드 목숨과 시간도 이어져요.','🌍 월드 보스 전장에 있었다면 자동으로 다시 들어가요.']},
 {id:'p20261202o',d:'12월 2일',t:'🌍 월드 보스 출현!',items:['🌍 <b>3시간마다 정각</b>(0·3·6·9·12·15·18·21시)에 <b>15분 동안</b> 월드 보스가 나타나요! 출현하면 알림이 뜨고, [지도] 탭이나 <b>W</b> 키로 참가해요.','⚔️ 접속한 모두가 한 보스를 함께 때려요. 데미지는 <b>각자 레벨에 맞게</b> 계산돼서 레벨이 낮아도 똑같이 활약할 수 있어요. 보스는 모습에 맞는 레이드 패턴을 써요.','🏆 쓰러뜨리면 참가한 모두가 골드·강화석·유물 정수·펫 강화석을 받고, 기여도 1위는 ×2, 2~3위는 ×1.5 + 파괴 방지 주문서!','💀 전장에서 쓰러져도 경험치를 잃지 않고 5초 뒤 다시 일어나요.','🏷️ 10번 격파 「월드 보스 헌터」 · 기여도 1위 5번 「세계의 영웅」 칭호']},
 {id:'p20261202n',d:'12월 2일',t:'🏪 거래소 오픈!',items:['🏪 [가방] → <b>[🏪 거래소]</b>에서 다른 모험가와 장비를 <b>골드로 사고팔 수</b> 있어요! 상대가 접속하지 않아도 거래돼요.','💰 [팔기]에서 장비를 고르고 가격을 정해 올려요. 팔리면 수수료 5%를 뺀 골드가 자동으로 들어와요. (최대 8개 · 3일 동안)','🛒 [사기]에서 부위·가격·등급별로 찾아보고 바로 살 수 있어요. 지금 착용한 장비보다 얼마나 좋은지도 보여 줘요.','📦 [내 등록]에서 언제든 내릴 수 있고, 3일 안에 안 팔리면 가방으로 돌아와요.']},
@@ -3544,7 +3545,7 @@ addEventListener('pagehide',()=>{save();cloudSave(true)});addEventListener('befo
 }
 </script>
 <div id="verBar" hidden style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;background:#1c2140;border:1px solid #ffcf4a;color:#fff;border-radius:12px;padding:10px 14px;font:14px 'Noto Sans KR',sans-serif;box-shadow:0 8px 30px #0008">새 버전이 나왔어요. <button type="button" style="margin-left:8px;background:#ffcf4a;color:#1c0f05;border:0;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer" onclick="location.replace(location.pathname+'?v='+Date.now())">지금 업데이트</button></div>
-<script>(function(){var B='68a5773de506';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
+<script>(function(){var B='3c3aff1b2662';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
 if(first&&!sessionStorage.getItem('upd_'+m[1])){sessionStorage.setItem('upd_'+m[1],'1');location.replace(location.pathname+'?v='+m[1]);return}document.getElementById('verBar').hidden=false}catch(e){}}
 setTimeout(function(){chk(true)},300);setInterval(function(){chk(false)},180000)})();</script>
 </body>
