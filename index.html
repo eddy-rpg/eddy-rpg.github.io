@@ -375,6 +375,14 @@ const setPct=ri=>Math.round((6+Math.max(0,ri)*.5)*10)/10;
 function rbLv(L){let i=0;while(i+1<MAPS.length&&MAPS[i+1].req<=L)i++;const a=mobStats0(i,2,true),j=Math.min(MAPS.length-1,i+1),b=mobStats0(j,2,true),o={};let f;if(j>i)f=(L-MAPS[i].req)/(MAPS[j].req-MAPS[i].req);else{const pa=mobStats0(i-1,2,true);for(const k in a)o[k]=a[k]*Math.pow(Math.max(1,a[k])/Math.max(1,pa[k]),(L-MAPS[i].req)/(MAPS[i].req-MAPS[i-1].req));return o}for(const k in a)o[k]=Math.exp(Math.log(Math.max(1,a[k]))*(1-f)+Math.log(Math.max(1,b[k]))*f);return o}
 function raidBossStats(ri){const RN=18;ri=clamp(ri|0,0,RAIDS.length-1);const a=mobStats0(9,2,true),b=mobStats0(18,2,true),o={};if(ri<RN){const f=ri/(RN-1);for(const k in a)o[k]=Math.round(a[k]*Math.pow(Math.max(1,b[k])/Math.max(1,a[k]),f));return o}
 const R0=RAIDS[RN-1],R=RAIDS[ri],base=raidBossStats(RN-1),l0=rbLv((R0.min+R0.max)/2),l1=rbLv((R.min+R.max)/2);for(const k in base)o[k]=Math.round(base[k]*Math.max(1,l1[k])/Math.max(1,l0[k]));return o}
+const raidMid=R=>(R.min+R.max)/2;
+const myRaidIdx=()=>{const i=RAIDS.findIndex(R=>S.lv>=R.min&&S.lv<=R.max);return i>=0?i:S.lv>RAIDS[RAIDS.length-1].max?RAIDS.length-1:0};
+let RSYNC_C=null;
+function raidSyncOf(R,lv){if(!R||(lv>=R.min&&lv<=R.max))return null;const k=R.id+':'+lv;if(RSYNC_C&&RSYNC_C.k===k)return RSYNC_C.v;const L=Math.max(1,lv),T=rbLv(raidMid(R)),Me=rbLv(L),up=lv<R.min;
+const g=(a,b)=>Math.max(1e-9,a)/Math.max(1e-9,b),q=up?.92:1;const v={a:g(T.hp,Me.hp)*q,h:g(T.atk,Me.atk)*q,d:g(T.atk,Me.atk)*q,up,lv:Math.round(raidMid(R))};RSYNC_C={k,v};return v}
+const raidSync=()=>S.raid&&!S.town?raidSyncOf(curRaid(),S.lv):null;
+function raidPartyLv(){const P0=IX.party;if(!P0||P0.members.length<2)return S.lv;let t=0,n=0;for(const m of P0.members){const lv=m.u===NET.uid?S.lv:((ixLobby(m.u)||{}).lv|0);if(lv>0){t+=lv;n++}}return n?Math.round(t/n):S.lv}
+const raidRecIdx=()=>{const L=raidPartyLv(),i=RAIDS.findIndex(R=>L>=R.min&&L<=R.max);return i>=0?i:L>RAIDS[RAIDS.length-1].max?RAIDS.length-1:0};
 function setCounts(){const c={};for(const s of SLOT_ORDER){const it=S.equip[s];if(it&&it.set&&raidOf(it.set))c[it.set]=(c[it.set]|0)+1}return c}
 function setLines(ri){const p=setPct(ri);return[[2,`공격력 +${p}% · 최대 HP +${p}%`],[4,`치명타 +5% · 방어력 +${Math.round(p*1.5)}%`],[6,`공격력 +${Math.round(p*1.5)}% · 최대 HP +${Math.round(p*1.5)}% 추가`]]}
 const TOWN={name:'바람 마을',sky:['#f4a86e','#ffe6c4'],top:'#8bc56a',dirt:'#8a6a4a',deco:'town',dc:'#c98a5a',amb:'#fff3c8'};
@@ -532,7 +540,7 @@ const xa=clamp(+S.xAtk||0,-90,1e5),xd=clamp(+S.xDef||0,-90,1e5),xh=clamp(+S.xHp|
 const md=job().mod;o.atk*=md.atk||1;o.def*=md.def||1;o.hp*=md.hp||1;o.mp*=md.mp||1;o.crit+=md.crit||0;
 const ad=S.job!=='none'&&JADV[S.jobLv|0];if(ad){o.atk*=ad.atk;o.hp*=ad.hp;o.def*=ad.def;o.crit+=ad.crit}
 const pt=S.pet&&petOf(S.pet);if(pt){const b=petBonus(pt);for(const k in b){if(k==='critP')o.crit+=b[k];else if(k==='crit')o.crit+=b[k]*.4;else o[k]*=1+b[k]/100}petOpOk(pt);for(const q of pt.op){const v=+q[1]||0;if(q[0]==='crit')o.crit+=v;else if(q[0]==='atk'||q[0]==='def'||q[0]==='hp'||q[0]==='mp')o[q[0]]*=1+v/100}}
-o.crit=Math.min(o.crit,80);return o;
+{const sy=raidSync();if(sy){o.atk*=sy.a;o.hp*=sy.h;o.def*=sy.d}}o.crit=Math.min(o.crit,80);return o;
 }
 const cpOf=s=>{const v=Math.floor((+s.atk||0)*8+(+s.def||0)*5+(+s.hp||0)*0.8+(+s.mp||0)*0.4+(+s.crit||0)*(+s.atk||0)*0.1);return Number.isFinite(v)&&v>0?v:0};
 function cpOfState(st){if(!st||typeof st!=='object')return 0;const keep=S;try{S=Object.assign(defState(),st);S.equip=Object.assign(defState().equip,st.equip||{});return cpOf(stats())}catch(e){return 0}finally{S=keep}}
@@ -989,8 +997,8 @@ function xmasTab(){const got=S.xmasDay===kstDay();return`<div class="card" style
 <div class="acts"><button class="btn ${got?'':'primary'}" data-a="xmasGift" ${got?'disabled':''}>${got?'오늘 선물 받음 ✔':'🎁 오늘의 선물 받기'}</button></div></div>
 <div class="note">크리스마스 이벤트 퀘스트도 곧 준비될지도… 모르지.</div>`}
 /* ---------- 레이드 ---------- */
-let raidQuitArm=0,raidArm=null,raidSel=null,raidCardUI=null;
-function raidCanEnter(ri){const R=RAIDS[ri];if(!R)return'없는 레이드예요.';if(S.lv<R.min)return`Lv.${R.min}부터 입장할 수 있어요.`;if(S.lv>R.max)return`Lv.${R.max}까지만 입장할 수 있어요. 더 높은 레이드에 도전하세요!`;if(raidLeft()<=0)return'오늘 입장 횟수를 모두 썼어요. (매일 자정에 초기화)';if(S.rCard)return'먼저 지난 레이드 보상 카드를 골라 주세요.';if(P.dead>0)return'쓰러진 상태에서는 들어갈 수 없어요.';return''}
+let raidQuitArm=0,raidArm=null,raidSel=null,raidCardUI=null,raidPick=null;
+function raidCanEnter(ri){const R=RAIDS[ri];if(!R)return'없는 레이드예요.';if(S.lv<100)return'Lv.100부터 레이드에 입장할 수 있어요.';if(raidLeft()<=0)return'오늘 입장 횟수를 모두 썼어요. (매일 자정에 초기화)';if(S.rCard)return'먼저 지난 레이드 보상 카드를 골라 주세요.';if(P.dead>0)return'쓰러진 상태에서는 들어갈 수 없어요.';return''}
 function raidEnter(ri){const why=raidCanEnter(ri);if(why){log(why,'#ff5d6c');return}const R=RAIDS[ri];
 if(S.rDay!==kstDay()){S.rDay=kstDay();S.rUsed=0}if((S.rUsed|0)<RAID_DAY)S.rUsed=(S.rUsed|0)+1;else S.raidBonus=Math.max(0,(S.raidBonus|0)-1);
 const room=R.id+'-'+String(IX.party?'p'+IX.party.pid:'s'+(NET.uid||'solo')).toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,30);
@@ -1005,11 +1013,11 @@ if(mayI&&!(Rd.req>0)){if(isHost()){spawnMob(true,myTeam());log(`<b style="color:
 if(Rd.req>0)Rd.req-=dt}
 if(!Rd.done&&(Date.now()-Rd.t0)/1000>RAID_TIME)raidEnd('fail','제한 시간이 지나 레이드에 실패했어요.')}
 function raidEnd(kind,msg){const R=curRaid();if(S.raid)S.raid=null;log(msg,kind==='fail'?'#ff5d6c':'#9aa1c4');goTown(true);save();dirty=1}
-function raidClear(m){const Rd=S.raid,R=curRaid();if(!Rd||Rd.done||!R)return;Rd.done=1;S.kills++;S.bossKills++;S.raidClears=(S.raidClears|0)+1;
-const ex=m.exp*evMul('exp');gainExp(ex);const base=3;rmat()[R.id]=(rmat()[R.id]|0)+base;
+function raidClear(m){const Rd=S.raid,R0=curRaid();if(!Rd||Rd.done||!R0)return;Rd.done=1;S.kills++;S.bossKills++;S.raidClears=(S.raidClears|0)+1;
+const mi=myRaidIdx(),R=RAIDS[mi];const ex=raidBossStats(mi).exp*evMul('exp');gainExp(ex);const base=3;rmat()[R.id]=(rmat()[R.id]|0)+base;
 sfx('drop');shake=.5;flash=.4;sparks(m.x,mobY(m)-m.h/2,'#ff6a3d',50);
-log(`<b style="color:#ffcf4a">🏆 레이드 클리어! ${esc(R.n)}</b> · 경험치 +${fmt(ex)} · <span style="color:${R.mc}">${R.mat} +${base}</span>`);
-S.rCard={i:Rd.i};save();setTimeout(()=>raidCardShow(),900);dirty=1}
+log(`<b style="color:#ffcf4a">🏆 레이드 클리어! ${esc(R0.n)}</b> · 경험치 +${fmt(ex)} · <span style="color:${R.mc}">${R.mat} +${base}</span>`);
+S.rCard={i:mi};save();setTimeout(()=>raidCardShow(),900);dirty=1}
 function raidCardRoll(ri){const R=RAIDS[ri],r=rnd()*100,bg=raidBossStats(ri).gold;
 if(r<6)return{t:'eq',slot:SLOT_ORDER[Math.floor(rnd()*6)]};
 if(r<10)return{t:'prot',n:1};
@@ -1022,7 +1030,7 @@ function raidMakeItem(ri,slot,wj){const R=RAIDS[ri],it=makeItem(R.it,slot,5,wj||
 function raidCardShow(){const C=raidCardUI||S.rCard;if(!C||!RAIDS[C.i])return;let md=document.getElementById('raidModal');if(!md){md=document.createElement('div');md.id='raidModal';md.className='modal';document.body.appendChild(md);
 md.addEventListener('click',e=>{const b=e.target.closest('[data-rc]');if(!b)return;const k=b.dataset.rc;if(k==='close'){md.hidden=true;raidCardUI=null;return}if(k!=='')raidCardPick(+k)})}
 const R=RAIDS[C.i],U=raidCardUI;
-md.innerHTML=`<div class="mbox" style="max-width:520px;text-align:center"><h2 style="color:#ffcf4a">🏆 ${esc(R.n)} 클리어!</h2><div class="st" style="margin:4px 0 12px">카드 3장 중 1장을 골라 보상을 받으세요.</div>
+md.innerHTML=`<div class="mbox" style="max-width:520px;text-align:center"><h2 style="color:#ffcf4a">🏆 레이드 클리어!</h2><div class="st" style="margin:4px 0 12px">카드 3장 중 1장을 골라 보상을 받으세요. <span style="color:${R.mc}">(내 레벨 보상 · ${R.set} 등급)</span></div>
 <div style="display:flex;gap:10px;justify-content:center">${[0,1,2].map(k=>{const res=U&&U.cards[k],pick=U&&U.pick===k;return`<button class="btn" data-rc="${U?'':k}" style="flex:1;min-height:150px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;border:2px solid ${pick?'#ffcf4a':res?'#555c80':'#ff6a3d'};${res&&!pick?'opacity:.5;':''}background:${res?'#1c1f38':'linear-gradient(160deg,#5a1a2a,#2a1030)'}" ${U?'disabled':''}><span style="font-size:34px">${res?raidCardIco(res):'❔'}</span><span style="font-size:13px;line-height:1.4">${res?raidCardTxt(res,C.i):'카드 '+(k+1)}</span>${pick?'<span class="lab" style="color:#ffcf4a">선택!</span>':''}</button>`}).join('')}</div>
 ${U?`<div class="acts" style="justify-content:center;margin-top:14px"><button class="btn primary" data-rc="close">확인</button></div><div class="note">오른쪽 위 [🏠 마을로] 버튼이나 왼쪽 포탈로 마을에 돌아갈 수 있어요.</div>`:`<div class="note" style="margin-top:12px">장비 6% · 파괴 방지 4% · 강화석 15% · 골드 25% · 레이드 재료 50%</div>`}</div>`;md.hidden=false}
 function raidCardPick(k){const C=S.rCard;if(!C||!RAIDS[C.i]||k<0||k>2)return;const cards=[raidCardRoll(C.i),raidCardRoll(C.i),raidCardRoll(C.i)],c=cards[k],R=RAIDS[C.i];
@@ -1038,8 +1046,14 @@ function raidTab(){const left=raidLeft(),my=RAIDS.findIndex(R=>S.lv>=R.min&&S.lv
 return`${S.rCard?`<div class="card" style="border-color:#ffcf4a;margin-bottom:10px"><div class="nm" style="color:#ffcf4a">🎁 받지 않은 보상 카드가 있어요!</div><div class="acts"><button class="btn primary" data-a="raidCard">보상 카드 고르기</button></div></div>`:''}
 <div class="card" style="margin-bottom:10px"><div class="nm">오늘 남은 입장 <b style="color:${left?'#5fe08a':'#ff5d6c'}">${left}회</b></div><div class="st" style="margin-top:4px">하루 ${RAID_DAY}번 입장할 수 있어요(매일 자정 초기화). 들어가는 순간 횟수가 차감되고, 튕기거나 오류가 나도 돌아오지 않아요.${(S.raidBonus|0)?` · 운영자가 준 추가 입장 ${S.raidBonus|0}회 포함`:''}</div>
 <div class="st" style="margin-top:4px">👤 <b>혼자 입장 가능</b> (혼자 들어가면 보스 체력 +40% · 공격력 +30% · 방어력 +20%) · 👥 파티로 들어가면 원래 난이도 · 파티원도 각자 카론에게 입장하면 같은 레이드방으로 모여요 · 목숨 ${RAID_LIVES}개(쓰러지면 보스방에서 부활) · 제한 시간 ${RAID_TIME/60}분</div></div>
-<div class="sec">내 레이드</div>${my<0?'<div class="empty">Lv.100부터 레이드에 입장할 수 있어요.</div>':(()=>{const R=RAIDS[my],why=raidCanEnter(my);return`<div class="card" style="margin-bottom:8px;border-color:#ff6a3d"><div class="nm"><span style="color:#ff6a3d">${esc(R.n)}</span> <span class="lab">Lv.${R.min}~${R.max}</span></div><div class="st">보스 <b style="color:${R.boss.c}">${esc(R.boss.n)}</b> · 세트 <b style="color:${RAR[5].c}">${R.set}</b> · 재료 <span style="color:${R.mc}">${R.mat} ${fmt(rmat()[R.id]|0)}개</span></div><div class="acts"><button class="btn ${why?'':'primary'}" data-a="raidGo" data-k="${my}" ${why?'disabled':''}>${why?esc(why):'⚔️ 입장하기'}</button></div></div>`})()}
-<div class="sec">전체 레이드 (${RAIDS.length}곳)</div><div class="card st" style="line-height:1.7">${RAIDS.map((R,i)=>`<div style="${i===my?'color:#ff8a5a;font-weight:700':''}">Lv.${R.min}~${R.max} · ${esc(R.n)} <span style="color:var(--muted)">(${esc(R.boss.n)} · ${R.set} 세트)</span></div>`).join('')}</div>
+<div class="sec">레이드 고르기 <span class="lab">레벨 제한 없음 · 누구나 함께</span></div>${S.lv<100?'<div class="empty">Lv.100부터 레이드에 입장할 수 있어요.</div>':(()=>{const rec=raidRecIdx(),pl=raidPartyLv(),inP=IX.party&&IX.party.members.length>1;if(raidPick==null)raidPick=rec;const ri=clamp(raidPick|0,0,RAIDS.length-1),R=RAIDS[ri],why=raidCanEnter(ri),sy=raidSyncOf(R,S.lv),mr=RAIDS[myRaidIdx()];
+return`<select class="adm" data-a="raidPickS" style="width:100%">${RAIDS.map((Q,k)=>`<option value="${k}" ${k===ri?'selected':''}>${k===rec?'⭐ ':''}Lv.${Q.min}~${Q.max} · ${Q.n}${k===myRaidIdx()?' (내 레벨)':''}</option>`).join('')}</select>
+<div class="card" style="margin:8px 0;border-color:#ff6a3d"><div class="nm"><span style="color:#ff6a3d">${esc(R.n)}</span> <span class="lab">보스 Lv.${R.min}~${R.max}</span>${ri===rec?' <span class="lab" style="color:#ffcf4a">⭐ 추천</span>':''}</div>
+<div class="st">보스 <b style="color:${R.boss.c}">${esc(R.boss.n)}</b></div>
+<div class="st" style="margin-top:4px">${sy?`🔄 <b style="color:${sy.up?'#5fe08a':'#8ad8ff'}">레벨 맞춤</b> · 이 레이드 안에서는 내 능력치가 <b>Lv.${sy.lv}</b> 기준으로 ${sy.up?'올라가요':'내려가요'}. (내 장비가 좋을수록 여전히 더 강해요)`:'✅ 내 레벨에 딱 맞는 레이드예요. 능력치 보정 없음.'}</div>
+<div class="st" style="margin-top:4px">🎁 보상은 <b>내 레벨 기준</b>이에요: <span style="color:${mr.mc}">${mr.mat}</span> · <b style="color:${RAR[5].c}">${mr.set}</b> 유물 카드</div>
+${inP?`<div class="st" style="margin-top:4px">👥 파티 평균 Lv.${pl} → ⭐ 추천 레이드가 모두에게 똑같이 떠요. <b>파티원 모두 같은 레이드</b>에 입장해야 한 방에 모여요.</div>`:''}
+<div class="acts">${ri!==rec?`<button class="btn sm" data-a="raidPickRec">⭐ 추천으로</button>`:''}<button class="btn ${why?'':'primary'}" data-a="raidGo" data-k="${ri}" ${why?'disabled':''}>${why?esc(why):'⚔️ 입장하기'}</button></div></div>`})()}
 <div class="sec">유물 장비 제작</div><select class="adm" data-a="raidSelS" style="width:100%">${RAIDS.map((R,i)=>`<option value="${i}" ${i===raidSel?'selected':''}>Lv.${R.min}~ ${R.set} 세트 · ${R.mat} ${fmt(rmat()[R.id]|0)}개</option>`).join('')}</select>
 <div class="card" style="margin-top:8px"><div class="st">${esc(cr.n)} 재료 <b style="color:${cr.mc}">${cr.mat}</b> ${RAID_CRAFT}개 + ${fmt(raidCraftGold(raidSel))} G로 유물 장비 1개를 만들어요. (보유 ${fmt(rmat()[cr.id]|0)}개)${S.lv<cr.min?` · <span style="color:#ff5d6c">Lv.${cr.min}부터 제작 가능</span>`:''}</div>
 <div class="acts">${SLOT_ORDER.map(sl=>{const k=raidSel+':'+sl;return`<button class="btn sm" data-a="raidCraft" data-k="${raidSel}" data-s="${sl}" ${(rmat()[cr.id]|0)>=RAID_CRAFT&&S.gold>=raidCraftGold(raidSel)&&S.lv>=cr.min?'':'disabled'}>${raidArm===k?'한 번 더 누르면 제작':SLOTS[sl].l}</button>`}).join('')}</div>
@@ -1832,7 +1846,54 @@ function cosScarf(k,t,walk){const D=COSDB[k];if(!D||!D.sc)return;const C=D.sc,wv
 if(C.length>2){ctx.save();rr(-9,-40,18,6,3);ctx.clip();C.forEach((q,i)=>{ctx.fillStyle=q;ctx.fillRect(-9+i*3.6,-40,3.6,6)});ctx.restore();C.forEach((q,i)=>{ctx.fillStyle=q;const a=i/C.length,b=(i+1)/C.length;ctx.beginPath();ctx.moveTo(-8-16*a+wv*a,-38+4*a-1);ctx.lineTo(-8-16*b+wv*b,-38+4*b-1);ctx.lineTo(-6-16*b+wv*b,-33+4*b);ctx.lineTo(-6-16*a+wv*a,-33+4*a);ctx.fill()});return}
 ctx.fillStyle=C[0];rr(-9,-40,18,6,3);ctx.fill();ctx.beginPath();ctx.moveTo(-8,-38);ctx.lineTo(-24+wv,-34);ctx.lineTo(-22+wv,-29);ctx.lineTo(-6,-35);ctx.fill();ctx.fillStyle=C[1];ctx.fillRect(-20+wv,-33,2,3)}
 for(const k in COSDB)COSDB[k].k=k;
-const COS_CAT=[['hat','모자'],['face','얼굴'],['body','옷'],['cape','망토'],['wing','날개·오라']];
+Object.assign(COSDB,{
+candycane:{s:'wpn',n:'사탕 지팡이',ic:'🍬',c:'#ff5d6c',p:40,d:'빨강 하양 줄무늬 크리스마스 사탕.'},
+bluesaber:{s:'wpn',n:'푸른 광선검',ic:'🔵',c:'#5ad8ff',p:150,d:'웅웅 빛나는 푸른 광선검.'},
+redsaber:{s:'wpn',n:'붉은 광선검',ic:'🔴',c:'#ff3a4a',p:150,d:'어둠의 붉은 광선검.'},
+leek:{s:'wpn',n:'대파',ic:'🥬',c:'#5ad85a',p:15,d:'싱싱한 대파 한 단. 의외로 아파요.'},
+fish:{s:'wpn',n:'참치',ic:'🐟',c:'#5a8ae8',p:30,d:'파닥파닥 살아있는 참치!'},
+umbrella:{s:'wpn',n:'분홍 우산',ic:'☂️',c:'#ff8ac8',p:40,d:'비 오는 날에도 사냥은 계속된다.'},
+guitar:{s:'wpn',n:'일렉 기타',ic:'🎸',c:'#e8344a',p:80,d:'락 스피릿 충전 완료.'},
+toyhammer:{s:'wpn',n:'뿅망치',ic:'🔨',c:'#ffcf4a',p:30,d:'때리면 뿅! 소리가 날 것 같은 망치.'},
+starwand:{s:'wpn',n:'별 요술봉',ic:'🪄',c:'#ffe066',p:70,d:'끝에서 별가루가 반짝여요.'},
+heartwand:{s:'wpn',n:'하트 요술봉',ic:'💖',c:'#ff6aa8',p:70,d:'사랑의 힘으로 공격!'},
+baguette:{s:'wpn',n:'바게트',ic:'🥖',c:'#e8b06a',p:20,d:'갓 구운 바삭한 바게트.'},
+broom:{s:'wpn',n:'마녀 빗자루',ic:'🧹',c:'#a8743a',p:45,d:'청소도 하고 사냥도 하고.'},
+icecream:{s:'wpn',n:'아이스크림',ic:'🍦',c:'#ffd8ec',p:25,d:'녹기 전에 사냥을 끝내자.'},
+balloon:{s:'wpn',n:'하트 풍선',ic:'🎈',c:'#ff3a6a',p:25,d:'둥실둥실 떠 있는 풍선.'},
+flag:{s:'wpn',n:'응원 깃발',ic:'🚩',c:'#e8344a',p:35,d:'펄럭이는 응원 깃발.'},
+mic:{s:'wpn',n:'마이크',ic:'🎤',c:'#c0c8d8',p:45,d:'노래로 몬스터를 물리쳐요.'},
+carrot:{s:'wpn',n:'당근',ic:'🥕',c:'#ff8a2a',p:15,d:'토끼가 좋아하는 당근.'},
+trident:{s:'wpn',n:'황금 삼지창',ic:'🔱',c:'#ffcf4a',p:160,d:'바다의 신이 쓰던 삼지창.'},
+sakurablade:{s:'wpn',n:'벚꽃 카타나',ic:'🌸',c:'#ffaacc',p:140,d:'휘두르면 꽃잎이 흩날려요.'},
+flameblade:{s:'wpn',n:'용염 대검',ic:'🔥',c:'#ff6a2a',p:220,d:'이글이글 타오르는 거대한 검.'}
+});
+const COSW={
+candycane:t=>{ctx.lineWidth=4;ctx.lineCap='round';ctx.strokeStyle='#fff';ctx.beginPath();ctx.moveTo(0,8);ctx.lineTo(0,-30);ctx.arc(-6,-30,6,0,Math.PI,true);ctx.stroke();ctx.strokeStyle='#e8243a';ctx.setLineDash([4,4]);ctx.lineDashOffset=0;ctx.beginPath();ctx.moveTo(0,8);ctx.lineTo(0,-30);ctx.arc(-6,-30,6,0,Math.PI,true);ctx.stroke();ctx.setLineDash([]);ctx.lineCap='butt'},
+bluesaber:t=>cosSaber('#5ad8ff',t),redsaber:t=>cosSaber('#ff3a4a',t),
+leek:t=>{ctx.fillStyle='#fff';rr(-2.5,-18,5,24,2);ctx.fill();ctx.fillStyle='#5ac85a';ctx.beginPath();ctx.moveTo(-2.5,-17);ctx.lineTo(-6,-40);ctx.lineTo(0,-22);ctx.lineTo(5,-42);ctx.lineTo(2.5,-17);ctx.fill();ctx.strokeStyle='#e8e0c0';ctx.lineWidth=.8;ctx.beginPath();ctx.moveTo(-2,6);ctx.lineTo(-3,10);ctx.moveTo(1,6);ctx.lineTo(1,10);ctx.stroke()},
+fish:t=>{const f=Math.sin(t*10)*.2;ctx.save();ctx.rotate(f);ctx.fillStyle='#5a8ae8';ctx.beginPath();ctx.ellipse(0,-18,6,16,0,0,7);ctx.fill();ctx.fillStyle='#c8e0ff';ctx.beginPath();ctx.ellipse(1.5,-18,3,13,0,0,7);ctx.fill();ctx.fillStyle='#3a6ac8';ctx.beginPath();ctx.moveTo(0,-2);ctx.lineTo(-6,6);ctx.lineTo(6,6);ctx.fill();ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(2,-29,1.8,0,7);ctx.fill();ctx.fillStyle='#000';ctx.beginPath();ctx.arc(2.3,-29,.9,0,7);ctx.fill();ctx.restore()},
+umbrella:t=>{ctx.strokeStyle='#6a4a2a';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(0,6);ctx.lineTo(0,-34);ctx.stroke();ctx.beginPath();ctx.arc(-3,6,3,0,Math.PI);ctx.stroke();ctx.fillStyle='#ff8ac8';ctx.beginPath();ctx.moveTo(-18,-28);ctx.quadraticCurveTo(0,-50,18,-28);ctx.quadraticCurveTo(12,-31,6,-28);ctx.quadraticCurveTo(0,-31,-6,-28);ctx.quadraticCurveTo(-12,-31,-18,-28);ctx.fill();ctx.fillStyle='#fff';ctx.globalAlpha=.6;ctx.beginPath();ctx.moveTo(0,-45);ctx.quadraticCurveTo(-4,-36,-6,-29);ctx.lineTo(-2,-29);ctx.fill();ctx.globalAlpha=1},
+guitar:t=>{ctx.fillStyle='#2a2a3a';ctx.fillRect(-1.5,-42,3,30);ctx.fillRect(-3,-46,6,5);ctx.fillStyle='#e8344a';ctx.beginPath();ctx.ellipse(0,-6,8,7,0,0,7);ctx.fill();ctx.beginPath();ctx.ellipse(0,-15,6,5,0,0,7);ctx.fill();ctx.fillStyle='#fff';ctx.fillRect(-3,-9,6,2);ctx.fillStyle='#ffcf4a';ctx.beginPath();ctx.arc(0,-13,1.5,0,7);ctx.fill()},
+toyhammer:t=>{ctx.fillStyle='#ffcf4a';ctx.fillRect(-1.8,-30,3.6,36);ctx.fillStyle='#e8344a';rr(-11,-42,22,13,4);ctx.fill();ctx.fillStyle='#ffcf4a';ctx.fillRect(-11,-38,3,5);ctx.fillRect(8,-38,3,5)},
+starwand:t=>{ctx.fillStyle='#ff8ac8';ctx.fillRect(-1.3,-28,2.6,34);ctx.shadowColor='#ffe066';ctx.shadowBlur=12;cosStar(0,-33,8,3.5,'#ffe066');ctx.shadowBlur=0;for(let i=0;i<3;i++){const ph=(t*1.2+i/3)%1;ctx.globalAlpha=1-ph;cosStar(Math.sin(i*2+t)*8,-38-ph*14,2,.8,'#fff6c0')}ctx.globalAlpha=1},
+heartwand:t=>{ctx.fillStyle='#fff';ctx.fillRect(-1.3,-26,2.6,32);ctx.shadowColor='#ff6aa8';ctx.shadowBlur=12;cosHeart(0,-33,4.5,'#ff4a8a');ctx.shadowBlur=0;ctx.fillStyle='#ffcf4a';ctx.beginPath();ctx.ellipse(-6,-27,3,2,-.5,0,7);ctx.ellipse(6,-27,3,2,.5,0,7);ctx.fill()},
+baguette:t=>{ctx.fillStyle='#d8964a';rr(-4,-40,8,46,4);ctx.fill();ctx.strokeStyle='#f4d8a0';ctx.lineWidth=1.3;for(let y=-34;y<0;y+=8){ctx.beginPath();ctx.moveTo(-3,y+3);ctx.lineTo(3,y);ctx.stroke()}},
+broom:t=>{ctx.fillStyle='#8a5a2a';ctx.fillRect(-1.5,-40,3,40);ctx.fillStyle='#e8c070';ctx.beginPath();ctx.moveTo(-3,-2);ctx.lineTo(-9,14);ctx.lineTo(9,14);ctx.lineTo(3,-2);ctx.fill();ctx.fillStyle='#c83a3a';ctx.fillRect(-3.5,-3,7,3)},
+icecream:t=>{ctx.fillStyle='#e8b06a';ctx.beginPath();ctx.moveTo(-6,-14);ctx.lineTo(0,4);ctx.lineTo(6,-14);ctx.fill();ctx.fillStyle='#ffd8ec';ctx.beginPath();ctx.arc(0,-17,6.5,0,7);ctx.fill();ctx.fillStyle='#8ad8ff';ctx.beginPath();ctx.arc(-1,-26,5.5,0,7);ctx.fill();ctx.fillStyle='#e8344a';ctx.beginPath();ctx.arc(0,-32,2,0,7);ctx.fill()},
+balloon:t=>{const b=Math.sin(t*2)*2;ctx.strokeStyle='#fff';ctx.lineWidth=.8;ctx.beginPath();ctx.moveTo(0,0);ctx.quadraticCurveTo(4,-18,b,-36);ctx.stroke();ctx.shadowColor='#ff3a6a';ctx.shadowBlur=6;cosHeart(b,-44,6,'#ff3a6a');ctx.shadowBlur=0;ctx.fillStyle='rgba(255,255,255,.6)';ctx.beginPath();ctx.arc(b-4,-46,1.6,0,7);ctx.fill()},
+flag:t=>{ctx.fillStyle='#c0c8d8';ctx.fillRect(-1.2,-46,2.4,52);const w=Math.sin(t*6)*2;ctx.fillStyle='#e8344a';ctx.beginPath();ctx.moveTo(1,-46);ctx.quadraticCurveTo(10,-48+w,20,-44);ctx.lineTo(20,-32);ctx.quadraticCurveTo(10,-36-w,1,-33);ctx.fill();cosStar(10,-39,3,1.3,'#ffcf4a')},
+mic:t=>{ctx.fillStyle='#2a2a3a';rr(-2.5,-18,5,24,2);ctx.fill();ctx.fillStyle='#c0c8d8';ctx.beginPath();ctx.arc(0,-22,6,0,7);ctx.fill();ctx.strokeStyle='#8a93a8';ctx.lineWidth=.7;for(let i=-4;i<=4;i+=2.5){ctx.beginPath();ctx.moveTo(i,-27);ctx.lineTo(i,-17);ctx.stroke()}const n=(t*.9)%1;ctx.globalAlpha=1-n;ctx.fillStyle='#ff6aa8';ctx.font='10px sans-serif';ctx.fillText('♪',6,-28-n*12);ctx.globalAlpha=1},
+carrot:t=>{ctx.fillStyle='#ff8a2a';ctx.beginPath();ctx.moveTo(-5,-26);ctx.lineTo(5,-26);ctx.lineTo(0,6);ctx.fill();ctx.strokeStyle='#d8641a';ctx.lineWidth=.8;ctx.beginPath();ctx.moveTo(-3,-18);ctx.lineTo(1,-17);ctx.moveTo(-2,-10);ctx.lineTo(1.5,-9);ctx.stroke();ctx.fillStyle='#3a9a3a';ctx.beginPath();ctx.ellipse(-3,-31,2,6,-.4,0,7);ctx.ellipse(3,-31,2,6,.4,0,7);ctx.ellipse(0,-33,2,7,0,0,7);ctx.fill()},
+trident:t=>{ctx.shadowColor='#ffcf4a';ctx.shadowBlur=8;ctx.fillStyle='#ffcf4a';ctx.fillRect(-1.6,-40,3.2,48);ctx.beginPath();ctx.moveTo(-9,-38);ctx.lineTo(-9,-50);ctx.lineTo(-6,-46);ctx.lineTo(-6,-40);ctx.lineTo(6,-40);ctx.lineTo(6,-46);ctx.lineTo(9,-50);ctx.lineTo(9,-38);ctx.closePath();ctx.fill();ctx.beginPath();ctx.moveTo(-2,-40);ctx.lineTo(0,-56);ctx.lineTo(2,-40);ctx.fill();ctx.shadowBlur=0;ctx.fillStyle='#5ad8ff';ctx.beginPath();ctx.arc(0,-38,2,0,7);ctx.fill()},
+sakurablade:t=>{ctx.fillStyle='#3a2a3a';ctx.fillRect(-2,-4,4,12);ctx.fillStyle='#ffcf4a';ctx.fillRect(-5,-6,10,2.5);const g=ctx.createLinearGradient(0,-6,0,-44);g.addColorStop(0,'#f4f4ff');g.addColorStop(1,'#ffaacc');ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(-2,-6);ctx.quadraticCurveTo(-3,-30,1,-46);ctx.quadraticCurveTo(2,-30,2,-6);ctx.fill();for(let i=0;i<4;i++){const ph=(t*.8+i/4)%1;ctx.globalAlpha=1-ph;ctx.fillStyle='#ffb0d0';ctx.beginPath();ctx.ellipse(-4-ph*10+i*3,-40+ph*30,2,1.2,t*3+i,0,7);ctx.fill()}ctx.globalAlpha=1},
+flameblade:t=>{ctx.fillStyle='#3a2418';ctx.fillRect(-2.5,-4,5,12);ctx.fillStyle='#c8901a';ctx.fillRect(-9,-7,18,4);ctx.shadowColor='#ff6a2a';ctx.shadowBlur=14;const g=ctx.createLinearGradient(0,-7,0,-58);g.addColorStop(0,'#ffe066');g.addColorStop(1,'#ff3a1a');ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(-6,-7);ctx.lineTo(-6,-48);ctx.lineTo(0,-58);ctx.lineTo(6,-48);ctx.lineTo(6,-7);ctx.fill();ctx.shadowBlur=0;for(let i=0;i<5;i++){const ph=(t*1.6+i/5)%1;ctx.globalAlpha=1-ph;ctx.fillStyle=ph<.4?'#ffe066':'#ff6a2a';ctx.beginPath();ctx.arc(Math.sin(i*3+t*4)*6,-14-i*8-ph*8,2.5*(1-ph)+.8,0,7);ctx.fill()}ctx.globalAlpha=1}
+};
+function cosSaber(c,t){ctx.fillStyle='#5a5a6a';rr(-2.5,-6,5,14,1.5);ctx.fill();ctx.fillStyle='#2a2a3a';ctx.fillRect(-3,-7,6,2);ctx.shadowColor=c;ctx.shadowBlur=16;ctx.strokeStyle=c;ctx.lineCap='round';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(0,-8);ctx.lineTo(0,-50);ctx.stroke();ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(0,-8);ctx.lineTo(0,-50);ctx.stroke();ctx.shadowBlur=0;ctx.lineCap='butt'}
+function cosWpn(k,sw,c){const ang=sw?(-1.9+(1-sw)*3.2):0.12;ctx.translate(10,-27);ctx.rotate(ang);ctx.fillStyle=c.g>=0?RAR[c.g].c:'#ffd9b3';ctx.beginPath();ctx.arc(0,0,4.5,0,7);ctx.fill();ctx.save();try{COSW[k](performance.now()/1000)}finally{ctx.restore()}
+if(sw>.2){ctx.save();ctx.globalAlpha=sw*.35;ctx.strokeStyle=COSDB[k].c;ctx.lineWidth=3;ctx.beginPath();ctx.arc(0,0,40,-1.6,-0.4);ctx.stroke();ctx.restore()}}
+for(const k in COSDB)COSDB[k].k=k;
+const COS_CAT=[['hat','모자'],['face','얼굴'],['body','옷'],['cape','망토'],['wing','날개·오라'],['wpn','무기']];
 const cosPrice=k=>{const b=(COSDB[k]||{}).p|0;return Math.max(b*100,Math.round(b*petCost()/5/100)*100)};
 const cosOwned=k=>(S.cosInv||[]).some(c=>c.k===k);
 const cosKeys=()=>{const o={};if(S.cos&&typeof S.cos==='object')for(const [sl] of COS_SLOTS){const c=S.cos[sl];if(c&&COSDB[c.k])o[sl]=c.k}return o};
@@ -1887,9 +1948,9 @@ let cosSub='hat',cosTry={};
 const cosView=()=>{const o=cosKeys();if(npcOpen==='cos')for(const sl in cosTry){if(cosTry[sl]===0)delete o[sl];else if(COSDB[cosTry[sl]])o[sl]=cosTry[sl]}return o};
 const cosTrying=()=>npcOpen==='cos'&&Object.keys(cosTry).length>0;
 function cosPrevDraw(){const el=document.getElementById('cosPrev');if(!el||npcOpen!=='cos')return;const g=el.getContext('2d'),W=el.width,H=el.height;g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,W,H);
-const gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,'#2a2350');gr.addColorStop(1,'#151530');g.fillStyle=gr;g.fillRect(0,0,W,H);g.fillStyle='rgba(255,138,216,.18)';g.beginPath();g.ellipse(W/2,H-34,70,12,0,0,7);g.fill();
+const gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,'#2a2350');gr.addColorStop(1,'#151530');g.fillStyle=gr;g.fillRect(0,0,W,H);g.fillStyle='rgba(255,138,216,.18)';g.beginPath();g.ellipse(W/2+6,H-20,60,10,0,0,7);g.fill();
 const c=localChar(),T=performance.now()/1000;c.x=0;c.y=0;c.dead=false;c.blink=false;c.swing=0;c.mv=false;c.dir=cosPrevDir;c.tag='';c.walk=T*3;
-const sc=2.1,o=ctx;ctx=g;try{g.save();g.translate(W/2,H-34);g.scale(sc,sc);drawChar(c);g.restore()}catch(e){console.warn('cosPrev',e)}finally{ctx=o;g.setTransform(1,0,0,1,0,0)}}
+const sc=1.6,o=ctx;ctx=g;try{g.save();g.translate(W/2+6,H-20);g.scale(sc,sc);drawChar(c);g.restore()}catch(e){console.warn('cosPrev',e)}finally{ctx=o;g.setTransform(1,0,0,1,0,0)}}
 let cosPrevDir=1;
 function cosShopTab(){const L=Object.keys(COSDB).filter(k=>COSDB[k].s===cosSub&&!COSDB[k].ev);
 const tl=Object.keys(cosTry).filter(sl=>cosTry[sl]&&COSDB[cosTry[sl]]).map(sl=>cosTry[sl]),tbuy=tl.filter(k=>!cosOwned(k)),tcost=tbuy.reduce((a,k)=>a+cosPrice(k),0);
@@ -1935,7 +1996,8 @@ ctx.fillStyle=J==='thief'?'#ff5d6c':'#1a1a2a';ctx.fillRect(5,-51,3,4);if(cs.face
 // 무기
 const wc=wp?RAR[wp[0]].c:'#999',sw=c.swing>0?c.swing/.25:0,glow=wp&&wp[1]>=10;
 ctx.save();
-if(J==='archer'){ctx.translate(14,-30);const pull=sw?sw*8:0;if(glow){ctx.shadowColor=wc;ctx.shadowBlur=8+wp[1]}ctx.strokeStyle=wc;ctx.lineWidth=3.5;ctx.beginPath();ctx.arc(-6,0,22,-1.25,1.25);ctx.stroke();ctx.shadowBlur=0;ctx.strokeStyle='#eee';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(1.5,-21);ctx.lineTo(-4-pull,0);ctx.lineTo(1.5,21);ctx.stroke();ctx.fillStyle='#ffd9b3';ctx.beginPath();ctx.arc(-4-pull,0,4,0,7);ctx.fill()}
+if(cs.wpn&&COSW[cs.wpn])cosWpn(cs.wpn,sw,c);
+else if(J==='archer'){ctx.translate(14,-30);const pull=sw?sw*8:0;if(glow){ctx.shadowColor=wc;ctx.shadowBlur=8+wp[1]}ctx.strokeStyle=wc;ctx.lineWidth=3.5;ctx.beginPath();ctx.arc(-6,0,22,-1.25,1.25);ctx.stroke();ctx.shadowBlur=0;ctx.strokeStyle='#eee';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(1.5,-21);ctx.lineTo(-4-pull,0);ctx.lineTo(1.5,21);ctx.stroke();ctx.fillStyle='#ffd9b3';ctx.beginPath();ctx.arc(-4-pull,0,4,0,7);ctx.fill()}
 else if(J==='gunner'){const kick=sw?sw*.5:0;ctx.translate(12,-29);ctx.rotate(-kick);ctx.fillStyle='#ffd9b3';ctx.beginPath();ctx.arc(0,0,4.5,0,7);ctx.fill();if(glow){ctx.shadowColor=wc;ctx.shadowBlur=8+wp[1]}ctx.fillStyle='#3a3a44';ctx.fillRect(-2,-2,22,6);ctx.fillStyle=wc;ctx.fillRect(2,-4,16,3);ctx.fillStyle='#6a4a2a';ctx.save();ctx.rotate(.35);ctx.fillRect(-3,2,6,10);ctx.restore();ctx.shadowBlur=0;if(sw>.6){ctx.fillStyle='#ffe066';ctx.shadowColor='#ffb84a';ctx.shadowBlur=14;ctx.beginPath();ctx.moveTo(22,1);ctx.lineTo(34,-5);ctx.lineTo(30,1);ctx.lineTo(36,6);ctx.closePath();ctx.fill()}}
 else if(J==='necro'){const ang=sw?-.9+(1-sw)*1.2:-.15;ctx.translate(12,-28);ctx.rotate(ang);ctx.fillStyle='#ffd9b3';ctx.beginPath();ctx.arc(0,0,4.5,0,7);ctx.fill();ctx.fillStyle='#4a3a2a';ctx.fillRect(-1.5,-34,3,48);ctx.shadowColor=wc;ctx.shadowBlur=glow?18+wp[1]:12;ctx.fillStyle='#e8eadc';ctx.beginPath();ctx.arc(0,-38,6,0,7);ctx.fill();ctx.fillRect(-4,-35,8,5);ctx.shadowBlur=0;ctx.fillStyle='#1c2620';ctx.fillRect(-3.5,-40,2.5,2.5);ctx.fillRect(1,-40,2.5,2.5);ctx.fillStyle='#7dff9a';ctx.fillRect(-3,-39.5,1.5,1.5);ctx.fillRect(1.5,-39.5,1.5,1.5);if(sw){ctx.globalAlpha=sw*.7;ctx.fillStyle='#7dff9a';ctx.beginPath();ctx.arc(0,-38,8+sw*6,0,7);ctx.fill()}}
 else if(J==='summoner'){const ang=sw?-.7+(1-sw)*.9:-.1;ctx.translate(12,-28);ctx.rotate(ang);ctx.fillStyle='#ffd9b3';ctx.beginPath();ctx.arc(0,0,4.5,0,7);ctx.fill();ctx.fillStyle='#5a3a8a';rr(-2,-14,16,20,2);ctx.fill();ctx.fillStyle='#efe6d0';ctx.fillRect(0,-12,12,16);ctx.shadowColor=wc;ctx.shadowBlur=glow?18+wp[1]:10;ctx.fillStyle=wc;ctx.beginPath();ctx.arc(6,-4,3,0,7);ctx.fill();ctx.shadowBlur=0;if(sw){ctx.globalAlpha=sw*.8;ctx.fillStyle='#c9a8ff';ctx.beginPath();ctx.arc(6,-20,5+sw*4,0,7);ctx.fill()}}
@@ -2026,7 +2088,7 @@ return`<div class="sec" style="margin-top:14px">세트 효과</div>`+ids.map(id=
 const slots=SLOT_ORDER.map(sl=>{const it=S.equip[sl],on=it&&it.set===id,has=!on&&S.inv.some(x=>x.set===id&&x.slot===sl);return`<div style="display:flex;justify-content:space-between;gap:6px;padding:3px 0;border-bottom:1px dashed #ffffff14"><span>${SLOTS[sl].l} <span style="color:var(--muted)">${R.set}의 ${sl==='weapon'?'무기':SLOTS[sl].n}</span></span>${on?'<b style="color:#5fe08a">✔ 착용 중</b>':has?'<span style="color:#ffcf4a">가방에 있음</span>':'<span style="color:#667">비어 있음</span>'}</div>`}).join('');
 return`<div class="card" style="margin-bottom:8px;border-color:${RAR[5].c}66"><div class="nm" style="color:${RAR[5].c}">${R.set} 세트 (${n}/6)${n?'':' <span class="lab">· 아직 착용한 부위가 없어요</span>'}</div><div class="st" style="margin:6px 0">${slots}</div><div class="st">${setLines(ri).map(([k,t])=>`<div style="color:${n>=k?'#5fe08a':'#667'}">${n>=k?'✔ 적용 중':'· 미적용'} ${k}세트: ${t}</div>`).join('')}</div><div class="note">${esc(R.n)} 레이드(Lv.${R.min}~${R.max}) 보상 카드나 레이드 카론의 제작으로 얻을 수 있어요.</div></div>`}).join('')}
 /* ---------- 치장 ---------- */
-const COS_SLOTS=[['hat','모자','🎩'],['face','얼굴 장식','🕶️'],['body','옷','👕'],['cape','망토','🧣'],['wing','날개·이펙트','✨']];
+const COS_SLOTS=[['hat','모자','🎩'],['face','얼굴 장식','🕶️'],['body','옷','👕'],['cape','망토','🧣'],['wing','날개·이펙트','✨'],['wpn','무기 치장','⚔️']];
 const COS_MAX=200;
 const cosOf=id=>(S.cosInv||[]).find(c=>c.id===id);
 function cosSection(){if(!S.cos||typeof S.cos!=='object')S.cos={};
@@ -2481,6 +2543,7 @@ if(a==='spReset'){if(!spArm){spArm=true;render();setTimeout(()=>{spArm=false;if(
 if(a==='xmasGift'){if(npcOpen!=='xmas')return;xmasGift();return}
 if(a==='inherit'){if(npcOpen!=='smith')return;doInherit();return}
 if(a==='raidGo'){if(npcOpen!=='raid')return;const ri=+b.dataset.k,why=raidCanEnter(ri);if(!why&&(!IX.party||IX.party.members.length<2)){showModal(`<div style="text-align:center;font-size:40px">⚠️</div><h3 style="text-align:center;margin:6px 0;color:#ff8a3d">혼자 입장하시겠어요?</h3><p style="text-align:center;line-height:1.7"><b>${esc(RAIDS[ri].n)}</b>에 혼자 들어가면 <b style="color:#ff5d6c">난이도가 올라가요.</b><br>보스 체력 <b>+40%</b> · 공격력 <b>+30%</b> · 방어력 <b>+20%</b></p><p class="st" style="text-align:center">2인 이상 파티로 들어가면 원래 난이도예요.<br>입장하면 오늘 입장 횟수가 1회 줄어요.</p>`,{ok:'혼자 입장',cancel:'취소',onOk:()=>{if(npcOpen==='raid')raidEnter(ri)}});return}raidEnter(ri);return}
+if(a==='raidPickRec'){raidPick=null;renderNpc();return}
 if(a==='raidSel'){raidSel=clamp(+b.dataset.k|0,0,RAIDS.length-1);raidArm=null;renderNpc();return}
 if(a==='raidCraft'){if(npcOpen!=='raid')return;raidCraft(clamp(+b.dataset.k|0,0,RAIDS.length-1),b.dataset.s);return}
 if(a==='raidCard'){raidCardUI=null;raidCardShow();return}
@@ -2517,7 +2580,7 @@ if(a==='reset'){if(!resetArm){resetArm=1;render();setTimeout(()=>{resetArm=0;if(
 ST=stats();save();render();
 };
 panel.addEventListener('click',onUiClick);
-const onUiChange=e=>{const a=e.target.dataset.a;if(a==='inhSrc'){inhSrc=+e.target.value;inhDst=null;inhArm=false;renderNpc();return}if(a==='inhDst'){inhDst=+e.target.value;inhArm=false;renderNpc();return}if(a==='raidSelS'){raidSel=clamp(+e.target.value|0,0,RAIDS.length-1);raidArm=null;renderNpc();return}if(a==='cTier'){craftTier=clamp(+e.target.value|0,0,maxTier());craftArm=null;renderNpc();return}if(a==='admAutoBak'){try{localStorage.setItem(BK_AUTO,e.target.checked?'on':'off')}catch(_){}return}if(a==='gTier'){gearTier=clamp(+e.target.value|0,0,maxTier());renderNpc();return}if(a==='sel'){selId=+e.target.value;lastRes=null;render()}if(a==='autoDis'){S.autoDis=clamp(+e.target.value|0,0,3);save();render()}if(a==='autoPot'){S.autoPot=e.target.checked;save()}if(a==='autoCure'){S.autoCure=e.target.checked;save()}if(a==='autoMp'){S.autoMp=e.target.checked;save()}if(a==='potHp'||a==='potMp'){save()}if(a==='prot')useProt=e.target.checked;if(a==='sfxOn'||a==='bgmOn'){S[a]=e.target.checked;audioInit();applyVol();updSnd();save()}if(a==='vol'){save()}};
+const onUiChange=e=>{const a=e.target.dataset.a;if(a==='inhSrc'){inhSrc=+e.target.value;inhDst=null;inhArm=false;renderNpc();return}if(a==='inhDst'){inhDst=+e.target.value;inhArm=false;renderNpc();return}if(a==='raidSelS'){raidSel=clamp(+e.target.value|0,0,RAIDS.length-1);raidArm=null;renderNpc();return}if(a==='raidPickS'){raidPick=clamp(+e.target.value|0,0,RAIDS.length-1);renderNpc();return}if(a==='cTier'){craftTier=clamp(+e.target.value|0,0,maxTier());craftArm=null;renderNpc();return}if(a==='admAutoBak'){try{localStorage.setItem(BK_AUTO,e.target.checked?'on':'off')}catch(_){}return}if(a==='gTier'){gearTier=clamp(+e.target.value|0,0,maxTier());renderNpc();return}if(a==='sel'){selId=+e.target.value;lastRes=null;render()}if(a==='autoDis'){S.autoDis=clamp(+e.target.value|0,0,3);save();render()}if(a==='autoPot'){S.autoPot=e.target.checked;save()}if(a==='autoCure'){S.autoCure=e.target.checked;save()}if(a==='autoMp'){S.autoMp=e.target.checked;save()}if(a==='potHp'||a==='potMp'){save()}if(a==='prot')useProt=e.target.checked;if(a==='sfxOn'||a==='bgmOn'){S[a]=e.target.checked;audioInit();applyVol();updSnd();save()}if(a==='vol'){save()}};
 panel.addEventListener('change',onUiChange);
 function updTouch(){const a=document.getElementById('tS1'),b=document.getElementById('tS2');if(a)a.textContent=jsk('x').a;if(b)b.textContent=jsk('c')?jsk('c').a:'잠김';let any=false;[['a','tS3'],['s','tS4'],['d','tS5'],['f','tS6']].forEach(([k,id])=>{const e=document.getElementById(id);if(!e)return;const sk=jsk(k);e.hidden=!sk;if(sk){e.textContent=sk.a;any=true}});const T=document.getElementById('touch');if(T)T.classList.toggle('adv',any)}
 panel.addEventListener('input',e=>{const t=e.target;if(t.dataset.a==='potHp'||t.dataset.a==='potMp'){const v=clamp(Math.round(+t.value/5)*5,5,95);S[t.dataset.a]=v;const L=document.getElementById(t.dataset.a+'V');if(L)L.textContent=v+'%';dirty=1;return}if(t.id&&/^ev/.test(t.id)){EVD[t.id]=t.value;return}if(t.dataset.a==='vol'){S.vol=clamp(+t.value/100,0,1);applyVol();return}
@@ -2691,7 +2754,8 @@ if(x==='tcx'){ixSend(T.u,'tcx',{tid:T.tid});return tradeEnd('교환을 취소했
 });
 /* ---------- 업데이트 소식 ---------- */
 const PATCH=[
-{id:'p20261201v',d:'12월 1일',t:'👗 치장 100종 추가 · 피팅룸',items:['👗 꾸밈사 루루 상점에 <b>피팅룸</b>이 생겼어요! [입어보기]로 사기 전에 미리 입혀 볼 수 있어요. 입어본 것을 한 번에 사는 버튼도 있어요.','🎩 모자 20종 · 🕶️ 얼굴 20종 · 👕 옷 20종 · 🧣 망토·목도리·등장식 20종 · 🪽 날개·오라 20종이 새로 들어왔어요.','✨ 황금 날개, 불사조 날개, 기계 날개, 구름 발판, 무지개 고리 같은 특별한 치장도 있어요.']},
+{id:'p20261201w',d:'12월 1일',t:'⚔️ 레이드 레벨 제한 해제 · 무기 치장',items:['⚔️ 이제 Lv.100 이상이면 <b>모든 레이드에 레벨 제한 없이</b> 들어갈 수 있어요. 친구와 레벨이 달라도 같이 가요!','🔄 <b>레벨 맞춤</b>: 레이드 안에서는 내 능력치가 그 레이드 레벨에 맞춰 올라가거나 내려가요. 장비가 좋을수록 여전히 더 강해요.','⭐ 파티 평균 레벨에 맞는 <b>추천 레이드</b>가 떠요. 파티원 모두 같은 레이드에 입장하면 한 방에 모여요.','🎁 클리어 보상(경험치·재료·보상 카드)은 <b>각자 자기 레벨 기준</b>으로 받아요.','🗡️ 꾸밈사 루루 상점에 <b>무기 치장</b> 20종이 생겼어요!']},
+{id:'p20261201v',d:'12월 1일',t:'👗 치장 100종 추가 · 피팅룸',items:['👗 꾸밈사 루루 상점에 <b>피팅룸</b>이 생겼어요! [입어보기]로 사기 전에 미리 입혀 볼 수 있어요. 입어본 것을 한 번에 사는 버튼도 있어요.','🎩 모자 20종 · 🕶️ 얼굴 20종 · 👕 옷 20종 · 🧣 망토·목도리·등장식 20종 · 🪽 날개·오라 20종이 새로 들어왔어요.','⚔️ <b>무기 치장</b> 20종도 새로 생겼어요! 광선검, 대파, 참치, 일렉 기타, 용염 대검… 무기 모양만 바뀌고 능력치는 그대로예요.','✨ 황금 날개, 불사조 날개, 기계 날개, 구름 발판, 무지개 고리 같은 특별한 치장도 있어요.']},
 {id:'p20261201u',d:'12월 1일',t:'💄 치장 상점 · 꾸밈사 루루',items:['💄 마을 왼쪽 위 발판에 치장 상인 <b style="color:#ff8ad8">꾸밈사 루루</b>가 왔어요!','🎩 모자 10종 · 🕶️ 얼굴 5종 · 👕 옷 4종 · 🧣 망토 4종 · 🪽 날개·오라 6종, 모두 29가지 치장을 살 수 있어요.','✨ 치장은 능력치 없이 모습만 바뀌고, 같은 사냥터 친구들 화면에도 보여요. 모자를 쓰면 직업 모자 대신 보여요.']},
 {id:'p20261201t',d:'12월 1일',t:'운영 화면 입력 손질',items:['🛠️ 운영 탭에서 닉네임 등을 입력하고 버튼을 누르면 첫 번째 클릭이 무시되던 문제를 고쳤어요. 이제 한 번에 바뀌어요.']},
 {id:'p20261201s',d:'12월 1일',t:'🎲 펫 옵션 · 옵션 돌리기',items:['✨ 모든 펫에 <b>추가 옵션</b>이 생겼어요! 노말 1줄 · 레어/에픽 2줄 · 유니크/전설 3줄','📋 옵션 종류: 공격력% · 방어력% · 체력% · 마나% · 치명타 · 경험치 획득% · 골드 획득% (등급이 높을수록 수치가 커요)','🎲 [가방 → 펫]에서 <b>옵션 돌리기</b>로 다시 뽑을 수 있어요 (펫 강화석 + 골드). 금색 옵션은 최상급이에요!','🐾 지금 가진 펫에도 옵션이 하나씩 자동으로 붙었어요. 데리고 다니는 펫의 옵션만 적용돼요.']},
@@ -2909,7 +2973,7 @@ addEventListener('pagehide',()=>{save();cloudSave(true)});addEventListener('befo
 }
 </script>
 <div id="verBar" hidden style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;background:#1c2140;border:1px solid #ffcf4a;color:#fff;border-radius:12px;padding:10px 14px;font:14px 'Noto Sans KR',sans-serif;box-shadow:0 8px 30px #0008">새 버전이 나왔어요. <button type="button" style="margin-left:8px;background:#ffcf4a;color:#1c0f05;border:0;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer" onclick="location.replace(location.pathname+'?v='+Date.now())">지금 업데이트</button></div>
-<script>(function(){var B='6730c4f05f8f';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
+<script>(function(){var B='300cc48ebb5d';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
 if(first&&!sessionStorage.getItem('upd_'+m[1])){sessionStorage.setItem('upd_'+m[1],'1');location.replace(location.pathname+'?v='+m[1]);return}document.getElementById('verBar').hidden=false}catch(e){}}
 setTimeout(function(){chk(true)},300);setInterval(function(){chk(false)},180000)})();</script>
 </body>
