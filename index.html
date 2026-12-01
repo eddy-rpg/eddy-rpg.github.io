@@ -353,7 +353,17 @@ const RAIDS=[
 {id:'r15',n:'피의 성',min:801,max:850,set:'드라쿨',mat:'피의 결정',mc:'#ff6a7a',boss:{n:'혈왕 드라쿨',type:'skeleton',c:'#c0203a'}},
 {id:'r16',n:'신들의 전장',min:851,max:900,set:'아레스',mat:'전쟁의 훈장',mc:'#ffe08a',boss:{n:'전쟁신 아레스',type:'skeleton',c:'#ffcf4a'}},
 {id:'r17',n:'혼돈의 왕좌',min:901,max:950,set:'아자토스',mat:'혼돈의 결정',mc:'#ff4a8a',boss:{n:'혼돈의 왕 아자토스',type:'dragon',c:'#b01060'}},
-{id:'r18',n:'창세의 정원',min:951,max:1000,set:'오리진',mat:'창세의 빛',mc:'#ffffff',boss:{n:'창세신 오리진',type:'wisp',c:'#fff2a8'}}].map(R=>{let mi=0;MAPS.forEach((M,i)=>{if(M.req<=R.min+25)mi=i});return Object.assign(R,{mi,it:Math.min(TIERS.length-1,mi+1)})});
+{id:'r18',n:'창세의 정원',min:951,max:1000,set:'오리진',mat:'창세의 빛',mc:'#ffffff',boss:{n:'창세신 오리진',type:'wisp',c:'#fff2a8'}},
+{id:'r19',n:'혼원의 심해',min:1001,max:1050,set:'티아맛',mat:'혼원의 눈물',mc:'#5ad8e8',boss:{n:'혼원의 지배자 티아맛',type:'dragon',c:'#3ad8e8'}},
+{id:'r20',n:'수몰된 왕국',min:1051,max:1100,set:'포세이돈',mat:'바다신의 진주',mc:'#7ac8ff',boss:{n:'해신 포세이돈',type:'golem',c:'#2a9aff'}},
+{id:'r21',n:'태초의 화산',min:1101,max:1150,set:'이프리트',mat:'태초의 불꽃',mc:'#ff8a4a',boss:{n:'태초의 불꽃 이프리트',type:'wisp',c:'#ff6a2a'}},
+{id:'r22',n:'폭군룡의 둥지',min:1151,max:1200,set:'티라노',mat:'폭군룡의 이빨',mc:'#e8d0a0',boss:{n:'폭군룡 티라노',type:'dragon',c:'#8a6a3a'}},
+{id:'r23',n:'폭풍의 왕좌',min:1201,max:1250,set:'실피드',mat:'폭풍의 깃털',mc:'#c8f0ff',boss:{n:'폭풍왕 실피드',type:'wisp',c:'#8ad8ff'}},
+{id:'r24',n:'극광의 성채',min:1251,max:1300,set:'보레아스',mat:'극광 결정',mc:'#8affc8',boss:{n:'극광 거인 보레아스',type:'golem',c:'#6ae8b8'}},
+{id:'r25',n:'초월의 심판장',min:1301,max:1350,set:'미카엘',mat:'심판의 날개',mc:'#fff0a8',boss:{n:'심판의 대천사 미카엘',type:'skeleton',c:'#fff0a8'}},
+{id:'r26',n:'균열의 심장부',min:1351,max:1400,set:'니드호그',mat:'균열의 심장',mc:'#c87aff',boss:{n:'세계를 갉는 자 니드호그',type:'dragon',c:'#8a1aff'}},
+{id:'r27',n:'종언의 제단',min:1401,max:1450,set:'라그나',mat:'종언의 재',mc:'#ff7a6a',boss:{n:'종언의 신 라그나로크',type:'skeleton',c:'#ff3a3a'}},
+{id:'r28',n:'무한의 근원',min:1451,max:1500,set:'알파오메가',mat:'근원의 조각',mc:'#ffffff',boss:{n:'시작과 끝 알파오메가',type:'wisp',c:'#f0f0ff'}}].map(R=>{let mi=0;MAPS.forEach((M,i)=>{if(M.req<=R.min+25)mi=i});return Object.assign(R,{mi,it:Math.min(TIERS.length-1,mi+1)})});
 const RAID_LIVES=10,RAID_TIME=15*60,RAID_CRAFT=30,RAID_PLATS=[{x:0,y:470,w:960},{x:70,y:352,w:190},{x:700,y:352,w:190},{x:385,y:250,w:190}];
 const raidOf=id=>RAIDS.find(R=>R.id===id)||null;
 const curRaid=()=>S.raid&&RAIDS[S.raid.i]||null;
@@ -362,7 +372,9 @@ const kstDay=()=>new Date(Date.now()+9*3600e3).toISOString().slice(0,10);
 const RAID_DAY=3,raidLeft=()=>Math.max(0,RAID_DAY-(S.rDay===kstDay()?S.rUsed|0:0))+Math.max(0,S.raidBonus|0);
 const rmat=()=>{if(!S.rmat||typeof S.rmat!=='object')S.rmat={};return S.rmat};
 const setPct=ri=>Math.round((6+Math.max(0,ri)*.5)*10)/10;
-function raidBossStats(ri){const a=mobStats0(9,2,true),b=mobStats0(18,2,true),o={},f=clamp(ri,0,RAIDS.length-1)/(RAIDS.length-1);for(const k in a)o[k]=Math.round(a[k]*Math.pow(Math.max(1,b[k])/Math.max(1,a[k]),f));return o}
+function rbLv(L){let i=0;while(i+1<MAPS.length&&MAPS[i+1].req<=L)i++;const a=mobStats0(i,2,true),j=Math.min(MAPS.length-1,i+1),b=mobStats0(j,2,true),o={};let f;if(j>i)f=(L-MAPS[i].req)/(MAPS[j].req-MAPS[i].req);else{const pa=mobStats0(i-1,2,true);for(const k in a)o[k]=a[k]*Math.pow(Math.max(1,a[k])/Math.max(1,pa[k]),(L-MAPS[i].req)/(MAPS[i].req-MAPS[i-1].req));return o}for(const k in a)o[k]=Math.exp(Math.log(Math.max(1,a[k]))*(1-f)+Math.log(Math.max(1,b[k]))*f);return o}
+function raidBossStats(ri){const RN=18;ri=clamp(ri|0,0,RAIDS.length-1);const a=mobStats0(9,2,true),b=mobStats0(18,2,true),o={};if(ri<RN){const f=ri/(RN-1);for(const k in a)o[k]=Math.round(a[k]*Math.pow(Math.max(1,b[k])/Math.max(1,a[k]),f));return o}
+const R0=RAIDS[RN-1],R=RAIDS[ri],base=raidBossStats(RN-1),l0=rbLv((R0.min+R0.max)/2),l1=rbLv((R.min+R.max)/2);for(const k in base)o[k]=Math.round(base[k]*Math.max(1,l1[k])/Math.max(1,l0[k]));return o}
 function setCounts(){const c={};for(const s of SLOT_ORDER){const it=S.equip[s];if(it&&it.set&&raidOf(it.set))c[it.set]=(c[it.set]|0)+1}return c}
 function setLines(ri){const p=setPct(ri);return[[2,`공격력 +${p}% · 최대 HP +${p}%`],[4,`치명타 +5% · 방어력 +${Math.round(p*1.5)}%`],[6,`공격력 +${Math.round(p*1.5)}% · 최대 HP +${Math.round(p*1.5)}% 추가`]]}
 const TOWN={name:'바람 마을',sky:['#f4a86e','#ffe6c4'],top:'#8bc56a',dirt:'#8a6a4a',deco:'town',dc:'#c98a5a',amb:'#fff3c8'};
@@ -902,7 +914,7 @@ if(window.__fb){NET.fbState=await window.__fb.state();dirty=1}
 dirty=1;
 }catch(e){}
 }
-function mobStats(t,k,b){const rb=b&&S.raid&&!S.town;if(rb){const o=raidBossStats(S.raid.i|0);o.hp=Math.round(o.hp*10/9);o.atk=Math.round(o.atk*.6);o.def=Math.round(o.def*.4);return o}return mobStats0(t,k,b)}
+function mobStats(t,k,b){const rb=b&&S.raid&&!S.town;if(rb){const o=raidBossStats(S.raid.i|0),solo=(S.raid.ps|0)<=1;o.hp=Math.round(o.hp*10/9*(solo?1.4:1));o.atk=Math.round(o.atk*.6*(solo?1.3:1));o.def=Math.round(o.def*.4*(solo?1.2:1));return o}return mobStats0(t,k,b)}
 function mobStats0(t,k,b){const z=S.town||S.raid?0:(S.zone|0),zh=[1,1.7,2.4][z]||1,za=[1,1.3,1.6][z]||1,zr=[1,1.5,2][z]||1;return{hp:Math.round(40*TP(3,t)*(1+k*.35)*(b?28:1)*zh),atk:Math.round(34*TP(1.8,t)*(t?1:.75)*(1+k*.25)*(b?1.8:1)*za),def:Math.round(2*TP(2.4,t)*(b?2:1)*za),exp:Math.round((MEXP[t]||10)*(1+k*.3)*(b?35:1)*zr),gold:Math.round(6*TP(2.7,t)*(1+k*.3)*(b?40:1)*zr)}}
 function spawnMob(isBoss,team){
 const M=curMap();let def,k,pi;
@@ -962,12 +974,12 @@ function xmasTab(){const got=S.xmasDay===kstDay();return`<div class="card" style
 <div class="note">크리스마스 이벤트 퀘스트도 곧 준비될지도… 모르지.</div>`}
 /* ---------- 레이드 ---------- */
 let raidQuitArm=0,raidArm=null,raidSel=null,raidCardUI=null;
-function raidCanEnter(ri){const R=RAIDS[ri];if(!R)return'없는 레이드예요.';if(S.lv<R.min)return`Lv.${R.min}부터 입장할 수 있어요.`;if(S.lv>R.max)return`Lv.${R.max}까지만 입장할 수 있어요. 더 높은 레이드에 도전하세요!`;if(!IX.party||IX.party.members.length<2)return'2인 이상 파티를 맺어야 입장할 수 있어요.';if(raidLeft()<=0)return'오늘 입장 횟수를 모두 썼어요. (매일 자정에 초기화)';if(S.rCard)return'먼저 지난 레이드 보상 카드를 골라 주세요.';if(P.dead>0)return'쓰러진 상태에서는 들어갈 수 없어요.';return''}
+function raidCanEnter(ri){const R=RAIDS[ri];if(!R)return'없는 레이드예요.';if(S.lv<R.min)return`Lv.${R.min}부터 입장할 수 있어요.`;if(S.lv>R.max)return`Lv.${R.max}까지만 입장할 수 있어요. 더 높은 레이드에 도전하세요!`;if(raidLeft()<=0)return'오늘 입장 횟수를 모두 썼어요. (매일 자정에 초기화)';if(S.rCard)return'먼저 지난 레이드 보상 카드를 골라 주세요.';if(P.dead>0)return'쓰러진 상태에서는 들어갈 수 없어요.';return''}
 function raidEnter(ri){const why=raidCanEnter(ri);if(why){log(why,'#ff5d6c');return}const R=RAIDS[ri];
 if(S.rDay!==kstDay()){S.rDay=kstDay();S.rUsed=0}if((S.rUsed|0)<RAID_DAY)S.rUsed=(S.rUsed|0)+1;else S.raidBonus=Math.max(0,(S.raidBonus|0)-1);
 const room=R.id+'-'+String(IX.party?'p'+IX.party.pid:'s'+(NET.uid||'solo')).toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,30);
 if(IX.trade){ixSend(IX.trade.u,'tcx',{tid:IX.trade.tid});tradeEnd('마을을 떠나서 교환이 취소되었어요.','#ff5d6c')}
-closeNpc();S.raid={i:ri,room,lives:RAID_LIVES,t0:Date.now(),cd:4,spawned:0,done:0};S.map=R.mi;S.zone=0;S.town=false;setPlats();SND.step=0;mobs=[];projs=[];eatk=[];NET.remotes={};boss=null;queue=[];
+closeNpc();S.raid={i:ri,room,lives:RAID_LIVES,t0:Date.now(),cd:4,spawned:0,done:0,ps:IX.party?Math.max(1,IX.party.members.length):1};S.map=R.mi;S.zone=0;S.town=false;setPlats();SND.step=0;mobs=[];projs=[];eatk=[];NET.remotes={};boss=null;queue=[];
 joinMap();P.x=160;P.dir=1;P.y=GROUND;P.vy=0;P.plat=0;P.hp=ST.hp;P.mp=ST.mp;P.inv=3;flash=.4;shake=.3;sfx('boss');
 log(`<b style="color:#ff6a3d">⚔️ 레이드 입장: ${R.n}</b> · 목숨 ${RAID_LIVES}개 · 제한 시간 ${RAID_TIME/60}분`+' · 파티원도 카론에게 말을 걸어 입장하면 같은 방으로 들어와요.');save();dirty=1}
 function raidTick(dt){const Rd=S.raid;if(!Rd||S.town)return;const R=curRaid();if(!R)return;
@@ -1009,7 +1021,7 @@ const raidCraftGold=ri=>Math.round(raidBossStats(ri).gold*3);
 function raidTab(){const left=raidLeft(),my=RAIDS.findIndex(R=>S.lv>=R.min&&S.lv<=R.max);if(raidSel==null)raidSel=Math.max(0,my);const cr=RAIDS[raidSel]||RAIDS[0];
 return`${S.rCard?`<div class="card" style="border-color:#ffcf4a;margin-bottom:10px"><div class="nm" style="color:#ffcf4a">🎁 받지 않은 보상 카드가 있어요!</div><div class="acts"><button class="btn primary" data-a="raidCard">보상 카드 고르기</button></div></div>`:''}
 <div class="card" style="margin-bottom:10px"><div class="nm">오늘 남은 입장 <b style="color:${left?'#5fe08a':'#ff5d6c'}">${left}회</b></div><div class="st" style="margin-top:4px">하루 ${RAID_DAY}번 입장할 수 있어요(매일 자정 초기화). 들어가는 순간 횟수가 차감되고, 튕기거나 오류가 나도 돌아오지 않아요.${(S.raidBonus|0)?` · 운영자가 준 추가 입장 ${S.raidBonus|0}회 포함`:''}</div>
-<div class="st" style="margin-top:4px">👥 <b>2인 이상 파티 필수</b> · 파티원도 각자 카론에게 입장하면 같은 레이드방으로 모여요 · 목숨 ${RAID_LIVES}개(쓰러지면 보스방에서 부활) · 제한 시간 ${RAID_TIME/60}분</div></div>
+<div class="st" style="margin-top:4px">👤 <b>혼자 입장 가능</b> (혼자 들어가면 보스 체력 +40% · 공격력 +30% · 방어력 +20%) · 👥 파티로 들어가면 원래 난이도 · 파티원도 각자 카론에게 입장하면 같은 레이드방으로 모여요 · 목숨 ${RAID_LIVES}개(쓰러지면 보스방에서 부활) · 제한 시간 ${RAID_TIME/60}분</div></div>
 <div class="sec">내 레이드</div>${my<0?'<div class="empty">Lv.100부터 레이드에 입장할 수 있어요.</div>':(()=>{const R=RAIDS[my],why=raidCanEnter(my);return`<div class="card" style="margin-bottom:8px;border-color:#ff6a3d"><div class="nm"><span style="color:#ff6a3d">${esc(R.n)}</span> <span class="lab">Lv.${R.min}~${R.max}</span></div><div class="st">보스 <b style="color:${R.boss.c}">${esc(R.boss.n)}</b> · 세트 <b style="color:${RAR[5].c}">${R.set}</b> · 재료 <span style="color:${R.mc}">${R.mat} ${fmt(rmat()[R.id]|0)}개</span></div><div class="acts"><button class="btn ${why?'':'primary'}" data-a="raidGo" data-k="${my}" ${why?'disabled':''}>${why?esc(why):'⚔️ 입장하기'}</button></div></div>`})()}
 <div class="sec">전체 레이드 (${RAIDS.length}곳)</div><div class="card st" style="line-height:1.7">${RAIDS.map((R,i)=>`<div style="${i===my?'color:#ff8a5a;font-weight:700':''}">Lv.${R.min}~${R.max} · ${esc(R.n)} <span style="color:var(--muted)">(${esc(R.boss.n)} · ${R.set} 세트)</span></div>`).join('')}</div>
 <div class="sec">유물 장비 제작</div><select class="adm" data-a="raidSelS" style="width:100%">${RAIDS.map((R,i)=>`<option value="${i}" ${i===raidSel?'selected':''}>Lv.${R.min}~ ${R.set} 세트 · ${R.mat} ${fmt(rmat()[R.id]|0)}개</option>`).join('')}</select>
@@ -1703,8 +1715,8 @@ return`<div class="sec" style="margin-top:0">기타 아이템</div>`+bagRow('◆
 `<div class="sec">재료</div>`+(ms.length?ms.map(([n,i])=>bagRow('✦',MAT_C[i],`<span style="color:${MAT_C[i]}">${n}</span>`,mats()[i],`${MAPS[i]?MAPS[i].name:''} 몬스터가 떨어뜨려요. 대장장이의 장비 제작에 쓰여요.`,'')).join(''):'<div class="empty">아직 모은 재료가 없어요. 사냥하면 가끔 떨어져요.</div>')}
 let petLast=null,petArm='';
 function petCard(p,acts){const R=PET_R[p.r],Sp=PET_SP[p.sp];return`<div class="item" style="${S.pet===p.id?'border-color:'+R.c:''}"><div class="ico" style="border-color:${R.c};color:${Sp.c};font-size:20px;${p.r>=3?'box-shadow:0 0 10px '+R.c:''}">${['●','▲','◆','✦'][Sp.e]}</div><div class="grow"><div class="nm"><span style="color:${R.c}">[${R.n}]</span> ${Sp.n}${p.en?` <b style="color:#ffcf4a">+${p.en}</b>`:''}${S.pet===p.id?' <span class="lab" style="color:#5fe08a">함께하는 중</span>':''}</div><div class="st">${petTxt(p)}</div>${acts?`<div class="acts">${acts}</div>`:''}</div></div>`}
-function showModal(h){let md=document.getElementById('msgModal');if(!md){md=document.createElement('div');md.id='msgModal';md.className='modal';document.body.appendChild(md);md.addEventListener('click',e=>{if(e.target===md||e.target.closest('[data-mc]'))md.hidden=true})}
-md.innerHTML=`<div class="mbox" style="max-width:420px">${h}<div style="text-align:center;margin-top:14px"><button class="btn primary" data-mc="1">확인</button></div></div>`;md.hidden=false}
+let MD_OK=null;function showModal(h,o){let md=document.getElementById('msgModal');if(!md){md=document.createElement('div');md.id='msgModal';md.className='modal';document.body.appendChild(md);md.addEventListener('click',e=>{const ok=e.target.closest('[data-mok]');if(e.target===md||e.target.closest('[data-mc]')||ok){md.hidden=true;const f=MD_OK;MD_OK=null;if(ok&&f)f()}})}
+MD_OK=o&&o.onOk||null;md.innerHTML=`<div class="mbox" style="max-width:420px">${h}<div style="display:flex;gap:8px;justify-content:center;margin-top:14px">${o&&o.onOk?`<button class="btn" data-mc="1">${o.cancel||'취소'}</button><button class="btn primary" data-mok="1">${o.ok||'확인'}</button>`:'<button class="btn primary" data-mc="1">확인</button>'}</div></div>`;md.hidden=false}
 const RN_END='2026-12-25',RN_NEED=200,rnOn=()=>kstDay()<=RN_END;
 function rnDrop(m,n){if(!rnOn()||S.rnDone||S.town)return;S.rn=(S.rn|0)+n;text(m.x,mobY(m)-m.h-126,'🔴 반짝이는 코 +'+n,'#ff4d5e',15,1.2);if(S.rn>=RN_NEED&&!S.rnTold){S.rnTold=1;log('🔴 반짝이는 코를 <b>'+RN_NEED+'개</b> 모았어요! 마을의 <b style="color:#ffb347">피자촌장</b>에게 가져다주세요.','#ff4d5e')}}
 function rnClaim(){if(S.rnDone||(S.rn|0)<RN_NEED)return;if(!Array.isArray(S.cosInv))S.cosInv=[];if(S.cosInv.length>=COS_MAX){log('치장 가방이 가득 찼어요.','#ff8a3d');return}
@@ -2106,7 +2118,7 @@ if(a==='spAdd'){const k=b.dataset.k;if(!SPS.some(x=>x[0]===k))return;const fr=sp
 if(a==='spReset'){if(!spArm){spArm=true;render();setTimeout(()=>{spArm=false;if(tab==='equip')render()},3000);return}spArm=false;for(const [k] of SPS)S[k]=0;ST=stats();P.hp=Math.min(P.hp,ST.hp);log('스탯 포인트를 모두 돌려받았어요.','#9aa1c4');save();render();return}
 if(a==='xmasGift'){if(npcOpen!=='xmas')return;xmasGift();return}
 if(a==='inherit'){if(npcOpen!=='smith')return;doInherit();return}
-if(a==='raidGo'){if(npcOpen!=='raid')return;raidEnter(+b.dataset.k);return}
+if(a==='raidGo'){if(npcOpen!=='raid')return;const ri=+b.dataset.k,why=raidCanEnter(ri);if(!why&&(!IX.party||IX.party.members.length<2)){showModal(`<div style="text-align:center;font-size:40px">⚠️</div><h3 style="text-align:center;margin:6px 0;color:#ff8a3d">혼자 입장하시겠어요?</h3><p style="text-align:center;line-height:1.7"><b>${esc(RAIDS[ri].n)}</b>에 혼자 들어가면 <b style="color:#ff5d6c">난이도가 올라가요.</b><br>보스 체력 <b>+40%</b> · 공격력 <b>+30%</b> · 방어력 <b>+20%</b></p><p class="st" style="text-align:center">2인 이상 파티로 들어가면 원래 난이도예요.<br>입장하면 오늘 입장 횟수가 1회 줄어요.</p>`,{ok:'혼자 입장',cancel:'취소',onOk:()=>{if(npcOpen==='raid')raidEnter(ri)}});return}raidEnter(ri);return}
 if(a==='raidSel'){raidSel=clamp(+b.dataset.k|0,0,RAIDS.length-1);raidArm=null;renderNpc();return}
 if(a==='raidCraft'){if(npcOpen!=='raid')return;raidCraft(clamp(+b.dataset.k|0,0,RAIDS.length-1),b.dataset.s);return}
 if(a==='raidCard'){raidCardUI=null;raidCardShow();return}
@@ -2306,6 +2318,7 @@ if(x==='tcx'){ixSend(T.u,'tcx',{tid:T.tid});return tradeEnd('교환을 취소했
 });
 /* ---------- 업데이트 소식 ---------- */
 const PATCH=[
+{id:'p20261201o',d:'12월 1일',t:'⚔️ 레이드 혼자 입장 · 레이드 10곳 추가',items:['👤 레이드에 <b>혼자서도</b> 들어갈 수 있어요. 대신 혼자 들어가면 보스가 더 강해져요 (체력 +40% · 공격력 +30% · 방어력 +20%).','👥 파티로 들어가면 지금까지와 같은 난이도예요.','⚠️ 혼자 입장할 때는 난이도 상승 경고창이 떠요. [혼자 입장]을 눌러야 들어가요.','🗺️ Lv.1001~1500 레이드 <b>10곳</b>이 새로 생겼어요 (50레벨마다 1곳): 혼원의 심해 · 수몰된 왕국 · 태초의 화산 · 폭군룡의 둥지 · 폭풍의 왕좌 · 극광의 성채 · 초월의 심판장 · 균열의 심장부 · 종언의 제단 · 무한의 근원','💎 새 유물 세트 10종과 레이드 재료 10종도 함께 생겼어요.']},
 {id:'p20261201n',d:'12월 1일',t:'🌟 10차 전직 · 만렙 1500 · 새 사냥터 10곳',items:['🌟 상위 전직이 <b>10차</b>까지 늘었어요! 6차 Lv.700 · 7차 Lv.900 · 8차 Lv.1100 · 9차 Lv.1300 · 10차 Lv.1500','💪 6차부터는 전직할 때마다 능력치가 크게 오르고, <b>각성</b>으로 모든 스킬 재사용 대기시간이 4%씩 줄어요 (10차에 -20%).','🏆 만렙이 <b>Lv.1500</b>으로 늘었어요.','🗺️ Lv.1000 이후 새 사냥터 10곳: 혼원의 바다(1050) · 잊혀진 수중도시 · 태초의 대지(1150) · 화석 협곡 · 영겁의 하늘섬(1250) · 오로라 회랑 · 초월의 신전(1350) · 혼돈의 균열 · 무한의 끝(1450) · 별의 무덤','⚔️ 새 장비 등급: 혼원 · 태초 · 영겁 · 초월 · 무한']},
 {id:'p20261201m',d:'12월 1일',t:'해골 병사 움직임 손질',items:['⚔️ 해골 병사가 스스로 돌아다니며 다른 발판의 몬스터까지 찾아가 공격해요.','🦴 해골 병사가 발판 사이를 순간이동하던 문제를 고쳤어요. 이제 위아래로 자연스럽게 따라와요.','👥 친구 화면에서 소환수가 1초마다 뚝뚝 끊겨 움직이던 것도 부드럽게 보이게 했어요.']},
 {id:'p20261201l',d:'12월 1일',t:'해골 병사 손질',items:['🦴 해골 병사에게 체력이 생겼어요(내 최대 HP의 60%). 몬스터 옆에 붙어 있으면 공격을 받아 체력이 줄고, 0이 되면 부서져요. 머리 위에 체력 막대가 보여요.','↔️ 소환수(해골 병사·망령·정령·골렘·불사조)의 공격은 이제 몬스터를 밀어내지 않아요.']},
@@ -2516,7 +2529,7 @@ addEventListener('pagehide',()=>{save();cloudSave(true)});addEventListener('befo
 }
 </script>
 <div id="verBar" hidden style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;background:#1c2140;border:1px solid #ffcf4a;color:#fff;border-radius:12px;padding:10px 14px;font:14px 'Noto Sans KR',sans-serif;box-shadow:0 8px 30px #0008">새 버전이 나왔어요. <button type="button" style="margin-left:8px;background:#ffcf4a;color:#1c0f05;border:0;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer" onclick="location.replace(location.pathname+'?v='+Date.now())">지금 업데이트</button></div>
-<script>(function(){var B='d6f961e876b4';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
+<script>(function(){var B='f344d58f5bd7';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
 if(first&&!sessionStorage.getItem('upd_'+m[1])){sessionStorage.setItem('upd_'+m[1],'1');location.replace(location.pathname+'?v='+m[1]);return}document.getElementById('verBar').hidden=false}catch(e){}}
 setTimeout(function(){chk(true)},300);setInterval(function(){chk(false)},180000)})();</script>
 </body>
