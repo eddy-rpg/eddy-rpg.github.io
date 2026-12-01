@@ -386,8 +386,9 @@ const raidRecIdx=()=>{const L=raidPartyLv(),i=RAIDS.findIndex(R=>L>=R.min&&L<=R.
 function setCounts(){const c={};for(const s of SLOT_ORDER){const it=S.equip[s];if(it&&it.set&&(it.grow||raidOf(it.set)))c[it.set]=(c[it.set]|0)+1}return c}
 /* 영원의 유물: 레벨에 맞춰 자라는 유물 · 모든 직업 공용 */
 const GROW_SET='영원',ESS='유물 정수',ESS_C='#ffb86a';
-const growTier=lv=>{let i=0;MAPS.forEach((M,k)=>{if(M.req<=lv)i=k});return Math.min(TIERS.length-1,i+1)};
-function growBase(slot,lv){const t=growTier(lv),m=RAR[5].m*1.12,g=TP(2.2,t),b={};
+const growTier=lv=>{let i=0;MAPS.forEach((M,k)=>{if(M.req<=lv)i=k});return Math.min(TIERS.length-1,i)};
+const GR_NEED={3:60,4:150},GR_PT=[1,2,4,8,16,32];
+function growBase(slot,lv,gr){const t=growTier(lv),m=RAR[clamp(gr|0||5,3,5)].m*1.05,g=TP(2.2,t),b={};
 if(slot==='weapon')b.atk=8*g*m;else if(slot==='gloves'){b.atk=3*g*m;b.crit=1.2*m}else if(slot==='helmet'){b.def=3*g*m;b.hp=15*g*m}else if(slot==='armor'){b.hp=45*g*m;b.def=2*g*m}else if(slot==='shoes'){b.def=2*g*m;b.atk=1.5*g*m}else{b.crit=(2+t*.8)*m;b.atk=2*g*m}
 for(const k in b)b[k]=k==='crit'?Math.round(b[k]*10)/10:Math.max(1,Math.round(b[k]));return{t,b}}
 const rdex=()=>{if(!S.rdex||typeof S.rdex!=='object')S.rdex={};return S.rdex};
@@ -397,9 +398,20 @@ function relicSync(){const rm=rmat();
 for(const k in rm){if(k==='ess')continue;const R=raidOf(k);if(R){rm.ess=(rm.ess|0)+(rm[k]|0);rdex()[k]=1}delete rm[k]}
 const all=[...Object.values(S.equip),...(S.inv||[])].filter(Boolean);
 for(const it of all)if(it.set&&!it.grow&&raidOf(it.set)){rdex()[it.set]=1;it.grow=1;it.set='grow';it.rar=5;delete it.epic;GROW_SIG=''}
-const sig=S.lv+'|'+S.job+'|'+all.length;if(sig===GROW_SIG)return;GROW_SIG=sig;
-for(const it of all)if(it.grow){const g=growBase(it.slot,S.lv);it.tier=g.t;it.base=g.b;it.rar=5;it.set='grow';if(it.slot==='weapon')it.wj=S.job&&JOBS[S.job]?S.job:'none';it.name=GROW_SET+'의 '+SLOTS[it.slot].n}}
-function growMake(slot){const g=growBase(slot,S.lv),it={id:S.nextId++,slot,tier:g.t,rar:5,base:g.b,enh:0,grow:1,set:'grow',name:GROW_SET+'의 '+SLOTS[slot].n};if(slot==='weapon')it.wj=S.job&&JOBS[S.job]?S.job:'none';return it}
+for(const it of all)if(it.grow&&!(it.gr>=3)){it.gr=5;it.gx=0}const sig=S.lv+'|'+S.job+'|'+all.length;if(sig===GROW_SIG)return;GROW_SIG=sig;
+for(const it of all)if(it.grow){const g=growBase(it.slot,S.lv,it.gr);it.tier=g.t;it.base=g.b;it.rar=it.gr;it.set='grow';if(it.slot==='weapon')it.wj=S.job&&JOBS[S.job]?S.job:'none';it.name=GROW_SET+'의 '+SLOTS[it.slot].n}}
+let feedMax=2,feedArm=null;
+const growAll=()=>[...SLOT_ORDER.map(k=>S.equip[k]),...(S.inv||[])].filter(it=>it&&it.grow);
+const feedPt=(rel,it)=>it.tier>=rel.tier?GR_PT[it.rar]:it.tier===rel.tier-1?GR_PT[it.rar]/2:0;
+const feedCands=rel=>(S.inv||[]).filter(it=>!it.grow&&!it.set&&!(it.enh>0)&&it.rar<=feedMax&&feedPt(rel,it)>0).sort((a,b)=>a.rar-b.rar||a.tier-b.tier);
+function growFeed(id){const rel=growAll().find(x=>x.id===id);if(!rel)return;if(rel.gr>=5)return log('이미 최고 등급(유물)이에요.','#9aa1c4');
+const C=feedCands(rel);if(!C.length)return log(`먹일 장비가 없어요. 지금 사냥터(${TIERS[Math.max(0,rel.tier-1)]} 등급 이상) 장비 중 ${RAR[feedMax].n} 이하·강화 안 한 장비만 먹일 수 있어요.`,'#ff5d6c');
+if(feedArm!==id){feedArm=id;renderNpc();setTimeout(()=>{if(feedArm===id){feedArm=null;renderNpc()}},3000);return}feedArm=null;
+const used=new Set();let n=0,up=0;for(const it of C){if(rel.gr>=5)break;rel.gx=(+rel.gx||0)+feedPt(rel,it);used.add(it.id);n++;while(rel.gr<5&&rel.gx>=GR_NEED[rel.gr]){rel.gx-=GR_NEED[rel.gr];rel.gr++;up++}}
+if(rel.gr>=5)rel.gx=0;S.inv=S.inv.filter(it=>!used.has(it.id));GROW_SIG='';relicSync();ST=stats();
+sfx(up?'enhOk':'coin');if(up){fx.push({k:'enh',t:1,c:RAR[rel.gr].c})}
+log(`✨ ${esc(nm(rel))}에 장비 ${n}개를 먹였어요.`+(up?` <b style="color:${RAR[rel.gr].c}">${RAR[rel.gr].n} 등급으로 성장!</b>`:` (${fmt(rel.gx)}/${GR_NEED[rel.gr]||0})`),'#ffcf4a');save();renderNpc();render();dirty=1}
+function growMake(slot){const g=growBase(slot,S.lv,3),it={id:S.nextId++,slot,tier:g.t,rar:3,gr:3,gx:0,base:g.b,enh:0,grow:1,set:'grow',name:GROW_SET+'의 '+SLOTS[slot].n};if(slot==='weapon')it.wj=S.job&&JOBS[S.job]?S.job:'none';return it}
 function setLines(ri){const p=setPct(ri);return[[2,`공격력 +${p}% · 최대 HP +${p}%`],[4,`치명타 +5% · 방어력 +${Math.round(p*1.5)}%`],[6,`공격력 +${Math.round(p*1.5)}% · 최대 HP +${Math.round(p*1.5)}% 추가`]]}
 const TOWN={name:'바람 마을',sky:['#f4a86e','#ffe6c4'],top:'#8bc56a',dirt:'#8a6a4a',deco:'town',dc:'#c98a5a',amb:'#fff3c8'};
 const NPCS=[{id:'shop',x:255,name:'상인 나래',c:'#5fe08a',line:'어서 와요! 사냥에 필요한 건 여기 다 있어요.'},{id:'smith',x:615,name:'대장장이 무쇠',c:'#ff8a3d',line:'장비를 맡겨 보게. 두드려서 더 단단하게 만들어 주지!'},{id:'quest',x:760,name:'장로 하람',c:'#ffcf4a',line:'오, 젊은 모험가여! 마을에 큰일이 났다네…'},{id:'warp',x:385,name:'이동술사 루나',c:'#c77dff',line:'어디로 모실까요? 원하는 사냥터로 바로 보내 드릴게요!'},{id:'event',x:832,name:'피자촌장',c:'#ffb347',line:'허허, 반갑네! 마을의 즐거운 이벤트 소식은 이 피자촌장에게 물어보게나!'},{id:'pet',x:495,name:'펫 조련사 모모',c:'#ff8ad8',line:'귀여운 친구를 찾고 있나요? 뽑기로 함께할 펫을 만나 보세요!'},{id:'gear',x:118,name:'장비상인 다온',c:'#5aa9ff',line:'좋은 장비 들어왔어요! 안 쓰는 장비는 제가 사 드릴게요.'},{id:'raid',x:28,name:'레이드 카론',c:'#ff6a3d',line:'강한 자만이 레이드에 도전할 수 있지. 준비됐나, 모험가?'}];
@@ -1073,8 +1085,11 @@ ${inP?`<div class="st" style="margin-top:4px">👥 파티 평균 Lv.${pl} → �
 <div class="acts">${ri!==rec?`<button class="btn sm" data-a="raidPickRec">⭐ 추천으로</button>`:''}<button class="btn ${why?'':'primary'}" data-a="raidGo" data-k="${ri}" ${why?'disabled':''}>${why?esc(why):'⚔️ 입장하기'}</button></div></div>`})()}
 <div class="sec">영원의 유물 <span class="lab">레벨 제한 없음 · 모든 직업 공용 · 레벨에 맞춰 성장</span></div>
 <div class="card" style="border-color:${RAR[5].c}66"><div class="st">${ESS} <b style="color:${ESS_C}">${RAID_CRAFT}개</b> + <b>${fmt(raidCraftGold())} G</b>로 <b style="color:${RAR[5].c}">영원의 유물</b> 1개를 만들어요. (보유 <b style="color:${ESS_C}">${fmt(rmat().ess|0)}개</b>)</div>
-<div class="st" style="margin-top:4px">✨ 레벨이 오르면 능력치도 자동으로 올라요. 직업을 바꿔도 무기가 그 직업 무기로 바뀌어요. 강화 수치는 그대로 유지돼요.</div>
+<div class="st" style="margin-top:4px">✨ 지금 사냥터 등급에 맞춰 능력치가 자동으로 올라요. 직업을 바꿔도 무기가 그 직업 무기로 바뀌어요. 강화 수치는 그대로 유지돼요.</div>
 <div class="acts">${SLOT_ORDER.map(sl=>{const k='g:'+sl;return`<button class="btn sm" data-a="raidCraft" data-k="0" data-s="${sl}" ${(rmat().ess|0)>=RAID_CRAFT&&S.gold>=raidCraftGold()&&S.lv>=100?'':'disabled'}>${raidArm===k?'한 번 더 누르면 제작':SLOTS[sl].l}</button>`}).join('')}</div>
+<div class="st" style="margin-top:8px">🍖 <b>성장시키기</b>: 처음 만든 유물은 <b style="color:${RAR[3].c}">영웅</b> 등급이에요. 지금 사냥터에서 나온 장비를 먹이면 <b style="color:${RAR[4].c}">전설</b> → <b style="color:${RAR[5].c}">유물</b> 등급으로 자라요. (지난 사냥터 장비는 절반, 더 오래된 장비는 못 먹여요)</div>
+<div class="st" style="margin-top:6px">먹일 장비: <select class="adm" data-a="feedMaxS" style="width:auto">${[0,1,2,3,4].map(r=>`<option value="${r}" ${r===feedMax?'selected':''}>${RAR[r].n} 이하</option>`).join('')}</select> <span class="lab">강화한 장비·유물은 안 먹어요</span></div>
+${growAll().map(it=>{const C=feedCands(it),pt=C.reduce((a,x)=>a+feedPt(it,x),0),need=GR_NEED[it.gr]||0;return`<div class="item" style="margin:6px 0 0;padding:8px;border-color:${RAR[it.gr].c}66"><div class="grow"><div class="nm"><span style="color:${RAR[it.gr].c}">[${RAR[it.gr].n}] ${it.enh?'+'+it.enh+' ':''}${esc(nm(it))}</span>${S.equip[it.slot]===it?' <span class="lab" style="color:#5fe08a">착용 중</span>':''}</div><div class="st">${it.gr>=5?'최고 등급이에요 ✔':`다음 등급까지 <b>${fmt(+it.gx||0)}/${need}</b> · 지금 먹일 수 있는 장비 ${C.length}개 (+${fmt(pt)})`}</div></div>${it.gr>=5?'':`<button class="btn sm ${feedArm===it.id?'primary':''}" data-a="growFeed" data-k="${it.id}" ${C.length?'':'disabled'}>${feedArm===it.id?'한 번 더 누르면 먹이기':'🍖 먹이기'}</button>`}</div>`}).join('')}
 <div class="st" style="margin-top:8px"><b style="color:${RAR[5].c}">${GROW_SET} 세트 효과</b> <span class="lab">레벨이 높을수록 더 강해져요</span><br>${setLines(myRaidIdx()).map(([n,t])=>`${n}세트: ${t}`).join('<br>')}</div></div>
 <div class="sec">📖 레이드 도감 <span class="lab">${rdexN()}/${RAIDS.length} · 하나당 공격력·최대 HP +0.5%</span></div>
 <div class="card st" style="line-height:1.8">${RAIDS.map(R=>`<span style="display:inline-block;margin:0 8px 0 0;color:${rdex()[R.id]?R.mc:'#556'}">${rdex()[R.id]?'✔':'·'} ${esc(R.boss.n)}</span>`).join('')}<div class="note" style="margin-top:6px">레이드를 처음 클리어할 때마다 도감에 등록돼요. 지금 보너스: 공격력·최대 HP <b style="color:#5fe08a">+${(rdexN()*.5).toFixed(1)}%</b></div></div>`}
@@ -2561,6 +2576,7 @@ if(a==='spReset'){if(!spArm){spArm=true;render();setTimeout(()=>{spArm=false;if(
 if(a==='xmasGift'){if(npcOpen!=='xmas')return;xmasGift();return}
 if(a==='inherit'){if(npcOpen!=='smith')return;doInherit();return}
 if(a==='raidGo'){if(npcOpen!=='raid')return;const ri=+b.dataset.k,why=raidCanEnter(ri);if(!why&&(!IX.party||IX.party.members.length<2)){showModal(`<div style="text-align:center;font-size:40px">⚠️</div><h3 style="text-align:center;margin:6px 0;color:#ff8a3d">혼자 입장하시겠어요?</h3><p style="text-align:center;line-height:1.7"><b>${esc(RAIDS[ri].n)}</b>에 혼자 들어가면 <b style="color:#ff5d6c">난이도가 올라가요.</b><br>보스 체력 <b>+40%</b> · 공격력 <b>+30%</b> · 방어력 <b>+20%</b></p><p class="st" style="text-align:center">2인 이상 파티로 들어가면 원래 난이도예요.<br>입장하면 오늘 입장 횟수가 1회 줄어요.</p>`,{ok:'혼자 입장',cancel:'취소',onOk:()=>{if(npcOpen==='raid')raidEnter(ri)}});return}raidEnter(ri);return}
+if(a==='growFeed'){if(npcOpen!=='raid')return;growFeed(+b.dataset.k);return}
 if(a==='raidPickRec'){raidPick=null;renderNpc();return}
 if(a==='raidSel'){raidSel=clamp(+b.dataset.k|0,0,RAIDS.length-1);raidArm=null;renderNpc();return}
 if(a==='raidCraft'){if(npcOpen!=='raid')return;raidCraft(clamp(+b.dataset.k|0,0,RAIDS.length-1),b.dataset.s);return}
@@ -2598,7 +2614,7 @@ if(a==='reset'){if(!resetArm){resetArm=1;render();setTimeout(()=>{resetArm=0;if(
 ST=stats();save();render();
 };
 panel.addEventListener('click',onUiClick);
-const onUiChange=e=>{const a=e.target.dataset.a;if(a==='inhSrc'){inhSrc=+e.target.value;inhDst=null;inhArm=false;renderNpc();return}if(a==='inhDst'){inhDst=+e.target.value;inhArm=false;renderNpc();return}if(a==='raidSelS'){raidSel=clamp(+e.target.value|0,0,RAIDS.length-1);raidArm=null;renderNpc();return}if(a==='raidPickS'){raidPick=clamp(+e.target.value|0,0,RAIDS.length-1);renderNpc();return}if(a==='cTier'){craftTier=clamp(+e.target.value|0,0,maxTier());craftArm=null;renderNpc();return}if(a==='admAutoBak'){try{localStorage.setItem(BK_AUTO,e.target.checked?'on':'off')}catch(_){}return}if(a==='gTier'){gearTier=clamp(+e.target.value|0,0,maxTier());renderNpc();return}if(a==='sel'){selId=+e.target.value;lastRes=null;render()}if(a==='autoDis'){S.autoDis=clamp(+e.target.value|0,0,3);save();render()}if(a==='autoPot'){S.autoPot=e.target.checked;save()}if(a==='autoCure'){S.autoCure=e.target.checked;save()}if(a==='autoMp'){S.autoMp=e.target.checked;save()}if(a==='potHp'||a==='potMp'){save()}if(a==='prot')useProt=e.target.checked;if(a==='sfxOn'||a==='bgmOn'){S[a]=e.target.checked;audioInit();applyVol();updSnd();save()}if(a==='vol'){save()}};
+const onUiChange=e=>{const a=e.target.dataset.a;if(a==='inhSrc'){inhSrc=+e.target.value;inhDst=null;inhArm=false;renderNpc();return}if(a==='inhDst'){inhDst=+e.target.value;inhArm=false;renderNpc();return}if(a==='feedMaxS'){feedMax=clamp(+e.target.value|0,0,4);feedArm=null;renderNpc();return}if(a==='raidSelS'){raidSel=clamp(+e.target.value|0,0,RAIDS.length-1);raidArm=null;renderNpc();return}if(a==='raidPickS'){raidPick=clamp(+e.target.value|0,0,RAIDS.length-1);renderNpc();return}if(a==='cTier'){craftTier=clamp(+e.target.value|0,0,maxTier());craftArm=null;renderNpc();return}if(a==='admAutoBak'){try{localStorage.setItem(BK_AUTO,e.target.checked?'on':'off')}catch(_){}return}if(a==='gTier'){gearTier=clamp(+e.target.value|0,0,maxTier());renderNpc();return}if(a==='sel'){selId=+e.target.value;lastRes=null;render()}if(a==='autoDis'){S.autoDis=clamp(+e.target.value|0,0,3);save();render()}if(a==='autoPot'){S.autoPot=e.target.checked;save()}if(a==='autoCure'){S.autoCure=e.target.checked;save()}if(a==='autoMp'){S.autoMp=e.target.checked;save()}if(a==='potHp'||a==='potMp'){save()}if(a==='prot')useProt=e.target.checked;if(a==='sfxOn'||a==='bgmOn'){S[a]=e.target.checked;audioInit();applyVol();updSnd();save()}if(a==='vol'){save()}};
 panel.addEventListener('change',onUiChange);
 function updTouch(){const a=document.getElementById('tS1'),b=document.getElementById('tS2');if(a)a.textContent=jsk('x').a;if(b)b.textContent=jsk('c')?jsk('c').a:'잠김';let any=false;[['a','tS3'],['s','tS4'],['d','tS5'],['f','tS6']].forEach(([k,id])=>{const e=document.getElementById(id);if(!e)return;const sk=jsk(k);e.hidden=!sk;if(sk){e.textContent=sk.a;any=true}});const T=document.getElementById('touch');if(T)T.classList.toggle('adv',any)}
 panel.addEventListener('input',e=>{const t=e.target;if(t.dataset.a==='potHp'||t.dataset.a==='potMp'){const v=clamp(Math.round(+t.value/5)*5,5,95);S[t.dataset.a]=v;const L=document.getElementById(t.dataset.a+'V');if(L)L.textContent=v+'%';dirty=1;return}if(t.id&&/^ev/.test(t.id)){EVD[t.id]=t.value;return}if(t.dataset.a==='vol'){S.vol=clamp(+t.value/100,0,1);applyVol();return}
@@ -2772,6 +2788,7 @@ if(x==='tcx'){ixSend(T.u,'tcx',{tid:T.tid});return tradeEnd('교환을 취소했
 });
 /* ---------- 업데이트 소식 ---------- */
 const PATCH=[
+{id:'p20261201y',d:'12월 1일',t:'🍖 영원의 유물 성장 · 드랍 장비 활용',items:['⚖️ 영원의 유물이 <b>지금 사냥터 등급</b>에 맞춰 자라도록 조정했어요. 다음 사냥터 드랍 장비가 더 강할 때도 있어요!','🍖 새로 만든 유물은 <b style="color:#c77dff">영웅</b> 등급부터 시작해요. 레이드 카론에서 <b>지금 사냥터 장비를 먹이면</b> <b style="color:#ffcf4a">전설</b> → <b style="color:#ff6a3d">유물</b> 등급으로 성장해요.','🎒 이미 가지고 있던 영원의 유물은 <b>최고 등급(유물)</b> 그대로예요.']},
 {id:'p20261201x',d:'12월 1일',t:'✨ 영원의 유물 · 레이드 도감',items:['✨ 유물이 <b style="color:#ff8a5a">영원의 유물</b>로 바뀌었어요! 레벨 제한 없이 끼고, <b>레벨이 오르면 능력치도 자동으로</b> 올라요. 강화 수치는 그대로예요.','⚔️ 직업을 바꾸면 유물 무기도 새 직업 무기로 바뀌어요. 모든 직업이 쓸 수 있어요.','✦ 레이드 재료가 <b>유물 정수</b> 하나로 합쳐졌어요. 갖고 있던 재료는 모두 정수로 바뀌었어요.','📖 <b>레이드 도감</b>: 레이드를 처음 클리어할 때마다 등록되고, 하나당 공격력·최대 HP +0.5%가 영구로 붙어요. (28곳 모두 모으면 +14%)','🎒 이미 가진 유물은 자동으로 영원의 유물로 바뀌었고, 클리어했던 레이드는 도감에 등록돼 있어요.']},
 {id:'p20261201w',d:'12월 1일',t:'⚔️ 레이드 레벨 제한 해제 · 무기 치장',items:['⚔️ 이제 Lv.100 이상이면 <b>모든 레이드에 레벨 제한 없이</b> 들어갈 수 있어요. 친구와 레벨이 달라도 같이 가요!','🔄 <b>레벨 맞춤</b>: 레이드 안에서는 내 능력치가 그 레이드 레벨에 맞춰 올라가거나 내려가요. 장비가 좋을수록 여전히 더 강해요.','⭐ 파티 평균 레벨에 맞는 <b>추천 레이드</b>가 떠요. 파티원 모두 같은 레이드에 입장하면 한 방에 모여요.','🎁 클리어 보상(경험치·재료·보상 카드)은 <b>각자 자기 레벨 기준</b>으로 받아요.','🗡️ 꾸밈사 루루 상점에 <b>무기 치장</b> 20종이 생겼어요!']},
 {id:'p20261201v',d:'12월 1일',t:'👗 치장 100종 추가 · 피팅룸',items:['👗 꾸밈사 루루 상점에 <b>피팅룸</b>이 생겼어요! [입어보기]로 사기 전에 미리 입혀 볼 수 있어요. 입어본 것을 한 번에 사는 버튼도 있어요.','🎩 모자 20종 · 🕶️ 얼굴 20종 · 👕 옷 20종 · 🧣 망토·목도리·등장식 20종 · 🪽 날개·오라 20종이 새로 들어왔어요.','⚔️ <b>무기 치장</b> 20종도 새로 생겼어요! 광선검, 대파, 참치, 일렉 기타, 용염 대검… 무기 모양만 바뀌고 능력치는 그대로예요.','✨ 황금 날개, 불사조 날개, 기계 날개, 구름 발판, 무지개 고리 같은 특별한 치장도 있어요.']},
@@ -2992,7 +3009,7 @@ addEventListener('pagehide',()=>{save();cloudSave(true)});addEventListener('befo
 }
 </script>
 <div id="verBar" hidden style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;background:#1c2140;border:1px solid #ffcf4a;color:#fff;border-radius:12px;padding:10px 14px;font:14px 'Noto Sans KR',sans-serif;box-shadow:0 8px 30px #0008">새 버전이 나왔어요. <button type="button" style="margin-left:8px;background:#ffcf4a;color:#1c0f05;border:0;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer" onclick="location.replace(location.pathname+'?v='+Date.now())">지금 업데이트</button></div>
-<script>(function(){var B='ce22284aa9bc';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
+<script>(function(){var B='2eefdcb790b5';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
 if(first&&!sessionStorage.getItem('upd_'+m[1])){sessionStorage.setItem('upd_'+m[1],'1');location.replace(location.pathname+'?v='+m[1]);return}document.getElementById('verBar').hidden=false}catch(e){}}
 setTimeout(function(){chk(true)},300);setInterval(function(){chk(false)},180000)})();</script>
 </body>
