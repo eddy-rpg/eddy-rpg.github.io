@@ -760,7 +760,7 @@ if(kb===NET.uid||inParty(kb))reward(m);
 function netTick(dt){
 const now=performance.now();NET.lpT+=dt;if(NET.lpT>1){NET.lpT=0;lobbyPresence();pushRank(false);cloudSave(false);ixTick()}
 const r=NET.mapRoom;if(!r)return;
-if(now-NET.lastPres>66){NET.lastPres=now;const c=localChar();const p={x:Math.round(P.x),y:Math.round(P.y),d:P.dir,j:S.job,mv:c.mv?1:0,sw:NET.swingN%1000,dd:P.dead>0?1:0,w:c.w||0,a:c.a,h:c.h,g:c.g,s:c.s,hp:Math.round(P.hp/ST.hp*100),tt:c.tt||0,lv:S.lv,jl:S.jobLv|0,pt:(()=>{const q=S.pet&&petOf(S.pet);return q?[q.sp,q.r]:0})(),nk:S.nick,st:TAB_ST,sm:sumNet(),cf:S.cos&&S.cos.face&&S.cos.face.k||0,cs:cosNet()};const sig=JSON.stringify(p);if(sig!==NET.presSig){NET.presSig=sig;r.presence(p).catch(()=>{})}}
+if(now-NET.lastPres>66){NET.lastPres=now;const c=localChar();const p={x:Math.round(P.x),y:Math.round(P.y),d:P.dir,j:S.job,mv:c.mv?1:0,sw:NET.swingN%1000,dd:P.dead>0?1:0,w:c.w||0,a:c.a,h:c.h,g:c.g,s:c.s,hp:Math.round(P.hp/ST.hp*100),tt:c.tt||0,mr:marOk()?1:0,lv:S.lv,jl:S.jobLv|0,pt:(()=>{const q=S.pet&&petOf(S.pet);return q?[q.sp,q.r]:0})(),nk:S.nick,st:TAB_ST,sm:sumNet(),cf:S.cos&&S.cos.face&&S.cos.face.k||0,cs:cosNet()};const sig=JSON.stringify(p);if(sig!==NET.presSig){NET.presSig=sig;r.presence(p).catch(()=>{})}}
 if(!online()){NET.hitBuf.length=0;return}
 if(NET.hitBuf.length&&now-NET.lastHit>100){NET.lastHit=now;r.emit('hit',{h:NET.hitBuf.splice(0,60)}).catch(()=>{})}
 if(!S.town&&isHost()&&now-NET.lastSnap>125){NET.lastSnap=now;r.emit('mobs',{rc:S.raid&&S.raid.done?1:0,m:mobs.filter(m=>!m.dying).slice(0,30).map(m=>m.boss&&m.team?[m.id,m.k,m.plat,Math.round(m.x),Math.round(m.hp),1,m.dir>0?1:-1,m.team]:[m.id,m.k,m.plat,Math.round(m.x),Math.round(m.hp),m.boss?1:0,m.dir>0?1:-1])}).catch(()=>{})}
@@ -773,7 +773,7 @@ let RANK_HIDE={u:[],n:[]};
 const rankHidden=r=>RANK_HIDE.u.includes(r.id)||RANK_HIDE.n.includes(r.nick)||(CLOUD.owner&&r.id===NET.uid);
 async function pushRank(force){
 if(CLOUD.owner||CLOUD.noRank||NET.banned||KICKED||!validNick(S.nick)||!NET.db||!NET.uid||NET.rankBusy||NET.rankDenied)return;const now=Date.now();
-const d={nick:S.nick,lv:S.lv,job:S.job,jl:S.jobLv|0,cp:cpOf(ST),best:S.bestEnh,boss:S.bossKills,kills:S.kills,map:S.map,at:now};const sig=[d.nick,d.lv,d.job,d.cp,d.best,d.boss].join('|');
+const d={nick:S.nick,lv:S.lv,job:S.job,jl:S.jobLv|0,cp:cpOf(ST),best:S.bestEnh,boss:S.bossKills,kills:S.kills,map:S.map,at:now,mar:marOk()?S.mar.u:''};const sig=[d.nick,d.lv,d.job,d.cp,d.best,d.boss,d.mar].join('|');
 if(sig===NET.rankSig||(!force&&now-NET.lastRank<20000))return;
 NET.rankBusy=true;try{await NET.db.doc('ranking/'+NET.uid).set(d);NET.rankSig=sig;NET.lastRank=now}catch(e){if(e&&e.code==='invalid_argument')NET.rankDenied=true}NET.rankBusy=false;
 }
@@ -1134,7 +1134,7 @@ if(S.job==='necro'&&!m.boss&&rnd()<.2)necroRaise(m.x,mobY(m));
 S.kills++;try{if((S.zone|0)<2)questKill(S.map,m.k,!!m.boss)}catch(e){}const t=S.map;sfx('kill');setTimeout(()=>sfx('coin'),60);
 const DR=evMul('drop'),g=Math.round(m.gold*(0.8+rnd()*0.4)*evMul('gold')*(1+(petOpSum('gold')+titleEf('gold'))/100));S.gold+=g;{const ml=areaReq(S.map,S.zone|0),noExp=!S.town&&S.lv-ml>=20;
 if(noExp){text(m.x,mobY(m)-m.h-24,'경험치 없음 (레벨 차이)','#9aa1c4',13,1);if(expWarnMap!==S.map*3+(S.zone|0)){expWarnMap=S.map*3+(S.zone|0);log(`이곳 몬스터(Lv.${ml})와 레벨이 20 이상 차이 나서 <b>경험치를 받을 수 없어요.</b> 더 높은 사냥터로 가 보세요!`,'#ff8a3d')}}
-else gainExp(m.exp*partyMul()*evMul('exp')*(1+(petOpSum('exp')+titleEf('exp'))/100))}
+else gainExp(m.exp*partyMul()*evMul('exp')*(1+(petOpSum('exp')+titleEf('exp')+(marNear()?10:0))/100))}
 text(m.x,mobY(m)-m.h-40,'+'+fmt(g)+' G','#ffcf4a',15,1.1);
 if(m.boss){
 S.bossKills++;const st=10+t*6;sfx('drop');S.stones+=st;
@@ -2115,9 +2115,9 @@ const tag=c.tag;ctx.font='12px '+FONT;ctx.textAlign='center';ctx.fillStyle=c.me?
 if(!c.me&&c.hp!=null){ctx.fillStyle='rgba(0,0,0,.6)';ctx.fillRect(x-20,y+22,40,5);ctx.fillStyle='#ef4458';ctx.fillRect(x-19,y+23,38*clamp(c.hp/100,0,1),3)}
 }
 const rarOf=sl=>S.equip[sl]?S.equip[sl].rar:-1;
-function localChar(){const nw=performance.now(),tt0=S.title&&TITLES[S.title]&&ttlOwn()[S.title]?S.title:0,mv0=P.onG&&Math.abs(P.vx)>1;if(mv0||P.swing>0||!P.onG||P.dead>0||P.dashT>0||P.lastAct==null)P.lastAct=nw;return{tt:tt0,front:nw-P.lastAct>1200,cs:cosView(),x:P.x,y:P.y,dir:P.dir,job:S.job,walk:P.walk,mv:P.onG&&Math.abs(P.vx)>1,swing:P.swing,dead:P.dead>0,blink:P.inv>0&&!(P.dashT>0)&&Math.floor(P.inv*14)%2===1,w:S.equip.weapon?[S.equip.weapon.rar,S.equip.weapon.enh]:null,a:rarOf('armor'),h:rarOf('helmet'),g:rarOf('gloves'),s:rarOf('shoes'),tag:S.nick||NET.me||job().n,cf:S.cos&&S.cos.face&&S.cos.face.k||0,me:true,peer:NET.myPeer}}
+function localChar(){const nw=performance.now(),tt0=S.title&&TITLES[S.title]&&ttlOwn()[S.title]?S.title:0,mv0=P.onG&&Math.abs(P.vx)>1;if(mv0||P.swing>0||!P.onG||P.dead>0||P.dashT>0||P.lastAct==null)P.lastAct=nw;return{tt:tt0,front:nw-P.lastAct>1200,cs:cosView(),x:P.x,y:P.y,dir:P.dir,job:S.job,walk:P.walk,mv:P.onG&&Math.abs(P.vx)>1,swing:P.swing,dead:P.dead>0,blink:P.inv>0&&!(P.dashT>0)&&Math.floor(P.inv*14)%2===1,w:S.equip.weapon?[S.equip.weapon.rar,S.equip.weapon.enh]:null,a:rarOf('armor'),h:rarOf('helmet'),g:rarOf('gloves'),s:rarOf('shoes'),tag:(marOk()?'💍':'')+(S.nick||NET.me||job().n),cf:S.cos&&S.cos.face&&S.cos.face.k||0,me:true,peer:NET.myPeer}}
 const rarN=v=>Number.isInteger(v)&&v>=0&&v<RAR.length?v:-1;
-function remoteChar(R){const p=R.p,nw=performance.now(),tt0=typeof p.tt==='string'&&Object.hasOwn(TITLES,p.tt)?p.tt:0;if(p.mv||R.swing>0||R.lastY==null||Math.abs(R.y-R.lastY)>.5||R.lastAct==null)R.lastAct=nw;R.lastY=R.y;return{tt:tt0,front:nw-R.lastAct>1200,cs:cosFromNet(p.cs),x:R.x,y:R.y,dir:p.d>0?1:-1,job:JOBS[p.j]&&Object.hasOwn(JOBS,p.j)?p.j:'none',walk:R.walk,mv:!!p.mv,swing:R.swing,dead:!!p.dd,blink:false,w:Array.isArray(p.w)&&rarN(p.w[0])>=0?[p.w[0],clamp(p.w[1]|0,0,20)]:null,a:rarN(p.a),h:rarN(p.h),g:rarN(p.g),s:rarN(p.s),tag:(inParty(R.by)?'★':'')+(validNick(p.nk)?p.nk:nameOf(R.by)),cf:p.cf==='rnose'?'rnose':0,me:false,hp:+p.hp||0,peer:R.peer}}
+function remoteChar(R){const p=R.p,nw=performance.now(),tt0=typeof p.tt==='string'&&Object.hasOwn(TITLES,p.tt)?p.tt:0;if(p.mv||R.swing>0||R.lastY==null||Math.abs(R.y-R.lastY)>.5||R.lastAct==null)R.lastAct=nw;R.lastY=R.y;return{tt:tt0,front:nw-R.lastAct>1200,cs:cosFromNet(p.cs),x:R.x,y:R.y,dir:p.d>0?1:-1,job:JOBS[p.j]&&Object.hasOwn(JOBS,p.j)?p.j:'none',walk:R.walk,mv:!!p.mv,swing:R.swing,dead:!!p.dd,blink:false,w:Array.isArray(p.w)&&rarN(p.w[0])>=0?[p.w[0],clamp(p.w[1]|0,0,20)]:null,a:rarN(p.a),h:rarN(p.h),g:rarN(p.g),s:rarN(p.s),tag:(inParty(R.by)?'★':'')+(p.mr?'💍':'')+(validNick(p.nk)?p.nk:nameOf(R.by)),cf:p.cf==='rnose'?'rnose':0,me:false,hp:+p.hp||0,peer:R.peer}}
 function drawFX(){
 drawEatk();if((P.bless>0||P.sanct>0)&&P.dead<=0){ctx.save();ctx.strokeStyle='rgba(255,224,138,.7)';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(P.x,P.y-2,P.sanct>0?60:22,P.sanct>0?14:6,0,0,7);ctx.stroke();ctx.restore()}if(ailing()&&P.dead<=0){ctx.save();ctx.textAlign='center';ctx.font='15px '+FONT;const ic=Object.keys(AIL).filter(k=>P.ail[k]>0).map(k=>AIL[k].i+Math.ceil(P.ail[k])).join(' ');ctx.fillStyle='rgba(12,14,30,.7)';const tw=ctx.measureText(ic).width+12;rr(P.x-tw/2,P.y-122,tw,20,6);ctx.fill();ctx.fillStyle='#fff';ctx.fillText(ic,P.x,P.y-107);ctx.restore()}
 const wc=S.equip.weapon?RAR[S.equip.weapon.rar].c:'#fff';
@@ -2199,7 +2199,7 @@ if(!L.length)return'<div class="empty">아직 치장 아이템이 없어요. 마
 return`<div class="sec" style="margin-top:0">치장 ${L.length}/${COS_MAX} ${Object.keys(cosKeys()).length?'<button class="btn sm" data-a="cosUnAll" style="margin-left:8px">👕 모두 벗기</button>':''}</div>`+L.map(c=>{const sl=COS_SLOTS.find(x=>x[0]===c.slot)||COS_SLOTS[0],on=S.cos&&S.cos[c.slot]&&S.cos[c.slot].id===c.id;return`<div class="item" style="${on?'border-color:'+(c.c||'#ff8ad8'):''}"><div class="ico" style="font-size:20px;border-color:${c.c||'#ff8ad8'}">${c.ic||sl[2]}</div><div class="grow"><div class="nm"><span style="color:${c.c||'#ff8ad8'}">${esc(c.n||'치장')}</span> <span class="lab">${sl[1]}</span>${on?' <span class="lab" style="color:#5fe08a">착용 중</span>':''}</div>${c.d?`<div class="st">${esc(c.d)}</div>`:''}<div class="acts">${on?`<button class="btn sm" data-a="cosUn" data-s="${c.slot}">해제</button>`:`<button class="btn sm primary" data-a="cosEq" data-id="${c.id}">착용</button>`}</div></div></div>`}).join('')}
 function equipTab(){
 return `<div class="sec">착용 장비</div><div class="grid2">${SLOT_ORDER.map(s=>{const it=S.equip[s];return`<div class="card"><div class="slot">${icoHTML(it)}<div><div class="lab">${SLOTS[s].l}</div><div class="nm">${it?iname(it):'<span style="color:#667">비어 있음</span>'}</div>${it?`<div class="st">${statLine(itemStat(it))}</div>`:''}</div></div>${it?`<div class="acts"><button class="btn sm" data-a="toEnh" data-id="${it.id}">강화</button><button class="btn sm" data-a="unequip" data-s="${s}">해제</button></div>`:''}</div>`}).join('')}</div>
-${statSection()}${setSection()}${cosSection()}${titleSection()}
+${statSection()}${setSection()}${cosSection()}${marSection()}${titleSection()}
 <div class="sec" style="margin-top:14px">능력치</div><table class="sumtbl"><tr><td>공격력</td><td>${fmt(ST.atk)}</td></tr><tr><td>방어력</td><td>${fmt(ST.def)}</td></tr><tr><td>최대 HP</td><td>${fmt(ST.hp)}</td></tr><tr><td>최대 MP</td><td>${fmt(ST.mp)}</td></tr><tr><td>치명타 확률</td><td>${ST.crit.toFixed(1)}%</td></tr><tr><td>경험치</td><td>${fmt(S.exp)} / ${fmt(expNeed(S.lv))}</td></tr></table>`;
 }
 let bagSub='eq';
@@ -2615,6 +2615,7 @@ if(a==='bulkDis'){const L=bulkPick('disSel','disEnh');if(!L.length)return;if(bul
 if(a==='qAccept'||a==='qDone'||a==='qDaily'){questAct(a,b);return}
 if(a==='qXd'||a==='qWk'){xqAct(a,b);return}
 if(a==='evqAcc'||a==='evqDone'){evqAct(a,b.dataset.k);return}
+if(a==='marDiv'){if(!marOk())return;if(!marArm){marArm=true;render();setTimeout(()=>{if(marArm){marArm=false;render()}},3000);return}marArm=false;const M=marOk();ixSend(M.u,'mdiv',{});marDivorce();return}
 if(a==='ttlEq'){const k=b.dataset.k;if(k&&!ttlOwn()[k])return;S.title=k||'';NET.presSig='';ST=stats();save();render();if(npcOpen)renderNpc();return}
 if(a==='craft'){if(npcOpen!=='smith')return;doCraft(b.dataset.s);return}
 if(a==='warp'){if(npcOpen!=='warp'||!MAPS[id])return;const z=clamp(+b.dataset.z|0,0,zonesOf(id)-1),f=warpFee(id,z);if(S.gold<f)return log('골드가 부족해요.','#ff5d6c');if(warpArm!==id+'-'+z){warpArm=id+'-'+z;renderNpc();clearTimeout(warpArmT);warpArmT=setTimeout(()=>{warpArm=null;if(npcOpen==='warp')renderNpc()},3000);return}warpArm=null;S.gold-=f;sfx('job');flash=.3;closeNpc();changeMap(id,z);log(`이동술사 루나가 <b>${areaName(id,z)}</b>(으)로 보내 줬어요. (-${fmt(f)} G)`,'#c77dff');return}
@@ -2758,9 +2759,10 @@ if(!o.base||typeof o.base!=='object')o.base={};for(const k in o.base){const v=+o
 function ixRender(){
 let h='';const T=IX.trade,Q=IX.req;
 if(T)h=tradeHTML(T);
+else if(Q&&Q.k==='marry')h=`<div style="font-size:40px;text-align:center">💍</div><h2>청혼</h2><p><b style="color:#ff8ad8">${esc(Q.nk)}</b>님이 청혼했어요!<br>수락하면 두 분은 부부가 돼요.</p><p class="st">${Math.max(0,Math.ceil((Q.until-Date.now())/1000))}초 뒤 자동으로 거절돼요.</p><div class="acts" style="justify-content:center"><button class="btn primary" data-x="reqYes">💕 수락</button><button class="btn" data-x="reqNo">거절</button></div>`;
 else if(Q)h=`<h2>${Q.k==='trade'?'교환 신청':'파티 초대'}</h2><p><b style="color:#ffcf4a">${esc(Q.nk)}</b>님이 ${Q.k==='trade'?'교환을 신청했어요.':'파티에 초대했어요.'}</p><p class="st">${Math.max(0,Math.ceil((Q.until-Date.now())/1000))}초 뒤 자동으로 거절돼요.</p><div class="acts" style="justify-content:center"><button class="btn primary" data-x="reqYes">수락</button><button class="btn" data-x="reqNo">거절</button></div>`;
 else if(IX.info){const I=IX.info,J=JOBS[I.j]&&Object.hasOwn(JOBS,I.j)?JOBS[I.j]:JOBS.none;
-h=`<h2>${esc(I.nk)}</h2><p>Lv.${I.lv|0} <span style="color:${J.color}">${J.n}</span>${I.cp!=null?' · 전투력 '+fmt(+I.cp||0):''}</p>${I.wait?'<p class="st">정보를 불러오는 중…</p>':`<div class="st" style="text-align:left;margin-top:8px">착용 장비</div>${(I.eq||[]).map(it=>ixItemRow(it,I.j)).join('')||'<div class="st">착용한 장비가 없어요</div>'}<div class="st" style="margin-top:8px">최고 강화 +${I.best|0} · 처치한 보스 ${fmt(+I.boss||0)}회</div>`}<div class="acts" style="justify-content:center;margin-top:12px"><button class="btn" data-x="back">뒤로</button><button class="btn" data-x="close">닫기</button></div>`}
+h=`<h2>${esc(I.nk)}</h2><p>Lv.${I.lv|0} <span style="color:${J.color}">${J.n}</span>${I.cp!=null?' · 전투력 '+fmt(+I.cp||0):''}</p>${I.wait?'<p class="st">정보를 불러오는 중…</p>':`<div class="st" style="text-align:left;margin-top:8px">착용 장비</div>${(I.eq||[]).map(it=>ixItemRow(it,I.j)).join('')||'<div class="st">착용한 장비가 없어요</div>'}<div class="st" style="margin-top:8px">최고 강화 +${I.best|0} · 처치한 보스 ${fmt(+I.boss||0)}회</div><div class="card" style="margin-top:8px;${I.mar?'border-color:#ff8ad8':''}"><div class="nm" style="color:#ff8ad8">${I.mar?`💍 배우자: ${esc(I.mar.nk)}`:'💍 미혼'}</div>${I.mar?`<div class="st">결혼 ${marDays(I.mar.at)}일째</div>`:''}</div>${!I.mar&&!marOk()&&I.u!==NET.uid?`<div class="acts" style="justify-content:center"><button class="btn primary" data-x="mprop">💍 청혼하기 · ${fmt(marCost())} G</button></div>`:''}`}<div class="acts" style="justify-content:center;margin-top:12px"><button class="btn" data-x="back">뒤로</button><button class="btn" data-x="close">닫기</button></div>`}
 else if(IX.menu){const M=IX.menu,J=JOBS[M.j]&&Object.hasOwn(JOBS,M.j)?JOBS[M.j]:JOBS.none,pm=inParty(M.u);
 let pb='';if(pm)pb=isLeader()?'<button class="btn" data-x="give">파티장 넘기기</button><button class="btn danger" data-x="kick">파티에서 내보내기</button>':'';
 else if(!IX.party||isLeader())pb='<button class="btn" data-x="pinv">파티 초대</button>';
@@ -2809,8 +2811,12 @@ function partyGive(u){const P0=IX.party;if(!P0||!isLeader()||u===NET.uid||!inPar
 for(const x of P0.members)if(x.u!==NET.uid)ixSend(x.u,'pupd',{pid:P0.pid,leader:u,members:P0.members});IX.seen[u]=Date.now();log(`<b style="color:#ffcf4a">${esc(m?m.nk:'')}</b>님에게 파티장을 넘겼어요.`,'#9aa1c4');render()}
 // --- 받은 메시지
 function onIx(msg){if(msg.sameTab||!msg.by||msg.by===NET.uid)return;const d=msg.data||{};if(d.to!==NET.uid)return;const from=msg.by,nk=ixNick(from),t=d.t;
-if(t==='iq'){const eq=SLOT_ORDER.map(k=>S.equip[k]).filter(Boolean);ixSend(from,'ia',{eq,lv:S.lv,j:S.job,cp:cpOf(ST),best:S.bestEnh,boss:S.bossKills,nk:S.nick});return}
-if(t==='ia'){const I=IX.info;if(I&&I.u===from){Object.assign(I,{wait:false,eq:(Array.isArray(d.eq)?d.eq:[]).map(ixCleanItem).filter(Boolean).slice(0,6),lv:d.lv|0,j:d.j,cp:+d.cp||0,best:d.best|0,boss:d.boss|0});ixRender()}return}
+if(t==='mprop'){if(NET.banned||!validNick(S.nick)||IX.req||IX.trade){ixSend(from,'mdec',{mid:d.mid,why:'busy'});return}if(marOk()){ixSend(from,'mdec',{mid:d.mid,why:'married'});return}IX.req={k:'marry',u:from,nk,mid:String(d.mid||''),until:Date.now()+30000};sfx('drop');ixOpen();return}
+if(t==='mdec'){if(IX.asked['m'+from]!==d.mid)return;delete IX.asked['m'+from];log(d.why==='married'?`<b>${esc(nk)}</b>님은 이미 결혼했어요.`:d.why==='busy'?`<b>${esc(nk)}</b>님이 지금은 청혼을 받을 수 없어요.`:`💔 <b>${esc(nk)}</b>님이 청혼을 거절했어요…`,'#9aa1c4');return}
+if(t==='macc'){if(IX.asked['m'+from]!==d.mid)return;delete IX.asked['m'+from];const c=marCost();if(marOk()||S.gold<c){ixSend(from,'mcx',{});log('결혼을 진행할 수 없어서 취소했어요.','#ff5d6c');return}S.gold-=c;S.mar={u:from,nk,at:Date.now()};marCelebrate(nk);return}
+if(t==='mcx'||t==='mdiv'){const M=marOk();if(M&&M.u===from)marDivorce(t==='mcx'?'결혼이 취소되었어요.':`💔 <b>${esc(nk)}</b>님이 이혼했어요. 이제 미혼이에요.`);return}
+if(t==='iq'){const eq=SLOT_ORDER.map(k=>S.equip[k]).filter(Boolean);ixSend(from,'ia',{eq,lv:S.lv,j:S.job,cp:cpOf(ST),best:S.bestEnh,boss:S.bossKills,nk:S.nick,mar:marOk()?{nk:S.mar.nk,at:S.mar.at}:null});return}
+if(t==='ia'){const I=IX.info;if(I&&I.u===from){Object.assign(I,{wait:false,eq:(Array.isArray(d.eq)?d.eq:[]).map(ixCleanItem).filter(Boolean).slice(0,6),lv:d.lv|0,j:d.j,cp:+d.cp||0,best:d.best|0,boss:d.boss|0,mar:d.mar&&typeof d.mar==='object'&&validNick(d.mar.nk)?{nk:d.mar.nk,at:+d.mar.at||0}:null});ixRender()}return}
 if(t==='tinv'||t==='pinv'){const k=t==='tinv'?'trade':'party';
 if(k==='trade'&&!S.town){ixSend(from,'tdec',{tid:d.tid,why:'town'});return}
 if(NET.banned||!validNick(S.nick)||IX.req||IX.trade||(k==='party'&&IX.party)){ixSend(from,t==='tinv'?'tdec':'pdec',{tid:d.tid,pid:d.pid,why:'busy'});return}
@@ -2832,7 +2838,7 @@ if(t==='pdis'){if(IX.party&&IX.party.pid===d.pid&&IX.party.leader===from){IX.par
 }
 // --- 1초마다 점검
 function ixTick(){const now=Date.now();
-if(IX.req){if(now>IX.req.until){const Q=IX.req;IX.req=null;ixSend(Q.u,Q.k==='trade'?'tdec':'pdec',{tid:Q.tid,pid:Q.pid});ixRender()}else ixRender()}
+if(IX.req){if(now>IX.req.until){const Q=IX.req;IX.req=null;ixSend(Q.u,Q.k==='marry'?'mdec':Q.k==='trade'?'tdec':'pdec',{tid:Q.tid,pid:Q.pid,mid:Q.mid});ixRender()}else ixRender()}
 const T=IX.trade;if(T){if(ixLobby(T.u))T.seen=now;else if(now-T.seen>30000)tradeEnd(`<b>${esc(T.nk)}</b>님의 연결이 끊겨 교환이 취소되었어요.`,'#ff5d6c')}
 const P0=IX.party;if(P0){for(const m of P0.members){if(m.u===NET.uid||ixLobby(m.u))IX.seen[m.u]=now;else if(!IX.seen[m.u])IX.seen[m.u]=now}
 if(isLeader()){const gone=P0.members.filter(m=>m.u!==NET.uid&&now-IX.seen[m.u]>45000);if(gone.length){P0.members=P0.members.filter(m=>!gone.includes(m));gone.forEach(m=>log(`<b>${esc(m.nk)}</b>님의 연결이 끊겨 파티에서 나갔어요.`,'#9aa1c4'));if(P0.members.length<2){IX.party=null;log('파티가 해산되었어요.','#9aa1c4')}else partyPush();render()}}
@@ -2848,10 +2854,12 @@ if(x==='info'&&M){IX.info={u:M.u,nk:M.nk,lv:M.lv,j:M.j,wait:true};const lp=ixLob
 setTimeout(()=>{if(IX.info&&IX.info.u===M.u&&IX.info.wait){IX.info.wait=false;IX.info.eq=[];ixRender()}},5000);return}
 if(x==='tinv'&&M){if(IX.trade)return;if(!S.town){log('교환은 <b>바람 마을</b>에서만 할 수 있어요.','#ff5d6c');return ixClose()}const tid=NET.uid.slice(0,6)+Date.now().toString(36);IX.asked['t'+M.u]=tid;ixSend(M.u,'tinv',{tid});log(`<b>${esc(M.nk)}</b>님에게 교환을 신청했어요.`,'#9aa1c4');return ixClose()}
 if(x==='pinv'&&M){partyInvite(M.u,M.nk);return ixClose()}
+if(x==='mprop'&&IX.info){const I=IX.info;if(marOk()||I.mar)return;const c=marCost();if(S.gold<c)return log(`반지 값 ${fmt(c)} G가 부족해요.`,'#ff5d6c');const mid=NET.uid.slice(0,6)+Date.now().toString(36);IX.asked['m'+I.u]=mid;ixSend(I.u,'mprop',{mid});log(`💍 <b>${esc(I.nk)}</b>님에게 청혼했어요! 두근두근… (수락하면 반지 값 ${fmt(c)} G가 나가요)`,'#ff8ad8');return ixClose()}
 if(x==='kick'&&M){partyKick(M.u);return ixClose()}
 if(x==='give'&&M){partyGive(M.u);return ixClose()}
+if(x==='reqYes'&&Q&&Q.k==='marry'){IX.req=null;if(marOk()){ixSend(Q.u,'mdec',{mid:Q.mid,why:'married'});return ixRender()}ixSend(Q.u,'macc',{mid:Q.mid});S.mar={u:Q.u,nk:Q.nk,at:Date.now()};ixClose();marCelebrate(Q.nk);return}
 if(x==='reqYes'&&Q){IX.req=null;if(Q.k==='trade'&&!S.town){ixSend(Q.u,'tdec',{tid:Q.tid,why:'town'});log('교환은 마을에서만 할 수 있어요.','#ff5d6c');ixRender();return}if(Q.k==='trade'){ixSend(Q.u,'tacc',{tid:Q.tid});tradeStart(Q.u,Q.nk,Q.tid)}else{ixSend(Q.u,'pacc',{pid:Q.pid});ixRender()}return}
-if(x==='reqNo'&&Q){IX.req=null;ixSend(Q.u,Q.k==='trade'?'tdec':'pdec',{tid:Q.tid,pid:Q.pid});return ixRender()}
+if(x==='reqNo'&&Q){IX.req=null;ixSend(Q.u,Q.k==='marry'?'mdec':Q.k==='trade'?'tdec':'pdec',{tid:Q.tid,pid:Q.pid,mid:Q.mid});return ixRender()}
 if(!T)return;
 if(x==='tadd'&&!T.my.lock){if(T.my.ids.length>=8)return log('한 번에 8개까지 올릴 수 있어요.','#ff5d6c');if(S.inv.some(i=>i.id===id)&&!T.my.ids.includes(id))T.my.ids.push(id);tradeSync();return ixRender()}
 if(x==='tdel'&&!T.my.lock){T.my.ids=T.my.ids.filter(i=>i!==id);tradeSync();return ixRender()}
@@ -2863,6 +2871,7 @@ if(x==='tcx'){ixSend(T.u,'tcx',{tid:T.tid});return tradeEnd('교환을 취소했
 });
 /* ---------- 업데이트 소식 ---------- */
 const PATCH=[
+{id:'p20261202c',d:'12월 2일',t:'💍 결혼 시스템',items:['💍 친구 캐릭터를 눌러 <b>[정보 보기] → [💍 청혼하기]</b>로 청혼할 수 있어요! 상대가 수락하면 부부가 돼요. (청혼한 쪽이 반지 값을 내요)','💕 부부는 이름 앞에 💍가 붙고, 정보창에서 <b>누구와 결혼했는지</b>와 결혼 일수를 볼 수 있어요.','💞 부부 버프: 같은 사냥터에 함께 있으면 경험치 +10%!','💔 [장비] 탭의 결혼 칸에서 이혼할 수도 있어요.']},
 {id:'p20261202b',d:'12월 2일',t:'🏷️ 칭호 · 퀘스트 대량 추가',items:['🏷️ <b>칭호</b>가 생겼어요! 하나를 골라 달면 능력치가 올라가고, 이름 아래에 표시돼 친구들에게도 보여요. [장비] 탭 맨 아래에서 바꿔 달 수 있어요. (16종)','🍕 <b>피자촌장의 의뢰</b> 17개! 사냥·보스·강화·레이드·펫·치장 의뢰를 끝내면 보상과 칭호를 받아요.','📜 <b>장로 하람</b>의 에픽 퀘스트가 3부 「별의 노래」 · 4부 「시간의 균열」 · 5부 「무한의 끝」까지 28장 늘었어요. 각 부를 끝내면 특별한 칭호를 줘요.','📅 장로 하람에게 <b>오늘의 도전</b> 3개와 <b>이번 주 퀘스트</b> 4개가 생겼어요. 주간 퀘스트를 모두 끝내면 칭호 「성실한 모험가」!','🎁 에픽 1부·2부를 이미 끝낸 분은 「바람의 영웅」 · 「새벽의 전설」 칭호를 자동으로 받았어요.']},
 {id:'p20261202a',d:'12월 2일',t:'🙂 정면 모습',items:['🙂 가만히 서 있으면 캐릭터가 <b>정면</b>을 바라봐요! 움직이거나 공격하면 다시 옆모습으로 돌아가요.','👗 루루 상점 피팅룸의 [↔ 돌려보기]로 옆 → 정면 → 반대쪽을 돌려 볼 수 있어요.']},
 {id:'p20261201z',d:'12월 1일',t:'💇 헤어 치장 · 투명 모자',items:['💇 꾸밈사 루루 상점에 <b>헤어</b> 칸이 생겼어요! 긴 생머리, 포니테일, 트윈테일, 단발, 아프로, 모히칸, 똥머리, 땋은 머리, 별빛 머리 등 21종이에요.','🫥 <b>투명 모자</b>: 쓰면 모자와 투구가 보이지 않아요. 헤어 치장을 그대로 보여 줄 수 있어요.']},
@@ -3001,6 +3010,21 @@ rw:{exp:20000000,gold:1500000,mats:{9:25},stones:250,protect:8,epic:2}}];
 const qs=()=>{if(!S.q||typeof S.q!=='object')S.q={ch:0,acc:false,n:0,day:'',d:[]};return S.q};
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 function epicCur(){const q=qs();return EPIC[q.ch]||null}
+/* ---------- 결혼 ---------- */
+const marCost=()=>Math.max(100000,Math.round(petCost()*2/1000)*1000);
+const marOk=()=>S.mar&&typeof S.mar==='object'&&typeof S.mar.u==='string'&&S.mar.u?S.mar:null;
+const marDays=at=>Math.max(1,Math.floor((Date.now()-(+at||Date.now()))/86400e3)+1);
+const marNear=()=>{const M=marOk();return!!M&&!S.town&&others().some(p=>p.by===M.u)};
+let marArm=false;
+setTimeout(()=>{marCheck();setInterval(marCheck,120000)},9000);
+function marCelebrate(nk){sfx('job');flash=.4;fx.push({k:'lv',t:1.6});sparks(P.x,P.y-40,'#ff8ad8',60);
+showModal(`<div style="text-align:center;font-size:46px">💍💕</div><h3 style="text-align:center;margin:6px 0;color:#ff8ad8">결혼을 축하해요!</h3><p style="text-align:center;line-height:1.7"><b>${esc(S.nick)}</b> ♥ <b>${esc(nk)}</b><br>이제 부부가 되었어요!</p><p class="st" style="text-align:center">💞 부부 버프: 같은 사냥터에 함께 있으면 경험치 +10%<br>이름 앞에 💍가 붙고, 정보창에서 배우자를 볼 수 있어요.</p>`,{ok:'고마워요!'});
+log(`💍 <b style="color:#ff8ad8">${esc(S.nick)}</b>님과 <b style="color:#ff8ad8">${esc(nk)}</b>님이 결혼했어요! 축하해요! 🎉`,'#ff8ad8');NET.presSig='';NET.rankSig='';save();render()}
+function marDivorce(why){const M=marOk();if(!M)return;S.mar=null;NET.presSig='';NET.rankSig='';save();log(why||`💔 <b>${esc(M.nk)}</b>님과 헤어졌어요.`,'#9aa1c4');render()}
+async function marCheck(){const M=marOk();if(!M||!NET.db)return;try{const sn=await NET.db.doc('ranking/'+M.u).get();if(!sn.exists)return;const r=sn.data()||{};if((+r.at||0)>(+M.at||0)+120000&&r.mar!==NET.uid)marDivorce(`💔 <b>${esc(M.nk)}</b>님이 결혼을 정리했어요. 이제 미혼이에요.`)}catch(e){}}
+function marSection(){const M=marOk();
+if(!M)return`<div class="sec" style="margin-top:14px">💍 결혼</div><div class="card st">아직 미혼이에요. 마을이나 사냥터에서 친구 캐릭터를 눌러 <b>[정보 보기] → [💍 청혼하기]</b>로 청혼할 수 있어요. (반지 값 ${fmt(marCost())} G · 상대가 수락하면 결혼!)<br>💞 부부가 되면 같은 사냥터에 함께 있을 때 경험치 +10%</div>`;
+return`<div class="sec" style="margin-top:14px">💍 결혼</div><div class="card" style="border-color:#ff8ad8"><div class="nm" style="color:#ff8ad8">💕 ${esc(S.nick)} ♥ ${esc(M.nk)}</div><div class="st">결혼 ${marDays(M.at)}일째 · ${new Date(+M.at).toLocaleDateString('ko-KR')} 결혼</div><div class="st" style="margin-top:4px">💞 부부 버프: 같은 사냥터에 함께 있으면 경험치 +10% ${marNear()?'<b style="color:#5fe08a">(지금 적용 중!)</b>':''}</div><div class="acts"><button class="btn sm ${marArm?'danger':''}" data-a="marDiv">${marArm?'정말 헤어질까요? 한 번 더 누르면 이혼':'💔 이혼하기'}</button></div></div>`}
 function titleSection(){const own=ttlOwn(),ids=Object.keys(TITLES),n=ids.filter(k=>own[k]).length;
 return`<div class="sec" style="margin-top:14px">칭호 <span class="lab">${n}/${ids.length} · 하나를 달면 능력치가 올라요 · 친구들에게도 보여요</span></div>`+ids.map(k=>{const T=TITLES[k],on=S.title===k,has=own[k];
 return`<div class="item" style="${on?'border-color:'+T.c:''}${has?'':';opacity:.55'}"><div class="ico" style="font-size:18px;border-color:${has?T.c:'#445'}">🏷️</div><div class="grow"><div class="nm"><span style="color:${has?T.c:'#889'}">「${T.n}」</span>${on?' <span class="lab" style="color:#5fe08a">장착 중</span>':''}</div><div class="st">${ttlTxt(k)}${has?'':` · <span style="color:#889">얻는 법: ${T.how}</span>`}</div></div>${has?`<button class="btn sm ${on?'':'primary'}" data-a="ttlEq" data-k="${on?'':k}">${on?'해제':'장착'}</button>`:''}</div>`}).join('')}
@@ -3163,7 +3187,7 @@ addEventListener('pagehide',()=>{save();cloudSave(true)});addEventListener('befo
 }
 </script>
 <div id="verBar" hidden style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;background:#1c2140;border:1px solid #ffcf4a;color:#fff;border-radius:12px;padding:10px 14px;font:14px 'Noto Sans KR',sans-serif;box-shadow:0 8px 30px #0008">새 버전이 나왔어요. <button type="button" style="margin-left:8px;background:#ffcf4a;color:#1c0f05;border:0;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer" onclick="location.replace(location.pathname+'?v='+Date.now())">지금 업데이트</button></div>
-<script>(function(){var B='56400d85322b';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
+<script>(function(){var B='e1c60f2e7354';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
 if(first&&!sessionStorage.getItem('upd_'+m[1])){sessionStorage.setItem('upd_'+m[1],'1');location.replace(location.pathname+'?v='+m[1]);return}document.getElementById('verBar').hidden=false}catch(e){}}
 setTimeout(function(){chk(true)},300);setInterval(function(){chk(false)},180000)})();</script>
 </body>
