@@ -881,7 +881,9 @@ await admWrite(uid,nd,'캐릭터가 초기화되었어요');await NET.db.doc('ra
 else if(a==='admNick'){const v=document.getElementById('admNick').value.trim(),d=CLOUD.draft,old=d.nick;
 if(!validNick(v)){log('닉네임은 완성된 한글 두 글자여야 해요.','#ff5d6c');return}
 if(v===old){log('지금 쓰는 닉네임과 같아요.','#9aa1c4');return}
-const o=await nickOwner(v);if((o&&o!==uid)||CLOUD.saves.some(x=>x.id!==uid&&x.data&&x.data.nick===v)){log(`'${esc(v)}'은(는) 이미 다른 모험가가 쓰고 있어요.`,'#ff5d6c');return}
+let o=await nickOwner(v);if(o&&o!==uid){let live=false;try{const so=await NET.db.doc('saves/'+o).get();live=so.exists&&((so.data()||{}).data||{}).nick===v}catch(_){live=true}if(!live)o=''}
+const ow=(o&&o!==uid)?(CLOUD.saves.find(x=>x.id===o)||{id:o}):CLOUD.saves.find(x=>x.id!==uid&&x.data&&x.data.nick===v);
+if(ow){const od=ow.data||{},oj=JOBS[od.job]&&Object.hasOwn(JOBS,od.job)?JOBS[od.job].n:'';log(`'${esc(v)}'은(는) 이미 다른 캐릭터(${od.lv?'Lv.'+(od.lv|0)+' '+oj:'정보 없음'}${ow.at?' · 최근 '+tsKo(ow.at):''})가 쓰고 있어요. 그 캐릭터의 이름을 먼저 바꾸면 쓸 수 있어요.`,'#ff5d6c');return}
 await NET.db.doc('nicks/'+v).set({uid,at:Date.now()});
 if(validNick(old)){const oo=await nickOwner(old);if(!oo||oo===uid)await NET.db.doc('nicks/'+old).delete().catch(()=>{})}
 d.nick=v;await admWriteOps(uid,Object.assign(newOps(),{nick:v}),`닉네임이 '${v}'(으)로 바뀌었어요`);CLOUD.dirtyDraft=false;{const r0=CLOUD.saves.find(x=>x.id===uid);if(r0){r0.nick=v;if(r0.data)r0.data.nick=v}}
@@ -2666,7 +2668,7 @@ addEventListener('pagehide',()=>{save();cloudSave(true)});addEventListener('befo
 }
 </script>
 <div id="verBar" hidden style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;background:#1c2140;border:1px solid #ffcf4a;color:#fff;border-radius:12px;padding:10px 14px;font:14px 'Noto Sans KR',sans-serif;box-shadow:0 8px 30px #0008">새 버전이 나왔어요. <button type="button" style="margin-left:8px;background:#ffcf4a;color:#1c0f05;border:0;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer" onclick="location.replace(location.pathname+'?v='+Date.now())">지금 업데이트</button></div>
-<script>(function(){var B='30939e96ff6f';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
+<script>(function(){var B='ba06ea3ef58f';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
 if(first&&!sessionStorage.getItem('upd_'+m[1])){sessionStorage.setItem('upd_'+m[1],'1');location.replace(location.pathname+'?v='+m[1]);return}document.getElementById('verBar').hidden=false}catch(e){}}
 setTimeout(function(){chk(true)},300);setInterval(function(){chk(false)},180000)})();</script>
 </body>
