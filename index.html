@@ -1146,8 +1146,9 @@ const evMul=k=>{const e=evNow();return e?clamp(+e[k]||1,1,10):1};
 const evEndTxt=e=>{const d=new Date(+e.until);return`${d.getMonth()+1}월 ${d.getDate()}일 ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`};
 const evTxt=e=>[['exp','경험치'],['drop','드랍률'],['gold','골드']].filter(([k])=>(+e[k]||1)>1).map(([k,n])=>`${n} ×${+e[k]}`).join(' · ');
 let expWarnMap=-1;
-function reward(m){
+let hiWarnMap=-1;function reward(m){
 if(m.boss&&S.raid&&!S.town){raidClear(m);return}
+{const ml=areaReq(S.map,S.zone|0);if(!S.town&&!S.raid&&ml-S.lv>=50){text(m.x,mobY(m)-m.h-24,'보상 없음 (레벨 차이 50 이상)','#9aa1c4',13,1);if(hiWarnMap!==S.map*3+(S.zone|0)){hiWarnMap=S.map*3+(S.zone|0);log(`이곳 몬스터(Lv.${ml})가 내 레벨보다 50 이상 높아서 <b>경험치와 보상을 받을 수 없어요.</b> 레벨에 맞는 사냥터로 가 보세요!`,'#ff8a3d')}return}}
 if(S.job==='necro'&&!m.boss&&rnd()<.2)necroRaise(m.x,mobY(m));
 S.kills++;try{if((S.zone|0)<2)questKill(S.map,m.k,!!m.boss)}catch(e){}const t=S.map;sfx('kill');setTimeout(()=>sfx('coin'),60);
 const DR=evMul('drop'),g=Math.round(m.gold*(0.8+rnd()*0.4)*evMul('gold')*(1+(petOpSum('gold')+titleEf('gold'))/100));S.gold+=g;{const ml=areaReq(S.map,S.zone|0),noExp=!S.town&&S.lv-ml>=20;
@@ -2683,7 +2684,7 @@ return`<div class="rk ${me?'me':''}"><div class="n" style="${i<3?'color:'+['#ffc
 ${NET.rankDenied?'<div class="note">지금은 내 기록을 랭킹에 올릴 수 없어요.</div>':'<div class="note">내 기록은 레벨업·전직 때와 20초마다 자동으로 올라가요.</div>'}`;
 }
 function render(){renderTop();renderNpc();if(lastRes&&npcOpen==='smith')setTimeout(()=>{if(lastRes)lastRes.fresh=false},0);const f={quest:questTab,admin:adminTab,party:partyTab,rank:rankTab,job:jobTab,equip:equipTab,bag:bagTab,map:mapTab,info:infoTab}[tab]||equipTab;const sc=panel.scrollTop;panel.innerHTML=f();panel.scrollTop=sc;dirty=0}
-function changeMap(i,z,side){duelLeave();wbLeave();SUMS=[];if(IX.trade){ixSend(IX.trade.u,'tcx',{tid:IX.trade.tid});tradeEnd('마을을 떠나서 교환이 취소되었어요.','#ff5d6c')}S.raid=null;S.map=i;S.zone=clamp(z|0,0,zonesOf(i)-1);S.town=false;setPlats();closeNpc();SND.step=0;mobs=[];projs=[];eatk=[];NET.remotes={};joinMap(i);boss=null;queue=[];P.x=side==='R'?W-130:130;P.dir=side==='R'?-1:1;P.y=GROUND;P.vy=0;P.plat=0;spawnT=0;for(let k=0;k<6;k++)spawnMob(false);log(`<b>${areaName(i,S.zone)}</b>(으)로 이동했습니다.`+(S.lv<areaReq(i,S.zone)?` <span style="color:#ff5d6c">권장 Lv.${areaReq(i,S.zone)} · 몬스터가 강해요!</span>`:''));save();dirty=1}
+function changeMap(i,z,side){duelLeave();wbLeave();SUMS=[];if(IX.trade){ixSend(IX.trade.u,'tcx',{tid:IX.trade.tid});tradeEnd('마을을 떠나서 교환이 취소되었어요.','#ff5d6c')}S.raid=null;S.map=i;S.zone=clamp(z|0,0,zonesOf(i)-1);S.town=false;setPlats();closeNpc();SND.step=0;mobs=[];projs=[];eatk=[];NET.remotes={};joinMap(i);boss=null;queue=[];P.x=side==='R'?W-130:130;P.dir=side==='R'?-1:1;P.y=GROUND;P.vy=0;P.plat=0;spawnT=0;for(let k=0;k<6;k++)spawnMob(false);log(`<b>${areaName(i,S.zone)}</b>(으)로 이동했습니다.`+(areaReq(i,S.zone)-S.lv>=50?` <span style="color:#ff5d6c">권장 Lv.${areaReq(i,S.zone)} · 레벨 차이가 50 이상이라 <b>경험치·보상을 받을 수 없어요!</b></span>`:S.lv<areaReq(i,S.zone)?` <span style="color:#ff5d6c">권장 Lv.${areaReq(i,S.zone)} · 몬스터가 강해요!</span>`:''));save();dirty=1}
 function goTown(silent){duelLeave();wbLeave();SUMS=[];ailClear();S.raid=null;S.town=true;setPlats();closeNpc();SND.step=0;mobs=[];projs=[];eatk=[];boss=null;queue=[];NET.remotes={};P.x=silent?470:PORTAL_TOWN-60;P.y=GROUND;P.vy=0;P.plat=0;joinMap();
 if(!silent)log('<b>바람 마을</b>에 도착했습니다. 몬스터가 없고 HP·MP가 빠르게 회복돼요. 상인과 대장장이에게 E로 말을 걸어 보세요.');save();dirty=1}
 let npcOpen=null;
@@ -3015,6 +3016,7 @@ if(x==='tcx'){ixSend(T.u,'tcx',{tid:T.tid});return tradeEnd('교환을 취소했
 });
 /* ---------- 업데이트 소식 ---------- */
 const PATCH=[
+{id:'p20261202q',d:'12월 2일',t:'⚖️ 레벨 차이 보상 규칙',items:['⚖️ 사냥터 몬스터가 <b>내 레벨보다 50 이상 높으면</b> 경험치·골드·아이템 등 <b>보상을 받을 수 없어요.</b> (높은 레벨 친구가 끌어주는 쩔 방지)','📉 원래 규칙도 그대로예요: 몬스터보다 내 레벨이 20 이상 높으면 경험치를 받을 수 없어요.','🗺️ 너무 높은 사냥터에 들어가면 바로 알려 줘요. 레이드·월드 보스는 레벨이 맞춰져서 해당되지 않아요.']},
 {id:'p20261202p',d:'12월 2일',t:'🔄 업데이트해도 이어서!',items:['🔄 [지금 업데이트]를 누르거나 새로고침해도 <b>하던 곳에서 그대로 이어서</b> 해요. (2분 안에 다시 들어오면)','👹 사냥터 보스 · 레이드 보스가 <b>남은 HP 그대로</b> 남아 있고, 레이드 목숨과 시간도 이어져요.','🌍 월드 보스 전장에 있었다면 자동으로 다시 들어가요.']},
 {id:'p20261202o',d:'12월 2일',t:'🌍 월드 보스 출현!',items:['🌍 <b>3시간마다 정각</b>(0·3·6·9·12·15·18·21시)에 <b>15분 동안</b> 월드 보스가 나타나요! 출현하면 알림이 뜨고, [지도] 탭이나 <b>W</b> 키로 참가해요.','⚔️ 접속한 모두가 한 보스를 함께 때려요. 데미지는 <b>각자 레벨에 맞게</b> 계산돼서 레벨이 낮아도 똑같이 활약할 수 있어요. 보스는 모습에 맞는 레이드 패턴을 써요.','🏆 쓰러뜨리면 참가한 모두가 골드·강화석·유물 정수·펫 강화석을 받고, 기여도 1위는 ×2, 2~3위는 ×1.5 + 파괴 방지 주문서!','💀 전장에서 쓰러져도 경험치를 잃지 않고 5초 뒤 다시 일어나요.','🏷️ 10번 격파 「월드 보스 헌터」 · 기여도 1위 5번 「세계의 영웅」 칭호']},
 {id:'p20261202n',d:'12월 2일',t:'🏪 거래소 오픈!',items:['🏪 [가방] → <b>[🏪 거래소]</b>에서 다른 모험가와 장비를 <b>골드로 사고팔 수</b> 있어요! 상대가 접속하지 않아도 거래돼요.','💰 [팔기]에서 장비를 고르고 가격을 정해 올려요. 팔리면 수수료 5%를 뺀 골드가 자동으로 들어와요. (최대 8개 · 3일 동안)','🛒 [사기]에서 부위·가격·등급별로 찾아보고 바로 살 수 있어요. 지금 착용한 장비보다 얼마나 좋은지도 보여 줘요.','📦 [내 등록]에서 언제든 내릴 수 있고, 3일 안에 안 팔리면 가방으로 돌아와요.']},
@@ -3531,7 +3533,7 @@ addEventListener('pagehide',()=>{save();cloudSave(true)});addEventListener('befo
 }
 </script>
 <div id="verBar" hidden style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;background:#1c2140;border:1px solid #ffcf4a;color:#fff;border-radius:12px;padding:10px 14px;font:14px 'Noto Sans KR',sans-serif;box-shadow:0 8px 30px #0008">새 버전이 나왔어요. <button type="button" style="margin-left:8px;background:#ffcf4a;color:#1c0f05;border:0;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer" onclick="location.replace(location.pathname+'?v='+Date.now())">지금 업데이트</button></div>
-<script>(function(){var B='930ec825ebf5';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
+<script>(function(){var B='05b0d4546ac1';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
 if(first&&!sessionStorage.getItem('upd_'+m[1])){sessionStorage.setItem('upd_'+m[1],'1');location.replace(location.pathname+'?v='+m[1]);return}document.getElementById('verBar').hidden=false}catch(e){}}
 setTimeout(function(){chk(true)},300);setInterval(function(){chk(false)},180000)})();</script>
 </body>
