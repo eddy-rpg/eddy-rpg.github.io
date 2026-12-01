@@ -1929,7 +1929,49 @@ function cosSaber(c,t){ctx.fillStyle='#5a5a6a';rr(-2.5,-6,5,14,1.5);ctx.fill();c
 function cosWpn(k,sw,c){const ang=sw?(-1.9+(1-sw)*3.2):0.12;ctx.translate(10,-27);ctx.rotate(ang);ctx.fillStyle=c.g>=0?RAR[c.g].c:'#ffd9b3';ctx.beginPath();ctx.arc(0,0,4.5,0,7);ctx.fill();ctx.save();try{COSW[k](performance.now()/1000)}finally{ctx.restore()}
 if(sw>.2){ctx.save();ctx.globalAlpha=sw*.35;ctx.strokeStyle=COSDB[k].c;ctx.lineWidth=3;ctx.beginPath();ctx.arc(0,0,40,-1.6,-0.4);ctx.stroke();ctx.restore()}}
 for(const k in COSDB)COSDB[k].k=k;
-const COS_CAT=[['hat','모자'],['face','얼굴'],['body','옷'],['cape','망토'],['wing','날개·오라'],['wpn','무기']];
+Object.assign(COSDB,{
+invishat:{s:'hat',n:'투명 모자',ic:'🫥',c:'#bfe8ff',p:10,d:'쓰면 모자와 투구가 보이지 않아요. 헤어 치장을 뽐내 보세요!'},
+h_blonde:{s:'hair',n:'금발 숏컷',ic:'👱',c:'#ffd35a',p:20,d:'반짝이는 금발 짧은 머리.',hs:'short',hc:['#ffd35a','#e8b030']},
+h_pink:{s:'hair',n:'핑크 숏컷',ic:'🩷',c:'#ff8ac8',p:20,d:'상큼한 분홍 짧은 머리.',hs:'short',hc:['#ff9ad0','#e870b0']},
+h_long:{s:'hair',n:'흑발 긴 생머리',ic:'💇‍♀️',c:'#2a2a3a',p:30,d:'찰랑이는 검은 긴 머리.',hs:'long',hc:['#22222e','#3a3a4e']},
+h_longbr:{s:'hair',n:'갈색 긴 머리',ic:'💇',c:'#8a5a3a',p:30,d:'부드러운 갈색 긴 머리.',hs:'long',hc:['#8a5a3a','#a8744a']},
+h_silver:{s:'hair',n:'은발 긴 머리',ic:'🤍',c:'#dfe4f0',p:60,d:'신비로운 은빛 긴 머리.',hs:'long',hc:['#e8ecf6','#b8c0d8']},
+h_pony:{s:'hair',n:'포니테일',ic:'🎀',c:'#6a4a2a',p:30,d:'찰랑찰랑 흔들리는 포니테일.',hs:'pony',hc:['#6a4a2a','#ff5d9a']},
+h_ponyred:{s:'hair',n:'빨간 포니테일',ic:'❤️',c:'#e8443a',p:40,d:'불꽃처럼 붉은 포니테일.',hs:'pony',hc:['#d8342a','#ffcf4a']},
+h_twin:{s:'hair',n:'파란 트윈테일',ic:'💙',c:'#5aa9ff',p:45,d:'양쪽으로 묶은 파란 머리.',hs:'twin',hc:['#4a8ae8','#ff6aa8']},
+h_twinpk:{s:'hair',n:'분홍 트윈테일',ic:'🌸',c:'#ff8ac8',p:45,d:'양쪽으로 묶은 분홍 머리.',hs:'twin',hc:['#ff8ac8','#5ad8ff']},
+h_bob:{s:'hair',n:'단발머리',ic:'👧',c:'#3a2418',p:25,d:'귀여운 일자 단발.',hs:'bob',hc:['#3a2418','#5a3a28']},
+h_bobmint:{s:'hair',n:'민트 단발',ic:'🌿',c:'#6ae8c8',p:40,d:'시원한 민트색 단발.',hs:'bob',hc:['#5ad8b8','#3ab898']},
+h_spiky:{s:'hair',n:'삐죽 머리',ic:'⚡',c:'#ff8a2a',p:35,d:'만화 주인공 같은 주황 머리.',hs:'spiky',hc:['#ff8a2a','#e8641a']},
+h_spikybl:{s:'hair',n:'푸른 삐죽 머리',ic:'🔵',c:'#3a6ae8',p:35,d:'바람에 솟은 파란 머리.',hs:'spiky',hc:['#3a6ae8','#2a4ab8']},
+h_afro:{s:'hair',n:'뽀글 아프로',ic:'🟤',c:'#5a3a22',p:40,d:'풍성하고 동그란 아프로 머리.',hs:'afro',hc:['#4a3020','#6a4a30']},
+h_mohawk:{s:'hair',n:'모히칸',ic:'🦖',c:'#5ad85a',p:40,d:'초록색으로 우뚝 선 모히칸.',hs:'mohawk',hc:['#4ac84a','#3a2418']},
+h_bun:{s:'hair',n:'똥머리',ic:'🍡',c:'#8a5a3a',p:25,d:'머리 위에 동그랗게 올린 머리.',hs:'bun',hc:['#7a4a2a','#ffcf4a']},
+h_braid:{s:'hair',n:'땋은 머리',ic:'🌾',c:'#c8904a',p:35,d:'길게 땋아 내린 머리.',hs:'braid',hc:['#c8904a','#a8743a']},
+h_curly:{s:'hair',n:'곱슬머리',ic:'🌀',c:'#a8744a',p:30,d:'몽글몽글 곱슬곱슬.',hs:'curly',hc:['#a8744a','#8a5a3a']},
+h_rainbow:{s:'hair',n:'무지개 머리',ic:'🌈',c:'#ff8ac8',p:90,d:'일곱 빛깔로 물들인 머리.',hs:'long',hc:['rainbow','#fff']},
+h_bald:{s:'hair',n:'반짝 민머리',ic:'🥚',c:'#ffd9b3',p:15,d:'눈부시게 반짝이는 민머리.',hs:'bald',hc:['#ffd9b3','#fff']},
+h_galaxy:{s:'hair',n:'별빛 머리',ic:'🌌',c:'#8a6aff',p:140,d:'밤하늘이 담긴 반짝이는 긴 머리.',hs:'long',hc:['galaxy','#fff'],tw:1}
+});
+const COSX_INV=1;COSX.invishat=t=>{};
+function hairFill(c,y0,y1){if(c==='rainbow'){const g=ctx.createLinearGradient(0,y0,0,y1);['#ff5d6c','#ff9a3a','#ffcf4a','#5ad85a','#5ad8ff','#a87aff'].forEach((q,i)=>g.addColorStop(i/5,q));return g}if(c==='galaxy'){const g=ctx.createLinearGradient(0,y0,0,y1);g.addColorStop(0,'#3a2a8a');g.addColorStop(1,'#8a5aff');return g}return c}
+function cosHair(k,t){const D=COSDB[k];if(!D||!D.hs)return false;const st=D.hs,c=D.hc[0],c2=D.hc[1],cap=()=>{ctx.beginPath();ctx.arc(-1,-53,12.5,Math.PI*1.05,Math.PI*2.05);ctx.fill()};ctx.save();
+if(st==='bald'){ctx.fillStyle='rgba(255,255,255,.7)';ctx.beginPath();ctx.ellipse(-3,-59,4,2,-.4,0,7);ctx.fill();ctx.restore();return true}
+if(st==='afro'){ctx.fillStyle=c;ctx.beginPath();ctx.arc(-3,-57,17,0,7);ctx.fill();ctx.fillStyle=c2;for(let i=0;i<9;i++){const a=i*.7;ctx.beginPath();ctx.arc(-3+Math.cos(a)*12,-57+Math.sin(a)*12,3,0,7);ctx.fill()}ctx.fillStyle='#ffd9b3';ctx.beginPath();ctx.arc(3,-48,9.5,-.9,2.6);ctx.fill();ctx.restore();return true}
+ctx.fillStyle=hairFill(c,-66,-30);
+if(st==='short'){cap();ctx.fillRect(-13,-54,6,9);ctx.beginPath();ctx.moveTo(4,-62);ctx.lineTo(12,-54);ctx.lineTo(6,-56);ctx.fill()}
+else if(st==='spiky'){cap();ctx.fillRect(-13,-54,6,9);ctx.beginPath();for(const [a,b,x2,y2] of[[-12,-58,-20,-66],[-8,-63,-12,-75],[-2,-65,0,-79],[4,-64,10,-75],[9,-60,17,-64]]){ctx.moveTo(a-3,b+3);ctx.lineTo(x2,y2);ctx.lineTo(a+4,b+1)}ctx.fill();ctx.fillStyle=c2;ctx.beginPath();ctx.moveTo(5,-60);ctx.lineTo(13,-52);ctx.lineTo(8,-55);ctx.fill()}
+else if(st==='long'){const sw=Math.sin(t*2)*1.2;cap();ctx.beginPath();ctx.moveTo(-13,-56);ctx.quadraticCurveTo(-16+sw,-40,-14+sw,-30);ctx.lineTo(-4,-32);ctx.quadraticCurveTo(-6,-44,-2,-54);ctx.fill();ctx.beginPath();ctx.moveTo(5,-62);ctx.quadraticCurveTo(13,-58,12,-50);ctx.lineTo(8,-55);ctx.fill();
+if(D.tw){for(let i=0;i<4;i++){const s=Math.max(0,Math.sin(t*3+i*1.7));ctx.globalAlpha=s;cosStar(-10+i*2.5,-58+i*7,2*s+.3,.6,'#fff')}ctx.globalAlpha=1}else{ctx.fillStyle='rgba(255,255,255,.25)';ctx.fillRect(-11,-52,1.5,14)}}
+else if(st==='pony'){const sw=Math.sin(t*4)*3;cap();ctx.fillRect(-13,-54,6,9);ctx.beginPath();ctx.moveTo(-12,-60);ctx.quadraticCurveTo(-24+sw,-56,-22+sw,-38);ctx.quadraticCurveTo(-18+sw,-46,-11,-55);ctx.fill();ctx.fillStyle=c2;ctx.beginPath();ctx.arc(-12.5,-58,2.6,0,7);ctx.fill()}
+else if(st==='twin'){const sw=Math.sin(t*4)*2;cap();ctx.fillRect(-13,-54,6,9);for(const [x,s] of[[-13,-1],[9,1]]){ctx.fillStyle=hairFill(c,-66,-30);ctx.beginPath();ctx.moveTo(x,-58);ctx.quadraticCurveTo(x+s*9+sw,-50,x+s*5+sw,-34);ctx.quadraticCurveTo(x+s*3,-46,x-s*2,-55);ctx.fill();ctx.fillStyle=c2;ctx.beginPath();ctx.arc(x,-57,2.4,0,7);ctx.fill()}}
+else if(st==='bob'){cap();ctx.beginPath();ctx.moveTo(-13,-56);ctx.lineTo(-14,-42);ctx.lineTo(-3,-42);ctx.lineTo(-3,-55);ctx.fill();ctx.fillRect(8,-58,4.5,14);ctx.beginPath();ctx.moveTo(-6,-63);ctx.lineTo(12,-58);ctx.lineTo(12,-54);ctx.lineTo(-2,-58);ctx.fill()}
+else if(st==='mohawk'){ctx.fillStyle=c2;ctx.globalAlpha=.5;cap();ctx.globalAlpha=1;ctx.fillStyle=c;ctx.beginPath();ctx.moveTo(-12,-58);ctx.lineTo(-10,-72);ctx.lineTo(-4,-66);ctx.lineTo(-1,-78);ctx.lineTo(3,-67);ctx.lineTo(8,-73);ctx.lineTo(8,-62);ctx.closePath();ctx.fill()}
+else if(st==='bun'){cap();ctx.fillRect(-13,-54,6,9);ctx.beginPath();ctx.arc(-3,-67,6.5,0,7);ctx.fill();ctx.fillStyle=c2;ctx.fillRect(-7,-62.5,8,2)}
+else if(st==='braid'){const sw=Math.sin(t*2)*1.5;cap();ctx.fillRect(-13,-54,6,9);for(let i=0;i<6;i++){ctx.fillStyle=i%2?c2:c;ctx.beginPath();ctx.ellipse(-13-i*.6+sw*i/6,-50+i*3.6,3,2.4,0,0,7);ctx.fill()}ctx.fillStyle='#ff5d9a';ctx.fillRect(-17+sw,-29,4,2)}
+else if(st==='curly'){for(let i=0;i<11;i++){const a=Math.PI*(1.0+i*.11),r=12.5;ctx.fillStyle=i%2?c2:c;ctx.beginPath();ctx.arc(-1+Math.cos(a)*r,-53+Math.sin(a)*r,4.2,0,7);ctx.fill()}ctx.fillStyle=c;cap();ctx.beginPath();ctx.arc(-11,-46,4,0,7);ctx.arc(-12,-41,3.5,0,7);ctx.fill()}
+ctx.restore();return true}
+const COS_CAT=[['hat','모자'],['face','얼굴'],['body','옷'],['cape','망토'],['wing','날개·오라'],['wpn','무기'],['hair','헤어']];
 const cosPrice=k=>{const b=(COSDB[k]||{}).p|0;return Math.max(b*100,Math.round(b*petCost()/5/100)*100)};
 const cosOwned=k=>(S.cosInv||[]).some(c=>c.k===k);
 const cosKeys=()=>{const o={};if(S.cos&&typeof S.cos==='object')for(const [sl] of COS_SLOTS){const c=S.cos[sl];if(c&&COSDB[c.k])o[sl]=c.k}return o};
@@ -2018,7 +2060,7 @@ if(J==='archer'){ctx.fillStyle='#7a5232';ctx.save();ctx.rotate(-.5);ctx.fillRect
 if(J==='thief'){ctx.fillStyle='#8a2c3a';ctx.fillRect(-11,-39,22,5);ctx.beginPath();ctx.moveTo(-10,-37);ctx.lineTo(-22,-30+Math.sin(c.walk*2)*3);ctx.lineTo(-10,-33);ctx.fill()}
 cosBody(cs.body);cosScarf(cs.cape,T,c.walk||0);
 ctx.fillStyle='#ffd9b3';ctx.beginPath();ctx.arc(0,-50,12,0,7);ctx.fill();
-ctx.fillStyle='#3a2418';ctx.beginPath();ctx.arc(-1,-53,12.5,Math.PI*1.05,Math.PI*2.05);ctx.fill();ctx.fillRect(-13,-54,6,9);
+if(!(cs.hair&&cosHair(cs.hair,T))){ctx.fillStyle='#3a2418';ctx.beginPath();ctx.arc(-1,-53,12.5,Math.PI*1.05,Math.PI*2.05);ctx.fill();ctx.fillRect(-13,-54,6,9)}
 const hc=c.h>=0?RAR[c.h].c:null;
 if(cs.hat)cosHat(cs.hat,T);else if(J==='mage'){ctx.fillStyle=hc||'#4b3f9a';ctx.beginPath();ctx.ellipse(0,-58,19,4,0,0,7);ctx.fill();ctx.beginPath();ctx.moveTo(-11,-59);ctx.quadraticCurveTo(-2,-80,-14,-90);ctx.quadraticCurveTo(6,-78,11,-59);ctx.fill();ctx.fillStyle='#ffcf4a';ctx.beginPath();ctx.arc(1,-66,2.2,0,7);ctx.fill()}
 else if(J==='archer'){ctx.fillStyle=hc||'#3f7d3f';ctx.beginPath();ctx.arc(0,-52,14,Math.PI*.95,Math.PI*2.05);ctx.lineTo(-14,-44);ctx.fill();ctx.fillStyle='#ff5d6c';ctx.beginPath();ctx.moveTo(-8,-62);ctx.lineTo(-22,-72);ctx.lineTo(-11,-60);ctx.fill()}
@@ -2122,7 +2164,7 @@ function setSection(){const n=setCounts().grow|0,ri=myRaidIdx();
 const slots=SLOT_ORDER.map(sl=>{const it=S.equip[sl],on=it&&it.grow,has=!on&&S.inv.some(x=>x.grow&&x.slot===sl);return`<div style="display:flex;justify-content:space-between;gap:6px;padding:3px 0;border-bottom:1px dashed #ffffff14"><span>${SLOTS[sl].l} <span style="color:var(--muted)">${GROW_SET}의 ${sl==='weapon'?'무기':SLOTS[sl].n}</span></span>${on?'<b style="color:#5fe08a">✔ 착용 중</b>':has?'<span style="color:#ffcf4a">가방에 있음</span>':'<span style="color:#667">비어 있음</span>'}</div>`}).join('');
 return`<div class="sec" style="margin-top:14px">세트 효과</div><div class="card" style="margin-bottom:8px;border-color:${RAR[5].c}66"><div class="nm" style="color:${RAR[5].c}">${GROW_SET} 세트 (${n}/6)${n?'':' <span class="lab">· 아직 착용한 부위가 없어요</span>'}</div><div class="st" style="margin:6px 0">${slots}</div><div class="st">${setLines(ri).map(([k,t])=>`<div style="color:${n>=k?'#5fe08a':'#667'}">${n>=k?'✔ 적용 중':'· 미적용'} ${k}세트: ${t}</div>`).join('')}</div><div class="note">레벨이 오를수록 유물 능력치와 세트 효과가 함께 강해져요. 레이드 보상 카드나 레이드 카론의 제작으로 얻을 수 있어요.${rdexN()?` · 📖 도감 보너스 공격력·HP +${(rdexN()*.5).toFixed(1)}%`:''}</div></div>`}
 /* ---------- 치장 ---------- */
-const COS_SLOTS=[['hat','모자','🎩'],['face','얼굴 장식','🕶️'],['body','옷','👕'],['cape','망토','🧣'],['wing','날개·이펙트','✨'],['wpn','무기 치장','⚔️']];
+const COS_SLOTS=[['hat','모자','🎩'],['face','얼굴 장식','🕶️'],['body','옷','👕'],['cape','망토','🧣'],['wing','날개·이펙트','✨'],['wpn','무기 치장','⚔️'],['hair','헤어','💇']];
 const COS_MAX=200;
 const cosOf=id=>(S.cosInv||[]).find(c=>c.id===id);
 function cosSection(){if(!S.cos||typeof S.cos!=='object')S.cos={};
@@ -2789,6 +2831,7 @@ if(x==='tcx'){ixSend(T.u,'tcx',{tid:T.tid});return tradeEnd('교환을 취소했
 });
 /* ---------- 업데이트 소식 ---------- */
 const PATCH=[
+{id:'p20261201z',d:'12월 1일',t:'💇 헤어 치장 · 투명 모자',items:['💇 꾸밈사 루루 상점에 <b>헤어</b> 칸이 생겼어요! 긴 생머리, 포니테일, 트윈테일, 단발, 아프로, 모히칸, 똥머리, 땋은 머리, 별빛 머리 등 21종이에요.','🫥 <b>투명 모자</b>: 쓰면 모자와 투구가 보이지 않아요. 헤어 치장을 그대로 보여 줄 수 있어요.']},
 {id:'p20261201y',d:'12월 1일',t:'🍖 영원의 유물 성장 · 드랍 장비 활용',items:['⚖️ 영원의 유물이 <b>지금 사냥터 등급</b>에 맞춰 자라도록 조정했어요. 다음 사냥터 드랍 장비가 더 강할 때도 있어요!','🍖 새로 만든 유물은 <b style="color:#c77dff">영웅</b> 등급부터 시작해요. 레이드 카론에서 <b>지금 사냥터 장비를 먹이면</b> <b style="color:#ffcf4a">전설</b> → <b style="color:#ff6a3d">유물</b> 등급으로 성장해요.','🎒 이미 가지고 있던 영원의 유물은 <b>최고 등급(유물)</b> 그대로예요.']},
 {id:'p20261201x',d:'12월 1일',t:'✨ 영원의 유물 · 레이드 도감',items:['✨ 유물이 <b style="color:#ff8a5a">영원의 유물</b>로 바뀌었어요! 레벨 제한 없이 끼고, <b>레벨이 오르면 능력치도 자동으로</b> 올라요. 강화 수치는 그대로예요.','⚔️ 직업을 바꾸면 유물 무기도 새 직업 무기로 바뀌어요. 모든 직업이 쓸 수 있어요.','✦ 레이드 재료가 <b>유물 정수</b> 하나로 합쳐졌어요. 갖고 있던 재료는 모두 정수로 바뀌었어요.','📖 <b>레이드 도감</b>: 레이드를 처음 클리어할 때마다 등록되고, 하나당 공격력·최대 HP +0.5%가 영구로 붙어요. (28곳 모두 모으면 +14%)','🎒 이미 가진 유물은 자동으로 영원의 유물로 바뀌었고, 클리어했던 레이드는 도감에 등록돼 있어요.']},
 {id:'p20261201w',d:'12월 1일',t:'⚔️ 레이드 레벨 제한 해제 · 무기 치장',items:['⚔️ 이제 Lv.100 이상이면 <b>모든 레이드에 레벨 제한 없이</b> 들어갈 수 있어요. 친구와 레벨이 달라도 같이 가요!','🔄 <b>레벨 맞춤</b>: 레이드 안에서는 내 능력치가 그 레이드 레벨에 맞춰 올라가거나 내려가요. 장비가 좋을수록 여전히 더 강해요.','⭐ 파티 평균 레벨에 맞는 <b>추천 레이드</b>가 떠요. 파티원 모두 같은 레이드에 입장하면 한 방에 모여요.','🎁 클리어 보상(경험치·재료·보상 카드)은 <b>각자 자기 레벨 기준</b>으로 받아요.','🗡️ 꾸밈사 루루 상점에 <b>무기 치장</b> 20종이 생겼어요!']},
@@ -3010,7 +3053,7 @@ addEventListener('pagehide',()=>{save();cloudSave(true)});addEventListener('befo
 }
 </script>
 <div id="verBar" hidden style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;background:#1c2140;border:1px solid #ffcf4a;color:#fff;border-radius:12px;padding:10px 14px;font:14px 'Noto Sans KR',sans-serif;box-shadow:0 8px 30px #0008">새 버전이 나왔어요. <button type="button" style="margin-left:8px;background:#ffcf4a;color:#1c0f05;border:0;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer" onclick="location.replace(location.pathname+'?v='+Date.now())">지금 업데이트</button></div>
-<script>(function(){var B='199a462b6c9c';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
+<script>(function(){var B='fb48b06bd450';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
 if(first&&!sessionStorage.getItem('upd_'+m[1])){sessionStorage.setItem('upd_'+m[1],'1');location.replace(location.pathname+'?v='+m[1]);return}document.getElementById('verBar').hidden=false}catch(e){}}
 setTimeout(function(){chk(true)},300);setInterval(function(){chk(false)},180000)})();</script>
 </body>
