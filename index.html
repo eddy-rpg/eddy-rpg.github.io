@@ -781,6 +781,7 @@ if(b&&!was){auto&&toggleAuto();if(NET.mapRoom){NET.mapRoom.leave().catch(()=>{})
 if(!b&&was)joinMap()}
 function showNotice(d){CLOUD.notice=d;const bar=document.getElementById('noticeBar');
 if(!d||!d.on||!d.text){bar.hidden=true;return}const text=String(d.text).slice(0,200);document.getElementById('noticeText').textContent=text;
+const old=(+d.at||0)&&Date.now()-(+d.at)>24*3600e3;if(old){bar.hidden=true;return}
 if(d.id!==S.seenNotice){bar.hidden=false;noticeText=text;noticeT=7;sfx('drop');log('<b style="color:#ffcf4a">[공지]</b> '+esc(text))}}
 async function cloudInit(){
 const db=NET.db,uid=NET.uid;
@@ -2876,7 +2877,7 @@ const PATCH=[
 '🔔 새 버전이 나오면 화면 아래에 [지금 업데이트] 버튼이 떠요.']}
 ];
 function patchHTML(P0,open){return`<details class="card" style="margin-bottom:8px" ${open?'open':''}><summary style="cursor:pointer"><b style="color:var(--gold)">${P0.d}</b> · ${P0.t}</summary><ul style="margin:8px 0 0;padding-left:18px;text-align:left">${P0.items.map(x=>`<li style="margin:5px 0;font-size:14px">${x}</li>`).join('')}</ul></details>`}
-function showPatch(){const m=document.getElementById('patchModal');document.getElementById('patchBody').innerHTML=patchHTML(PATCH[0],true)+PATCH.slice(1).map(p=>patchHTML(p,false)).join('');m.hidden=false}
+function showPatch(){const m=document.getElementById('patchModal');let k=PATCH.findIndex(p=>p.id===S.seenPatch);if(k<1)k=3;const L=PATCH.slice(0,Math.min(k,5));document.getElementById('patchBody').innerHTML=patchHTML(L[0],true)+L.slice(1).map(p=>patchHTML(p,false)).join('');m.hidden=false}
 function closePatch(){document.getElementById('patchModal').hidden=true;S.seenPatch=PATCH[0].id;save()}
 /* ---------- 퀘스트 ---------- */
 const EPIC=[
@@ -3009,7 +3010,7 @@ addEventListener('pagehide',()=>{save();cloudSave(true)});addEventListener('befo
 }
 </script>
 <div id="verBar" hidden style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;background:#1c2140;border:1px solid #ffcf4a;color:#fff;border-radius:12px;padding:10px 14px;font:14px 'Noto Sans KR',sans-serif;box-shadow:0 8px 30px #0008">새 버전이 나왔어요. <button type="button" style="margin-left:8px;background:#ffcf4a;color:#1c0f05;border:0;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer" onclick="location.replace(location.pathname+'?v='+Date.now())">지금 업데이트</button></div>
-<script>(function(){var B='2eefdcb790b5';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
+<script>(function(){var B='199a462b6c9c';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
 if(first&&!sessionStorage.getItem('upd_'+m[1])){sessionStorage.setItem('upd_'+m[1],'1');location.replace(location.pathname+'?v='+m[1]);return}document.getElementById('verBar').hidden=false}catch(e){}}
 setTimeout(function(){chk(true)},300);setInterval(function(){chk(false)},180000)})();</script>
 </body>
