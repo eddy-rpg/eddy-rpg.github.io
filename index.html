@@ -3400,8 +3400,8 @@ async function marCheck(){const ids=myUids();const M=marOk();if(!M||!NET.db)retu
 function marSection(){const M=marOk();
 if(!M)return`<div class="sec" style="margin-top:14px">💍 결혼</div><div class="card st">아직 미혼이에요. 마을이나 사냥터에서 친구 캐릭터를 눌러 <b>[정보 보기] → [💍 청혼하기]</b>로 청혼할 수 있어요. (반지 값 ${fmt(marCost())} G · 상대가 수락하면 결혼!)<br>💞 부부가 되면 배우자와 동시에 접속해 있으면 경험치 +10%</div>`;
 return`<div class="sec" style="margin-top:14px">💍 결혼</div><div class="card" style="border-color:#ff8ad8"><div class="nm" style="color:#ff8ad8">💕 ${esc(S.nick)} ♥ ${esc(M.nk)}</div><div class="st">결혼 ${marDays(M.at)}일째 · ${new Date(+M.at).toLocaleDateString('ko-KR')} 결혼</div><div class="st" style="margin-top:4px">💞 부부 버프: 배우자와 동시에 접속해 있으면 경험치 +10% ${marNear()?'<b style="color:#5fe08a">(지금 적용 중!)</b>':''}</div><div class="acts"><button class="btn sm ${marArm?'danger':''}" data-a="marDiv">${marArm?'정말 헤어질까요? 한 번 더 누르면 이혼':'💔 이혼하기'}</button></div></div>`}
-function titleSection(){const own=ttlOwn(),ids=Object.keys(TITLES),n=ids.filter(k=>own[k]).length;
-return`<div class="sec" style="margin-top:14px">칭호 <span class="lab">${n}/${ids.length} · 하나를 달면 능력치가 올라요 · 친구들에게도 보여요</span></div>`+ids.map(k=>{const T=TITLES[k],on=S.title===k,has=own[k];
+function titleSection(){const own=ttlOwn(),ids=Object.keys(TITLES).filter(k=>!TITLES[k].rk),n=ids.filter(k=>own[k]).length;
+return`<div class="sec" style="margin-top:14px">칭호 <span class="lab">${n}/${ids.length} · 하나를 달면 능력치가 올라요 · 친구들에게도 보여요</span></div>`+(()=>{const r=rkTt(NET.uid);return r?`<div class="item" style="border-color:${TITLES[r].c}"><div class="ico" style="font-size:18px;border-color:${TITLES[r].c}">👑</div><div class="grow"><div class="nm"><span style="color:${TITLES[r].c}">「${TITLES[r].n}」</span> <span class="lab" style="color:#ffcf4a">랭킹 칭호 · 자동 적용</span></div><div class="st">${ttlTxt(r)} · 순위가 떨어지면 사라져요</div></div></div>`:''})()+ids.map(k=>{const T=TITLES[k],on=S.title===k,has=own[k];
 return`<div class="item" style="${on?'border-color:'+T.c:''}${has?'':';opacity:.55'}"><div class="ico" style="font-size:18px;border-color:${has?T.c:'#445'}">🏷️</div><div class="grow"><div class="nm"><span style="color:${has?T.c:'#889'}">「${T.n}」</span>${on?' <span class="lab" style="color:#5fe08a">장착 중</span>':''}</div><div class="st">${ttlTxt(k)}${has?'':` · <span style="color:#889">얻는 법: ${T.how}</span>`}</div></div>${has?`<button class="btn sm ${on?'':'primary'}" data-a="ttlEq" data-k="${on?'':k}">${on?'해제':'장착'}</button>`:''}</div>`}).join('')}
 /* ---------- 피자촌장 이벤트 의뢰 ---------- */
 const EVQ=[
@@ -3922,7 +3922,7 @@ addEventListener('pagehide',()=>{save();cloudSave(true)});addEventListener('befo
 }
 </script>
 <div id="verBar" hidden style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;background:#1c2140;border:1px solid #ffcf4a;color:#fff;border-radius:12px;padding:10px 14px;font:14px 'Noto Sans KR',sans-serif;box-shadow:0 8px 30px #0008">새 버전이 나왔어요. <button type="button" style="margin-left:8px;background:#ffcf4a;color:#1c0f05;border:0;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer" onclick="location.replace(location.pathname+'?v='+Date.now())">지금 업데이트</button></div>
-<script>(function(){var B='8b56e28f7729';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
+<script>(function(){var B='6cc1bc470e05';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
 if(first&&!sessionStorage.getItem('upd_'+m[1])){sessionStorage.setItem('upd_'+m[1],'1');location.replace(location.pathname+'?v='+m[1]);return}document.getElementById('verBar').hidden=false}catch(e){}}
 setTimeout(function(){chk(true)},300);setInterval(function(){chk(false)},180000)})();</script>
 </body>
