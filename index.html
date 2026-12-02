@@ -477,16 +477,18 @@ log(`✨ ${esc(nm(rel))}에 장비 ${n}개를 먹였어요.`+(up?` <b style="col
 function growMake(slot){const g=growBase(slot,S.lv,3),it={id:S.nextId++,slot,tier:g.t,rar:3,gr:3,gx:0,base:g.b,enh:0,grow:1,set:'grow',name:GROW_SET+'의 '+SLOTS[slot].n};if(slot==='weapon')it.wj=S.job&&JOBS[S.job]?S.job:'none';return it}
 function setLines(ri){const p=setPct(ri);return[[2,`공격력 +${p}% · 최대 HP +${p}%`],[4,`치명타 +5% · 방어력 +${Math.round(p*1.5)}%`],[6,`공격력 +${Math.round(p*1.5)}% · 최대 HP +${Math.round(p*1.5)}% 추가`]]}
 const TOWN={name:'바람 마을',sky:['#f4a86e','#ffe6c4'],top:'#8bc56a',dirt:'#8a6a4a',deco:'town',dc:'#c98a5a',amb:'#fff3c8'};
-const NPCS=[{id:'shop',x:255,name:'상인 나래',c:'#5fe08a',line:'어서 와요! 사냥에 필요한 건 여기 다 있어요.'},{id:'smith',x:615,name:'대장장이 무쇠',c:'#ff8a3d',line:'장비를 맡겨 보게. 두드려서 더 단단하게 만들어 주지!'},{id:'quest',x:760,name:'장로 하람',c:'#ffcf4a',line:'오, 젊은 모험가여! 마을에 큰일이 났다네…'},{id:'warp',x:385,name:'이동술사 루나',c:'#c77dff',line:'어디로 모실까요? 원하는 사냥터로 바로 보내 드릴게요!'},{id:'event',x:832,name:'피자촌장',c:'#ffb347',line:'허허, 반갑네! 마을의 즐거운 이벤트 소식은 이 피자촌장에게 물어보게나!'},{id:'pet',x:495,name:'펫 조련사 모모',c:'#ff8ad8',line:'귀여운 친구를 찾고 있나요? 뽑기로 함께할 펫을 만나 보세요!'},{id:'gear',x:118,name:'장비상인 다온',c:'#5aa9ff',line:'좋은 장비 들어왔어요! 안 쓰는 장비는 제가 사 드릴게요.'},{id:'raid',x:28,name:'레이드 카론',c:'#ff6a3d',line:'강한 자만이 레이드에 도전할 수 있지. 준비됐나, 모험가?'}];
-NPCS.push({id:'dye',x:392,plat:3,name:'염색사 무지',c:'#7affd8',line:'알록달록~ 어떤 색으로 물들여 볼까? 치장을 가져오면 원하는 색으로 바꿔 줄게! 🎨'});
+const NPCS=[{id:'shop',x:300,name:'상인 나래',c:'#5fe08a',line:'어서 와요! 사냥에 필요한 건 여기 다 있어요.'},{id:'smith',x:620,name:'대장장이 무쇠',c:'#ff8a3d',line:'장비를 맡겨 보게. 두드려서 더 단단하게 만들어 주지!'},{id:'quest',x:780,name:'장로 하람',c:'#ffcf4a',line:'오, 젊은 모험가여! 마을에 큰일이 났다네…'},{id:'warp',x:455,name:'이동술사 루나',c:'#c77dff',line:'어디로 모실까요? 원하는 사냥터로 바로 보내 드릴게요!'},{id:'event',tz:1,x:560,name:'피자촌장',c:'#ffb347',line:'허허, 반갑네! 마을의 즐거운 이벤트 소식은 이 피자촌장에게 물어보게나!'},{id:'pet',tz:1,x:340,name:'펫 조련사 모모',c:'#ff8ad8',line:'귀여운 친구를 찾고 있나요? 뽑기로 함께할 펫을 만나 보세요!'},{id:'gear',x:150,name:'장비상인 다온',c:'#5aa9ff',line:'좋은 장비 들어왔어요! 안 쓰는 장비는 제가 사 드릴게요.'},{id:'raid',tz:1,x:140,name:'레이드 카론',c:'#ff6a3d',line:'강한 자만이 레이드에 도전할 수 있지. 준비됐나, 모험가?'}];
+NPCS.push({id:'dye',tz:1,x:392,plat:3,name:'염색사 무지',c:'#7affd8',line:'알록달록~ 어떤 색으로 물들여 볼까? 치장을 가져오면 원하는 색으로 바꿔 줄게! 🎨'});
 const PORTAL_TOWN=905,PORTAL_HUNT=48;
+const TOWN2={name:'별빛 광장',sky:['#7a5ac8','#ffc8e0'],top:'#7ac0a0',dirt:'#5a4a6a',deco:'town',dc:'#9a7ac8',amb:'#ffe0ff'};
+const curTz=()=>S.town?(S.tz|0):0;const npcsHere=()=>NPCS.filter(n=>(n.tz|0)===curTz());const townName=()=>curTz()?TOWN2.name:TOWN.name;
 const XMAS=(()=>{const d=new Date(Date.now()+9*3600e3),m=d.getUTCMonth(),dd=d.getUTCDate();return m===11||(m===10&&dd>=30)||(m===0&&dd<=10)})();
-const TOWN_X=Object.assign({},TOWN,{sky:['#1b2550','#8fa6d8'],top:'#f4f8ff',dirt:'#7a6a5c',dc:'#e8f0ff',amb:'#ffffff',xmas:true});
-const curMap=()=>WB&&WB_MAP&&!S.town?WB_MAP:S.town?(XMAS?TOWN_X:TOWN):(S.zone|0)===3&&MAPS[S.map].dg?dgMap(S.map):(S.zone|0)===2&&MAPS[S.map].alt?altMap(S.map):MAPS[S.map];
-if(XMAS)NPCS.push({id:'cos',x:222,plat:1,name:'꾸밈사 루루',c:'#ff8ad8',line:'어머, 손님! 오늘은 어떤 모습으로 변신해 볼까요? 💄'},{id:'xmas',x:480,plat:3,name:'보룸요정 하늘',c:'#9fe0ff',line:'흥, 크리스마스라고 다들 들떠 있군… 뭐, 선물 하나쯤은 줄 수도 있지.'});
+const TOWN_X=Object.assign({},TOWN,{sky:['#1b2550','#8fa6d8'],top:'#f4f8ff',dirt:'#7a6a5c',dc:'#e8f0ff',amb:'#ffffff',xmas:true});const TOWN2_X=Object.assign({},TOWN2,{sky:['#2a1450','#b88ad8'],top:'#f8f0ff',dirt:'#6a5a7a',dc:'#f0e4ff',amb:'#ffe8ff',xmas:true});
+const curMap=()=>WB&&WB_MAP&&!S.town?WB_MAP:S.town?(curTz()?(XMAS?TOWN2_X:TOWN2):(XMAS?TOWN_X:TOWN)):(S.zone|0)===3&&MAPS[S.map].dg?dgMap(S.map):(S.zone|0)===2&&MAPS[S.map].alt?altMap(S.map):MAPS[S.map];
+if(XMAS)NPCS.push({id:'cos',tz:1,x:222,plat:1,name:'꾸밈사 루루',c:'#ff8ad8',line:'어머, 손님! 오늘은 어떤 모습으로 변신해 볼까요? 💄'},{id:'xmas',tz:1,x:480,plat:3,name:'보룸요정 하늘',c:'#9fe0ff',line:'흥, 크리스마스라고 다들 들떠 있군… 뭐, 선물 하나쯤은 줄 수도 있지.'});
 const npcY=n=>n.plat&&S.town&&TOWN_PLATS[n.plat]?TOWN_PLATS[n.plat].y:GROUND;
-const curName=()=>S.town?TOWN.name:curRaid()?'레이드 · '+curRaid().n:areaName(S.map,S.zone|0);
-const roomKey=()=>DUEL?'duel-'+String(DUEL.id).toLowerCase().replace(/[^a-z0-9]/g,''):WB?'wb-'+WB.id:S.town?'town':S.raid?'raid-'+S.raid.room:(S.zone|0)?S.map+'-z'+(S.zone|0):S.map;
+const curName=()=>S.town?townName():curRaid()?'레이드 · '+curRaid().n:areaName(S.map,S.zone|0);
+const roomKey=()=>DUEL?'duel-'+String(DUEL.id).toLowerCase().replace(/[^a-z0-9]/g,''):WB?'wb-'+WB.id:S.town?(curTz()?'town2':'town'):S.raid?'raid-'+S.raid.room:(S.zone|0)?S.map+'-z'+(S.zone|0):S.map;
 const SIZE={slime:[46,34],beast:[52,40],wisp:[38,38],golem:[54,62],skeleton:[38,60],dragon:[78,56]};
 const G0={x:0,y:GROUND,w:W};
 const LAYOUTS=[
@@ -1624,7 +1626,7 @@ if(P.dead<=0&&!locked(m)&&Math.abs(P.x-m.x)<m.w/2+12&&P.y>my-m.h&&P.y-50<my)hurt
 mobs=mobs.filter(m=>!m.dying||m.dying>0);
 const alive=mobs.filter(m=>!m.boss).length;spawnT-=dt;
 const crowd=others().length;if(!S.town&&!S.raid&&!DUEL&&!WB&&host&&alive<Math.min(27,9+4*crowd)&&spawnT<=0){spawnMob(false);if(crowd>=2&&alive<4+2*crowd)spawnMob(false);spawnT=Math.max(.35,1.1/(1+.45*crowd))}
-if(npcOpen){const n=NPCS.find(q=>q.id===npcOpen);if(!S.town||!n||Math.abs(P.x-n.x)>130||(P.onG&&P.plat!==(n.plat|0))||P.dead>0)closeNpc()}
+if(npcOpen){const n=NPCS.find(q=>q.id===npcOpen);if(!S.town||!n||(n.tz|0)!==curTz()||Math.abs(P.x-n.x)>130||(P.onG&&P.plat!==(n.plat|0))||P.dead>0)closeNpc()}
 netTick(dt);
 // 효과
 for(const t of texts){t.t-=dt;t.y-=38*dt}texts=texts.filter(t=>t.t>0);
@@ -1781,7 +1783,7 @@ ctx.font='12px '+FONT;ctx.textAlign='center';const tw=ctx.measureText(n.name).wi
 if(nearNpc()===n&&npcOpen!==n.id){const by=y-104+Math.sin(t*4)*3;ctx.fillStyle='rgba(255,255,255,.95)';rr(x-38,by,76,22,8);ctx.fill();ctx.fillStyle='#1c2139';ctx.font='13px '+JUA;ctx.fillText(TOUCH?'대화 버튼':'E  대화하기',x,by+16)}
 }
 function drawWorld(){
-if(S.town){NPCS.forEach(drawNPC);drawRudolph()}
+if(S.town){if(curTz())drawPlaza();npcsHere().forEach(drawNPC);drawRudolph()}
 for(const q of portalsHere())drawPortal(q.x,q.label);
 const pt=nearPortal();if(pt&&P.dead<=0){ctx.fillStyle='rgba(255,255,255,.95)';const x=pt.x;rr(x-40,GROUND-140,80,22,8);ctx.fill();ctx.fillStyle='#1c2139';ctx.font='13px '+JUA;ctx.textAlign='center';ctx.fillText(TOUCH?'포탈 버튼':'E  이동',x,GROUND-124)}
 if(S.town&&(P.hp<ST.hp||P.mp<ST.mp)&&P.dead<=0){ctx.textAlign='center';ctx.font='14px '+JUA;ctx.fillStyle='#5fe08a';ctx.fillText('휴식 중 · HP/MP 회복',P.x,P.y-82)}
@@ -2505,7 +2507,13 @@ return`<div class="card" style="border-color:#ff4d5e"><div class="nm" style="col
 <div style="margin:8px 0 4px;height:12px;border-radius:6px;background:#2a3052;overflow:hidden"><div style="height:100%;width:${n/RN_NEED*100}%;background:linear-gradient(90deg,#ff4d5e,#ffb347)"></div></div><div class="st" style="text-align:right"><b style="color:#ff4d5e">${fmt(n)}</b> / ${RN_NEED}</div>
 <div class="sec" style="margin:10px 0 4px">보상</div><div class="item"><div class="ico" style="font-size:20px;border-color:#ff4d5e">🔴</div><div class="grow"><div class="nm" style="color:#ff4d5e">루돌프의 반짝이는 코 <span class="lab">치장 · 얼굴 장식</span></div><div class="st">착용하면 캐릭터 코가 빨갛게 반짝여요. 친구들 화면에도 보여요!</div></div></div>
 <button class="btn primary" style="width:100%;margin-top:10px" data-a="rnClaim" ${(S.rn|0)>=RN_NEED?'':'disabled'}>${(S.rn|0)>=RN_NEED?'🦌 루돌프에게 코 전해 주기':`반짝이는 코 ${RN_NEED-n}개 더 필요해요`}</button></div>`}
-function drawRudolph(){if(!rnOn())return;const n=NPCS.find(q=>q.id==='xmas');if(!n)return;const x=n.x+82,y=npcY(n),t=performance.now()/1000,b=Math.sin(t*2)*1.5;ctx.save();ctx.translate(x,y);ctx.scale(-1,1);
+function drawPlaza(){const t=performance.now()/1000;ctx.save();
+for(let i=0;i<26;i++){const x=(i*173+Math.sin(t*.4+i)*30)%W,y=60+((i*89+t*12*(1+i%3))%(GROUND-120));const a=.35+.45*Math.abs(Math.sin(t*1.7+i));ctx.globalAlpha=a;ctx.fillStyle=['#fff6b0','#ffc8f0','#c8e8ff'][i%3];ctx.font=(10+i%3*4)+'px sans-serif';ctx.textAlign='center';ctx.fillText('✦',x,y)}ctx.globalAlpha=1;
+const fx=805,fy=GROUND;ctx.fillStyle="#8a7ab8";ctx.beginPath();ctx.ellipse(fx,fy-8,70,16,0,0,7);ctx.fill();ctx.fillStyle='#5ad0ff';ctx.beginPath();ctx.ellipse(fx,fy-12,60,11,0,0,7);ctx.fill();ctx.fillStyle='#b8a8e8';ctx.fillRect(fx-8,fy-62,16,50);ctx.beginPath();ctx.ellipse(fx,fy-62,28,7,0,0,7);ctx.fill();
+ctx.strokeStyle='rgba(160,230,255,.8)';ctx.lineWidth=3;for(let k=-2;k<=2;k++){if(!k)continue;ctx.beginPath();ctx.moveTo(fx,fy-66);ctx.quadraticCurveTo(fx+k*22,fy-100-Math.sin(t*3+k)*4,fx+k*30,fy-14);ctx.stroke()}
+ctx.shadowColor='#fff2a0';ctx.shadowBlur=18;ctx.fillStyle='#fff2a0';ctx.font='26px sans-serif';ctx.textAlign='center';ctx.fillText('⭐',fx,fy-74+Math.sin(t*2)*3);ctx.shadowBlur=0;
+ctx.fillStyle='rgba(30,20,60,.7)';rr(fx-50,fy-150,100,22,8);ctx.fill();ctx.fillStyle='#ffe8ff';ctx.font='14px '+JUA;ctx.fillText('✨ 별빛 광장',fx,fy-134);ctx.restore()}
+function drawRudolph(){if(!rnOn())return;const n=NPCS.find(q=>q.id==='xmas');if(!n||(n.tz|0)!==curTz())return;const x=n.x+82,y=npcY(n),t=performance.now()/1000,b=Math.sin(t*2)*1.5;ctx.save();ctx.translate(x,y);ctx.scale(-1,1);
 ctx.fillStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.ellipse(0,0,24,5,0,0,7);ctx.fill();ctx.fillStyle='#8a5a34';for(const lx of[-15,-8,8,15])ctx.fillRect(lx-2,-18,4,18);ctx.fillStyle='#a8703f';ctx.beginPath();ctx.ellipse(0,-24+b*.3,22,11,0,0,7);ctx.fill();ctx.fillStyle='#e8d3b0';ctx.beginPath();ctx.ellipse(2,-20+b*.3,12,5,0,0,7);ctx.fill();
 ctx.fillStyle='#a8703f';ctx.beginPath();ctx.moveTo(14,-28+b*.3);ctx.lineTo(22,-44+b);ctx.lineTo(28,-40+b);ctx.lineTo(22,-24+b*.3);ctx.fill();ctx.beginPath();ctx.ellipse(27,-46+b,9,7,.3,0,7);ctx.fill();ctx.beginPath();ctx.ellipse(35,-43+b,6,4.5,.2,0,7);ctx.fill();
 ctx.strokeStyle='#6a4022';ctx.lineWidth=2.5;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(24,-52+b);ctx.lineTo(20,-64+b);ctx.lineTo(14,-68+b);ctx.moveTo(20,-64+b);ctx.lineTo(24,-70+b);ctx.moveTo(29,-52+b);ctx.lineTo(32,-63+b);ctx.lineTo(38,-66+b);ctx.stroke();
@@ -2728,7 +2736,7 @@ const TUT=()=>{const T=TOUCH;return[
 ['🎮 기본 조작',T?'<b>◀ ▶</b> 버튼으로 걷고, <b>점프</b>로 발판에 올라가요. <b>▼ + 점프</b>는 발판 아래로 내려가기예요.<br><br><b>대화</b> 버튼으로 NPC와 이야기하고, <b>포탈</b> 버튼으로 다른 곳으로 이동해요.':'<kbd>←</kbd><kbd>→</kbd> 이동 · <kbd>Space</kbd> 점프 · <kbd>↓</kbd>+<kbd>Space</kbd> 발판 아래로<br><br><kbd>E</kbd> NPC와 대화 · 포탈 이용<br><kbd>M</kbd> 소리 켜기/끄기'],
 ['⚔️ 사냥과 스킬',T?'<b>공격</b> 버튼으로 기본 공격, <b>스킬</b> 버튼으로 강한 기술을 써요(MP 사용).<br><br><b>HP / MP</b> 버튼으로 물약을 먹어요.<br><br><b>자동 사냥</b>을 켜면 알아서 몬스터를 찾아 싸워요!':'<kbd>Z</kbd> 기본 공격 · <kbd>X</kbd><kbd>C</kbd> 스킬 (MP 사용)<br><kbd>1</kbd> HP 물약 · <kbd>2</kbd> MP 물약 · <kbd>3</kbd> 마을 귀환<br><br><kbd>Q</kbd> <b>자동 사냥</b>을 켜면 알아서 몬스터를 찾아 싸워요!'],
 ['🐾 몬스터','몬스터는 <b>먼저 때리기 전에는</b> 공격해 오지 않아요. 다만 몸에 부딪히면 아파요.<br><br>잡으면 경험치·골드·강화석·재료·장비가 나와요.<br><br>높은 사냥터의 몬스터는 <b>스킬</b>을 써요. 바닥이 빨갛게 깜빡이면 피하세요!<br><br>⚖️ <b>레벨 차이 규칙</b>: 내가 몬스터보다 <b>50 이상 높으면</b> 경험치를 받을 수 없고, 몬스터가 나보다 <b>250 이상 높으면</b> 경험치와 보상을 모두 받을 수 없어요. 내 레벨에 맞는 사냥터에서 사냥하세요!'],
-['🏘️ 바람 마을 NPC','<b style="color:#5fe08a">상인 나래</b> 물약·강화석·주문서 구매 (10개 이상 10% 할인)<br><b style="color:#5aa9ff">장비상인 다온</b> 장비 사고팔기<br><b style="color:#ff8a3d">대장장이 무쇠</b> 장비 강화·제작·강화석<br><b style="color:#c77dff">이동술사 루나</b> 원하는 사냥터로 바로 이동<br><b style="color:#ff8ad8">펫 조련사 모모</b> 펫 뽑기·펫 강화석<br><b style="color:#ffcf4a">장로 하람</b> 에픽·일일 퀘스트'],
+['🏘️ 마을 NPC','<b>바람 마을</b><br><b style="color:#5fe08a">상인 나래</b> 물약·강화석·주문서 구매 (10개 이상 10% 할인)<br><b style="color:#5aa9ff">장비상인 다온</b> 장비 사고팔기<br><b style="color:#ff8a3d">대장장이 무쇠</b> 장비 강화·제작·강화석<br><b style="color:#c77dff">이동술사 루나</b> 원하는 사냥터로 바로 이동<br><b style="color:#ffcf4a">장로 하람</b> 에픽·일일 퀘스트<br><br><b>✨ 별빛 광장</b> (바람 마을 왼쪽 끝 포탈)<br><b style="color:#ff6a3d">레이드 카론</b> 레이드<br><b style="color:#ff8ad8">펫 조련사 모모</b> 펫 뽑기·펫 강화석<br><b style="color:#ffb347">피자촌장</b> 이벤트·칭호<br><b style="color:#7affd8">염색사 무지</b> 치장 염색'],
 ['🔨 장비와 강화','대장장이에게서 강화석과 골드로 장비를 강화해요. 강할수록 확률이 낮아져요.<br><br>+10부터 실패하면 1단계 내려가고, <b>무기는 +12, 방어구는 +15부터 파괴</b>될 수 있어요.<br><br><b>파괴 방지 주문서</b>를 켜면 파괴를 막아 줘요. (상점 주문서는 +18까지)<br><br>필요 없는 장비는 가방에서 <b>분해</b>하면 강화석이 나와요.'],
 ['💪 전투력 올리는 방법','전투력은 <b>공격력·방어력·체력·치명타</b>를 합쳐 계산해요. 이렇게 올릴 수 있어요!<br><br>① <b>장비 6부위 모두 착용</b> 무기·투구·갑옷·장갑·신발·반지<br>② <b>더 좋은 장비</b> 높은 사냥터 장비일수록, 희귀 → 영웅 → 전설 등급일수록 강해요. (사냥·보스·장비상인 다온·장비 상자·대장장이 제작)<br>③ <b>강화</b> 대장장이 무쇠에게서 +1씩 올리면 능력치가 크게 늘어요.<br>④ <b>레벨업</b> 레벨마다 기본 능력치가 올라요.<br>⑤ <b>전직·상위 전직</b> 직업 보너스와 공격·체력 배율이 붙어요.<br>⑥ <b>펫</b> 높은 등급 펫을 데리고 다니고 펫 강화로 더 키워요.<br><br>💡 장비 탭의 능력치와 위쪽 전투력 숫자로 얼마나 올랐는지 바로 확인할 수 있어요.'],
 ['📈 성장','레벨이 오르면 더 높은 사냥터에 갈 수 있어요. (만렙 1500)<br><br><b>Lv.10</b> 전직 → <b>Lv.60</b> 2차 → <b>Lv.100</b> 3차 → <b>Lv.200</b> 4차 → <b>Lv.500</b> 5차 → <b>Lv.700</b> 6차 → <b>Lv.900</b> 7차 → <b>Lv.1100</b> 8차 → <b>Lv.1300</b> 9차 → <b>Lv.1500</b> 10차 전직! 5차까지는 전용 스킬이 생기고, 6차부터는 각성으로 스킬 재사용 대기시간이 줄어요.<br><br>장로 하람의 <b>에픽 퀘스트</b>를 따라가면 큰 보상과 전설 무기를 얻어요.'],
@@ -2756,7 +2764,7 @@ const GSTEPS=()=>{const T=TOUCH,shopN=NPCS.find(n=>n.id==='shop'),smN=NPCS.find(
 {t:'🏪 거래소 구경',h:'<b>[가방] → [🏪 거래소]</b>에서 다른 모험가와 장비를 <b>골드로 사고팔 수</b> 있어요. 상대가 접속하지 않아도 거래돼요!',el:()=>tab!=='bag'?'#tabs button[data-t=bag]':'[data-a=bagSub][data-k=mk]',done:()=>tab==='bag'&&bagSub==='mk'},
 {t:'🗺️ 지도와 월드 보스',h:`<b>[지도]</b> 탭에서 누가 어디 있는지 보고, <b>🌍 월드 보스</b> 시간을 확인해요. 월드 보스는 <b>매시 정각에 15분</b> 동안 나타나고 모두 함께 싸워요! ${T?'':'(<b>W</b> 키로 참가)'}`,el:'#tabs button[data-t=map]',done:()=>tab==='map'},
 {t:'👥 친구와 함께',h:'<b>[함께]</b> 탭에서 파티를 관리해요. 다른 모험가 캐릭터를 누르면 <b>파티 초대 · 교환 · 정보 · ⚔️ 대련 · 💍 청혼</b>을 할 수 있어요!',el:'#tabs button[data-t=party]',done:()=>tab==='party'},
-{t:'⚔️ 레이드 알아보기',h:'마을 왼쪽 끝의 <b>레이드 카론</b>에게 말을 걸어 보세요. <b>Lv.100</b>부터 레벨에 맞춰진 레이드 보스에 도전해요. 파티원이 많을수록 보상이 커져요(최대 +60%)!',el:T?'#touch [data-k=talk]':null,cv:()=>{const n=NPCS.find(x=>x.id==='raid');return S.town&&n?{x:n.x,y:GROUND-120}:null},done:()=>npcOpen==='raid'},
+{t:'⚔️ 레이드 알아보기',h:'마을 <b>왼쪽 끝 포탈</b>로 <b>별빛 광장</b>에 가서 <b>레이드 카론</b>에게 말을 걸어 보세요. <b>Lv.100</b>부터 레벨에 맞춰진 레이드 보스에 도전해요. 파티원이 많을수록 보상이 커져요(최대 +60%)!',el:T?'#touch [data-k=talk]':null,cv:()=>{const n=NPCS.find(x=>x.id==='raid');return S.town&&n?((n.tz|0)===curTz()?{x:n.x,y:GROUND-120}:{x:PORTAL_HUNT,y:GROUND-150}):null},done:()=>npcOpen==='raid'},
 {t:'준비 완료! 🎉',h:'기본은 다 배웠어요! 이제 이렇게 해 보세요.<br>① 매일 <b>출석</b>과 <b>오늘의 도전</b> 하기<br>② 내 레벨에 맞는 사냥터에서 레벨 올리기 <span class="st">(내가 몬스터보다 50 이상 높으면 경험치 없음 · 몬스터가 나보다 250 이상 높으면 보상 없음)</span><br>③ 장비 강화 · 레이드 · 월드 보스로 강해지기<br>더 자세한 설명은 <b>[정보] 탭 → 📖 게임 설명</b>에서 볼 수 있어요.',end:1}]};
 function guideStart(i){GD.on=true;GD.i=i|0;GD.base=null;GD.okT=0;GD.scrolled=-1;S.guide=GD.i;save();guideRender()}
 function guideEnd(done){GD.on=false;S.guide=-1;if(done)S.guideDone=1;save();if(GD.box){GD.box.remove();GD.box=null}if(GD.hl){GD.hl.remove();GD.hl=null}}
@@ -2830,23 +2838,24 @@ return`<div class="rk ${me?'me':''}"><div class="n" style="${i<3?'color:'+['#ffc
 }
 function render(){renderTop();renderNpc();if(lastRes&&npcOpen==='smith')setTimeout(()=>{if(lastRes)lastRes.fresh=false},0);const f={quest:questTab,admin:adminTab,party:partyTab,rank:rankTab,job:jobTab,equip:equipTab,bag:bagTab,map:mapTab,info:infoTab}[tab]||equipTab;const sc=panel.scrollTop;panel.innerHTML=f();panel.scrollTop=sc;dirty=0}
 function changeMap(i,z,side){duelLeave();wbLeave();SUMS=[];if(IX.trade){ixSend(IX.trade.u,'tcx',{tid:IX.trade.tid});tradeEnd('마을을 떠나서 교환이 취소되었어요.','#ff5d6c')}S.raid=null;S.map=i;S.zone=clamp(z|0,0,zonesOf(i)-1);S.town=false;setPlats();closeNpc();SND.step=0;mobs=[];projs=[];eatk=[];NET.remotes={};joinMap(i);boss=null;queue=[];P.x=side==='R'?W-130:130;P.dir=side==='R'?-1:1;P.y=GROUND;P.vy=0;P.plat=0;spawnT=0;for(let k=0;k<6;k++)spawnMob(false);log(`<b>${areaName(i,S.zone)}</b>(으)로 이동했습니다.`+(areaReq(i,S.zone)-S.lv>=250?` <span style="color:#ff5d6c">권장 Lv.${areaReq(i,S.zone)} · 레벨 차이가 250 이상이라 <b>경험치·보상을 받을 수 없어요!</b></span>`:S.lv<areaReq(i,S.zone)?` <span style="color:#ff5d6c">권장 Lv.${areaReq(i,S.zone)} · 몬스터가 강해요!</span>`:''));save();dirty=1}
-function goTown(silent){duelLeave();wbLeave();SUMS=[];ailClear();S.raid=null;S.town=true;setPlats();closeNpc();SND.step=0;mobs=[];projs=[];eatk=[];boss=null;queue=[];NET.remotes={};P.x=silent?470:PORTAL_TOWN-60;P.y=GROUND;P.vy=0;P.plat=0;joinMap();
+function goTown(silent){duelLeave();wbLeave();SUMS=[];ailClear();S.raid=null;S.town=true;S.tz=0;setPlats();closeNpc();SND.step=0;mobs=[];projs=[];eatk=[];boss=null;queue=[];NET.remotes={};P.x=silent?470:PORTAL_TOWN-60;P.y=GROUND;P.vy=0;P.plat=0;joinMap();
 if(!silent)log('<b>바람 마을</b>에 도착했습니다. 몬스터가 없고 HP·MP가 빠르게 회복돼요. 상인과 대장장이에게 E로 말을 걸어 보세요.');save();dirty=1}
 let npcOpen=null;
-const nearNpc=()=>S.town&&P.dead<=0&&P.onG?NPCS.find(n=>(n.plat|0)===P.plat&&Math.abs(P.x-n.x)<70)||null:null;
+const nearNpc=()=>S.town&&P.dead<=0&&P.onG?npcsHere().find(n=>(n.plat|0)===P.plat&&Math.abs(P.x-n.x)<70)||null:null;
 function useTownScroll(){if(npcOpen)closeNpc();if(P.dead>0)return;if(DUEL)return duelQuit();if(S.raid&&!S.raid.done){text(P.x,P.y-90,'레이드 중에는 바로 나갈 수 없어요 (왼쪽 포탈로 포기할 수 있어요)','#ff8a3d',15,1.8);return}if(S.raid){goTown();return}if(S.town){text(P.x,P.y-90,'이미 마을이에요','#fff',15,1.2);return}
 sfx('job');flash=.3;sparks(P.x,P.y-30,'#9fe6ff',30);goTown();log('바람 마을로 돌아왔어요.','#9fe6ff');dirty=1}
 const homeBtn=document.getElementById('homeBtn');homeBtn.addEventListener('click',e=>{e.preventDefault();useTownScroll();homeBtn.blur()});
 const CD_BTN=[['x','tS1'],['c','tS2'],['a','tS3'],['s','tS4'],['d','tS5'],['f','tS6'],['g','tS7'],['h','tS8'],['j','tS9'],['k','tS10'],['hp','tHp'],['mp','tMp']];let cdLast={};function cdTick(){if(!TOUCH)return;for(const[k,id]of CD_BTN){const v=cd[k]>.05?(cd[k]>=1?String(Math.ceil(cd[k])):cd[k].toFixed(1)):'';if(cdLast[id]===v)continue;cdLast[id]=v;const e=document.getElementById(id)||document.querySelector('#touch [data-k='+k+']');if(!e)continue;if(v)e.setAttribute('data-cd',v);else e.removeAttribute('data-cd')}}
 let homeVis=null;function homeTick(){cdTick();const v=!S.town&&!DUEL&&P.dead<=0&&!(S.raid&&!S.raid.done)&&!KICKED;if(v!==homeVis){homeVis=v;homeBtn.hidden=!v}}
-function usePortal(){if(npcOpen)closeNpc();if(P.dead>0)return;const pt=nearPortal();if(pt){takePortal(pt);return}text(P.x,P.y-90,S.town?'포탈은 오른쪽 끝 ▶ · 가까이 가서 누르세요':'◀ 왼쪽 끝 · 오른쪽 끝 ▶ 포탈로 다른 사냥터에 갈 수 있어요','#fff',15,1.6)}
+function usePortal(){if(npcOpen)closeNpc();if(P.dead>0)return;const pt=nearPortal();if(pt){takePortal(pt);return}text(P.x,P.y-90,S.town?(curTz()?'오른쪽 끝 ▶ 포탈로 바람 마을에 가요 · 가까이 가서 누르세요':'◀ 왼쪽 끝 별빛 광장 · 오른쪽 끝 ▶ 사냥터 · 포탈에 가까이 가서 누르세요'):'◀ 왼쪽 끝 · 오른쪽 끝 ▶ 포탈로 다른 사냥터에 갈 수 있어요','#fff',15,1.6)}
 setInterval(()=>{const tp=document.getElementById('tPortal'),tt=document.querySelector('#touch [data-k=talk]');if(tp)tp.classList.toggle('hot',!!nearPortal()&&P.dead<=0);if(tt)tt.classList.toggle('hot',!!nearNpc()&&!npcOpen);const tb=document.getElementById('tBoss');if(tb)tb.classList.toggle('off',!!(S.town||S.raid||boss))},200);
 const PORTAL_R=912;
-function portalsHere(){if(WB)return[{x:PORTAL_HUNT,side:'L',to:'town',label:'◀ 바람 마을'}];if(DUEL)return[{x:PORTAL_HUNT,side:'L',to:'duelOut',label:'◀ 기권'}];if(S.town)return[{x:PORTAL_TOWN,side:'R',to:{map:0,z:0},label:areaName(0,0)+' ▶'}];if(S.raid)return[{x:PORTAL_HUNT,side:'L',to:'raidOut',label:S.raid.done?'◀ 바람 마을':'◀ 레이드 포기'}];const a=areaIdx(),out=[];
+function portalsHere(){if(WB)return[{x:PORTAL_HUNT,side:'L',to:'town',label:'◀ 바람 마을'}];if(DUEL)return[{x:PORTAL_HUNT,side:'L',to:'duelOut',label:'◀ 기권'}];if(S.town)return curTz()?[{x:PORTAL_TOWN,side:'R',to:'tz0',label:TOWN.name+' ▶'}]:[{x:PORTAL_HUNT,side:'L',to:'tz1',label:'◀ '+TOWN2.name},{x:PORTAL_TOWN,side:'R',to:{map:0,z:0},label:areaName(0,0)+' ▶'}];if(S.raid)return[{x:PORTAL_HUNT,side:'L',to:'raidOut',label:S.raid.done?'◀ 바람 마을':'◀ 레이드 포기'}];const a=areaIdx(),out=[];
 out.push(a===0?{x:PORTAL_HUNT,side:'L',to:'town',label:'◀ 바람 마을'}:{x:PORTAL_HUNT,side:'L',to:{map:AREAS[a-1][0],z:AREAS[a-1][1]},label:'◀ '+areaName(AREAS[a-1][0],AREAS[a-1][1])});
 if(a+1<AREAS.length)out.push({x:PORTAL_R,side:'R',to:{map:AREAS[a+1][0],z:AREAS[a+1][1]},label:areaName(AREAS[a+1][0],AREAS[a+1][1])+' ▶'});return out}
 const nearPortal=()=>P.plat===0&&portalsHere().find(p=>Math.abs(P.x-p.x)<45)||null;
-function takePortal(pt){if(pt.to==='duelOut')return duelQuit();if(pt.to==='raidOut'){if(S.raid&&!S.raid.done){if(raidQuitArm<performance.now()){raidQuitArm=performance.now()+3000;text(P.x,P.y-90,'한 번 더 누르면 레이드를 포기해요 (입장권은 돌아오지 않아요)','#ff8a3d',15,2.4);return}raidEnd('quit','레이드를 포기했어요.');return}goTown();return}if(pt.to==='town'){goTown();return}changeMap(pt.to.map,pt.to.z,pt.side==='R'?'L':'R')}
+function goTz(z){S.tz=z?1:0;closeNpc();NET.remotes={};P.x=z?PORTAL_TOWN-60:PORTAL_HUNT+60;P.y=GROUND;P.vy=0;P.plat=0;sfx('job');joinMap();log(z?'✨ <b>별빛 광장</b>에 왔어요. 레이드 카론 · 펫 조련사 모모 · 피자촌장 · 염색사 무지가 있어요. (오른쪽 끝 포탈 → 바람 마을)':'<b>바람 마을</b>로 돌아왔어요. (왼쪽 끝 포탈 → 별빛 광장)','#c8a8ff');save();dirty=1}
+function takePortal(pt){if(pt.to==='tz1'||pt.to==='tz0')return goTz(pt.to==='tz1');if(pt.to==='duelOut')return duelQuit();if(pt.to==='raidOut'){if(S.raid&&!S.raid.done){if(raidQuitArm<performance.now()){raidQuitArm=performance.now()+3000;text(P.x,P.y-90,'한 번 더 누르면 레이드를 포기해요 (입장권은 돌아오지 않아요)','#ff8a3d',15,2.4);return}raidEnd('quit','레이드를 포기했어요.');return}goTown();return}if(pt.to==='town'){goTown();return}changeMap(pt.to.map,pt.to.z,pt.side==='R'?'L':'R')}
 let warpArm=null,warpArmT=0;
 function openNpc(id){npcOpen=id;warpArm=null;npcOpenAt=performance.now();lastRes=null;gearArm=null;if(id==='smith'){const it=findItem(selId);if(!it)selId=null}sfx('buy');renderNpc();if(innerWidth<1020)npcBox.scrollIntoView({block:'nearest'})}
 function closeNpc(){if(!npcOpen)return;if(npcOpen==='cos')cosTry={};if(npcOpen==='dye'){dyeSel=null;dyeTry=null}npcOpen=null;lastRes=null;renderNpc()}
@@ -3036,7 +3045,7 @@ log(`<b style="color:#ffcf4a">${esc(v)}</b>님, 강화의 길에 오신 걸 환�
 if(S.lv<=1&&!S.newbie&&!S.kills)setTimeout(()=>{giveNewbie();render()},400)
 }finally{nickBusy=false;nickBtn.disabled=false}});
 cv.addEventListener('click',e=>{const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)*W/r.width,y=(e.clientY-r.top)*H/r.height;const hitR=ixHit(x,y);if(hitR){ixClickChar(hitR);return}if(!S.town)return;
-const n=NPCS.find(q=>Math.abs(x-q.x)<48&&y>npcY(q)-110&&y<npcY(q)+20);if(!n)return;if(nearNpc()===n)openNpc(n.id);else text(n.x,GROUND-120,'가까이 다가가서 말을 걸어 주세요','#fff',14,1.4)});
+const n=npcsHere().find(q=>Math.abs(x-q.x)<48&&y>npcY(q)-110&&y<npcY(q)+20);if(!n)return;if(nearNpc()===n)openNpc(n.id);else text(n.x,GROUND-120,'가까이 다가가서 말을 걸어 주세요','#fff',14,1.4)});
 document.getElementById('noticeX').addEventListener('click',()=>{document.getElementById('noticeBar').hidden=true;if(CLOUD.notice&&CLOUD.notice.id){S.seenNotice=CLOUD.notice.id;save()}});
 /* ---------- 캐릭터 상호작용 (정보 · 교환 · 파티) ---------- */
 const IX={menu:null,info:null,req:null,party:null,trade:null,seen:{},asked:{}};
@@ -3177,6 +3186,7 @@ if(x==='tcx'){ixSend(T.u,'tcx',{tid:T.tid});return tradeEnd('교환을 취소했
 });
 /* ---------- 업데이트 소식 ---------- */
 const PATCH=[
+{id:'p20261202zzg',d:'12월 2일',t:'✨ 새 마을 「별빛 광장」',items:['바람 마을이 NPC로 붐벼서 옆 마을 <b>✨ 별빛 광장</b>을 열었어요! 바람 마을 <b>왼쪽 끝 포탈</b>로 이어져요','별빛 광장에는 <b>레이드 카론 · 펫 조련사 모모 · 피자촌장 · 염색사 무지</b>(크리스마스 기간엔 꾸밈사 루루 · 보룸요정 하늘도)가 있어요','바람 마을에는 상인 나래 · 장비상인 다온 · 이동술사 루나 · 대장장이 무쇠 · 장로 하람이 넓게 자리 잡았어요']},
 {id:'p20261202zzf',d:'12월 2일',t:'🤖 자동 사냥 유지 버그 수정',items:['업데이트·새로고침 후 자동 사냥이 꺼지던 문제를 고쳤어요 (업데이트 중 페이지가 한 번 더 새로고침되면 꺼지던 원인)','앱을 완전히 껐다 켜도 10분 안에 사냥터로 돌아오면 자동 사냥이 다시 켜져요']},
 {id:'p20261202zze',d:'12월 2일',t:'👑 랭킹 칭호로 변경',items:['주간 명예 보상(강화석·주문서)을 없애고 <b>랭킹 칭호</b>로 바꿨어요','전투력 랭킹 1~3위는 순위를 지키는 동안 칭호와 능력치를 받아요 · 1위 「👑 최강자」 공격력 +10% · 치명타 +5 / 2위 「🥈 강자」 공격력 +7% · 치명타 +3 / 3위 「🥉 도전자」 공격력 +5% · 치명타 +2','원래 달고 있는 칭호 효과와 함께 적용되고, <b>순위가 떨어지면 바로 사라져요</b> · 머리 위에도 랭킹 칭호가 표시돼요']},
 {id:'p20261202zzd',d:'12월 2일',t:'🤝 멘토 보너스',items:['🤝 <b>멘토 보너스</b>: 나보다 200레벨 이상 낮은 친구(Lv.1000 미만)와 같은 파티로 같은 사냥터에서 사냥하면 — 멘토는 몬스터마다 12% 확률로 강화석 + 골드 3배, 후배는 경험치 +30%','멘토로 300마리를 잡으면 칭호 「든든한 멘토」']},
@@ -3908,7 +3918,7 @@ addEventListener('pagehide',()=>{save();cloudSave(true)});addEventListener('befo
 }
 </script>
 <div id="verBar" hidden style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;background:#1c2140;border:1px solid #ffcf4a;color:#fff;border-radius:12px;padding:10px 14px;font:14px 'Noto Sans KR',sans-serif;box-shadow:0 8px 30px #0008">새 버전이 나왔어요. <button type="button" style="margin-left:8px;background:#ffcf4a;color:#1c0f05;border:0;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer" onclick="location.replace(location.pathname+'?v='+Date.now())">지금 업데이트</button></div>
-<script>(function(){var B='163c005f4424';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
+<script>(function(){var B='f38d193d64fb';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
 if(first&&!sessionStorage.getItem('upd_'+m[1])){sessionStorage.setItem('upd_'+m[1],'1');location.replace(location.pathname+'?v='+m[1]);return}document.getElementById('verBar').hidden=false}catch(e){}}
 setTimeout(function(){chk(true)},300);setInterval(function(){chk(false)},180000)})();</script>
 </body>
