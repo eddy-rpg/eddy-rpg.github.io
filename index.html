@@ -3076,6 +3076,7 @@ function onIx(msg){if(msg.sameTab||!msg.by||msg.by===NET.uid)return;const d=msg.
 if(t==='mprop'){if(NET.banned||!validNick(S.nick)||IX.req||IX.trade){ixSend(from,'mdec',{mid:d.mid,why:'busy'});return}if(marOk()){ixSend(from,'mdec',{mid:d.mid,why:'married'});return}IX.req={k:'marry',u:from,nk,mid:String(d.mid||''),until:Date.now()+30000};sfx('drop');ixOpen();return}
 if(t==='mdec'){if(IX.asked['m'+from]!==d.mid)return;delete IX.asked['m'+from];log(d.why==='married'?`<b>${esc(nk)}</b>님은 이미 결혼했어요.`:d.why==='busy'?`<b>${esc(nk)}</b>님이 지금은 청혼을 받을 수 없어요.`:`💔 <b>${esc(nk)}</b>님이 청혼을 거절했어요…`,'#9aa1c4');return}
 if(t==='macc'){if(IX.asked['m'+from]!==d.mid)return;delete IX.asked['m'+from];const c=marCost();if(marOk()||S.gold<c){ixSend(from,'mcx',{});log('결혼을 진행할 수 없어서 취소했어요.','#ff5d6c');return}S.gold-=c;S.mar={u:from,nk,at:Date.now()};marCelebrate(nk);return}
+if(t==='muid'){const M=marOk();if(M&&M.u!==from&&Array.isArray(d.old)&&d.old.includes(M.u)){M.u=from;NET.presSig='';NET.rankSig='';save();log(`💍 <b>${esc(M.nk)}</b>님이 기기를 옮겨서 부부 정보를 새로 연결했어요.`,'#ff8ad8');render()}return}
 if(t==='mcx'||t==='mdiv'){const M=marOk();if(M&&M.u===from)marDivorce(t==='mcx'?'결혼이 취소되었어요.':`💔 <b>${esc(nk)}</b>님이 이혼했어요. 이제 미혼이에요.`);return}
 if(t==='iq'){const eq=SLOT_ORDER.map(k=>S.equip[k]).filter(Boolean);ixSend(from,'ia',{eq,lv:S.lv,j:S.job,cp:cpOf(ST),best:S.bestEnh,boss:S.bossKills,nk:S.nick,mar:marOk()?{nk:S.mar.nk,at:S.mar.at}:null});return}
 if(t==='ia'){const I=IX.info;if(I&&I.u===from){Object.assign(I,{wait:false,eq:(Array.isArray(d.eq)?d.eq:[]).map(ixCleanItem).filter(Boolean).slice(0,6),lv:d.lv|0,j:d.j,cp:+d.cp||0,best:d.best|0,boss:d.boss|0,mar:d.mar&&typeof d.mar==='object'&&validNick(d.mar.nk)?{nk:d.mar.nk,at:+d.mar.at||0}:null});ixRender()}return}
@@ -3135,6 +3136,7 @@ if(x==='tcx'){ixSend(T.u,'tcx',{tid:T.tid});return tradeEnd('교환을 취소했
 });
 /* ---------- 업데이트 소식 ---------- */
 const PATCH=[
+{id:'p20261202zx',d:'12월 2일',t:'💍 결혼 버그 수정',items:['📲 <b>기기 이동 코드</b>로 캐릭터를 옮기면 배우자 쪽에서 자동으로 이혼 처리되던 문제를 고쳤어요','🔗 기기를 옮겨도 배우자와 다시 접속하면 부부 정보가 새로 연결되고, 부부 버프(경험치 +10%)도 그대로 적용돼요']},
 {id:'p20261202zw',d:'12월 2일',t:'🐞 월드 보스 표시 수정',items:['🌍 월드 보스를 잡은 뒤에도 「출현 중! W키로 참여」가 계속 보이던 문제를 고쳤어요 — 이제 「격파 완료! 다음 보스 ○○:00」으로 바뀌어요','📢 다른 모험가가 이미 잡은 보스도 알아서 「격파 완료」로 표시돼요']},
 {id:'p20261202zv',d:'12월 2일',t:'⚔️ 신규 던전 5곳 · 새 몬스터 20종',items:['🕷️ <b>거미 여왕의 둥지</b> (Lv.640) — 동굴 거미 · 독침 말벌 · 고치 망자 · 보스 거미 여왕 아라크네','⏰ <b>태엽 시계탑</b> (Lv.868) — 태엽 쥐 · 뻐꾸기 시계 · 모래시계 정령 · 보스 시간의 기계신 크로노','🪷 <b>천상의 연못</b> (Lv.1041) — 연꽃 정령 · 천상 공작 · 해태 석상 · 보스 천년 백학','🎪 <b>버려진 놀이공원</b> (Lv.1240) — 깜짝 상자 · 풍선 괴물 · 유령 회전목마 · 보스 서커스 단장 링고','🌀 <b>공허의 끝자락</b> (Lv.1440) — 공허 촉수 · 수정 나비 · 심연 아귀 · 보스 차원 포식자','🗺️ 이동술사 루나·지도·사냥터 포탈(🆕 사냥터 다음)로 갈 수 있어요 · 몬스터가 더 강한 대신 경험치·골드도 많아요']},
 {id:'p20261202zu',d:'12월 2일',t:'⚔️ 레이드 밸런스 점검',items:['🩸 레이드 보스 공격이 <b>내 체력에 맞춰</b> 세져요 — 이지 3% · 노말 5% · 하드 8% · 헬 11% (한 대 기준, 패턴은 더 아파요). 이제 고레벨이어도 물약을 챙겨야 해요!','🛡️ 하드 보스 체력 ×3 → <b>×2.2</b> — 혼자서도 도전할 만하게','👥 헬은 여전히 <b>파티(3명 이상) 추천</b> — 혼자면 15분 안에 잡기 어려워요']},
@@ -3330,7 +3332,8 @@ function marCelebrate(nk){sfx('job');flash=.4;fx.push({k:'lv',t:1.6});sparks(P.x
 showModal(`<div style="text-align:center;font-size:46px">💍💕</div><h3 style="text-align:center;margin:6px 0;color:#ff8ad8">결혼을 축하해요!</h3><p style="text-align:center;line-height:1.7"><b>${esc(S.nick)}</b> ♥ <b>${esc(nk)}</b><br>이제 부부가 되었어요!</p><p class="st" style="text-align:center">💞 부부 버프: 배우자와 동시에 접속해 있으면 경험치 +10%<br>이름 앞에 💍가 붙고, 정보창에서 배우자를 볼 수 있어요.</p>`,{ok:'고마워요!'});
 log(`💍 <b style="color:#ff8ad8">${esc(S.nick)}</b>님과 <b style="color:#ff8ad8">${esc(nk)}</b>님이 결혼했어요! 축하해요! 🎉`,'#ff8ad8');NET.presSig='';NET.rankSig='';save();render()}
 function marDivorce(why){const M=marOk();if(!M)return;S.mar=null;NET.presSig='';NET.rankSig='';save();log(why||`💔 <b>${esc(M.nk)}</b>님과 헤어졌어요.`,'#9aa1c4');render()}
-async function marCheck(){const M=marOk();if(!M||!NET.db)return;try{const sn=await NET.db.doc('ranking/'+M.u).get();if(!sn.exists)return;const r=sn.data()||{};if((+r.at||0)>(+M.at||0)+120000&&r.mar!==NET.uid)marDivorce(`💔 <b>${esc(M.nk)}</b>님이 결혼을 정리했어요. 이제 미혼이에요.`)}catch(e){}}
+const myUids=()=>{if(!Array.isArray(S.uids))S.uids=[];if(NET.uid&&!S.uids.includes(NET.uid)){S.uids.push(NET.uid);S.uids=S.uids.slice(-6);save()}return S.uids};
+async function marCheck(){const ids=myUids();const M=marOk();if(!M||!NET.db)return;try{const sn=await NET.db.doc('ranking/'+M.u).get();if(!sn.exists)return;const r=sn.data()||{};if(r.mar&&r.mar!==NET.uid&&ids.includes(r.mar)){ixSend(M.u,'muid',{old:[r.mar]});return}if((+r.at||0)>(+M.at||0)+120000&&r.mar!==NET.uid&&!ids.includes(r.mar))marDivorce(`💔 <b>${esc(M.nk)}</b>님이 결혼을 정리했어요. 이제 미혼이에요.`)}catch(e){}}
 function marSection(){const M=marOk();
 if(!M)return`<div class="sec" style="margin-top:14px">💍 결혼</div><div class="card st">아직 미혼이에요. 마을이나 사냥터에서 친구 캐릭터를 눌러 <b>[정보 보기] → [💍 청혼하기]</b>로 청혼할 수 있어요. (반지 값 ${fmt(marCost())} G · 상대가 수락하면 결혼!)<br>💞 부부가 되면 배우자와 동시에 접속해 있으면 경험치 +10%</div>`;
 return`<div class="sec" style="margin-top:14px">💍 결혼</div><div class="card" style="border-color:#ff8ad8"><div class="nm" style="color:#ff8ad8">💕 ${esc(S.nick)} ♥ ${esc(M.nk)}</div><div class="st">결혼 ${marDays(M.at)}일째 · ${new Date(+M.at).toLocaleDateString('ko-KR')} 결혼</div><div class="st" style="margin-top:4px">💞 부부 버프: 배우자와 동시에 접속해 있으면 경험치 +10% ${marNear()?'<b style="color:#5fe08a">(지금 적용 중!)</b>':''}</div><div class="acts"><button class="btn sm ${marArm?'danger':''}" data-a="marDiv">${marArm?'정말 헤어질까요? 한 번 더 누르면 이혼':'💔 이혼하기'}</button></div></div>`}
@@ -3855,7 +3858,7 @@ addEventListener('pagehide',()=>{save();cloudSave(true)});addEventListener('befo
 }
 </script>
 <div id="verBar" hidden style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;background:#1c2140;border:1px solid #ffcf4a;color:#fff;border-radius:12px;padding:10px 14px;font:14px 'Noto Sans KR',sans-serif;box-shadow:0 8px 30px #0008">새 버전이 나왔어요. <button type="button" style="margin-left:8px;background:#ffcf4a;color:#1c0f05;border:0;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer" onclick="location.replace(location.pathname+'?v='+Date.now())">지금 업데이트</button></div>
-<script>(function(){var B='64730edbc900';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
+<script>(function(){var B='451eda7431a0';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
 if(first&&!sessionStorage.getItem('upd_'+m[1])){sessionStorage.setItem('upd_'+m[1],'1');location.replace(location.pathname+'?v='+m[1]);return}document.getElementById('verBar').hidden=false}catch(e){}}
 setTimeout(function(){chk(true)},300);setInterval(function(){chk(false)},180000)})();</script>
 </body>
