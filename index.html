@@ -240,8 +240,8 @@ uid:async()=>{const u=await ready;return u?u.uid:null}};
 <body>
 <div id="nickModal" class="modal" hidden><form class="mbox" id="nickForm" novalidate>
 <h2>모험가 이름 정하기</h2>
-<p>함께 사냥하는 사람들과 랭킹에 보일 이름이에요.<br><b>한글 두 글자</b>로 정해 주세요.</p><p style="border:1px solid #ff5d6c;background:#ff5d6c1a;border-radius:8px;padding:6px 8px;color:#ffb3ba">⚠️ <b>한 번 정한 이름은 직접 바꿀 수 없어요.</b> 신중하게 골라 주세요.</p><p style="font-size:12px">캐릭터 데이터는 게임 서버에 저장되며, 게임 운영자가 조회·관리할 수 있어요.</p>
-<input id="nickIn" autocomplete="off" spellcheck="false" lang="ko" placeholder="예: 용사" aria-label="닉네임 (한글 두 글자)" aria-describedby="nickMsg">
+<p>함께 사냥하는 사람들과 랭킹에 보일 이름이에요.<br><b>한글 두 글자</b>로 정해 주세요.</p><p style="border:1px solid #5fe08a;background:#5fe08a1a;border-radius:8px;padding:8px 10px;color:#c8ffd8;line-height:1.6">💬 <b>우리 채팅방에서 쓰는 닉네임</b>으로 정해 주세요!<br>그래야 친구들이 게임에서 누군지 바로 알아봐요.<br><span style="font-size:12px;opacity:.85">닉네임이 두 글자보다 길면, 친구들이 알아볼 수 있는 두 글자로 줄여 주세요. (예: 하늘이 → 하늘)</span></p><p style="border:1px solid #ff5d6c;background:#ff5d6c1a;border-radius:8px;padding:6px 8px;color:#ffb3ba">⚠️ <b>한 번 정한 이름은 직접 바꿀 수 없어요.</b> 신중하게 골라 주세요.</p><p style="font-size:12px">캐릭터 데이터는 게임 서버에 저장되며, 게임 운영자가 조회·관리할 수 있어요.</p>
+<input id="nickIn" autocomplete="off" spellcheck="false" lang="ko" placeholder="채팅방 닉네임" aria-label="채팅방 닉네임 (한글 두 글자)" aria-describedby="nickMsg">
 <div id="nickMsg" class="nmsg" role="status"></div>
 <button class="btn primary" id="nickBtn" type="submit" style="width:100%;font-size:17px">이 이름으로 시작하기</button>
 <button class="btn" type="button" id="accLoginOpen" style="width:100%;margin-top:8px;border-color:#5fe08a;color:#5fe08a">🔐 계정으로 로그인 (아이디·비밀번호)</button>
@@ -2385,10 +2385,10 @@ const sk=[['Z',jsk('z').a,'z'],['X',jsk('x').a,'x'],['C',jsk('c')?jsk('c').a:'??
 if(!TOUCH)sk.forEach((s,i)=>{const x=W-12-sk.length*54+i*54,y=H-74;ctx.fillStyle='rgba(12,14,30,.75)';rr(x,y,48,48,9);ctx.fill();ctx.strokeStyle='#4a5180';ctx.lineWidth=1.5;ctx.stroke();ctx.textAlign='center';
 const locked=s[2]==='c'&&!jsk('c');ctx.fillStyle=locked?'#666':'#fff';ctx.font='15px '+JUA;ctx.fillText(s[1],x+24,y+28);ctx.font='11px '+FONT;ctx.fillStyle='#aab';ctx.fillText(s[2]==='hp'?(S.hpPot+(S.hpPot2|0))+'개':s[2]==='mp'?(S.mpPot+(S.mpPot2|0))+'개':s[2]==='ts'?'무료':locked?'전직':s[0],x+24,y+43);
 if(cd[s[2]]>0){ctx.fillStyle='rgba(0,0,0,.6)';const p=Math.min(1,cd[s[2]]/(s[2]==='hp'||s[2]==='mp'?POT_CD:jsk(s[2]).cd));ctx.fillRect(x,y+48*(1-p),48,48*p);if(cd[s[2]]>.05&&s[2]!=='z'){ctx.font='17px '+JUA;ctx.lineWidth=4;ctx.strokeStyle='rgba(0,0,0,.85)';const t=cd[s[2]]>=1?String(Math.ceil(cd[s[2]])):cd[s[2]].toFixed(1);ctx.strokeText(t,x+24,y+29);ctx.fillStyle='#ffcf4a';ctx.fillText(t,x+24,y+29)}}});
-if(S.job==='none'&&S.lv>=JOB_LV&&Math.floor(performance.now()/500)%2){ctx.textAlign='left';ctx.fillStyle='rgba(255,207,74,.95)';rr(12,auto?128:98,150,24,8);ctx.fill();ctx.fillStyle='#1c0f05';ctx.font='14px '+JUA;ctx.fillText('전직 가능! [전직] 탭',22,(auto?128:98)+17)}
-if(auto){ctx.textAlign='left';ctx.fillStyle='rgba(255,138,61,.9)';rr(12,98,92,24,8);ctx.fill();ctx.fillStyle='#1c0f05';ctx.font='14px '+JUA;ctx.fillText('자동 사냥 중',22,115)}
+if(S.job==='none'&&S.lv>=JOB_LV&&Math.floor(performance.now()/500)%2){ctx.textAlign='left';ctx.fillStyle='rgba(255,207,74,.95)';rr(12,auto?146:116,150,24,8);ctx.fill();ctx.fillStyle='#1c0f05';ctx.font='14px '+JUA;ctx.fillText('전직 가능! [전직] 탭',22,(auto?146:116)+17)}
+if(auto){ctx.textAlign='left';ctx.fillStyle='rgba(255,138,61,.9)';rr(12,116,92,24,8);ctx.fill();ctx.fillStyle='#1c0f05';ctx.font='14px '+JUA;ctx.fillText('자동 사냥 중',22,133)}
 const party=Object.values(NET.remotes).filter(R=>R.p).slice(0,5);
-if(party.length){let py=auto||(S.job==='none'&&S.lv>=JOB_LV)?160:104;ctx.textAlign='left';ctx.fillStyle='rgba(12,14,30,.65)';rr(12,py,200,22+party.length*30,10);ctx.fill();ctx.fillStyle='#ffd9bd';ctx.font='13px '+JUA;ctx.fillText(IX.party?'파티 ('+IX.party.members.length+'명) · 경험치 +'+Math.round((partyMul()-1)*100)+'%':'주변 모험가',22,py+16);
+if(party.length){let py=auto&&S.job==='none'&&S.lv>=JOB_LV?176:auto||(S.job==='none'&&S.lv>=JOB_LV)?146:118;ctx.textAlign='left';ctx.fillStyle='rgba(12,14,30,.65)';rr(12,py,200,22+party.length*30,10);ctx.fill();ctx.fillStyle='#ffd9bd';ctx.font='13px '+JUA;ctx.fillText(IX.party?'파티 ('+IX.party.members.length+'명) · 경험치 +'+Math.round((partyMul()-1)*100)+'%':'주변 모험가',22,py+16);
 party.forEach((R,i)=>{const c=remoteChar(R),y0=py+22+i*30;ctx.fillStyle=JOBS[c.job].color;ctx.font='12px '+FONT;ctx.fillText(c.tag.slice(0,10)+'  Lv.'+(R.p.lv|0)+' '+JOBS[c.job].n,22,y0+11);bar(22,y0+15,180,9,c.dead?0:c.hp/100,'#ef4458')})}
 if(S.raid&&!S.town){const Rd=S.raid,tl=Math.max(0,RAID_TIME-(Date.now()-Rd.t0)/1000);ctx.textAlign='right';ctx.fillStyle='rgba(40,8,16,.78)';rr(W-232,132,220,46,12);ctx.fill();ctx.font='14px '+JUA;ctx.fillStyle='#ff8a96';ctx.fillText('['+RDIFF[rdfOf(Rd)].n+'] ❤ 남은 목숨 '+(Rd.lives|0)+'/'+rdLives(),W-24,152);ctx.fillStyle=tl<60?'#ff5d6c':'#ffe6a8';ctx.font='13px '+FONT;ctx.fillText(Rd.done?'클리어! [🏠 마을로]로 귀환':'남은 시간 '+Math.floor(tl/60)+':'+String(Math.floor(tl%60)).padStart(2,'0'),W-24,170);
 if(!Rd.done&&!Rd.spawned&&Rd.cd>0){ctx.textAlign='center';ctx.font='44px '+JUA;ctx.fillStyle='#fff';ctx.strokeStyle='rgba(0,0,0,.6)';ctx.lineWidth=6;const tx='레이드 시작까지 '+Math.ceil(Rd.cd);ctx.strokeText(tx,W/2,H/2-40);ctx.fillText(tx,W/2,H/2-40)}}
@@ -2989,7 +2989,7 @@ if(!(NET.db&&NET.uid)){nickNote('서버에 연결하지 못했어요. 잠시 후
 if(nickArm!==v){nickNote('이름을 확인하는 중이에요…');const o=await nickOwner(v);if(o&&o!==NET.uid){nickNote(`'${v}'은(는) 이미 다른 모험가가 쓰고 있어요. 다른 이름을 골라 주세요.`,'bad');nickIn.focus();return}}
 else{const r=await claimNick(v);if(r!=='ok'){nickArm='';nickBtn.textContent='이 이름으로 시작하기';nickNote(r==='offline'?'서버에 연결하지 못했어요. 잠시 후 다시 눌러 주세요.':`'${v}'은(는) 방금 다른 모험가가 가져갔어요. 다른 이름을 골라 주세요.`,'bad');return}}
 }
-if(nickArm!==v){nickArm=v;nickBtn.textContent=`'${v}'(으)로 확정하기`;nickNote('쓸 수 있는 이름이에요! 한 번 정한 이름은 바꿀 수 없어요. 맞으면 한 번 더 눌러 주세요.','ok');return}
+if(nickArm!==v){nickArm=v;nickBtn.textContent=`'${v}'(으)로 확정하기`;nickNote('쓸 수 있는 이름이에요! 채팅방 닉네임이 맞는지 한 번 더 확인해 주세요. 한 번 정한 이름은 바꿀 수 없어요. 맞으면 한 번 더 눌러 주세요.','ok');return}
 S.nick=v;save();nickModal.hidden=true;nickIn.blur();NET.presSig='';NET.lpSig='';lobbyPresence();pushRank(true);CLOUD.last=0;cloudSave(true);
 log(`<b style="color:#ffcf4a">${esc(v)}</b>님, 강화의 길에 오신 걸 환영합니다!`);fx.push({k:'enh',t:1,c:'#ffcf4a'});sfx('levelup');dirty=1;
 if(S.lv<=1&&!S.newbie&&!S.kills)setTimeout(()=>{giveNewbie();render()},400)
@@ -3136,6 +3136,7 @@ if(x==='tcx'){ixSend(T.u,'tcx',{tid:T.tid});return tradeEnd('교환을 취소했
 });
 /* ---------- 업데이트 소식 ---------- */
 const PATCH=[
+{id:'p20261202zy',d:'12월 2일',t:'💬 처음 이름 정하기 안내',items:['💬 처음 게임을 시작할 때 <b>채팅방에서 쓰는 닉네임</b>으로 이름을 정하도록 안내해요 — 친구들이 누군지 바로 알아볼 수 있어요','🐞 왼쪽 위 「자동 사냥 중」 표시가 월드 보스 시간 글씨와 겹치던 문제를 고쳤어요']},
 {id:'p20261202zx',d:'12월 2일',t:'💍 결혼 버그 수정',items:['📲 <b>기기 이동 코드</b>로 캐릭터를 옮기면 배우자 쪽에서 자동으로 이혼 처리되던 문제를 고쳤어요','🔗 기기를 옮겨도 배우자와 다시 접속하면 부부 정보가 새로 연결되고, 부부 버프(경험치 +10%)도 그대로 적용돼요']},
 {id:'p20261202zw',d:'12월 2일',t:'🐞 월드 보스 표시 수정',items:['🌍 월드 보스를 잡은 뒤에도 「출현 중! W키로 참여」가 계속 보이던 문제를 고쳤어요 — 이제 「격파 완료! 다음 보스 ○○:00」으로 바뀌어요','📢 다른 모험가가 이미 잡은 보스도 알아서 「격파 완료」로 표시돼요']},
 {id:'p20261202zv',d:'12월 2일',t:'⚔️ 신규 던전 5곳 · 새 몬스터 20종',items:['🕷️ <b>거미 여왕의 둥지</b> (Lv.640) — 동굴 거미 · 독침 말벌 · 고치 망자 · 보스 거미 여왕 아라크네','⏰ <b>태엽 시계탑</b> (Lv.868) — 태엽 쥐 · 뻐꾸기 시계 · 모래시계 정령 · 보스 시간의 기계신 크로노','🪷 <b>천상의 연못</b> (Lv.1041) — 연꽃 정령 · 천상 공작 · 해태 석상 · 보스 천년 백학','🎪 <b>버려진 놀이공원</b> (Lv.1240) — 깜짝 상자 · 풍선 괴물 · 유령 회전목마 · 보스 서커스 단장 링고','🌀 <b>공허의 끝자락</b> (Lv.1440) — 공허 촉수 · 수정 나비 · 심연 아귀 · 보스 차원 포식자','🗺️ 이동술사 루나·지도·사냥터 포탈(🆕 사냥터 다음)로 갈 수 있어요 · 몬스터가 더 강한 대신 경험치·골드도 많아요']},
@@ -3858,7 +3859,7 @@ addEventListener('pagehide',()=>{save();cloudSave(true)});addEventListener('befo
 }
 </script>
 <div id="verBar" hidden style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;background:#1c2140;border:1px solid #ffcf4a;color:#fff;border-radius:12px;padding:10px 14px;font:14px 'Noto Sans KR',sans-serif;box-shadow:0 8px 30px #0008">새 버전이 나왔어요. <button type="button" style="margin-left:8px;background:#ffcf4a;color:#1c0f05;border:0;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer" onclick="location.replace(location.pathname+'?v='+Date.now())">지금 업데이트</button></div>
-<script>(function(){var B='451eda7431a0';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
+<script>(function(){var B='454740ccaa68';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
 if(first&&!sessionStorage.getItem('upd_'+m[1])){sessionStorage.setItem('upd_'+m[1],'1');location.replace(location.pathname+'?v='+m[1]);return}document.getElementById('verBar').hidden=false}catch(e){}}
 setTimeout(function(){chk(true)},300);setInterval(function(){chk(false)},180000)})();</script>
 </body>
