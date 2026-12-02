@@ -1655,7 +1655,7 @@ function fishStart(){if(FISH||!nearFish())return;if(npcOpen)closeNpc();if(auto)t
 function fishTick(dt){}
 function fishHook(){fmPress(true);setTimeout(()=>fmPress(false),120)}
 // 낚시 미니게임 창
-const FM_SPD=[.55,.8,1.15,1.6,2.2],FM_BAR=[.36,.31,.26,.21,.17];
+const FM_SPD=[.4,.55,.75,.95,1.2],FM_BAR=[.5,.45,.4,.35,.3];
 let FMV=null;
 function fmEl(){let m=document.getElementById('fishModal');if(m)return m;m=document.createElement('div');m.id='fishModal';m.className='modal';m.hidden=true;
 m.innerHTML='<div class="mbox" style="max-width:340px;text-align:center;user-select:none;-webkit-user-select:none;touch-action:none"><h2 style="margin:0 0 6px">🎣 낚시</h2><div id="fmMsg" class="st" style="min-height:20px;color:var(--ink)"></div><canvas id="fmCv" width="300" height="380" style="width:100%;max-width:300px;border-radius:14px;background:#0d2a44;margin-top:6px;touch-action:none"></canvas><div id="fmBtns" class="acts" style="justify-content:center;margin-top:8px"><button class="btn" type="button" id="fmClose">그만하기</button></div></div>';
@@ -1670,16 +1670,16 @@ function fmMsg(h){const e=document.getElementById('fmMsg');if(e)e.innerHTML=h}
 function fmBtns(h){const e=document.getElementById('fmBtns');if(!e)return;e.innerHTML=h;const c=e.querySelector('#fmClose');if(c)c.addEventListener('click',fmClose);const a=e.querySelector('#fmAgain');if(a)a.addEventListener('click',()=>{fmClose();setTimeout(()=>{if(nearFish())fishStart()},50)})}
 function fmClose(){const m=document.getElementById('fishModal');if(m)m.hidden=true;FMV=null;FISH=null}
 function fmRollG(){let x=rnd()*100;for(let i=FISH_T.length-1;i>=0;i--){let a=0;for(let j=i;j<FISH_T.length;j++)a+=FISH_T[j].w;if(x<a)return i}return 0}
-function fmPress(on){const F=FMV;if(!F)return;if(on&&F.st==='wait'){F.st='fail';fmEnd(false,'너무 빨라요! 물고기가 도망갔어요 💨');return}if(on&&F.st==='bite'){F.st='reel';F.g=fmRollG();F.pr=.3;F.by=.5;F.bv=0;F.fy=.5;F.ft=rnd();sfx('drop');fmMsg('누르고 있으면 초록 바가 올라가요. <b>물고기를 초록 바 안에</b> 잡아 두세요!');return}F.hold=!!on}
+function fmPress(on){const F=FMV;if(!F)return;if(on&&F.st==='wait'){fmMsg('아직이에요! <b>입질!</b> 표시가 뜨면 눌러 주세요 🙂');return}if(on&&F.st==='bite'){F.st='reel';F.g=fmRollG();F.pr=.4;F.by=.5;F.bv=0;F.fy=.5;F.ft=rnd();sfx('drop');fmMsg('누르고 있으면 초록 바가 올라가요. <b>물고기를 초록 바 안에</b> 잡아 두세요!');return}F.hold=!!on}
 function fmEnd(ok,txt){const F=FMV;if(!F)return;F.st='end';if(ok){const r=fishCatch(F.g);F.res=r;fmMsg(`<b style="color:${FISH_T[F.g].c};font-size:18px">${r.e} ${r.n} ${r.cm}cm</b><br>[${FISH_T[F.g].n}] · ${fmt(r.gold)} G${r.extra||''}`)}else{fmMsg(txt);sfx('enhFail')}
 fmBtns('<button class="btn primary" type="button" id="fmAgain">🎣 한 번 더</button><button class="btn" type="button" id="fmClose">닫기</button>')}
 function fmLoop(now){const F=FMV;if(!F)return;const dt=Math.min(.05,(now-F.last)/1000);F.last=now;
 if(!S.town||curTz()!==1||P.dead>0){fmClose();return}
-if(F.st==='wait'){F.t-=dt;if(F.t<=0){F.st='bite';F.t=1.5;sfx('drop');fmMsg('<b style="color:#ffcf4a;font-size:20px">입질! 지금 누르세요!</b>')}}
+if(F.st==='wait'){F.t-=dt;if(F.t<=0){F.st='bite';F.t=2.5;sfx('drop');fmMsg('<b style="color:#ffcf4a;font-size:20px">입질! 지금 누르세요!</b>')}}
 else if(F.st==='bite'){F.t-=dt;if(F.t<=0){F.st='fail';fmEnd(false,'놓쳤어요… 😢 입질이 오면 바로 눌러 주세요')}}
-else if(F.st==='reel'){const sp=FM_SPD[F.g],bh=FM_BAR[F.g];F.ft+=dt*(.35+rnd()*.3)*sp;if(rnd()<dt*sp*.9)F.ft=rnd();const tgt=.08+.84*(.5+.5*Math.sin(F.ft*6.283));F.fv+=(tgt-F.fy)*dt*6*sp;F.fv*=Math.pow(.2,dt);F.fy=clamp(F.fy+F.fv*dt,.04,.96);
-F.bv+=(F.hold?2.6:-2.2)*dt;F.bv=clamp(F.bv,-1.4,1.4);F.by=clamp(F.by+F.bv*dt,bh/2,1-bh/2);if((F.by<=bh/2&&F.bv<0)||(F.by>=1-bh/2&&F.bv>0))F.bv=0;
-const inBar=Math.abs(F.fy-F.by)<bh/2;F.pr=clamp(F.pr+(inBar?.32:-.22)*dt,0,1);if(F.pr>=1)fmEnd(true);else if(F.pr<=0)fmEnd(false,'줄이 풀려 물고기가 도망갔어요… 🐟💨')}
+else if(F.st==='reel'){const sp=FM_SPD[F.g],bh=FM_BAR[F.g];F.ft+=dt*(.35+rnd()*.3)*sp;if(rnd()<dt*sp*.4)F.ft=rnd();const tgt=.08+.84*(.5+.5*Math.sin(F.ft*6.283));F.fv+=(tgt-F.fy)*dt*6*sp;F.fv*=Math.pow(.2,dt);F.fy=clamp(F.fy+F.fv*dt,.04,.96);
+F.bv+=(F.hold?2.2:-1.8)*dt;F.bv=clamp(F.bv,-1.2,1.2);F.by=clamp(F.by+F.bv*dt,bh/2,1-bh/2);if((F.by<=bh/2&&F.bv<0)||(F.by>=1-bh/2&&F.bv>0))F.bv=0;
+const inBar=Math.abs(F.fy-F.by)<bh/2;F.pr=clamp(F.pr+(inBar?.4:-.13)*dt,0,1);if(F.pr>=1)fmEnd(true);else if(F.pr<=0)fmEnd(false,'줄이 풀려 물고기가 도망갔어요… 🐟💨')}
 fmDraw(F,now);requestAnimationFrame(fmLoop)}
 function fmDraw(F,now){const cv=document.getElementById('fmCv');if(!cv)return;const c=cv.getContext('2d'),w=cv.width,h=cv.height;c.clearRect(0,0,w,h);
 const g=c.createLinearGradient(0,0,0,h);g.addColorStop(0,'#1d5a8a');g.addColorStop(1,'#08203a');c.fillStyle=g;c.fillRect(0,0,w,h);
@@ -3424,6 +3424,7 @@ if(x==='tcx'){ixSend(T.u,'tcx',{tid:T.tid});return tradeEnd('교환을 취소했
 });
 /* ---------- 업데이트 소식 ---------- */
 const PATCH=[
+{id:'p20261203d',d:'12월 3일',t:'🎣 낚시 쉬워짐',items:['🎣 초록 바가 <b>더 넓어지고</b> 물고기 움직임이 <b>느려졌어요</b>','⏳ 입질 후 누를 수 있는 시간이 <b>1.5초 → 2.5초</b>','🙂 입질 전에 눌러도 이제 <b>실패하지 않아요</b>','📈 게이지가 더 빨리 차고, 놓쳤을 때 덜 깎여요 (전설 물고기는 여전히 손맛 있어요)']},
 {id:'p20261203c',d:'12월 3일',t:'⏱️ 버프 표시 · 파티 요리',items:['⏱️ 받은 버프가 <b>화면 위쪽</b>에 아이콘과 <b>남은 시간</b>으로 보여요 (요리 · 공격력 증가 · 축복 · 주말 2배 · 강화 핫타임 · 따라잡기 · 멘토 · 광장 효과 등)','🍳 파티원에게 <b>나눠 받은 요리</b> 효과는 파티를 떠나면 사라져요 (직접 만들어 먹은 요리는 그대로)']},
 {id:'p20261203b',d:'12월 3일',t:'🎣 낚시 미니게임',items:['🎣 낚시가 <b>미니게임 창</b>으로 바뀌었어요! 입질이 오면 누르고(1.5초로 넉넉해졌어요), <b>누르고 있으면 초록 바가 올라가요</b> · 도망다니는 물고기를 초록 바 안에 잡아 두면 진행도가 차서 낚여요','높은 등급 물고기일수록 빠르게 움직이고 초록 바가 좁아요 · PC는 클릭/스페이스, 모바일은 화면 터치','성공하면 결과 카드 · [🎣 한 번 더]로 바로 이어서!']},
 {id:'p20261203a',d:'12월 3일',t:'🍳 새 직업 「요리사」',items:['🍳 <b>요리사</b>: 프라이팬과 식칼로 싸우는 근접 직업이에요. 1~10차 전직 스킬(소스 폭탄 · 웍 회전베기 · 풀코스 요리 · 셰프의 만찬 … 미슐랭 3스타)이 모두 있어요','🥕 사냥하면 가끔 <b>식재료</b>가 나오고, [전직] 탭에서 <b>요리</b>를 만들어 먹으면 30분 동안 버프! (스테이크 · 삼계탕 · 행운 쿠키 · 셰프의 만찬)','🤝 같은 사냥터의 <b>파티원에게 나눠 먹일 수</b> 있어요 · 파티에 요리사 한 명은 꼭!','🎫 출시 기념으로 모두에게 <b>직업 변경권 2장</b>을 드렸어요']},
@@ -4166,7 +4167,7 @@ addEventListener('pagehide',()=>{save();cloudSave(true)});addEventListener('befo
 }
 </script>
 <div id="verBar" hidden style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;background:#1c2140;border:1px solid #ffcf4a;color:#fff;border-radius:12px;padding:10px 14px;font:14px 'Noto Sans KR',sans-serif;box-shadow:0 8px 30px #0008">새 버전이 나왔어요. <button type="button" style="margin-left:8px;background:#ffcf4a;color:#1c0f05;border:0;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer" onclick="location.replace(location.pathname+'?v='+Date.now())">지금 업데이트</button></div>
-<script>(function(){var B='974a2cb61121';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
+<script>(function(){var B='043131867ab6';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
 if(first&&!sessionStorage.getItem('upd_'+m[1])){sessionStorage.setItem('upd_'+m[1],'1');location.replace(location.pathname+'?v='+m[1]);return}document.getElementById('verBar').hidden=false}catch(e){}}
 setTimeout(function(){chk(true)},300);setInterval(function(){chk(false)},180000)})();</script>
 </body>
