@@ -1651,22 +1651,57 @@ const FISH_X=805;let FISH=null;
 const FISH_T=[{n:'흔한',c:'#c3c7d6',w:58,m:1,l:[['🐟','붕어',15,35],['🐟','피라미',8,18],['🦐','민물새우',3,8]]},{n:'보통',c:'#5aa9ff',w:27,m:3,l:[['🐠','열대어',10,25],['🐡','복어',15,40],['🦀','꽃게',10,30]]},{n:'희귀',c:'#c77dff',w:10,m:8,l:[['🐙','문어',40,120],['🦑','오징어',30,90],['🐢','바다거북',50,130]]},{n:'전설',c:'#ffcf4a',w:4.5,m:25,l:[['🦈','상어',150,400],['🐋','고래',500,1500]]},{n:'신화',c:'#ff6a3d',w:.5,m:100,l:[['🐉','별빛 용어',200,777],['🌟','별의 물고기',77,177]]}];
 const fishRec=()=>{if(!S.fish||typeof S.fish!=='object')S.fish={n:0};return S.fish};
 const nearFish=()=>S.town&&curTz()===1&&P.onG&&P.plat===0&&Math.abs(P.x-FISH_X)<95&&P.dead<=0&&!WB&&!DUEL;
-function fishStart(){if(FISH||!nearFish())return;if(npcOpen)closeNpc();FISH={st:'wait',t:2+rnd()*4};P.dir=P.x<FISH_X?1:-1;sfx('jump');text(P.x,P.y-95,'🎣 찌를 던졌어요… 물면 '+(TOUCH?'[대화]':'E')+'!','#9fe6ff',15,1.6)}
-function fishTick(dt){if(!FISH)return;if(!nearFish()||Math.abs(P.vx)>1){FISH=null;text(P.x,P.y-90,'낚시를 그만뒀어요','#cfd4e6',14,1);return}FISH.t-=dt;
-if(FISH.st==='wait'&&FISH.t<=0){FISH.st='bite';FISH.t=.55+rnd()*.45;sfx('drop');shake=.08}
-else if(FISH.st==='bite'&&FISH.t<=0){FISH=null;text(P.x,P.y-90,'놓쳤어요… 😢','#cfd4e6',16,1.2)}}
-function fishHook(){if(!FISH)return;if(FISH.st==='wait'){FISH=null;text(P.x,P.y-90,'너무 빨라요! 물고기가 도망갔어요','#ff8a96',15,1.3);return}FISH=null;fishCatch()}
-function fishCatch(){let x=rnd()*100,g=0;for(let i=FISH_T.length-1;i>=0;i--){let a=0;for(let j=i;j<FISH_T.length;j++)a+=FISH_T[j].w;if(x<a){g=i;break}}
+function fishStart(){if(FISH||!nearFish())return;if(npcOpen)closeNpc();if(auto)toggleAuto('sys');P.vx=0;FISH=fmOpen()}
+function fishTick(dt){}
+function fishHook(){fmPress(true);setTimeout(()=>fmPress(false),120)}
+// 낚시 미니게임 창
+const FM_SPD=[.55,.8,1.15,1.6,2.2],FM_BAR=[.36,.31,.26,.21,.17];
+let FMV=null;
+function fmEl(){let m=document.getElementById('fishModal');if(m)return m;m=document.createElement('div');m.id='fishModal';m.className='modal';m.hidden=true;
+m.innerHTML='<div class="mbox" style="max-width:340px;text-align:center;user-select:none;-webkit-user-select:none;touch-action:none"><h2 style="margin:0 0 6px">🎣 낚시</h2><div id="fmMsg" class="st" style="min-height:20px;color:var(--ink)"></div><canvas id="fmCv" width="300" height="380" style="width:100%;max-width:300px;border-radius:14px;background:#0d2a44;margin-top:6px;touch-action:none"></canvas><div id="fmBtns" class="acts" style="justify-content:center;margin-top:8px"><button class="btn" type="button" id="fmClose">그만하기</button></div></div>';
+document.body.appendChild(m);const cv=m.querySelector('#fmCv');
+const dn=e=>{e.preventDefault();fmPress(true)},up=e=>{fmPress(false)};cv.addEventListener('pointerdown',dn);cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);cv.addEventListener('pointerleave',up);cv.addEventListener('contextmenu',e=>e.preventDefault());
+m.querySelector('#fmClose').addEventListener('click',fmClose);
+addEventListener('keydown',e=>{if(!FMV)return;if(['Space','KeyE','KeyZ','Enter'].includes(e.code)){e.preventDefault();e.stopImmediatePropagation();if(!e.repeat)fmPress(true)}else if(e.code==='Escape'){e.stopImmediatePropagation();fmClose()}else if(GAME_KEYS.includes(e.code)){e.preventDefault();e.stopImmediatePropagation()}},true);
+addEventListener('keyup',e=>{if(!FMV)return;if(['Space','KeyE','KeyZ','Enter'].includes(e.code)){e.preventDefault();e.stopImmediatePropagation();fmPress(false)}},true);
+return m}
+function fmOpen(){const m=fmEl();m.hidden=false;FMV={st:'wait',t:2+rnd()*3,hold:false,g:0,fy:.5,ft:.5,fv:0,by:.5,bv:0,pr:.3,res:null,last:performance.now()};fmMsg('찌를 던졌어요… <b>입질!</b>이 오면 화면을 누르세요');fmBtns('<button class="btn" type="button" id="fmClose">그만하기</button>');requestAnimationFrame(fmLoop);return FMV}
+function fmMsg(h){const e=document.getElementById('fmMsg');if(e)e.innerHTML=h}
+function fmBtns(h){const e=document.getElementById('fmBtns');if(!e)return;e.innerHTML=h;const c=e.querySelector('#fmClose');if(c)c.addEventListener('click',fmClose);const a=e.querySelector('#fmAgain');if(a)a.addEventListener('click',()=>{fmClose();setTimeout(()=>{if(nearFish())fishStart()},50)})}
+function fmClose(){const m=document.getElementById('fishModal');if(m)m.hidden=true;FMV=null;FISH=null}
+function fmRollG(){let x=rnd()*100;for(let i=FISH_T.length-1;i>=0;i--){let a=0;for(let j=i;j<FISH_T.length;j++)a+=FISH_T[j].w;if(x<a)return i}return 0}
+function fmPress(on){const F=FMV;if(!F)return;if(on&&F.st==='wait'){F.st='fail';fmEnd(false,'너무 빨라요! 물고기가 도망갔어요 💨');return}if(on&&F.st==='bite'){F.st='reel';F.g=fmRollG();F.pr=.3;F.by=.5;F.bv=0;F.fy=.5;F.ft=rnd();sfx('drop');fmMsg('누르고 있으면 초록 바가 올라가요. <b>물고기를 초록 바 안에</b> 잡아 두세요!');return}F.hold=!!on}
+function fmEnd(ok,txt){const F=FMV;if(!F)return;F.st='end';if(ok){const r=fishCatch(F.g);F.res=r;fmMsg(`<b style="color:${FISH_T[F.g].c};font-size:18px">${r.e} ${r.n} ${r.cm}cm</b><br>[${FISH_T[F.g].n}] · ${fmt(r.gold)} G${r.extra||''}`)}else{fmMsg(txt);sfx('enhFail')}
+fmBtns('<button class="btn primary" type="button" id="fmAgain">🎣 한 번 더</button><button class="btn" type="button" id="fmClose">닫기</button>')}
+function fmLoop(now){const F=FMV;if(!F)return;const dt=Math.min(.05,(now-F.last)/1000);F.last=now;
+if(!S.town||curTz()!==1||P.dead>0){fmClose();return}
+if(F.st==='wait'){F.t-=dt;if(F.t<=0){F.st='bite';F.t=1.5;sfx('drop');fmMsg('<b style="color:#ffcf4a;font-size:20px">입질! 지금 누르세요!</b>')}}
+else if(F.st==='bite'){F.t-=dt;if(F.t<=0){F.st='fail';fmEnd(false,'놓쳤어요… 😢 입질이 오면 바로 눌러 주세요')}}
+else if(F.st==='reel'){const sp=FM_SPD[F.g],bh=FM_BAR[F.g];F.ft+=dt*(.35+rnd()*.3)*sp;if(rnd()<dt*sp*.9)F.ft=rnd();const tgt=.08+.84*(.5+.5*Math.sin(F.ft*6.283));F.fv+=(tgt-F.fy)*dt*6*sp;F.fv*=Math.pow(.2,dt);F.fy=clamp(F.fy+F.fv*dt,.04,.96);
+F.bv+=(F.hold?2.6:-2.2)*dt;F.bv=clamp(F.bv,-1.4,1.4);F.by=clamp(F.by+F.bv*dt,bh/2,1-bh/2);if((F.by<=bh/2&&F.bv<0)||(F.by>=1-bh/2&&F.bv>0))F.bv=0;
+const inBar=Math.abs(F.fy-F.by)<bh/2;F.pr=clamp(F.pr+(inBar?.32:-.22)*dt,0,1);if(F.pr>=1)fmEnd(true);else if(F.pr<=0)fmEnd(false,'줄이 풀려 물고기가 도망갔어요… 🐟💨')}
+fmDraw(F,now);requestAnimationFrame(fmLoop)}
+function fmDraw(F,now){const cv=document.getElementById('fmCv');if(!cv)return;const c=cv.getContext('2d'),w=cv.width,h=cv.height;c.clearRect(0,0,w,h);
+const g=c.createLinearGradient(0,0,0,h);g.addColorStop(0,'#1d5a8a');g.addColorStop(1,'#08203a');c.fillStyle=g;c.fillRect(0,0,w,h);
+c.globalAlpha=.25;c.fillStyle='#9fe6ff';for(let i=0;i<8;i++){const y=((now/40+i*60)%(h+40))-20;c.beginPath();c.arc(30+((i*67)%240),h-y,3+i%3,0,7);c.fill()}c.globalAlpha=1;
+if(F.st==='wait'||F.st==='bite'||(F.st==='end'&&!F.res)){const bob=F.st==='bite'?Math.sin(now/45)*10:Math.sin(now/400)*3,bx=w/2,by=h*.45+bob;c.strokeStyle='rgba(255,255,255,.7)';c.lineWidth=1.5;c.beginPath();c.moveTo(bx,0);c.lineTo(bx,by-10);c.stroke();c.fillStyle='#ff5d6c';c.beginPath();c.arc(bx,by-6,9,Math.PI,0);c.fill();c.fillStyle='#fff';c.beginPath();c.arc(bx,by-6,9,0,Math.PI);c.fill();
+c.strokeStyle='rgba(159,230,255,.5)';c.beginPath();c.ellipse(bx,by+4,22+Math.abs(bob)*2,5,0,0,7);c.stroke();
+if(F.st==='bite'){c.font='bold 42px sans-serif';c.textAlign='center';c.fillStyle='#ffcf4a';c.fillText('!',bx,by-40);c.font='bold 20px sans-serif';c.fillText('입질!',bx,h*.78)}else if(F.st==='wait'){c.font='15px sans-serif';c.textAlign='center';c.fillStyle='rgba(255,255,255,.7)';c.fillText('기다리는 중…',bx,h*.78)}}
+else if(F.st==='reel'||(F.st==='end'&&F.res==null&&F.g!=null)){const bx=w/2-30,bw=60,top=20,bh=h-40,bar=FM_BAR[F.g];c.fillStyle='rgba(0,0,0,.35)';c.fillRect(bx,top,bw,bh);
+const by=top+(1-F.by)*bh,bhh=bar*bh;c.fillStyle='rgba(95,224,138,.55)';c.fillRect(bx+3,by-bhh/2,bw-6,bhh);c.strokeStyle='#5fe08a';c.lineWidth=2;c.strokeRect(bx+3,by-bhh/2,bw-6,bhh);
+const fy=top+(1-F.fy)*bh;c.font='30px sans-serif';c.textAlign='center';c.fillText(F.g>=3?'🐋':F.g>=2?'🐙':'🐟',bx+bw/2,fy+10);
+c.fillStyle='rgba(0,0,0,.35)';c.fillRect(bx+bw+20,top,16,bh);c.fillStyle=F.pr>.66?'#5fe08a':F.pr>.33?'#ffcf4a':'#ff5d6c';c.fillRect(bx+bw+20,top+bh*(1-F.pr),16,bh*F.pr);
+c.font='13px sans-serif';c.fillStyle='#fff';c.textAlign='left';c.fillText(F.hold?'▲ 감는 중':'▼',bx+bw+42,top+14)}
+else if(F.st==='end'&&F.res){c.font='80px sans-serif';c.textAlign='center';c.fillText(F.res.e,w/2,h*.5);c.font='bold 22px sans-serif';c.fillStyle=FISH_T[F.g].c;c.fillText(F.res.cm+'cm',w/2,h*.5+50)}}
+function fishCatch(gF){let g=gF!=null?gF:fmRollG();
 const G=FISH_T[g],f=G.l[Math.floor(rnd()*G.l.length)],cm=Math.round((f[2]+(f[3]-f[2])*Math.pow(rnd(),1.6))*10)/10,t=maxTier(),gold=Math.round(mobStats0(t,0,false).gold*G.m*.5*(1+cm/f[3]));
 S.gold+=gold;const R=fishRec();R.n=(R.n|0)+1;let extra='';
 if(rnd()<.05){const st=20+t*3;S.stones+=st;extra+=` · 💎 강화석 주머니 ${st}개`}if(rnd()<.03){mats()[t]=(mats()[t]|0)+5;extra+=` · ${MATS[t]} 5개`}
 if(!R.best||cm>R.best.cm)R.best={e:f[0],n:f[1],cm};const wk=fishWk();if(!R.wk||R.wk.w!==wk||cm>R.wk.cm){R.wk={w:wk,e:f[0],n:f[1],cm};try{pushRank()}catch(e){}}
 if(R.n>=100)ttlGive('angler');if(g>=4)ttlGive('fishking');
 sfx(g>=3?'job':'coin');if(g>=3){flash=.25;sparks(P.x,P.y-40,G.c,30)}text(P.x,P.y-110,`${f[0]} ${f[1]} ${cm}cm!`,G.c,g>=3?26:20,1.8);
-log(`🎣 <b style="color:${G.c}">[${G.n}] ${f[0]} ${f[1]}</b> ${cm}cm · ${fmt(gold)} G${extra}`,G.c);save();dirty=1}
-function fishDraw(){if(!S.town||curTz()!==1)return;if(FISH){const bx=FISH_X-20+Math.sin(performance.now()/300)*3,by=GROUND-14+(FISH.st==='bite'?Math.sin(performance.now()/40)*4:0);ctx.save();ctx.strokeStyle='rgba(255,255,255,.8)';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(P.x+P.dir*18,P.y-60);ctx.quadraticCurveTo((P.x+bx)/2,P.y-110,bx,by);ctx.stroke();ctx.fillStyle='#ff5d6c';ctx.beginPath();ctx.arc(bx,by,5,0,7);ctx.fill();
-if(FISH.st==='bite'){ctx.font='40px '+JUA;ctx.textAlign='center';ctx.fillStyle='#ffcf4a';ctx.shadowColor='#ff8a3d';ctx.shadowBlur=16;ctx.fillText('!',bx,by-30);ctx.shadowBlur=0}ctx.restore()}
-else if(nearFish()&&!nearNpc()){ctx.fillStyle='rgba(255,255,255,.95)';rr(FISH_X-44,GROUND-182,88,22,8);ctx.fill();ctx.fillStyle='#1c2139';ctx.font='13px '+JUA;ctx.textAlign='center';ctx.fillText(TOUCH?'대화 · 🎣 낚시':'E  🎣 낚시',FISH_X,GROUND-166)}}
+log(`🎣 <b style="color:${G.c}">[${G.n}] ${f[0]} ${f[1]}</b> ${cm}cm · ${fmt(gold)} G${extra}`,G.c);save();dirty=1;return{e:f[0],n:f[1],cm,gold,extra}}
+function fishDraw(){if(!S.town||curTz()!==1||FMV)return;if(nearFish()&&!nearNpc()){ctx.fillStyle='rgba(255,255,255,.95)';rr(FISH_X-44,GROUND-182,88,22,8);ctx.fill();ctx.fillStyle='#1c2139';ctx.font='13px '+JUA;ctx.textAlign='center';ctx.fillText(TOUCH?'대화 · 🎣 낚시':'E  🎣 낚시',FISH_X,GROUND-166)}}
 // 마을 침공
 const INV_DUR=300,INV_MIN=10;
 function invSlots(day){let h=7;for(const c of day)h=(Math.imul(h,31)+c.charCodeAt(0))>>>0;h=h||1;const rg=()=>{h^=h<<13;h>>>=0;h^=h>>>17;h^=h<<5;h>>>=0;return h/4294967296};const hs=new Set();let g=0;while(hs.size<3&&g++<50)hs.add(12+Math.floor(rg()*12));return[...hs].sort((a,b)=>a-b).map((hr,i)=>({i,s:(hr*60+20+Math.floor(rg()*25))*60}))}
@@ -3036,7 +3071,7 @@ function takePortal(pt){if(pt.to==='tz1'||pt.to==='tz0')return goTz(pt.to==='tz1
 let warpArm=null,warpArmT=0;
 function openNpc(id){npcOpen=id;warpArm=null;npcOpenAt=performance.now();lastRes=null;gearArm=null;if(id==='smith'){const it=findItem(selId);if(!it)selId=null}sfx('buy');renderNpc();if(innerWidth<1020)npcBox.scrollIntoView({block:'nearest'})}
 function closeNpc(){if(!npcOpen)return;if(npcOpen==='cos')cosTry={};if(npcOpen==='dye'){dyeSel=null;dyeTry=null}npcOpen=null;lastRes=null;renderNpc()}
-function interact(){if(FISH){fishHook();return}if(npcOpen){closeNpc();return}if(P.dead>0)return;const n=nearNpc();if(n){openNpc(n.id);return}
+function interact(){if(FMV)return;if(npcOpen){closeNpc();return}if(P.dead>0)return;const n=nearNpc();if(n){openNpc(n.id);return}
 if(nearFish()){fishStart();return}
 const pt=nearPortal();if(pt)takePortal(pt)}
 function npcHead(){const n=NPCS.find(q=>q.id===npcOpen);return`<div class="nhead"><div class="ico" style="border-color:${n.c};color:${n.c}">${n.name.slice(-2,-1)}</div><div class="grow"><div class="nm" style="color:${n.c}">${n.name}</div><div class="st">“${n.line}”</div></div><button class="btn sm" data-a="closeNpc" aria-label="대화 닫기">닫기 (E)</button></div>`}
@@ -3374,6 +3409,7 @@ if(x==='tcx'){ixSend(T.u,'tcx',{tid:T.tid});return tradeEnd('교환을 취소했
 });
 /* ---------- 업데이트 소식 ---------- */
 const PATCH=[
+{id:'p20261203b',d:'12월 3일',t:'🎣 낚시 미니게임',items:['🎣 낚시가 <b>미니게임 창</b>으로 바뀌었어요! 입질이 오면 누르고(1.5초로 넉넉해졌어요), <b>누르고 있으면 초록 바가 올라가요</b> · 도망다니는 물고기를 초록 바 안에 잡아 두면 진행도가 차서 낚여요','높은 등급 물고기일수록 빠르게 움직이고 초록 바가 좁아요 · PC는 클릭/스페이스, 모바일은 화면 터치','성공하면 결과 카드 · [🎣 한 번 더]로 바로 이어서!']},
 {id:'p20261203a',d:'12월 3일',t:'🍳 새 직업 「요리사」',items:['🍳 <b>요리사</b>: 프라이팬과 식칼로 싸우는 근접 직업이에요. 1~10차 전직 스킬(소스 폭탄 · 웍 회전베기 · 풀코스 요리 · 셰프의 만찬 … 미슐랭 3스타)이 모두 있어요','🥕 사냥하면 가끔 <b>식재료</b>가 나오고, [전직] 탭에서 <b>요리</b>를 만들어 먹으면 30분 동안 버프! (스테이크 · 삼계탕 · 행운 쿠키 · 셰프의 만찬)','🤝 같은 사냥터의 <b>파티원에게 나눠 먹일 수</b> 있어요 · 파티에 요리사 한 명은 꼭!','🎫 출시 기념으로 모두에게 <b>직업 변경권 2장</b>을 드렸어요']},
 {id:'p20261202zzn',d:'12월 2일',t:'🤝 업데이트해도 파티 유지',items:['업데이트·새로고침을 해도 <b>파티가 풀리지 않고</b> 다시 이어져요 (10분 안에 다시 들어오면)','그 사이 파티장이 파티를 해산했거나 내보냈다면 자동으로 정리돼요']},
 {id:'p20261202zzm',d:'12월 2일',t:'✨ 다른 사람 스킬 이펙트',items:['같은 사냥터에 있는 친구가 스킬(C · 상위 전직 · 7~10차)을 쓰면 내 화면에도 <b>스킬 이름과 이펙트</b>가 보여요','[정보] 탭 → 화면 → <b>다른 사람 스킬 이펙트 보기</b>에서 켜고 끌 수 있어요 (기본 켜짐)']},
@@ -4114,7 +4150,7 @@ addEventListener('pagehide',()=>{save();cloudSave(true)});addEventListener('befo
 }
 </script>
 <div id="verBar" hidden style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;background:#1c2140;border:1px solid #ffcf4a;color:#fff;border-radius:12px;padding:10px 14px;font:14px 'Noto Sans KR',sans-serif;box-shadow:0 8px 30px #0008">새 버전이 나왔어요. <button type="button" style="margin-left:8px;background:#ffcf4a;color:#1c0f05;border:0;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer" onclick="location.replace(location.pathname+'?v='+Date.now())">지금 업데이트</button></div>
-<script>(function(){var B='88f417f8428c';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
+<script>(function(){var B='9a9f15846756';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
 if(first&&!sessionStorage.getItem('upd_'+m[1])){sessionStorage.setItem('upd_'+m[1],'1');location.replace(location.pathname+'?v='+m[1]);return}document.getElementById('verBar').hidden=false}catch(e){}}
 setTimeout(function(){chk(true)},300);setInterval(function(){chk(false)},180000)})();</script>
 </body>
