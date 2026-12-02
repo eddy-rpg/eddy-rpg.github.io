@@ -1058,7 +1058,7 @@ function makeMob(isBoss,k,pi,x,id){
 const M=curMap(),def=isBoss?bossDef():M.mobs[k],sz=SIZE[def.type],sc=isBoss?2.3:1,w=sz[0]*sc,h=sz[1]*sc;
 const st=mobStats(S.map,k,isBoss);
 const m=Object.assign(st,{id,k,maxhp:st.hp,lk:def.lk||'',n:(!S.town&&(S.zone|0)===1&&!isBoss?'사나운 ':'')+def.n,type:def.type,c:def.c,x,plat:pi,w,h,sc,dir:rnd()<.5?-1:1,vx:0,t:rnd()*2,spd:isBoss?75:38+rnd()*30,hitT:0,kb:0,dying:0,boss:isBoss,slam:5,anim:rnd()*10,aggro:0,stack:0,stackT:0,tx:null});
-if(isBoss&&WB){m.wb=1;m.maxhp=m.hp=WB_HP;m.def=0;m.atk=wbAtk();m.team=null}
+if(isBoss&&WB){m.wb=1;m.maxhp=m.hp=wbMaxHp();m.def=0;m.atk=wbAtk();m.team=null}
 mobs.push(m);if(isBoss){boss=m;sfx('boss')}return m;
 }
 const mobY=m=>(m.jy!=null?m.jy:plats[m.plat].y)-(m.type==='wisp'?14+Math.sin(m.anim*3)*6:0);
@@ -3106,6 +3106,7 @@ if(x==='tcx'){ixSend(T.u,'tcx',{tid:T.tid});return tradeEnd('교환을 취소했
 });
 /* ---------- 업데이트 소식 ---------- */
 const PATCH=[
+{id:'p20261202zt',d:'12월 2일',t:'🌍 월드 보스 밸런스 조정',items:['👥 보스 체력이 <b>함께 싸우는 인원에 맞춰</b> 정해져요 (1명당 12만) — 혼자 와도 15분 안에 잡을 수 있고, 여럿이 오면 그만큼 튼튼해져요','⚔️ 보스 공격이 내 체력에 맞춰 세져요 — 레벨이 높아도 맞으면 아파요! 패턴은 꼭 피하세요','📊 데미지 기여도는 지금처럼 레벨이 아니라 스킬·장비 강화로 정해져서, 레벨이 달라도 함께 겨룰 수 있어요']},
 {id:'p20261202zs',d:'12월 2일',t:'🔥 월드 보스 연속 참여 보너스',items:['🔥 하루 동안 월드 보스에 <b>참여할수록 보상이 커져요</b>! 참여할 때마다 <b>+15%</b>씩, 7번째부터 <b>최대 ×2</b>','⚔️ 보스에게 피해를 넣은 판만 참여로 쳐요 · 기존 순위 보너스(1위 ×2 · 2~3위 ×1.5)와 곱해져요','⏰ 왼쪽 위 월드 보스 시간 옆에 오늘 참여 횟수와 배율이 보여요 · 매일 0시(한국 시간)에 초기화']},
 {id:'p20261202zr',d:'12월 2일',t:'🌍 월드 보스 매시간 출현',items:['⏰ 월드 보스가 이제 <b>3시간마다 → 매시 정각</b>에 15분 동안 나타나요!','🌍 HUD 왼쪽 위에서 다음 출현까지 남은 시간을 확인하세요']},
 {id:'p20261202zq',d:'12월 2일',t:'🌍 월드 보스 시간 표시',items:['⏰ 왼쪽 위 HP·MP 아래에 <b>다음 월드 보스 출현 시간과 남은 시간</b>이 항상 보여요','🔥 출현 중일 때는 남은 시간과 「W키로 참여」가 표시돼요']},
@@ -3700,21 +3701,21 @@ ${MK.state==='loading'&&!MK.list.length?'<div class="empty">불러오는 중…<
 if(x.pt){const p=x.pt;return`<div class="item">${mkIco(x)}<div class="grow"><div class="nm">🐾 ${mkName(x)}</div><div class="st">${petTxt(p)}</div><div class="st">✨ ${petOpTxt(p)}</div>${seller(x)}</div>${buyBtn(x)}</div>`}
 const eq=S.equip[x.it.slot],diff=Math.round(itemCP(x.it)-(eq?itemCP(eq):0));return`<div class="item">${icoHTML(x.it)}<div class="grow"><div class="nm">${iname(x.it)}${rarTag(x.it)} <span class="lab" style="color:${S.lv>=itemReq(x.it)?'var(--muted)':'var(--bad)'}">Lv.${itemReq(x.it)}+</span></div><div class="st">${statLine(itemStat(x.it))}</div><div class="${diff>=0?'up':'down'}">${diff>=0?'▲':'▼'} 착용 장비 대비 ${fmt(Math.abs(diff))}</div>${seller(x)}</div>${buyBtn(x)}</div>`}).join('')}`}
 /* ---------- 월드 보스 ---------- */
-var WB=null;let WB_SEEN='';const WB_HP=500000,WB_WIN=15;
+var WB=null;let WB_SEEN='';const WB_HP=500000,WB_WIN=15,WB_PER=120000;const wbMaxHp=()=>WB_PER*Math.max(1,(WB&&WB.peak)|0);
 const WB_LIST=[{n:'대지의 거신 가이아',type:'golem',c:'#8a6a3a',lk:'atlas'},{n:'하늘을 삼킨 용 아르카',type:'dragon',c:'#5ad8ff',lk:'serpent'},{n:'불꽃 태양신 라',type:'wisp',c:'#ffb03a',lk:'sun'},{n:'심연의 눈 아자젤',type:'wisp',c:'#8a4aff',lk:'eye'},
 {n:'머리 셋 괴수 키메라',type:'dragon',c:'#5fe08a',lk:'hydra'},{n:'강철 거신 메카노스',type:'golem',c:'#9aa1c4',lk:'robot'},{n:'지옥의 군주 바알',type:'golem',c:'#e8344a',lk:'demon'},{n:'영겁의 시계 크로노스',type:'golem',c:'#ffe07a',lk:'clockface'}];
 const kstNow=()=>new Date(Date.now()+9*3600e3);
 function wbActive(){const d=kstNow(),h=d.getUTCHours(),m=d.getUTCMinutes();if(m>=WB_WIN)return null;const id=d.toISOString().slice(0,10).replace(/-/g,'')+String(h).padStart(2,'0');return{id,h,left:(WB_WIN-m)*60-d.getUTCSeconds(),def:WB_LIST[(+id.slice(6,8)*24+h)%WB_LIST.length]}}
 function wbNext(){const d=kstNow(),h=d.getUTCHours(),nh=h+1;return(nh%24)+':00'}
 const wbGear=()=>{const e=SLOT_ORDER.map(k=>S.equip[k]).filter(Boolean);return 1+(e.reduce((a,it)=>a+(it.enh|0),0)/6)*.03};
-const wbAtk=()=>Math.round(mobStats0(S.map,2,true).atk*1.6);
+const wbAtk=()=>Math.max(Math.round(mobStats0(S.map,2,true).atk*1.6),Math.round(ST.hp*.08));
 const WB_MAP_F=()=>Object.assign({},MAPS[MAPS.length-1],{name:'🌍 월드 보스 전장'});let WB_MAP=null;
 const wbRec=()=>{if(!S.wbr||typeof S.wbr!=='object')S.wbr={k:0,mvp:0};return S.wbr};
 const WB_DSTEP=.15,WB_DMAX=2;const wbDay=()=>{const R=wbRec();return R.dd===kstDay()?(R.dn|0):0};const wbDMul=n=>Math.min(WB_DMAX,1+WB_DSTEP*n);
 async function wbJoin(){const a=wbActive();if(!a)return log(`지금은 월드 보스가 없어요. 다음 출현: ${wbNext()} (매시 정각 · ${WB_WIN}분 동안)`,'#9aa1c4');if(WB)return;if(S.raid||DUEL)return log('레이드·대련 중에는 참가할 수 없어요.','#ff5d6c');if(S.lv<30)return log('월드 보스는 Lv.30부터 참가할 수 있어요.','#ff5d6c');
 try{const sn=await NET.db.doc('xfer/wb'+a.id).get();if(sn.exists)return log(`이번 월드 보스 <b>${a.def.n}</b>은(는) 이미 쓰러졌어요! 다음 출현: ${wbNext()}`,'#9aa1c4')}catch(e){}
 if(npcOpen)closeNpc();if(IX.trade){ixSend(IX.trade.u,'tcx',{tid:IX.trade.tid});tradeEnd('월드 보스에 참가해서 교환이 취소되었어요.','#ff5d6c')}
-WB_MAP=WB_MAP_F();WB={id:a.id,def:Object.assign({},a.def),pm:S.map,pz:S.zone|0,pts:0,done:0,cd:3.5,chk:0};SUMS=[];ailClear();S.raid=null;S.town=false;S.map=growTier(S.lv);S.zone=0;setPlats();SND.step=0;mobs=[];projs=[];eatk=[];boss=null;queue=[];NET.remotes={};joinMap();
+WB_MAP=WB_MAP_F();WB={id:a.id,def:Object.assign({},a.def),pm:S.map,pz:S.zone|0,pts:0,done:0,cd:3.5,chk:0,peak:1};SUMS=[];ailClear();S.raid=null;S.town=false;S.map=growTier(S.lv);S.zone=0;setPlats();SND.step=0;mobs=[];projs=[];eatk=[];boss=null;queue=[];NET.remotes={};joinMap();
 P.x=130;P.dir=1;P.y=GROUND;P.vy=0;P.plat=0;P.hp=ST.hp;P.mp=ST.mp;P.inv=3;flash=.4;shake=.3;sfx('boss');
 log(`🌍 <b style="color:#ff8a3d">월드 보스 전장</b>에 들어왔어요! <b>${a.def.n}</b>을(를) 모두 함께 쓰러뜨려요. 레벨에 맞게 데미지가 계산되고, 쓰러져도 경험치를 잃지 않아요.`);dirty=1}
 function wbLeave(){if(!WB)return;S.map=WB.pm;S.zone=WB.pz;WB=null;WB_MAP=null}
@@ -3723,6 +3724,7 @@ if(!WB){if(a&&WB_SEEN!==a.id&&validNick(S.nick)&&!KICKED){WB_SEEN=a.id;sfx('boss
 if(!a||a.id!==WB.id){if(!WB.done){WB.done=1;log('⏰ 시간이 지나 월드 보스가 떠났어요…','#9aa1c4');setTimeout(()=>{if(!S.town&&!DUEL&&!S.raid)goTown(true)},2500)}return}
 if(WB.done)return;
 for(const p of NET.mapPeers){const pr=p.presence||{};if(pr.wdn===WB.id&&!WB.done){wbWin(true);return}}
+{const n=1+NET.mapPeers.length;if(n>(WB.peak|0)){const add=(n-(WB.peak|0))*WB_PER;WB.peak=n;if(boss&&boss.wb){boss.maxhp=wbMaxHp();if(isHost())boss.hp+=add}log(`🌍 함께 싸우는 모험가 <b>${n}명</b> · 보스 체력 <b>${fmt(wbMaxHp())}</b>`,'#ff8a3d')}}
 if(boss&&boss.wb)return;WB.cd-=dt;if(WB.cd>0||WB.chk||!isHost())return;WB.chk=1;
 NET.db.doc('xfer/wb'+WB.id).get().then(sn=>{if(!WB||WB.done)return;if(sn.exists){WB.done=1;log('이미 다른 모험가들이 쓰러뜨렸어요!','#9aa1c4');return}
 if(boss&&boss.wb){WB.chk=0;return}let known=-1;for(const p of NET.mapPeers){const b=+((p.presence||{}).bh);if(b>=0&&(known<0||b<known))known=b}
@@ -3820,7 +3822,7 @@ addEventListener('pagehide',()=>{save();cloudSave(true)});addEventListener('befo
 }
 </script>
 <div id="verBar" hidden style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;background:#1c2140;border:1px solid #ffcf4a;color:#fff;border-radius:12px;padding:10px 14px;font:14px 'Noto Sans KR',sans-serif;box-shadow:0 8px 30px #0008">새 버전이 나왔어요. <button type="button" style="margin-left:8px;background:#ffcf4a;color:#1c0f05;border:0;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer" onclick="location.replace(location.pathname+'?v='+Date.now())">지금 업데이트</button></div>
-<script>(function(){var B='78f5e5a19310';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
+<script>(function(){var B='d889468ddf70';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
 if(first&&!sessionStorage.getItem('upd_'+m[1])){sessionStorage.setItem('upd_'+m[1],'1');location.replace(location.pathname+'?v='+m[1]);return}document.getElementById('verBar').hidden=false}catch(e){}}
 setTimeout(function(){chk(true)},300);setInterval(function(){chk(false)},180000)})();</script>
 </body>
