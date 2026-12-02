@@ -76,6 +76,7 @@ h1 b{color:var(--fire);font-weight:400}
 #touch #tS7,#touch #tS8,#touch #tS9,#touch #tS10{top:84px;bottom:auto;width:64px;height:40px;border-radius:12px;font-size:13px;border-color:#c77dff;color:#f0d8ff}#touch #tS10{right:4px;border-color:#ff3aff}#touch #tS9{right:72px}#touch #tS8{right:140px}#touch #tS7{right:208px}#touch.adv2{height:276px}
 #touch #tS3,#touch #tS4,#touch #tS5,#touch #tS6{top:40px;bottom:auto;width:64px;height:40px;border-radius:12px;font-size:14px;border-color:#ffcf4a}#touch #tS6{right:4px;border-color:#ff3a6a;color:#ffd0dc}#touch #tS5{right:72px;border-color:#ff8a3d}#touch #tS4{right:140px}#touch #tS3{right:208px}
 #touch button[hidden]{display:none}
+#touch{height:204px}#touch.adv{height:250px}#touch.adv2{height:294px}#touch .util[data-k=cure]{left:110px!important;right:auto}#touch .util[data-k=boss]{left:164px!important;right:auto}@media(max-width:380px){#touch #tDown{left:58px;width:44px}#touch .util[data-k=cure]{left:106px!important;width:40px;font-size:13px}#touch .util[data-k=boss]{left:150px!important;width:40px;font-size:13px}#touch #tJump{right:98px;width:56px;height:56px}}
 body.tch #touch{display:block}body.tch .keys{display:none}
 @media(pointer:coarse) and (max-width:600px){.head small{display:none}}
 #gameWrap #touch{position:absolute;inset:0;height:auto;margin:0;pointer-events:none;z-index:6}
@@ -1757,11 +1758,11 @@ function ptySave(){try{const P0=IX.party,j=P0?JSON.stringify({pid:P0.pid,leader:
 function ptyRestore(){if(PTY_DONE||!NET.room||!NET.uid||!validNick(S.nick))return;PTY_DONE=true;if(IX.party)return;let j='';try{const a=JSON.parse(localStorage.getItem('rpg_party')||'null');if(a&&a.nick===S.nick&&Date.now()-a.t<600000)j=a.p}catch(e){}if(!j&&S.pty&&Date.now()-(+S.savedAt||0)<600000)j=S.pty;if(!j)return;
 try{const d=JSON.parse(j);if(!d||typeof d.pid!=='string'||!Array.isArray(d.members)||!d.members.some(m=>m&&m.u===NET.uid)||d.members.length<2)return;const mem=d.members.filter(m=>m&&typeof m.u==='string').slice(0,4).map(m=>({u:m.u,nk:validNick(m.nk)?m.nk:ixNick(m.u)}));IX.party={pid:d.pid,leader:typeof d.leader==='string'?d.leader:NET.uid,members:mem};const now=Date.now();for(const m of mem)IX.seen[m.u]=now;PTY_SIG=j;
 if(isLeader())partyPush();else ixSend(IX.party.leader,'pchk',{pid:d.pid});log('🤝 업데이트 전의 파티를 다시 이었어요.','#5fe08a');render()}catch(e){}}
-setInterval(()=>{try{ptyRestore();if(PTY_DONE){ptySave();if(S.meal&&S.meal.p&&(!IX.party||IX.party.pid!==S.meal.p)&&Date.now()<(+S.meal.until||0)){const R=MEALS[S.meal.k];S.meal=null;ST=stats();log(`파티를 떠나서 나눠 받은 ${R?R.ic+' '+R.n:'요리'} 효과가 사라졌어요.`,'#cfd4e6');save()}}}catch(e){}},1000);
+setInterval(()=>{try{if(S.meal&&!S.meal.p&&S.job!=='cook'){S.meal=null;ST=stats()}ptyRestore();if(PTY_DONE){ptySave();if(S.meal&&S.meal.p&&(!IX.party||IX.party.pid!==S.meal.p)&&Date.now()<(+S.meal.until||0)){const R=MEALS[S.meal.k];S.meal=null;ST=stats();log(`파티를 떠나서 나눠 받은 ${R?R.ic+' '+R.n:'요리'} 효과가 사라졌어요.`,'#cfd4e6');save()}}}catch(e){}},1000);
 /* ---------- 요리사 · 요리 ---------- */
 const MEALS={stk:{n:'든든한 스테이크',ic:'🥩',need:5,ef:{atk:10},d:'공격력 +10%'},soup:{n:'보양 삼계탕',ic:'🍲',need:5,ef:{hp:15},d:'최대 HP +15%'},cookie:{n:'행운 쿠키',ic:'🍪',need:8,ef:{crit:5},d:'치명타 +5'},feast:{n:'셰프의 만찬',ic:'🍱',need:20,ef:{atk:8,hp:10,crit:3,exp:10},d:'공격력 +8% · HP +10% · 치명타 +3 · 경험치 +10%'}};
 const MEAL_T=30*60e3;
-function mealEf(k){const M=S.meal;if(!M||!MEALS[M.k]||Date.now()>(+M.until||0))return 0;return MEALS[M.k].ef[k]||0}
+function mealEf(k){const M=S.meal;if(!M||!MEALS[M.k]||Date.now()>(+M.until||0)||(!M.p&&S.job!=='cook'))return 0;return MEALS[M.k].ef[k]||0}
 function partyHere(){if(!IX.party)return[];const here=new Set((NET.mapPeers||[]).map(p=>p.by));return IX.party.members.filter(m=>m.u!==NET.uid&&here.has(m.u))}
 function cookMeal(k,share){const R=MEALS[k];if(!R||S.job!=='cook')return;const mates=share?partyHere():[],need=R.need*(1+mates.length);if((S.ingr|0)<need)return log(`식재료가 부족해요 (${need}개 필요 · 보유 ${S.ingr|0}개)`,'#ff5d6c');
 S.ingr-=need;S.meal={k,until:Date.now()+MEAL_T};ST=stats();for(const m of mates)ixSend(m.u,'meal',{k});sfx('job');sparks(P.x,P.y-40,'#ffb35a',24);text(P.x,P.y-110,R.ic+' '+R.n+'!','#ffb35a',20,1.6);
@@ -1772,7 +1773,7 @@ function cookCard(){if(S.job!=='cook')return mealLine();const n=S.ingr|0,mates=p
 /* ---------- 버프 표시 (상단) ---------- */
 const bufT=s=>{s=Math.max(0,Math.ceil(s));return s>=3600?Math.floor(s/3600)+'시간 '+Math.floor(s%3600/60)+'분':s>=60?Math.floor(s/60)+':'+String(s%60).padStart(2,'0'):s+'초'};
 function buffList(){const L=[],now=Date.now();
-if(S.meal&&MEALS[S.meal.k]&&now<(+S.meal.until||0)){const R=MEALS[S.meal.k];L.push([R.ic,R.n+(S.meal.p?' (파티)':''),(S.meal.until-now)/1000,'#ffb35a'])}
+if(S.meal&&MEALS[S.meal.k]&&now<(+S.meal.until||0)&&(S.meal.p||S.job==='cook')){const R=MEALS[S.meal.k];L.push([R.ic,R.n+(S.meal.p?' (파티)':''),(S.meal.until-now)/1000,'#ffb35a'])}
 if(P.buff>0)L.push(['⚔️','공격력 +30%',P.buff,'#ffcf4a']);if(P.bless>0)L.push(['✨','축복',P.bless,'#fff3a0']);if(P.sanct>0)L.push(['🛐','성역',P.sanct,'#ffe08a']);if(P.bone>0)L.push(['🦴','뼈의 갑옷',P.bone,'#e8eadc']);if(P.lich>0)L.push(['💀','리치',P.lich,'#7dff9a']);if(P.sumBuf>0)L.push(['🔮','소환수 강화',P.sumBuf,'#c9a8ff']);
 try{const e=evNow();if(e)L.push(['🎉',(e.name||'이벤트').slice(0,10),((+e.until||now)-now)/1000,'#ffcf4a'])}catch(e){}
 try{if(wkEv()){const d=kstNow(),dd=d.getUTCDay(),sec=d.getUTCHours()*3600+d.getUTCMinutes()*60+d.getUTCSeconds();L.push(['🎊','주말 2배',(dd===5?2:1)*86400-sec,'#7be08a'])}}catch(e){}
@@ -1781,8 +1782,8 @@ try{const c=catchMul();if(c>1)L.push(['🚀','경험치 +'+Math.round((c-1)*100)
 try{const M=mentorOf();if(M.mentor)L.push(['🤝','멘토',null,'#7be08a']);if(M.mentee)L.push(['🤝','경험치 +30%',null,'#7be08a'])}catch(e){}
 try{const a=devLv('e'),b=devLv('d');if(a||b)L.push(['✨','광장 '+(a?'경험치+'+a+'% ':'')+(b?'드랍+'+b+'%':''),null,'#ffe08a'])}catch(e){}
 return L}
-function drawBuffs(){const L=buffList();if(!L.length)return;ctx.save();ctx.font='12px '+FONT;ctx.textAlign='left';let x=300,y=14;const xm=W-250;
-for(const[ic,n,t,c]of L){const tx=ic+' '+n+(t!=null?' '+bufT(t):''),w=ctx.measureText(tx).width+14;if(x+w>xm){x=300;y+=24;if(y>80)break}ctx.fillStyle='rgba(10,12,30,.62)';rr(x,y,w,20,8);ctx.fill();ctx.strokeStyle=c+'88';ctx.lineWidth=1;ctx.stroke();ctx.fillStyle=c;ctx.fillText(tx,x+7,y+14.5);x+=w+5}ctx.restore()}
+function drawBuffs(){const L=buffList();if(!L.length)return;ctx.save();ctx.font='12px '+FONT;ctx.textAlign='left';const bs=!!(boss&&!boss.dying),x0=bs?292:auto?392:292,y0=bs?80:14;let x=x0,y=y0;const xm=W-250;
+for(const[ic,n,t,c]of L){const tx=ic+' '+n+(t!=null?' '+bufT(t):''),w=ctx.measureText(tx).width+14;if(x+w>xm){x=bs?292:300;y+=24;if(y>y0+50)break}ctx.fillStyle='rgba(10,12,30,.62)';rr(x,y,w,20,8);ctx.fill();ctx.strokeStyle=c+'88';ctx.lineWidth=1;ctx.stroke();ctx.fillStyle=c;ctx.fillText(tx,x+7,y+14.5);x+=w+5}ctx.restore()}
 /* ---------- 업데이트 ---------- */
 function respawnP(){ailClear();P.dead=0;P.hp=ST.hp;P.mp=ST.mp;P.x=120;P.y=GROUND;P.vy=0;P.plat=0;P.inv=2;if(S.raid&&!S.town){if((S.raid.lives|0)>0||S.raid.done){P.inv=3;sparks(P.x,P.y-30,'#ff6a3d',20);return}raidEnd('fail','목숨을 모두 잃어 레이드에 실패했어요.');return}if(WB&&!S.town){P.inv=3;return}if(!S.town)goTown(true)}
 function update(dt){
@@ -3473,6 +3474,7 @@ if(x==='tcx'){ixSend(T.u,'tcx',{tid:T.tid});return tradeEnd('교환을 취소했
 });
 /* ---------- 업데이트 소식 ---------- */
 const PATCH=[
+{id:'p20261203h',d:'12월 3일',t:'📱 화면 겹침 수정',items:['📱 폰(세로 화면)에서 <b>조작 버튼끼리 겹치던 것</b>을 정리했어요 (스킬 버튼 · 점프 · 보스 버튼)','🏷️ 위쪽 버프 표시가 <b>「자동 사냥 중」 표시와 겹치지 않게</b> 옆으로 옮겼어요 (보스가 나오면 보스 체력바 아래로)','🍳 요리 효과는 <b>요리사 본인</b>과 <b>같은 파티원</b>만 받을 수 있어요 (요리사에서 다른 직업으로 바꾸면 사라져요)']},
 {id:'p20261203g',d:'12월 3일',t:'🛠️ 접속 오류 수정',items:['🛠️ 무기에 <b>잠재옵션</b>이나 <b>요리 효과</b>가 있으면 게임 화면이 검게 멈추던 오류를 고쳤어요','🙏 불편을 드려 죄송해요! 장비 · 잠재옵션 · 재화는 모두 그대로예요']},
 {id:'p20261203f',d:'12월 3일',t:'📱 폰 멈춤 · 접속 수정',items:['📱 폰에서 화면이 멈추거나 접속이 안 되던 현상을 고쳤어요 (오류가 나도 게임이 멈추지 않아요)','🖼️ 폰은 기본으로 가벼운 그래픽으로 돌아가요 · 더 선명하게 보고 싶으면 내 정보 → 화면 → 그래픽 품질 <b>높음</b>']},
 {id:'p20261203e',d:'12월 3일',t:'🖼️ 그래픽 개선',items:['🖥️ 화면이 <b>선명해졌어요</b> (고해상도 화면 대응) · 느리면 자동으로 가볍게 바뀌어요','⛰️ 사냥터에 <b>먼 산 · 햇빛 · 안개</b>가 생기고, 움직이면 배경이 살짝 따라와 깊이감이 생겼어요','🌱 땅과 발판에 <b>풀 · 그림자 · 돌</b> 질감이 생겼어요','👾 몬스터가 <b>숨 쉬듯 움직이고</b>, 맞으면 찌그러지고, 나타날 때 톡 튀어나와요','💥 타격 이펙트 · 처치 연기 · 데미지 숫자 튀는 효과 · 보스 발밑 오라','🌙 마을은 <b>저녁 · 밤</b>이 되면 어두워지고 가로등이 켜져요','⚙️ 내 정보 → 화면에서 <b>그래픽 품질</b>(자동 · 높음 · 낮음)을 고를 수 있어요']},
@@ -4220,7 +4222,7 @@ addEventListener('pagehide',()=>{save();cloudSave(true)});addEventListener('befo
 }
 </script>
 <div id="verBar" hidden style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;background:#1c2140;border:1px solid #ffcf4a;color:#fff;border-radius:12px;padding:10px 14px;font:14px 'Noto Sans KR',sans-serif;box-shadow:0 8px 30px #0008">새 버전이 나왔어요. <button type="button" style="margin-left:8px;background:#ffcf4a;color:#1c0f05;border:0;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer" onclick="location.replace(location.pathname+'?v='+Date.now())">지금 업데이트</button></div>
-<script>(function(){var B='f17aeef33ab2';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
+<script>(function(){var B='bd09a23550d7';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
 if(first&&!sessionStorage.getItem('upd_'+m[1])){sessionStorage.setItem('upd_'+m[1],'1');location.replace(location.pathname+'?v='+m[1]);return}document.getElementById('verBar').hidden=false}catch(e){}}
 setTimeout(function(){chk(true)},300);setInterval(function(){chk(false)},180000)})();</script>
 </body>
