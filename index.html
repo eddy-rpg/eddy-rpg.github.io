@@ -1182,6 +1182,27 @@ const evMul=k=>{const e=evNow();return e?clamp(+e[k]||1,1,10):1};
 const evEndTxt=e=>{const d=new Date(+e.until);return`${d.getMonth()+1}월 ${d.getDate()}일 ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`};
 const evTxt=e=>[['exp','경험치'],['drop','드랍률'],['gold','골드']].filter(([k])=>(+e[k]||1)>1).map(([k,n])=>`${n} ×${+e[k]}`).join(' · ');
 let expWarnMap=-1;
+const LGD_LV=1000;
+function mobLoot(m,it){addLoot(it);try{if(it.rar<4||S.town||S.raid||WB||DUEL||areaReq(S.map,S.zone|0)<LGD_LV||!S.inv.includes(it))return;lgdDrop(m,it)}catch(e){}}
+function lgdDrop(m,it){const c=RAR[it.rar].c,y0=mobY(m)-m.h/2,yg=mobY(m),xg=clamp(m.x+(rnd()<.5?-1:1)*(50+rnd()*60),40,W-40),relic=it.rar>=5;
+fx.push({k:'lgd',x0:m.x,y0,xg,yg,c,n:'['+RAR[it.rar].n+'] '+nm(it),t:4.6,max:4.6,relic,land:0});
+fx.push({k:'boom2',x:m.x,y:y0,c,t:.7});sparks(m.x,y0,c,relic?90:60);sparks(m.x,y0,'#ffffff',24);flash=Math.max(flash,relic?.45:.3);shake=Math.max(shake,relic?.45:.3);sfx('enhOk');setTimeout(()=>sfx('drop'),250);
+text(m.x,y0-70,relic?'✦ 유물 드랍! ✦':'★ 전설 드랍! ★',c,relic?30:26,2.2);log(`<b style="color:${c}">${relic?'✦':'★'} ${RAR[it.rar].n} 장비가 떨어졌어요! ${esc(nm(it))}</b>`,c)}
+function drawLgd(f){const e=f.max-f.t,T1=.85,T2=f.max-.6;let x,y,sc=1,al=1;
+if(e<T1){const p=e/T1;x=f.x0+(f.xg-f.x0)*p;y=f.y0+(f.yg-14-f.y0)*p-170*Math.sin(Math.PI*p);
+for(let i=1;i<=6;i++){const q=Math.max(0,p-i*.035);ctx.globalAlpha=.35*(1-i/7);ctx.fillStyle=f.c;ctx.beginPath();ctx.arc(f.x0+(f.xg-f.x0)*q,f.y0+(f.yg-14-f.y0)*q-170*Math.sin(Math.PI*q),9-i,0,7);ctx.fill()}}
+else if(e<T2){if(!f.land){f.land=1;sparks(f.xg,f.yg-6,f.c,40);fx.push({k:'boom2',x:f.xg,y:f.yg-8,c:f.c,t:.5});shake=Math.max(shake,.2);sfx('drop')}
+const b=e-T1;x=f.xg;y=f.yg-14-Math.abs(Math.sin(Math.min(b,.5)*Math.PI*2))*22*Math.max(0,1-b*2);
+const pu=.75+Math.sin(e*7)*.25,bh=f.relic?340:280,fa=Math.min(1,b*3)*Math.min(1,(T2-e)*3);
+ctx.globalAlpha=.55*pu*fa;const g=ctx.createLinearGradient(0,f.yg-bh,0,f.yg);g.addColorStop(0,'rgba(255,255,255,0)');g.addColorStop(.6,f.c);g.addColorStop(1,'#ffffff');ctx.fillStyle=g;ctx.fillRect(f.xg-(f.relic?16:12)*pu,f.yg-bh,(f.relic?32:24)*pu,bh);
+ctx.globalAlpha=.9*fa;ctx.fillStyle='#ffffff';ctx.fillRect(f.xg-2.5,f.yg-bh*.85,5,bh*.85);
+ctx.globalAlpha=.6*fa;ctx.strokeStyle=f.c;ctx.lineWidth=3;ctx.shadowColor=f.c;ctx.shadowBlur=18;const rp=(e*1.4)%1;ctx.beginPath();ctx.ellipse(f.xg,f.yg-2,20+rp*50,5+rp*11,0,0,7);ctx.globalAlpha=.6*fa*(1-rp);ctx.stroke();ctx.shadowBlur=0;
+for(let i=0;i<7;i++){const ph=(e*.8+i/7)%1;ctx.globalAlpha=fa*(1-ph);ctx.fillStyle=i%2?'#fff':f.c;ctx.fillRect(f.xg+Math.sin(i*2.3+e*3)*18-2,f.yg-ph*bh*.8-2,4,4)}
+ctx.globalAlpha=fa;ctx.font='bold 14px '+FONT;ctx.textAlign='center';ctx.lineWidth=4;ctx.strokeStyle='rgba(0,0,0,.75)';ctx.strokeText(f.n,f.xg,f.yg-64);ctx.fillStyle=f.c;ctx.fillText(f.n,f.xg,f.yg-64)}
+else{const p=Math.min(1,(e-T2)/.6),q=p*p;x=f.xg+(P.x-f.xg)*q;y=f.yg-14+(P.y-40-(f.yg-14))*q-60*Math.sin(Math.PI*p);sc=1-p*.6;al=1-p*.5}
+ctx.globalAlpha=al;ctx.save();ctx.translate(x,y);ctx.rotate(e<T1?e*12:Math.sin(e*3)*.15);ctx.scale(sc,sc);ctx.shadowColor=f.c;ctx.shadowBlur=26;
+const r=f.relic?15:13;ctx.fillStyle=f.c;ctx.beginPath();ctx.moveTo(0,-r);ctx.lineTo(r*.75,0);ctx.lineTo(0,r);ctx.lineTo(-r*.75,0);ctx.closePath();ctx.fill();ctx.lineWidth=2.5;ctx.strokeStyle='#fff';ctx.stroke();
+ctx.shadowBlur=0;ctx.fillStyle='rgba(255,255,255,.85)';ctx.beginPath();ctx.moveTo(0,-r*.6);ctx.lineTo(r*.3,0);ctx.lineTo(0,-r*.1);ctx.closePath();ctx.fill();ctx.restore();ctx.globalAlpha=1}
 let hiWarnMap=-1;function reward(m){
 if(m.boss&&S.raid&&!S.town){raidClear(m);return}
 {const ml=areaReq(S.map,S.zone|0);if(!S.town&&!S.raid&&ml-S.lv>=250){text(m.x,mobY(m)-m.h-24,'보상 없음 (레벨 차이 250 이상)','#9aa1c4',13,1);if(hiWarnMap!==S.map*3+(S.zone|0)){hiWarnMap=S.map*3+(S.zone|0);log(`이곳 몬스터(Lv.${ml})가 내 레벨보다 250 이상 높아서 <b>경험치와 보상을 받을 수 없어요.</b> 레벨에 맞는 사냥터로 가 보세요!`,'#ff8a3d')}return}}
@@ -1194,7 +1215,7 @@ text(m.x,mobY(m)-m.h-40,'+'+fmt(g)+' G','#ffcf4a',15,1.1);
 if(m.boss){
 S.bossKills++;const st=10+t*6;sfx('drop');S.stones+=st;
 log(`<b style="color:#ff8a3d">보스 처치! ${esc(m.n)}</b> · 강화석 +${st}`);
-addLoot(makeItem(t,null,rollRar(12,2)));addLoot(makeItem(t,null,rollRar(6,2)));
+mobLoot(m,makeItem(t,null,rollRar(12,2)));mobLoot(m,makeItem(t,null,rollRar(6,2)));
 if(rnd()<Math.min(1,.35*DR)){S.protect++;log('파괴 방지 주문서 획득!','#ffcf4a')}
 {const n=5+t*2;mats()[t]=(mats()[t]|0)+n;log(`재료 획득: <b style="color:${MAT_C[t]}">${MATS[t]} ×${n}</b>`)}
 {const n=5+Math.floor(t/2);S.petStone=(S.petStone|0)+n;log(`<b style="color:#ff8ad8">펫 강화석 ×${n}</b> 획득!`)}
@@ -1203,7 +1224,7 @@ rnDrop(m,5);shake=.4;flash=.3;
 if(rnd()<.22*DR){const n=1+((S.zone|0)&&!S.town?1:0);mats()[t]=(mats()[t]|0)+n;text(m.x,mobY(m)-m.h-90,MATS[t]+' +'+n,MAT_C[t],14,1.1)}
 if(rnd()<((S.zone|0)?.05:.03)*DR){S.petStone=(S.petStone|0)+1;text(m.x,mobY(m)-m.h-108,'펫 강화석 +1','#ff8ad8',14,1.1)}
 if(rnd()<.3*DR){const n=1+Math.floor(t/2);S.stones+=n;text(m.x,mobY(m)-m.h-58,'강화석 +'+n,'#9fe6ff',14,1.1)}
-if(rnd()<.075*DR)addLoot(makeItem(t,null,rollRar(0,0)));
+if(rnd()<.075*DR)mobLoot(m,makeItem(t,null,rollRar(0,0)));
 if(rnd()<.04*DR){S.hpPot++;text(m.x,mobY(m)-m.h-74,'HP 물약','#ff8a96',14,1.1)}
 if(rnd()<.003*DR){S.protect++;log('파괴 방지 주문서 획득!','#ffcf4a')}
 if(rnd()<.05)rnDrop(m,1);
@@ -2309,6 +2330,8 @@ if(f.k==='meteor'){const p=1-f.t/.6,mx=f.x-260*(1-p),my=-60+(f.y-20+60)*p;ctx.sh
 if(f.k==='boom'){const p=Math.max(0,1-f.t/.5);ctx.globalAlpha=1-p;const g=ctx.createRadialGradient(f.x,f.y,0,f.x,f.y,60+p*380);g.addColorStop(0,'rgba(255,240,190,.9)');g.addColorStop(.4,'rgba(255,120,40,.6)');g.addColorStop(1,'rgba(255,60,20,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(f.x,f.y,60+p*380,0,7);ctx.fill();ctx.globalAlpha=1;continue}
 if(f.k==='chain'){ctx.globalAlpha=f.t/.35;ctx.strokeStyle='#d8f0ff';ctx.lineWidth=3;ctx.shadowColor='#5aa9ff';ctx.shadowBlur=16;ctx.beginPath();ctx.moveTo(f.pts[0][0],f.pts[0][1]);for(let i=1;i<f.pts.length;i++){const[a,b]=f.pts[i-1],[c,d]=f.pts[i];for(let j=1;j<=4;j++){const q=j/4;ctx.lineTo(a+(c-a)*q+(j<4?(rnd()-.5)*18:0),b+(d-b)*q+(j<4?(rnd()-.5)*18:0))}}ctx.stroke();ctx.shadowBlur=0;ctx.globalAlpha=1;continue}
 if(f.k==='dash'){ctx.globalAlpha=f.t/.35*.6;ctx.fillStyle='#c77dff';for(let i=0;i<5;i++){const xx=f.x0+(f.x1-f.x0)*i/5;rr(xx-10,f.y-62,20,60,8);ctx.fill()}ctx.globalAlpha=1;continue}
+if(f.k==='lgd'){drawLgd(f);continue}
+if(f.k==='boom2'){const p=1-f.t/.7;ctx.globalAlpha=Math.max(0,1-p);const g=ctx.createRadialGradient(f.x,f.y,0,f.x,f.y,20+p*150);g.addColorStop(0,'rgba(255,255,255,.95)');g.addColorStop(.35,f.c);g.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(f.x,f.y,20+p*150,0,7);ctx.fill();ctx.globalAlpha=1;continue}
 if(f.k==='sp'){ctx.fillStyle=f.c;ctx.globalAlpha=Math.min(1,f.t*2);ctx.fillRect(f.x-2,f.y-2,4,4)}
 else if(f.k==='sl'){if(f.d&&f.t>.22)continue;const a=f.t/.22;ctx.save();ctx.translate(f.x,f.y);ctx.scale(f.dir,1);ctx.globalAlpha=a;ctx.strokeStyle=wc;ctx.lineWidth=10*a;ctx.shadowColor=wc;ctx.shadowBlur=14;ctx.beginPath();ctx.arc(10,0,f.r,-1.3,1.1);ctx.stroke();ctx.strokeStyle='#fff';ctx.lineWidth=3*a;ctx.beginPath();ctx.arc(10,0,f.r-4,-1.1,.9);ctx.stroke();ctx.restore()}
 else if(f.k==='ring'){const p=1-f.t/.6;ctx.globalAlpha=1-p;ctx.strokeStyle='#9fe6ff';ctx.lineWidth=8;ctx.shadowColor='#9fe6ff';ctx.shadowBlur=20;ctx.beginPath();ctx.ellipse(f.x,f.y,300*p,60*p,0,0,7);ctx.stroke();ctx.shadowBlur=0}
@@ -3076,6 +3099,7 @@ if(x==='tcx'){ixSend(T.u,'tcx',{tid:T.tid});return tradeEnd('교환을 취소했
 });
 /* ---------- 업데이트 소식 ---------- */
 const PATCH=[
+{id:'p20261202zj',d:'12월 2일',t:'★ 전설 드랍 연출',items:['💥 <b>Lv.1000 이상 사냥터</b>에서 몬스터가 <b style="color:#ffcf4a">전설</b>·<b style="color:#ff6a3d">유물</b> 장비를 떨어뜨리면 이펙트가 터지면서 장비가 땅에 떨어져요','🌟 떨어진 자리에 빛기둥이 솟고 장비 이름이 보이다가, 잠시 뒤 내 캐릭터에게 날아와 가방에 들어가요','✦ 유물은 더 크고 화려하게 터져요']},
 {id:'p20261202zi',d:'12월 2일',t:'♻️ 놓아준 펫 복구',items:['🐾 실수로 놓아준 펫도 되돌릴 수 있어요! 가방 ♻️ 복구 탭 아래쪽 <b>놓아준 펫 복구</b>에서 받은 골드만 돌려주면 다시 데려와요 (강화 수치·옵션 그대로)','⚡ 펫 탭에도 <b>♻️ 놓아준 펫 복구</b> 바로가기 버튼이 생겨요','📅 목록은 매일 0시(한국 시간)에 비워져요 · 먹이로 쓴 펫은 복구되지 않아요']},
 {id:'p20261202zh',d:'12월 2일',t:'♻️ 장비 판매 복구',items:['🛒 장비 상인에 <b>♻️ 판매 복구</b> 탭이 생겼어요. 오늘 판 장비를 받은 골드만 돌려주면 다시 가방으로 되돌릴 수 있어요','💡 판매하면 "되돌릴 수 있어요" 안내가 같이 나와요 · 분해한 장비까지 보려면 가방의 ♻️ 복구 탭에서 확인해요','📅 복구 목록은 매일 0시(한국 시간)에 비워져요']},
 {id:'p20261202zg',d:'12월 2일',t:'⚠️ 되돌릴 수 없는 선택 경고',items:['💼 전직 탭 맨 위에 경고가 떠요: <b>Lv.499까지만 골드로 직업을 자유롭게</b> 바꿀 수 있고, Lv.500부터는 직업 변경권으로만 바꿀 수 있어요 (남은 레벨도 알려 줘요)','📣 Lv.400·450·490·499가 되면 직업 변경 마감이 다가온다고 알려 줘요','🐾 펫 놓아주기·먹이, ♻️ 자동 분해(일반·고급은 복구 불가), ✏️ 이름 정하기에도 경고 문구를 붙였어요']},
@@ -3660,7 +3684,7 @@ addEventListener('pagehide',()=>{save();cloudSave(true)});addEventListener('befo
 }
 </script>
 <div id="verBar" hidden style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;background:#1c2140;border:1px solid #ffcf4a;color:#fff;border-radius:12px;padding:10px 14px;font:14px 'Noto Sans KR',sans-serif;box-shadow:0 8px 30px #0008">새 버전이 나왔어요. <button type="button" style="margin-left:8px;background:#ffcf4a;color:#1c0f05;border:0;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer" onclick="location.replace(location.pathname+'?v='+Date.now())">지금 업데이트</button></div>
-<script>(function(){var B='44860150579b';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
+<script>(function(){var B='cddc51da1c32';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
 if(first&&!sessionStorage.getItem('upd_'+m[1])){sessionStorage.setItem('upd_'+m[1],'1');location.replace(location.pathname+'?v='+m[1]);return}document.getElementById('verBar').hidden=false}catch(e){}}
 setTimeout(function(){chk(true)},300);setInterval(function(){chk(false)},180000)})();</script>
 </body>
