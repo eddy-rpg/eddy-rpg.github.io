@@ -3136,6 +3136,7 @@ if(x==='tcx'){ixSend(T.u,'tcx',{tid:T.tid});return tradeEnd('교환을 취소했
 });
 /* ---------- 업데이트 소식 ---------- */
 const PATCH=[
+{id:'p20261202zz',d:'12월 2일',t:'🤖 업데이트 후 자동 사냥 유지',items:['🔄 업데이트로 새로고침된 뒤에도 <b>자동 사냥이 켜져 있었다면 그대로 다시 켜져요</b>','📍 「자동 사냥 중」 표시는 왼쪽 위 상태창 오른쪽에 떠요 (보스와 싸울 때는 상태창 아래)']},
 {id:'p20261202zy',d:'12월 2일',t:'💬 처음 이름 정하기 안내',items:['💬 처음 게임을 시작할 때 <b>채팅방에서 쓰는 닉네임</b>으로 이름을 정하도록 안내해요 — 친구들이 누군지 바로 알아볼 수 있어요','🐞 왼쪽 위 「자동 사냥 중」 표시가 월드 보스 시간 글씨와 겹치던 문제를 고쳤어요']},
 {id:'p20261202zx',d:'12월 2일',t:'💍 결혼 버그 수정',items:['📲 <b>기기 이동 코드</b>로 캐릭터를 옮기면 배우자 쪽에서 자동으로 이혼 처리되던 문제를 고쳤어요','🔗 기기를 옮겨도 배우자와 다시 접속하면 부부 정보가 새로 연결되고, 부부 버프(경험치 +10%)도 그대로 적용돼요']},
 {id:'p20261202zw',d:'12월 2일',t:'🐞 월드 보스 표시 수정',items:['🌍 월드 보스를 잡은 뒤에도 「출현 중! W키로 참여」가 계속 보이던 문제를 고쳤어요 — 이제 「격파 완료! 다음 보스 ○○:00」으로 바뀌어요','📢 다른 모험가가 이미 잡은 보스도 알아서 「격파 완료」로 표시돼요']},
@@ -3781,9 +3782,9 @@ ctx.save();ctx.textAlign='right';ctx.fillStyle='rgba(30,12,8,.8)';rr(W-232,132,2
 ctx.font='13px '+FONT;all.forEach((x,i)=>{ctx.fillStyle=x[2]?'#5fe08a':'#dde';ctx.fillText(`${i+1}. ${x[0]}  ${tot?Math.round(x[1]/tot*100):0}%`,W-24,175+i*19)});ctx.restore()}
 /* ---------- 업데이트·새로고침 후 이어하기 ---------- */
 function resumeSave(){try{if(!validNick(S.nick)||KICKED)return;const b=boss&&!boss.dying&&!boss.wb?{id:boss.id,k:boss.k,plat:boss.plat,x:Math.round(boss.x),hp:boss.hp,team:boss.team||null,rage:boss.rage||0}:null;
-sessionStorage.setItem('rpg_snap',JSON.stringify({t:Date.now(),nick:S.nick,key:String(roomKey()),town:!!S.town,raid:S.raid?{room:S.raid.room}:null,boss:b,wb:WB?{id:WB.id,pm:WB.pm,pz:WB.pz,pts:WB.pts,done:WB.done}:null,P:{x:Math.round(P.x),hp:P.hp,mp:P.mp,dead:P.dead>0}}))}catch(e){}}
+sessionStorage.setItem('rpg_snap',JSON.stringify({t:Date.now(),nick:S.nick,auto:!!auto,key:String(roomKey()),town:!!S.town,raid:S.raid?{room:S.raid.room}:null,boss:b,wb:WB?{id:WB.id,pm:WB.pm,pz:WB.pz,pts:WB.pts,done:WB.done}:null,P:{x:Math.round(P.x),hp:P.hp,mp:P.mp,dead:P.dead>0}}))}catch(e){}}
 addEventListener('pagehide',resumeSave);addEventListener('beforeunload',resumeSave);setInterval(resumeSave,3000);
-function resumeApply(){const sn=resumeSnap();try{sessionStorage.removeItem('rpg_snap')}catch(e){}if(!sn)return;
+function resumeApply(){const sn=resumeSnap();try{sessionStorage.removeItem('rpg_snap')}catch(e){}if(!sn)return;if(sn.auto){let n=0;const go=()=>{if(auto||KICKED)return;if(DUEL||!validNick(S.nick)||++n>40){if(n<=40)setTimeout(go,1000);return}if(S.town&&!WB){setTimeout(go,1000);return}toggleAuto();if(auto)log('🤖 업데이트 전에 켜져 있던 자동 사냥을 다시 켰어요.','#9fe6ff')};setTimeout(go,sn.wb?4500:1500)}
 if(sn.wb){S.map=sn.wb.pm|0;S.zone=sn.wb.pz|0;if(!MAPS[S.map])S.map=0;const a=wbActive();if(a&&a.id===sn.wb.id&&sn.wb.done!==2){S.town=true;setPlats();mobs=[];setTimeout(()=>{wbJoin().then(()=>{if(WB&&WB.id===sn.wb.id)WB.pts=+sn.wb.pts||0})},2500);log('🔄 업데이트 후 월드 보스 전장으로 다시 들어가요…','#9fe6ff');return}save();return}
 if(String(roomKey())!==sn.key||sn.town!==!!S.town)return;
 if(sn.P&&!sn.P.dead){P.x=clamp(+sn.P.x||P.x,16,W-16);P.hp=clamp(+sn.P.hp||ST.hp,1,ST.hp);P.mp=clamp(+sn.P.mp||0,0,ST.mp)}
@@ -3859,7 +3860,7 @@ addEventListener('pagehide',()=>{save();cloudSave(true)});addEventListener('befo
 }
 </script>
 <div id="verBar" hidden style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;background:#1c2140;border:1px solid #ffcf4a;color:#fff;border-radius:12px;padding:10px 14px;font:14px 'Noto Sans KR',sans-serif;box-shadow:0 8px 30px #0008">새 버전이 나왔어요. <button type="button" style="margin-left:8px;background:#ffcf4a;color:#1c0f05;border:0;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer" onclick="location.replace(location.pathname+'?v='+Date.now())">지금 업데이트</button></div>
-<script>(function(){var B='4b5bd411890a';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
+<script>(function(){var B='d30fce388733';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
 if(first&&!sessionStorage.getItem('upd_'+m[1])){sessionStorage.setItem('upd_'+m[1],'1');location.replace(location.pathname+'?v='+m[1]);return}document.getElementById('verBar').hidden=false}catch(e){}}
 setTimeout(function(){chk(true)},300);setInterval(function(){chk(false)},180000)})();</script>
 </body>
