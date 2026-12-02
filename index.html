@@ -303,6 +303,7 @@ const RATE=[95,92,88,85,80,75,70,65,60,55,50,45,40,36,32,30,25,20,15,10];
 const DESTROY=[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3,5,7,9,12];
 const MAX_ENH=20;
 const DESTROY_W=[0,0,0,0,0,0,0,0,0,0,0,0,3,4,5,6,8,10,12,15];
+const hotNow=()=>{const d=new Date(Date.now()+9*3600e3),m=d.getUTCHours()*60+d.getUTCMinutes();return m>=1230&&m<1290};const HOT_ADD=5;const enhRate=e=>(RATE[e]||0)+(hotNow()&&(RATE[e]||0)<95?HOT_ADD:0);
 const desRate=(it,e)=>it&&it.slot==='weapon'?DESTROY_W[e]||0:DESTROY[e]||0;
 const MAPS=[
 {name:'햇살 초원',req:1,sky:['#6cc0ff','#dff4ff'],top:'#62b84c',dirt:'#7a5232',deco:'hills',dc:'#8fd17a',amb:'#ffb6de',
@@ -1188,7 +1189,7 @@ let EVD={};
 const EV_DEFAULT={on:true,name:'경험치·드랍·골드 1.5배 이벤트',msg:'12월 2일까지 모든 사냥터에서 경험치·드랍률·골드가 1.5배! 이 기회에 쑥쑥 성장해 보게나!',exp:1.5,drop:1.5,gold:1.5,until:Date.UTC(2026,11,2,15,0,0)-1000};
 let EVENT=undefined;
 const evNow=()=>{const e=EVENT===undefined||EVENT===null?EV_DEFAULT:EVENT;return e&&e.on&&Date.now()<(+e.until||0)?e:null};
-const evMul=k=>{const e=evNow();return e?clamp(+e[k]||1,1,10):1};
+const wkDay=()=>new Date(Date.now()+9*3600e3).getUTCDay();const wkEv=()=>{const d=wkDay();return d===5||d===6?{exp:2,drop:2}:null};const evMul=k=>{const e=evNow(),w=wkEv();return Math.max(e?clamp(+e[k]||1,1,10):1,w&&w[k]||1)};
 const evEndTxt=e=>{const d=new Date(+e.until);return`${d.getMonth()+1}월 ${d.getDate()}일 ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`};
 const evTxt=e=>[['exp','경험치'],['drop','드랍률'],['gold','골드']].filter(([k])=>(+e[k]||1)>1).map(([k,n])=>`${n} ×${+e[k]}`).join(' · ');
 let expWarnMap=-1;
@@ -1220,7 +1221,7 @@ if(S.job==='necro'&&!m.boss&&rnd()<.2)necroRaise(m.x,mobY(m));
 S.kills++;try{if((S.zone|0)<2)questKill(S.map,m.k,!!m.boss)}catch(e){}const t=S.map;sfx('kill');setTimeout(()=>sfx('coin'),60);
 const DR=evMul('drop'),g=Math.round(m.gold*(0.8+rnd()*0.4)*evMul('gold')*(1+(petOpSum('gold')+titleEf('gold'))/100));S.gold+=g;{const ml=areaReq(S.map,S.zone|0),noExp=!S.town&&S.lv-ml>=50;
 if(noExp){text(m.x,mobY(m)-m.h-24,'경험치 없음 (레벨 차이)','#9aa1c4',13,1);if(expWarnMap!==S.map*4+(S.zone|0)){expWarnMap=S.map*4+(S.zone|0);log(`이곳 몬스터(Lv.${ml})와 레벨이 50 이상 차이 나서 <b>경험치를 받을 수 없어요.</b> 더 높은 사냥터로 가 보세요!`,'#ff8a3d')}}
-else gainExp(m.exp*partyMul()*evMul('exp')*(1+(petOpSum('exp')+titleEf('exp')+(marNear()?10:0))/100))}
+else gainExp(m.exp*partyMul()*evMul('exp')*catchMul()*(1+(petOpSum('exp')+titleEf('exp')+(marNear()?10:0))/100))}
 text(m.x,mobY(m)-m.h-40,'+'+fmt(g)+' G','#ffcf4a',15,1.1);
 if(m.boss){
 S.bossKills++;const st=10+t*6;sfx('drop');S.stones+=st;
@@ -1530,6 +1531,18 @@ if(Math.abs(P.x-cx)<16){I.jump=1;const tx=clamp(best.x,pl.x+30,pl.x+pl.w-30);if(
 }else{if(P.onG&&P.plat>0){if(Math.abs(dx)>140)I[dx>0?'right':'left']=1;else{I.down=1;I.jump=1}}else if(!P.onG&&Math.abs(dx)>12)I[dx>0?'right':'left']=1;AT.pl=null;AT.mv=false}
 return I;
 }
+/* ---------- 따라잡기 · 오프라인 · 핫타임 ---------- */
+const CATCH_LV=1000,OFF_LV=800,OFF_MAX=12,OFF_KPH=100;
+function catchMul(){try{if(S.lv>=CATCH_LV||!NET.rank||!NET.rank.length)return 1;const L=NET.rank.filter(r=>!rankHidden(r)&&(+r.lv|0)>0).map(r=>+r.lv|0);if(L.length<3)return 1;const top=Math.max(...L),avg=L.reduce((a,b)=>a+b,0)/L.length;return top-S.lv>=500?2:S.lv<avg?1.5:1}catch(e){return 1}}
+const SEEN_K='rpg_seen';let OFF_T0=0,offDone=false;try{OFF_T0=+localStorage.getItem(SEEN_K)||0}catch(e){}const seenSet=()=>{if(!offDone)return;try{localStorage.setItem(SEEN_K,String(Date.now()))}catch(e){}};
+function offlineReward(){if(offDone)return;offDone=true;const t0=OFF_T0;seenSet();if(!t0||KICKED||S.lv>OFF_LV||S.lv<10)return;const h=Math.min(OFF_MAX,(Date.now()-t0)/3600e3);if(h<1/6)return;
+const st=mobStats0?mobStats(growTier(S.lv),0,false):null;if(!st)return;const k=Math.floor(h*OFF_KPH),ex=Math.round(st.exp*k),g=Math.round(st.gold*k);if(ex<=0)return;
+const lv0=S.lv;gainExp(ex);S.gold+=g;ST=stats();save();dirty=1;const hm=h>=1?Math.floor(h)+'시간 '+Math.round((h%1)*60)+'분':Math.round(h*60)+'분';
+log(`🌙 <b style="color:#9fe6ff">오프라인 보상</b> · ${hm} 동안 쉬는 사이 경험치 <b>${fmt(ex)}</b> · <b style="color:#ffcf4a">${fmt(g)} G</b>를 받았어요!${S.lv>lv0?` (Lv.${lv0} → Lv.${S.lv})`:''} <span style="opacity:.7">(Lv.${OFF_LV} 이하 · 최대 ${OFF_MAX}시간)</span>`,'#9fe6ff');render()}
+let hotAnn=null,catchAnn=1,wkAnn=null;function hotTick(){seenSet();{const w=!!wkEv();if(w!==wkAnn){if(w)log('🎊 <b style="color:#7be08a">주말 이벤트</b> 진행 중! 금·토요일은 경험치 ×2 · 드랍률 ×2','#7be08a');wkAnn=w;dirty=1}}const h=hotNow();if(h!==hotAnn){if(h&&hotAnn!==null||h&&hotAnn===null)log(`🔥 <b style="color:#ff8a3d">강화 핫타임!</b> 지금부터 21:30까지 모든 강화 성공률 +${HOT_ADD}%`,'#ff8a3d');else if(hotAnn)log('강화 핫타임이 끝났어요. 내일 저녁 8시 30분에 다시 열려요!','#cfd4e6');hotAnn=h;if(npcOpen==='smith')render()}
+const c=catchMul();if(c!==catchAnn){if(c>1)log(`🚀 <b style="color:#7be08a">따라잡기 부스터</b> 발동! 사냥 경험치 +${Math.round((c-1)*100)}% <span style="opacity:.7">(Lv.${CATCH_LV} 미만 · 친구들 레벨 기준 자동)</span>`,'#7be08a');catchAnn=c}}
+setTimeout(()=>{try{offlineReward()}catch(e){}},7000);setInterval(()=>{try{hotTick()}catch(e){}},30000);setTimeout(()=>{try{hotTick()}catch(e){}},9000);
+addEventListener('pagehide',seenSet);document.addEventListener('visibilitychange',()=>{if(document.hidden)seenSet()});
 /* ---------- 업데이트 ---------- */
 function respawnP(){ailClear();P.dead=0;P.hp=ST.hp;P.mp=ST.mp;P.x=120;P.y=GROUND;P.vy=0;P.plat=0;P.inv=2;if(S.raid&&!S.town){if((S.raid.lives|0)>0||S.raid.done){P.inv=3;sparks(P.x,P.y-30,'#ff6a3d',20);return}raidEnd('fail','목숨을 모두 잃어 레이드에 실패했어요.');return}if(WB&&!S.town){P.inv=3;return}if(!S.town)goTown(true)}
 function update(dt){
@@ -2422,7 +2435,7 @@ ctx.restore();drawHUD();drawDuelHud();drawWbHud();
 let tab='equip',selId=null,lastRes=null,resetArm=0,useProt=false;
 const panel=document.getElementById('panel'),top=document.getElementById('top'),npcBox=document.getElementById('npcBox');
 let npcOpenAt=0;npcBox.addEventListener('change',e=>{const t=e.target;if(t.dataset&&t.dataset.a==='dyeCustom'){dyeTry=dyeCol(t.value);t.blur();renderNpc()}});npcBox.addEventListener('input',e=>{const t=e.target;if(t.dataset&&t.dataset.a==='dyeCustom'){dyeTry=dyeCol(t.value);return}if(t.dataset&&t.dataset.q){shopQty[t.dataset.q]=clamp(Math.floor(+t.value)||1,1,9999)}});npcBox.addEventListener('keydown',e=>{const t=e.target;if(t.dataset&&t.dataset.q&&e.key==='Enter'){e.preventDefault();const s=shopList().find(x=>x.id===t.dataset.q);if(s){shopAsk={id:s.id,q:clamp(Math.floor(+t.value)||1,1,9999)};t.blur();renderNpc()}}});npcBox.addEventListener('click',e=>{if(performance.now()-npcOpenAt<500){e.preventDefault();e.stopPropagation();return}onUiClick(e)},true);npcBox.addEventListener('change',e=>onUiChange(e));
-function renderTop(){const ev=evNow();top.innerHTML=(ev?`<div style="background:linear-gradient(90deg,#ff8a3d33,#ffcf4a22);border:1px solid #ffcf4a66;border-radius:10px;padding:6px 10px;margin-bottom:8px;font-size:13px">🎉 <b style="color:#ffcf4a">${esc(ev.name||'이벤트')}</b> · ${evTxt(ev)} <span style="color:var(--muted)">(${evEndTxt(ev)}까지)</span></div>`:'')+`<div class="row"><div><div class="lab">전투력</div><div class="cp">${fmt(cpOf(ST))}</div></div><div style="text-align:right"><div class="lab">Lv.${S.lv} ${job().n} · ${curName()}</div><div style="font:400 20px Jua,sans-serif;color:var(--gold)">${fmt(S.gold)} G</div></div></div>
+function renderTop(){const ev=evNow();top.innerHTML=(wkEv()?`<div style="background:linear-gradient(90deg,#7be08a33,#5aa9ff22);border:1px solid #7be08a66;border-radius:10px;padding:6px 10px;margin-bottom:8px;font-size:13px">🎊 <b style="color:#7be08a">주말 이벤트</b> · 경험치 ×2 · 드랍률 ×2 <span style="color:var(--muted)">(매주 금·토요일)</span></div>`:'')+(ev?`<div style="background:linear-gradient(90deg,#ff8a3d33,#ffcf4a22);border:1px solid #ffcf4a66;border-radius:10px;padding:6px 10px;margin-bottom:8px;font-size:13px">🎉 <b style="color:#ffcf4a">${esc(ev.name||'이벤트')}</b> · ${evTxt(ev)} <span style="color:var(--muted)">(${evEndTxt(ev)}까지)</span></div>`:'')+`<div class="row"><div><div class="lab">전투력</div><div class="cp">${fmt(cpOf(ST))}</div></div><div style="text-align:right"><div class="lab">Lv.${S.lv} ${job().n} · ${curName()}</div><div style="font:400 20px Jua,sans-serif;color:var(--gold)">${fmt(S.gold)} G</div></div></div>
 <div class="res"><span>강화석 <b>${fmt(S.stones)}</b></span><span>파괴 방지 <b>${S.protect|0}</b>${(S.prot18|0)?` <span style="color:var(--muted)">(18강용 ${S.prot18|0})</span>`:''}</span><span>HP 물약 <b>${S.hpPot}</b>${(S.hpPot2|0)?` <span style="color:#ff5d7a">(고급 ${S.hpPot2|0})</span>`:''}</span><span>MP 물약 <b>${S.mpPot}</b>${(S.mpPot2|0)?` <span style="color:#5a9cff">(고급 ${S.mpPot2|0})</span>`:''}</span><span>가방 <b>${S.inv.length}/${BAG}</b></span></div>${(()=>{const q=qs(),E=epicCur();return E&&q.acc?`<div class="st" style="margin-top:6px;color:#ffe6a8">📜 ${E.t} · ${objText(E,q.n)}${epicReady()?' <b style="color:#5fe08a">완료 가능!</b>':''}</div>`:''})()}`}
 let spArm=false;
 function statSection(){const fr=spFree();return`<div class="sec" style="margin-top:14px">스탯 포인트 <span class="lab" style="color:${fr?'#ffcf4a':'var(--muted)'}">남은 포인트 ${fmt(fr)}</span></div><div class="card" style="margin-bottom:8px"><div class="st" style="margin-bottom:6px">레벨이 오를 때마다 ${SP_PER}포인트를 받아요. 원하는 능력치에 찍어 보세요!</div>${SPS.map(([k,n,ic,,ef])=>{const v=Math.max(0,S[k]|0);return`<div class="item" style="margin:6px 0 0;padding:8px"><div class="ico" style="font-size:18px">${ic}</div><div class="grow"><div class="nm">${n} <b style="color:var(--gold)">${fmt(v)}</b></div><div class="st">${ef(v)}</div><div class="acts" style="margin-top:4px">${[1,10,100].map(q=>`<button class="btn sm" data-a="spAdd" data-k="${k}" data-n="${q}" ${fr>0?'':'disabled'}>+${q}</button>`).join('')}<button class="btn sm" data-a="spAdd" data-k="${k}" data-n="all" ${fr>0?'':'disabled'}>전부</button></div></div></div>`}).join('')}<div class="acts" style="margin-top:8px"><button class="btn sm danger" data-a="spReset" ${spUsed()?'':'disabled'}>${spArm?'한 번 더 누르면 초기화':'스탯 초기화 (무료)'}</button></div></div>`}
@@ -2529,7 +2542,7 @@ function enhCost(it){return{gold:Math.floor(15*Math.pow(it.enh+1,1.6)*TP(2.2,it.
 function enhTab(){
 const list=allItems();if(!list.length)return'<div class="empty">강화할 장비가 없습니다.</div>';
 let it=findItem(selId);if(!it){it=S.equip.weapon||list[0];selId=it.id}
-const e=it.enh,maxed=e>=MAX_ENH,c=enhCost(it),rate=RATE[e]||0,des=desRate(it,e),fail=100-rate-des;
+const e=it.enh,maxed=e>=MAX_ENH,c=enhCost(it),rate=enhRate(e),des=desRate(it,e),fail=100-rate-des;
 const can=!maxed&&S.gold>=c.gold&&S.stones>=c.stones;
 const opts=list.map(x=>`<option value="${x.id}" ${x.id===it.id?'selected':''}>${isEquipped(x.id)?'[착용] ':''}${x.enh?'+'+x.enh+' ':''}${esc(nm(x))} (${RAR[x.rar].n})</option>`).join('');
 const stars=Array.from({length:MAX_ENH},(_,i)=>`<span class="${i<e?'f':'e'}">★</span>${i===9?'<br>':''}`).join('');
@@ -2537,7 +2550,7 @@ const res=lastRes?`<div id="result" class="${lastRes.fresh?'go':''}" style="colo
 return `<select data-a="sel" aria-label="강화할 장비">${opts}</select>
 <div class="anvil" style="margin-top:10px"><div class="stars">${stars}</div><div class="big">${iname(it)}</div>
 <div class="st">${statLine(itemStat(it))}</div>${maxed?'<div style="color:var(--gold);margin-top:6px">최대 강화 달성!</div>':`<div style="margin-top:4px;color:var(--good);font-size:13px">다음 단계 → ${statLine(itemStat(it,e+1))}</div>
-<div class="rates"><span style="color:var(--good)">성공 ${rate}%</span><span style="color:#cfd4e6">${e>=10?'실패(하락)':'실패(유지)'} ${fail}%</span>${des?`<span style="color:var(--bad)">파괴 ${des}%</span>`:''}</div>
+<div class="rates"><span style="color:var(--good)">성공 ${rate}%${hotNow()&&rate>(RATE[e]||0)?` <b style="color:#ff8a3d">🔥핫타임 +${HOT_ADD}%</b>`:''}</span><span style="color:#cfd4e6">${e>=10?'실패(하락)':'실패(유지)'} ${fail}%</span>${des?`<span style="color:var(--bad)">파괴 ${des}%</span>`:''}</div>
 <div class="st">비용: <b style="color:var(--gold)">${fmt(c.gold)} G</b> · 강화석 <b style="color:#9fe6ff">${c.stones}</b>개</div>
 ${des?(()=>{const e=it.enh,h=protHave(e);return`<label class="chk"><input type="checkbox" id="prot" data-a="prot" ${h>0?'':'disabled'} ${useProt&&h>0?'checked':''}> 파괴 방지 주문서 사용 (${e<PROT18?`18강용 ${S.prot18|0} · `:''}만능 ${S.protect|0})</label>${e>=PROT18&&(S.prot18|0)>0?`<div class="st" style="color:#9aa0c0">상점 파괴 방지 주문서(18강용)는 +18까지만 쓸 수 있어요.</div>`:''}`})():''}
 <button class="btn primary" style="width:100%;margin-top:8px;font-size:18px" data-a="enhance" ${can?'':'disabled'}>강화하기</button>`}
@@ -2837,9 +2850,9 @@ if(npcOpen!=='smith')return;
 const it=findItem(selId);if(!it||it.enh>=MAX_ENH)return;const c=enhCost(it);if(S.gold<c.gold||S.stones<c.stones)return;
 S.gold-=c.gold;S.stones-=c.stones;S.enhTry++;const e=it.enh,r=rnd()*100,DE=desRate(it,e),prot=useProt&&protHave(e)>0&&DE>0;
 if(prot){if(e<PROT18&&(S.prot18|0)>0)S.prot18--;else S.protect--}
-if(r<RATE[e]){it.enh++;sfx('enhOk');S.bestEnh=Math.max(S.bestEnh,it.enh);lastRes={fresh:1,t:'강화 성공! +'+it.enh,c:'#ffcf4a'};fx.push({k:'enh',t:1,c:RAR[it.rar].c});sparks(P.x,P.y-30,'#ffcf4a',24);if(it.enh>=12)log(`<b style="color:#ffcf4a">${esc(nm(it))} +${it.enh} 강화 성공!</b>`)}
-else if(r<RATE[e]+DE&&!prot){removeItem(it.id);S.destroyed++;sfx('destroy');lastRes={fresh:1,t:it.slot==='weapon'?'무기 파손… 사라졌어요':'장비 파괴…',c:'#ff5d6c'};ST=stats();selId=null;log(`<span style="color:#ff5d6c">+${e} ${esc(nm(it))} 장비가 파괴되었습니다.</span>`);sparks(P.x,P.y-30,'#555',30);shake=.3}
-else if(e>=10){it.enh--;sfx('enhDown');lastRes={fresh:1,t:(prot&&r<RATE[e]+DE?'파괴 방지! ':'')+'실패 (하락) +'+it.enh,c:'#c77dff'}}
+if(r<enhRate(e)){it.enh++;sfx('enhOk');S.bestEnh=Math.max(S.bestEnh,it.enh);lastRes={fresh:1,t:'강화 성공! +'+it.enh,c:'#ffcf4a'};fx.push({k:'enh',t:1,c:RAR[it.rar].c});sparks(P.x,P.y-30,'#ffcf4a',24);if(it.enh>=12)log(`<b style="color:#ffcf4a">${esc(nm(it))} +${it.enh} 강화 성공!</b>`)}
+else if(r<enhRate(e)+DE&&!prot){removeItem(it.id);S.destroyed++;sfx('destroy');lastRes={fresh:1,t:it.slot==='weapon'?'무기 파손… 사라졌어요':'장비 파괴…',c:'#ff5d6c'};ST=stats();selId=null;log(`<span style="color:#ff5d6c">+${e} ${esc(nm(it))} 장비가 파괴되었습니다.</span>`);sparks(P.x,P.y-30,'#555',30);shake=.3}
+else if(e>=10){it.enh--;sfx('enhDown');lastRes={fresh:1,t:(prot&&r<enhRate(e)+DE?'파괴 방지! ':'')+'실패 (하락) +'+it.enh,c:'#c77dff'}}
 else{sfx('enhFail');lastRes={fresh:1,t:'실패 (유지)',c:'#cfd4e6'}}
 save();render();
 }
@@ -3149,6 +3162,7 @@ if(x==='tcx'){ixSend(T.u,'tcx',{tid:T.tid});return tradeEnd('교환을 취소했
 });
 /* ---------- 업데이트 소식 ---------- */
 const PATCH=[
+{id:'p20261202zzc',d:'12월 2일',t:'🌙 오프라인 보상 · 🔥 강화 핫타임 · 🚀 따라잡기 부스터',items:['🌙 <b>오프라인 보상</b>: Lv.800 이하는 게임을 꺼둔 시간만큼 경험치·골드를 받아요 (최대 12시간)','🔥 <b>강화 핫타임</b>: 매일 저녁 <b>8시 30분 ~ 9시 30분</b> 모든 강화 성공률 +5%','🚀 <b>따라잡기 부스터</b>: Lv.1000 미만이고 친구들 평균 레벨보다 낮으면 사냥 경험치 +50%, 1위와 500레벨 이상 차이 나면 +100%','🎊 <b>주말 이벤트</b>: 매주 <b>금·토요일</b>은 경험치 ×2 · 드랍률 ×2 (운영자 이벤트와 겹치면 더 높은 쪽 적용)']},
 {id:'p20261202zzb',d:'12월 2일',t:'⚖️ 스킬 밸런스 · 마법사 MP 상향',items:['7~10차 신규 스킬 피해량을 친구들 전투력에 맞게 조정했어요 (7차 125%×8 · 8차 600%×2 · 9차 260%×6 · 10차 260%×10 · 재사용 대기시간 40/45/60/90초)','🔮 마법사 MP가 2배 → <b>2.4배</b>로 늘었어요']},
 {id:'p20261202zza',d:'12월 2일',t:'⚔️ 7~10차 신규 스킬',items:['✨ 모든 직업에 <b>7차·8차·9차·10차 전직 스킬</b>이 생겼어요! (키보드 <b>G · H · J · K</b> / 터치는 보라색 버튼)','7차 광역 8연타 · 8차 일직선 관통 2연타 · 9차 화면 전체 6연타 + 공격력 증가 · 10차 궁극기(3초 무적 + 화면 전체 10연타)','🤖 자동 사냥도 새 스킬을 알아서 써요 · 직업마다 이름과 이펙트가 달라요 (전직 탭에서 확인)']},
 {id:'p20261202zz',d:'12월 2일',t:'🤖 업데이트 후 자동 사냥 유지',items:['🔄 업데이트로 새로고침된 뒤에도 <b>자동 사냥이 켜져 있었다면 그대로 다시 켜져요</b>','📍 「자동 사냥 중」 표시는 왼쪽 위 상태창 오른쪽에 떠요 (보스와 싸울 때는 상태창 아래)']},
@@ -3875,7 +3889,7 @@ addEventListener('pagehide',()=>{save();cloudSave(true)});addEventListener('befo
 }
 </script>
 <div id="verBar" hidden style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;background:#1c2140;border:1px solid #ffcf4a;color:#fff;border-radius:12px;padding:10px 14px;font:14px 'Noto Sans KR',sans-serif;box-shadow:0 8px 30px #0008">새 버전이 나왔어요. <button type="button" style="margin-left:8px;background:#ffcf4a;color:#1c0f05;border:0;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer" onclick="location.replace(location.pathname+'?v='+Date.now())">지금 업데이트</button></div>
-<script>(function(){var B='88fdcfeee843';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
+<script>(function(){var B='1ba866a73864';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
 if(first&&!sessionStorage.getItem('upd_'+m[1])){sessionStorage.setItem('upd_'+m[1],'1');location.replace(location.pathname+'?v='+m[1]);return}document.getElementById('verBar').hidden=false}catch(e){}}
 setTimeout(function(){chk(true)},300);setInterval(function(){chk(false)},180000)})();</script>
 </body>
