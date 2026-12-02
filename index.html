@@ -1152,7 +1152,7 @@ rmat().ess-=RAID_CRAFT;S.gold-=g;const it=growMake(slot);S.inv.push(it);sfx('enh
 const raidCraftGold=()=>Math.round(raidBossStats(myRaidIdx()).gold*3);
 function raidTab(){const left=raidLeft(),my=RAIDS.findIndex(R=>S.lv>=R.min&&S.lv<=R.max);if(raidSel==null)raidSel=Math.max(0,my);const cr=RAIDS[raidSel]||RAIDS[0];
 return`${S.rCard?`<div class="card" style="border-color:#ffcf4a;margin-bottom:10px"><div class="nm" style="color:#ffcf4a">🎁 받지 않은 보상 카드가 있어요!</div><div class="acts"><button class="btn primary" data-a="raidCard">보상 카드 고르기</button></div></div>`:''}
-<div class="card" style="margin-bottom:10px"><div class="nm">오늘 남은 입장 <b style="color:${left?'#5fe08a':'#ff5d6c'}">${left}회</b></div><div class="st" style="margin-top:4px">하루 ${RAID_DAY}번 입장할 수 있어요(매일 자정 초기화). 들어가는 순간 횟수가 차감되고, 튕기거나 오류가 나도 돌아오지 않아요.${(S.raidBonus|0)?` · 운영자가 준 추가 입장 ${S.raidBonus|0}회 포함`:''}</div>
+<div class="card" style="margin-bottom:10px"><div class="nm">오늘 남은 입장 <b style="color:${left?'#5fe08a':'#ff5d6c'}">${left}회</b></div><div class="st" style="margin-top:4px">하루 ${RAID_DAY}번 입장할 수 있어요(매일 자정 초기화). 들어가는 순간 횟수가 차감되고, 튕기거나 오류가 나도 돌아오지 않아요.${(S.raidBonus|0)?` · <b style="color:#ff8a3d">🎟️ 레이드 입장권 ${S.raidBonus|0}장</b> 포함 (하루 횟수를 다 쓰면 입장권이 대신 쓰여요)`:''}</div>
 <div class="st" style="margin-top:4px">👤 <b>혼자 입장 가능</b> (혼자 들어가면 보스 체력 +40% · 공격력 +30% · 방어력 +20%) · 👥 파티로 들어가면 원래 난이도 · 파티원도 각자 카론에게 입장하면 같은 레이드방으로 모여요 · 목숨은 난이도마다 달라요(쓰러지면 보스방에서 부활) · 제한 시간 ${RAID_TIME/60}분</div></div>
 <div class="sec">난이도 <span class="lab">파티원은 모두 같은 난이도로 들어가야 같은 방에 모여요</span></div><div class="acts" style="margin-bottom:6px;flex-wrap:wrap">${RDIFF.map((D,i)=>`<button class="btn sm ${rdSel()===i?'primary':''}" data-a="raidDf" data-k="${i}" style="${rdSel()===i?'':'color:'+D.c+';border-color:'+D.c+'88'}">${D.n}</button>`).join('')}</div><div class="card" style="margin-bottom:10px;border-color:${RDIFF[rdSel()].c}88"><div class="nm" style="color:${RDIFF[rdSel()].c}">[${RDIFF[rdSel()].n}] ${RDIFF[rdSel()].d}</div><div class="st">목숨 ${RDIFF[rdSel()].lives}개 · 경험치·정수·보상 카드 ×${RDIFF[rdSel()].rw} · 유물 장비 카드 ${RDIFF[rdSel()].eq}%${(S.rdc&&S.rdc[3])?` · 헬 클리어 ${S.rdc[3]}회`:''}</div></div>
 <div class="sec">레이드 고르기 <span class="lab">레벨 제한 없음 · 누구나 함께 · 👥 2인 +20% · 3인 +40% · 4인 +60% 보상</span></div>${S.lv<100?'<div class="empty">Lv.100부터 레이드에 입장할 수 있어요.</div>':(()=>{const rec=raidRecIdx(),pl=raidPartyLv(),inP=IX.party&&IX.party.members.length>1;if(raidPick==null)raidPick=rec;const ri=clamp(raidPick|0,0,RAIDS.length-1),R=RAIDS[ri],why=raidCanEnter(ri),sy=raidSyncOf(R,S.lv),mr=RAIDS[myRaidIdx()];
@@ -3099,6 +3099,7 @@ if(x==='tcx'){ixSend(T.u,'tcx',{tid:T.tid});return tradeEnd('교환을 취소했
 });
 /* ---------- 업데이트 소식 ---------- */
 const PATCH=[
+{id:'p20261202zl',d:'12월 2일',t:'🎟️ 출석 보상 변경 · 레이드 입장권',items:['📅 출석 보상에 <b style="color:#ff8a3d">🎟️ 레이드 입장권</b>이 추가됐어요! 3일째 1장 · 12일째 1장 · 16일째 1장 · 19일째 2장 · 26일째 2장 (한 바퀴에 7장)','◆ 출석 보상에서 <b>강화석은 빠졌어요</b> — 그 자리는 HP 물약·'+'레이드 재료·입장권·골드로 바뀌었어요 (이미 가진 치장 보상도 강화석 대신 입장권 1장으로 바꿔 줘요)','🎟️ 입장권은 모아 둘 수 있고, 하루 레이드 횟수(5번)를 다 쓴 뒤에 자동으로 쓰여요','(입장권 자리에 있던 HP 물약·골드·'+'레이드 재료 보상은 빠졌어요)']},
 {id:'p20261202zk',d:'12월 2일',t:'🍖 펫 먹이 버튼 개선',items:['🍖 ＋로 먹이를 고르면 <b>「먹이 n마리 주고 강화하기」</b> 버튼이 바로 아래 크게 나타나요 (올라간 성공 확률도 함께 보여요)','💡 먹이를 고르기만 하면 아무 일도 일어나지 않아요 — 이 버튼(또는 강화 버튼)을 눌러야 먹이를 먹고 강화돼요']},
 {id:'p20261202zj',d:'12월 2일',t:'★ 전설 드랍 연출',items:['💥 <b>Lv.1000 이상 사냥터</b>에서 몬스터가 <b style="color:#ffcf4a">전설</b>·<b style="color:#ff6a3d">유물</b> 장비를 떨어뜨리면 이펙트가 터지면서 장비가 땅에 떨어져요','🌟 떨어진 자리에 빛기둥이 솟고 장비 이름이 보이다가, 잠시 뒤 내 캐릭터에게 날아와 가방에 들어가요','✦ 유물은 더 크고 화려하게 터져요']},
 {id:'p20261202zi',d:'12월 2일',t:'♻️ 놓아준 펫 복구',items:['🐾 실수로 놓아준 펫도 되돌릴 수 있어요! 가방 ♻️ 복구 탭 아래쪽 <b>놓아준 펫 복구</b>에서 받은 골드만 돌려주면 다시 데려와요 (강화 수치·옵션 그대로)','⚡ 펫 탭에도 <b>♻️ 놓아준 펫 복구</b> 바로가기 버튼이 생겨요','📅 목록은 매일 0시(한국 시간)에 비워져요 · 먹이로 쓴 펫은 복구되지 않아요']},
@@ -3479,20 +3480,20 @@ attaura:{s:'wing',n:'꽃잎 오라',ic:'🌸',c:'#ff9ad8',p:0,ev:1,d:'출석 14�
 attwing:{s:'wing',n:'무지개 요정 날개',ic:'🌈',c:'#8ad8ff',p:0,ev:1,d:'출석 21일째 보상. 무지갯빛 요정 날개.',wt:'fairy',wc:['#a8e8ff','#ffc8f0'],gl:'#c8f0ff'}});
 const ATT_N=28;
 const attGold=k=>Math.round(1600*TP(2.6,growTier(S.lv))*k/100)*100;
-const ATT_RW=[['g',1],['st',50],['hp',30],['ps',5],['g',1.5],['pr',1],['cos','attcape'],
-['g',2],['st',80],['es',5],['ps',8],['g',2.5],['pr',1],['cos','attaura'],
-['g',3],['st',120],['cp',5],['ps',12],['es',8],['pr',2],['cos','attwing'],
-['g',4],['st',180],['es',12],['ps',15],['g',5],['pr',3],['ttl','attend']];
+const ATT_RW=[['g',1],['hp',30],['rt',1],['ps',5],['g',1.5],['pr',1],['cos','attcape'],
+['g',2],['hp',50],['es',5],['ps',8],['rt',1],['pr',1],['cos','attaura'],
+['g',3],['rt',1],['cp',5],['ps',12],['rt',2],['pr',2],['cos','attwing'],
+['g',4],['g',4.5],['es',12],['ps',15],['rt',2],['pr',3],['ttl','attend']];
 const attRec=()=>{if(!S.att||typeof S.att!=='object')S.att={n:0,last:'',tot:0};return S.att};
 const attToday=()=>attRec().last===kstDay();
 function attInfo(r){const[k,v]=r;switch(k){
 case'g':return['💰',fmt(attGold(v))+' G','#ffcf4a'];case'st':return['◆','강화석 '+v,'#9fe6ff'];case'hp':return['❤️','HP 물약 '+v,'#ff5d7a'];
-case'ps':return['🐾','펫 강화석 '+v,'#c9a8ff'];case'pr':return['📜','파괴 방지 '+v,'#ffcf4a'];case'es':return['✦',ESS+' '+v,ESS_C];case'cp':return['💊','해제 물약 '+v,'#7dffb0'];
+case'ps':return['🐾','펫 강화석 '+v,'#c9a8ff'];case'pr':return['📜','파괴 방지 '+v,'#ffcf4a'];case'es':return['✦',ESS+' '+v,ESS_C];case'cp':return['💊','해제 물약 '+v,'#7dffb0'];case'rt':return['🎟️','레이드 입장권 '+v,'#ff8a3d'];
 case'cos':{const D=COSDB[v];return[D.ic,D.n,D.c]}case'ttl':{const T=TITLES[v];return['🏷️','칭호 「'+T.n+'」',T.c]}}return['?','','#fff']}
 function attGive(r){const[k,v]=r;switch(k){
 case'g':S.gold+=attGold(v);break;case'st':S.stones+=v;break;case'hp':S.hpPot+=v;break;case'ps':S.petStone=(S.petStone|0)+v;break;
-case'pr':S.protect=(S.protect|0)+v;break;case'es':rmat().ess=(rmat().ess|0)+v;break;case'cp':S.curePot=(S.curePot|0)+v;break;
-case'cos':{if(cosOwned(v)||(S.cosInv||[]).length>=COS_MAX){S.stones+=150;return' (이미 있어서 강화석 150개로 바꿔 줬어요)'}if(!Array.isArray(S.cosInv))S.cosInv=[];S.cosInv.push({k:v,slot:COSDB[v].s});return' · [치장] 가방에서 입어 보세요!'}
+case'pr':S.protect=(S.protect|0)+v;break;case'es':rmat().ess=(rmat().ess|0)+v;break;case'cp':S.curePot=(S.curePot|0)+v;break;case'rt':S.raidBonus=(S.raidBonus|0)+v;return' · 🎟️ 오늘 레이드 횟수를 다 써도 추가로 들어갈 수 있어요 (모아 둘 수 있어요)';
+case'cos':{if(cosOwned(v)||(S.cosInv||[]).length>=COS_MAX){S.raidBonus=(S.raidBonus|0)+1;return' (이미 있어서 🎟️ 레이드 입장권 1장으로 바꿔 줬어요)'}if(!Array.isArray(S.cosInv))S.cosInv=[];S.cosInv.push({k:v,slot:COSDB[v].s});return' · [치장] 가방에서 입어 보세요!'}
 case'ttl':{if(ttlOwn()[v]){S.protect=(S.protect|0)+2;return' (이미 있어서 파괴 방지 2장으로 바꿔 줬어요)'}ttlGive(v,true);return''}}return''}
 function attClaim(){if(attToday())return;const A=attRec();if(A.n>=ATT_N)A.n=0;const r=ATT_RW[A.n];A.n++;A.tot=(A.tot|0)+1;A.last=kstDay();const extra=attGive(r),I=attInfo(r);
 sfx(r[0]==='cos'||r[0]==='ttl'?'job':'drop');fx.push({k:'enh',t:1,c:I[2]});sparks(P.x,P.y-40,I[2],26);
@@ -3685,7 +3686,7 @@ addEventListener('pagehide',()=>{save();cloudSave(true)});addEventListener('befo
 }
 </script>
 <div id="verBar" hidden style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;background:#1c2140;border:1px solid #ffcf4a;color:#fff;border-radius:12px;padding:10px 14px;font:14px 'Noto Sans KR',sans-serif;box-shadow:0 8px 30px #0008">새 버전이 나왔어요. <button type="button" style="margin-left:8px;background:#ffcf4a;color:#1c0f05;border:0;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer" onclick="location.replace(location.pathname+'?v='+Date.now())">지금 업데이트</button></div>
-<script>(function(){var B='955d685ae2c6';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
+<script>(function(){var B='99280fd393a9';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
 if(first&&!sessionStorage.getItem('upd_'+m[1])){sessionStorage.setItem('upd_'+m[1],'1');location.replace(location.pathname+'?v='+m[1]);return}document.getElementById('verBar').hidden=false}catch(e){}}
 setTimeout(function(){chk(true)},300);setInterval(function(){chk(false)},180000)})();</script>
 </body>
