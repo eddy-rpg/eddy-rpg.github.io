@@ -382,7 +382,7 @@ const RAIDS=[
 {id:'r26',n:'균열의 심장부',min:1351,max:1400,set:'니드호그',mat:'균열의 심장',mc:'#c87aff',boss:{n:'세계를 갉는 자 니드호그',type:'dragon',c:'#8a1aff'}},
 {id:'r27',n:'종언의 제단',min:1401,max:1450,set:'라그나',mat:'종언의 재',mc:'#ff7a6a',boss:{n:'종언의 신 라그나로크',type:'skeleton',c:'#ff3a3a'}},
 {id:'r28',n:'무한의 근원',min:1451,max:1500,set:'알파오메가',mat:'근원의 조각',mc:'#ffffff',boss:{n:'시작과 끝 알파오메가',type:'wisp',c:'#f0f0ff'}}].map(R=>{let mi=0;MAPS.forEach((M,i)=>{if(M.req<=R.min+25)mi=i});return Object.assign(R,{mi,it:Math.min(TIERS.length-1,mi+1)})});
-const RDIFF=[{n:'이지',c:'#5fe08a',hp:.5,atk:.6,rw:.6,lives:15,pt:1.4,eq:2,d:'가볍게 즐기기 · 보상 ×0.6'},{n:'노말',c:'#9fe6ff',hp:1,atk:1,rw:1,lives:10,pt:1,eq:6,d:'기본 난이도'},{n:'하드',c:'#ff8a3d',hp:2.5,atk:1.6,rw:2,lives:6,pt:.75,eq:14,d:'체력 ×2.5 · 공격 ×1.6 · 패턴 자주 · 목숨 6개 · 보상 ×2'},{n:'헬',c:'#ff2a4a',hp:6,atk:2.4,rw:4,lives:3,pt:.55,eq:25,d:'체력 ×6 · 공격 ×2.4 · 패턴 매우 자주 · 목숨 3개 · 보상 ×4'}];
+const RDIFF=[{n:'이지',c:'#5fe08a',hp:.5,atk:.6,rw:.6,lives:15,pt:1.4,pa:.8,px:0,rnx:-1,eq:2,d:'체력 ×0.5 · 공격 ×0.6 · 패턴 느리고 약함 · 목숨 15개 · 보상 ×0.6'},{n:'노말',c:'#9fe6ff',hp:1,atk:1,rw:1,lives:10,pt:1,pa:1,px:0,rnx:0,eq:6,d:'기본 난이도'},{n:'하드',c:'#ff8a3d',hp:3,atk:1.8,rw:2,lives:6,pt:.75,pa:1.25,px:1,rnx:2,eq:14,d:'체력 ×3 · 공격 ×1.8 · 패턴 자주 + 연속 패턴 · 패턴 피해 ×1.25 · 목숨 6개 · 보상 ×2'},{n:'헬',c:'#ff2a4a',hp:8,atk:2.8,rw:4,lives:3,pt:.55,pa:1.5,px:2,rnx:4,eq:25,d:'체력 ×8 · 공격 ×2.8 · 패턴 매우 자주 + 2~3연속 패턴 · 패턴 피해 ×1.5 · 목숨 3개 · 보상 ×4'}];
 const rdfOf=Rd=>clamp(Rd&&Rd.df!=null?Rd.df|0:1,0,3),rdSel=()=>clamp(S.raidDf==null?1:S.raidDf|0,0,3),rdLives=()=>RDIFF[rdfOf(S.raid)].lives;
 const RAID_LIVES=10,RAID_TIME=15*60,RAID_CRAFT=30,RAID_PLATS=[{x:0,y:470,w:960},{x:70,y:352,w:190},{x:700,y:352,w:190},{x:385,y:250,w:190}];
 const raidOf=id=>RAIDS.find(R=>R.id===id)||null;
@@ -1229,9 +1229,10 @@ const e=k==='orb'?{k,x:Math.round(m.x+d*m.w/2),y:Math.round(my-m.h/2),d,a}:k==='
 if(m.boss&&k==='orb'){mskFire(Object.assign({},e,{d:1}));mskFire(Object.assign({},e,{d:-1}));if(m.rage){mskFire(Object.assign({},e,{d:1,y:e.y-50}));mskFire(Object.assign({},e,{d:-1,y:e.y-50}))}}
 else if(m.boss&&k==='zn'){mskFire(e);mskFire(Object.assign({},e,{x:clamp(e.x-170,20,W-20)}));mskFire(Object.assign({},e,{x:clamp(e.x+170,20,W-20)}))}else mskFire(e);
 text(m.x,my-m.h-24,MSK[k].n,MAPS[t].amb||'#fff',16,.9)}
-function raidPattern(m){const a=Math.round(m.atk*.8),tm=m.team,L=RAID_PAT[m.lk]||[['rn'],['gq'],['bm']];let i=(m.pc=(m.pc|0)+1)%L.length;if(m.rage&&rnd()<.4)i=Math.floor(rnd()*L.length);const k=L[i][0],nm0=L[i][1]||MSK[k].n,col=L[i][2],T=tm?{tm}:{},C=col?{c:col}:{};
+function raidPattern(m){raidPattern1(m);if(!S.raid)return;const DF=RDIFF[rdfOf(S.raid)];const ex=DF.px>=2?1+(rnd()<.3?1:0):DF.px===1&&rnd()<.45?1:0;for(let j=0;j<ex;j++)setTimeout(()=>{if(boss===m&&!m.dying&&S.raid&&!S.raid.done)raidPattern1(m)},(1000+rnd()*400)*(j+1))}
+function raidPattern1(m){const DF=S.raid?RDIFF[rdfOf(S.raid)]:null,a=Math.round(m.atk*.8*(DF?DF.pa:1)),tm=m.team,L=RAID_PAT[m.lk]||[['rn'],['gq'],['bm']];let i=(m.pc=(m.pc|0)+1)%L.length;if(m.rage&&rnd()<.4)i=Math.floor(rnd()*L.length);const k=L[i][0],nm0=L[i][1]||MSK[k].n,col=L[i][2],T=tm?{tm}:{},C=col?{c:col}:{};
 text(m.x,mobY(m)-m.h-30,nm0+'!','#ff5d6c',22,1.2);
-if(k==='rn'){const n=m.rage?7:5;for(let j=0;j<n;j++){const pi=Math.floor(rnd()*plats.length),pl=plats[pi],x=Math.round(clamp(pl.x+30+rnd()*(pl.w-60),20,W-20));mskFire(Object.assign({k:'zn',x,y:pl.y,a:Math.round(a*1.2)},C,T))}return}
+if(k==='rn'){const n=Math.max(3,(m.rage?7:5)+(DF?DF.rnx:0));for(let j=0;j<n;j++){const pi=Math.floor(rnd()*plats.length),pl=plats[pi],x=Math.round(clamp(pl.x+30+rnd()*(pl.w-60),20,W-20));mskFire(Object.assign({k:'zn',x,y:pl.y,a:Math.round(a*1.2)},C,T))}return}
 if(k==='gq'){mskFire(Object.assign({k:'gq',x:Math.round(W/2),y:GROUND,a},T));return}
 if(k==='br'){const tg=mskTarget(m)||{x:P.x,y:P.y},d=tg.x>=m.x?1:-1;m.dir=d;mskFire(Object.assign({k:'br',x:Math.round(m.x),y:Math.round(plats[m.plat].y),d,a},C,T));return}
 if(k==='wv'){mskFire(Object.assign({k:'wv',d:rnd()<.5?1:-1,a},C,T));return}
@@ -3064,6 +3065,7 @@ if(x==='tcx'){ixSend(T.u,'tcx',{tid:T.tid});return tradeEnd('교환을 취소했
 });
 /* ---------- 업데이트 소식 ---------- */
 const PATCH=[
+{id:'p20261202ze',d:'12월 2일',t:'🔥 레이드 난이도 강화',items:['🔥 높은 난이도일수록 보스가 훨씬 세져요: 하드 체력 ×3 · 공격 ×1.8, 헬 체력 ×8 · 공격 ×2.8','⚡ 패턴도 어려워져요: 하드는 패턴을 <b>연속으로</b> 쓰기도 하고(피해 ×1.25), 헬은 <b>2~3번 연속</b>으로 써요(피해 ×1.5). 바위 비 같은 장판도 더 많이 떨어져요.','🟢 이지는 패턴이 느리고 약해요(피해 ×0.8).']},
 {id:'p20261202zd',d:'12월 2일',t:'🎁 레이드 보상 정리',items:['🎁 레이드 보상 카드가 <b>유물 장비 · 골드 · 레이드 재료</b> 3가지만 나와요. (강화석·파괴 방지 카드 삭제)','📊 난이도가 낮을수록 유물 장비 카드가 잘 안 나와요: 이지 2% · 노말 6% · 하드 14% · 헬 25%','💰 골드·레이드 재료 양은 난이도 배율(이지 ×0.6 ~ 헬 ×4)대로 늘어나요.']},
 {id:'p20261202zc',d:'12월 2일',t:'⚔️ 레이드 난이도 · 🌍 월드 보스 강화',items:['⚔️ 레이드에 <b>이지 · 노말 · 하드 · 헬</b> 난이도가 생겼어요! 레이드 카론 창에서 골라요.','🟢 이지: 체력 ×0.5 · 공격 ×0.6 · 목숨 15개 · 보상 ×0.6','🔵 노말: 지금과 같아요 · 목숨 10개','🟠 하드: 체력 ×2.5 · 공격 ×1.6 · 패턴 자주 · 목숨 6개 · 보상 ×2 · 유물 장비 카드 10%','🔴 헬: 체력 ×6 · 공격 ×2.4 · 패턴 매우 자주 · 목숨 3개 · 보상 ×4 · 유물 장비 카드 16% · 5번 클리어하면 칭호 「지옥의 레이더」','👥 파티원은 모두 같은 난이도를 골라야 같은 방에 모여요.','🌍 월드 보스가 훨씬 강해졌어요! 체력 ×5 · 공격 ×1.8 · 패턴도 더 자주 써요.']},
 {id:'p20261202za',d:'12월 2일',t:'📜 업데이트 소식 정리 · 버전 표시',items:['📜 [정보] 탭에 <b>최근 업데이트 3개</b>가 보이고, <b>[📜 전체 보기]</b>로 지금까지의 모든 업데이트 기록을 볼 수 있어요.','🏷️ 업데이트마다 <b>버전(v1.xx)</b>이 붙어요. 현재 버전은 [정보] 탭과 업데이트 소식 창에서 확인할 수 있어요.','🎉 접속할 때 뜨는 업데이트 소식은 새로 나온 것 중 <b>최근 3개</b>까지만 보여 줘요.']},
@@ -3643,7 +3645,7 @@ addEventListener('pagehide',()=>{save();cloudSave(true)});addEventListener('befo
 }
 </script>
 <div id="verBar" hidden style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;background:#1c2140;border:1px solid #ffcf4a;color:#fff;border-radius:12px;padding:10px 14px;font:14px 'Noto Sans KR',sans-serif;box-shadow:0 8px 30px #0008">새 버전이 나왔어요. <button type="button" style="margin-left:8px;background:#ffcf4a;color:#1c0f05;border:0;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer" onclick="location.replace(location.pathname+'?v='+Date.now())">지금 업데이트</button></div>
-<script>(function(){var B='c3de01dfb37e';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
+<script>(function(){var B='d3c2740156f8';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
 if(first&&!sessionStorage.getItem('upd_'+m[1])){sessionStorage.setItem('upd_'+m[1],'1');location.replace(location.pathname+'?v='+m[1]);return}document.getElementById('verBar').hidden=false}catch(e){}}
 setTimeout(function(){chk(true)},300);setInterval(function(){chk(false)},180000)})();</script>
 </body>
