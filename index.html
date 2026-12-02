@@ -887,7 +887,7 @@ db.doc('bans/'+uid).onSnapshot(sn=>{const d=sn.exists?sn.data()||{}:{};CLOUD.noR
 db.doc('admin/notice').onSnapshot(sn=>showNotice(sn.exists?sn.data():null),()=>{});
 db.doc('admin/rankHide').onSnapshot(sn=>{const d=sn.exists?sn.data()||{}:{};RANK_HIDE={u:Array.isArray(d.uids)?d.uids.filter(x=>typeof x==='string'):[],n:Array.isArray(d.nicks)?d.nicks.filter(x=>typeof x==='string'):[]};if(tab==='rank')dirty=1},()=>{});
 db.doc('admin/event').onSnapshot(sn=>{const was=evNow();EVENT=sn.exists?(sn.data()||null):null;const e=evNow();if(e&&(!was||was.at!==e.at))log(`🎉 <b style="color:#ffcf4a">${esc(e.name||'이벤트')}</b> 진행 중! ${evTxt(e)} (${evEndTxt(e)}까지)`);render();if(CLOUD.owner&&tab==='admin')render()},()=>{});
-if(NET.user&&await NET.user.isOwner()){CLOUD.owner=true;{const del=()=>NET.db&&NET.uid&&NET.db.doc('ranking/'+NET.uid).delete().catch(()=>{});del();setTimeout(del,5000);setTimeout(del,30000);
+if(NET.user&&await NET.user.isOwner()){CLOUD.owner=true;try{if(!S.gr||typeof S.gr!=='object')S.gr={};if(!S.gr.own100jt){S.gr.own100jt=1;S.jobTicket=(S.jobTicket|0)+100;save();log('🎫 운영자 지급: 직업 변경권 100장','#ffcf4a');dirty=1}}catch(e){}{const del=()=>NET.db&&NET.uid&&NET.db.doc('ranking/'+NET.uid).delete().catch(()=>{});del();setTimeout(del,5000);setTimeout(del,30000);
 setTimeout(async()=>{try{const sn=await NET.db.doc('admin/rankHide').get(),d=sn.exists?sn.data()||{}:{};const uids=[...new Set([...(Array.isArray(d.uids)?d.uids:[]),NET.uid])].slice(-10),nicks=[...new Set([...(Array.isArray(d.nicks)?d.nicks:[]),...(validNick(S.nick)?[S.nick]:[])])].slice(-10);
 await NET.db.doc('admin/rankHide').set({uids,nicks,at:Date.now()});for(const r of NET.rank||[])if(uids.includes(r.id)||nicks.includes(r.nick))NET.db.doc('ranking/'+r.id).delete().catch(()=>{})}catch(e){}},3000)}document.getElementById('adminTabBtn').hidden=false;admAutoBackup();
 const t=setTimeout(()=>{if(CLOUD.savesState==='loading'){CLOUD.savesState='slow';dirty=1}},10000);
@@ -3908,7 +3908,7 @@ addEventListener('pagehide',()=>{save();cloudSave(true)});addEventListener('befo
 }
 </script>
 <div id="verBar" hidden style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;background:#1c2140;border:1px solid #ffcf4a;color:#fff;border-radius:12px;padding:10px 14px;font:14px 'Noto Sans KR',sans-serif;box-shadow:0 8px 30px #0008">새 버전이 나왔어요. <button type="button" style="margin-left:8px;background:#ffcf4a;color:#1c0f05;border:0;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer" onclick="location.replace(location.pathname+'?v='+Date.now())">지금 업데이트</button></div>
-<script>(function(){var B='db6b17623b9c';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
+<script>(function(){var B='163c005f4424';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
 if(first&&!sessionStorage.getItem('upd_'+m[1])){sessionStorage.setItem('upd_'+m[1],'1');location.replace(location.pathname+'?v='+m[1]);return}document.getElementById('verBar').hidden=false}catch(e){}}
 setTimeout(function(){chk(true)},300);setInterval(function(){chk(false)},180000)})();</script>
 </body>
