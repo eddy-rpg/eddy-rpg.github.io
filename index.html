@@ -3099,6 +3099,7 @@ if(x==='tcx'){ixSend(T.u,'tcx',{tid:T.tid});return tradeEnd('교환을 취소했
 });
 /* ---------- 업데이트 소식 ---------- */
 const PATCH=[
+{id:'p20261202zn',d:'12월 2일',t:'🛍️ 신규 치장 210종',items:['🎩 치장 상점에 <b>모자·얼굴 장식·옷·망토·날개·무기 치장·헤어 각 30종씩, 총 210종</b>이 새로 들어왔어요!','🎨 민트·라벤더·코랄·밤하늘·황금 등 다양한 색상 — 상점에서 <b>입어보기</b>로 미리 확인해 보세요','✨ 마법사 모자·바이킹 투구·영웅 가면·기사 갑옷·별 요술봉·음표 오라·구름 발판 등']},
 {id:'p20261202zm',d:'12월 2일',t:'📅 출석 회차마다 새 치장',items:['🔁 출석 28일을 다 채우면 <b>다음 회차가 시작되고, 7·14·21일째 치장이 매번 새로운 색·무늬로 바뀌어요</b> (바다빛·숲빛·보랏빛·황금빛… 회차마다 다른 테마)','🏅 28일째에는 회차마다 새로운 <b>개근 훈장 오라</b>를 받아요 (처음 개근하면 「개근상」 칭호도 함께!)','📅 출석 창 위쪽에 지금 몇 회차인지 보여요']},
 {id:'p20261202zl',d:'12월 2일',t:'🎟️ 출석 보상 변경 · 레이드 입장권',items:['📅 출석 보상에 <b style="color:#ff8a3d">🎟️ 레이드 입장권</b>이 추가됐어요! 3일째 1장 · 12일째 1장 · 16일째 1장 · 19일째 2장 · 26일째 2장 (한 바퀴에 7장)','◆ 출석 보상에서 <b>강화석은 빠졌어요</b> — 그 자리는 HP 물약·'+'레이드 재료·입장권·골드로 바뀌었어요 (이미 가진 치장 보상도 강화석 대신 입장권 1장으로 바꿔 줘요)','🎟️ 입장권은 모아 둘 수 있고, 하루 레이드 횟수(5번)를 다 쓴 뒤에 자동으로 쓰여요','(입장권 자리에 있던 HP 물약·골드·'+'레이드 재료 보상은 빠졌어요)']},
 {id:'p20261202zk',d:'12월 2일',t:'🍖 펫 먹이 버튼 개선',items:['🍖 ＋로 먹이를 고르면 <b>「먹이 n마리 주고 강화하기」</b> 버튼이 바로 아래 크게 나타나요 (올라간 성공 확률도 함께 보여요)','💡 먹이를 고르기만 하면 아무 일도 일어나지 않아요 — 이 버튼(또는 강화 버튼)을 눌러야 먹이를 먹고 강화돼요']},
@@ -3474,6 +3475,57 @@ bar(W/2-bw-25,mh,'#5fe08a',(S.nick||'나')+' '+Math.round(mh*100)+'%',false);bar
 ctx.textAlign='center';ctx.fillStyle='#ffcf4a';ctx.font='22px '+JUA;const tl=D.st==='cd'?DUEL_TIME:Math.max(0,DUEL_TIME-(D.st==='on'?(Date.now()-D.t0)/1000:DUEL_TIME));ctx.fillText(D.st==='cd'?'VS':String(Math.ceil(tl)),W/2,Y+44);
 if(D.st==='cd'&&D.cd>0){ctx.font='72px '+JUA;ctx.lineWidth=6;ctx.strokeStyle='rgba(0,0,0,.7)';const s=String(Math.ceil(D.cd-.5)||'');if(D.cd<3.5&&s!=='0'){ctx.strokeText(s,W/2,H/2);ctx.fillStyle='#fff';ctx.fillText(s,W/2,H/2)}else if(D.cd>=3.5){ctx.font='40px '+JUA;ctx.strokeText('⚔️ 대련장',W/2,H/2);ctx.fillStyle='#ff8a3d';ctx.fillText('⚔️ 대련장',W/2,H/2)}}
 ctx.restore()}
+/* ---------- 신규 치장 210종 (모자·얼굴·옷·망토·날개·무기·헤어 각 30) ---------- */
+(()=>{const PL=[['민트','#7affd8','#1ab8a0','#e0fff8'],['라벤더','#c8a8ff','#8a5ae8','#f0e8ff'],['코랄','#ff8a7a','#e85a4a','#ffe0d8'],['하늘','#8ad8ff','#3a9ae8','#e0f4ff'],['레몬','#ffe66a','#e8b81a','#fff8d0'],['체리','#ff5d8a','#c8245a','#ffd0e0'],['숲','#6ac86a','#2a8a3a','#d8ffd0'],['밤하늘','#4a5ae8','#1a1a6a','#c0c8ff'],['초코','#a8744a','#6a4428','#f0d8c0'],['은빛','#d8e0ec','#8a9ab8','#ffffff'],['흑요','#3a3a4a','#14141c','#8a8aa8'],['황금','#ffcf4a','#e8941a','#fff6c0']];
+const add=(k,s,n,ic,c,p,d,x)=>{COSDB[k]=Object.assign({s,n,ic,c,p,d,k},x||{})};
+const pick=(i,j)=>PL[(i*5+j*7)%PL.length];
+const B=(f)=>{ctx.beginPath();f();ctx.fill()};
+/* 모자 10형 × 3색 */
+const HT=[['비니','🧶','폭신한 방울 비니',(a,b,c)=>{ctx.fillStyle=a;B(()=>ctx.arc(0,-55,13.5,Math.PI,0));ctx.fillStyle=b;ctx.fillRect(-14,-57,28,5);ctx.fillStyle=c;B(()=>ctx.arc(0,-70,4.5,0,7))}],
+['야구 모자','🧢','챙이 앞으로 나온 캡',(a,b,c)=>{ctx.fillStyle=a;B(()=>ctx.arc(0,-56,13.5,Math.PI,0));ctx.fillStyle=b;rr(-2,-58.5,20,4,2);ctx.fill();ctx.fillStyle=c;ctx.fillRect(2,-66,6,4)}],
+['티아라','👑','보석이 박힌 작은 왕관',(a,b,c)=>{ctx.fillStyle=a;ctx.shadowColor=a;ctx.shadowBlur=6;B(()=>{ctx.moveTo(-10,-63);ctx.lineTo(-7,-71);ctx.lineTo(-3,-65);ctx.lineTo(0,-75);ctx.lineTo(3,-65);ctx.lineTo(7,-71);ctx.lineTo(10,-63)});ctx.shadowBlur=0;ctx.fillStyle=b;B(()=>ctx.arc(0,-69,2,0,7));ctx.fillStyle=c;B(()=>{ctx.arc(-6,-66,1.3,0,7);ctx.arc(6,-66,1.3,0,7)})}],
+['동물 귀','🐾','쫑긋 솟은 동물 귀',(a,b,c)=>{for(const x of[-8,7]){ctx.fillStyle=a;B(()=>{ctx.moveTo(x-6,-62);ctx.lineTo(x,-78);ctx.lineTo(x+6,-62)});ctx.fillStyle=b;B(()=>{ctx.moveTo(x-3,-63);ctx.lineTo(x,-73);ctx.lineTo(x+3,-63)})}}],
+['마법사 모자','🧙','별이 그려진 고깔모자',(a,b,c,t)=>{ctx.fillStyle=b;B(()=>ctx.ellipse(0,-60,20,4,0,0,7));ctx.fillStyle=a;B(()=>{ctx.moveTo(-12,-61);ctx.quadraticCurveTo(-2,-80,-10,-92);ctx.quadraticCurveTo(6,-78,12,-61)});ctx.globalAlpha=.7+.3*Math.sin(t*4);cosStar(0,-72,3.4,1.4,c);ctx.globalAlpha=1}],
+['리본 머리띠','🎀','큼직한 리본 머리띠',(a,b,c)=>{ctx.strokeStyle=b;ctx.lineWidth=3;ctx.beginPath();ctx.arc(0,-55,13.5,Math.PI*1.05,Math.PI*1.95);ctx.stroke();ctx.fillStyle=a;B(()=>{ctx.moveTo(-6,-68);ctx.lineTo(-15,-74);ctx.lineTo(-15,-62)});B(()=>{ctx.moveTo(-6,-68);ctx.lineTo(3,-74);ctx.lineTo(3,-62)});ctx.fillStyle=c;B(()=>ctx.arc(-6,-68,2.4,0,7))}],
+['바이킹 투구','⚔️','뿔 달린 둥근 투구',(a,b,c)=>{ctx.fillStyle=c;for(const s of[-1,1])B(()=>{ctx.moveTo(s*11,-60);ctx.quadraticCurveTo(s*22,-62,s*20,-76);ctx.quadraticCurveTo(s*16,-66,s*9,-64)});ctx.fillStyle=a;B(()=>ctx.arc(0,-57,14,Math.PI,0));ctx.fillStyle=b;ctx.fillRect(-14,-59,28,4);ctx.fillRect(-1.5,-71,3,12)}],
+['벙거지','👒','챙 넓은 벙거지 모자',(a,b,c)=>{ctx.fillStyle=b;B(()=>ctx.ellipse(0,-59,20,4.5,0,0,7));ctx.fillStyle=a;rr(-11,-72,22,14,6);ctx.fill();ctx.fillStyle=c;ctx.fillRect(-11,-63,22,3)}],
+['신사 모자','🎩','띠를 두른 높은 모자',(a,b,c)=>{ctx.fillStyle=a;B(()=>ctx.ellipse(0,-59,18,4,0,0,7));rr(-10,-82,20,24,2);ctx.fill();ctx.fillStyle=b;ctx.fillRect(-10,-66,20,4);ctx.fillStyle=c;B(()=>ctx.arc(6,-64,2,0,7))}],
+['꽃 머리띠','🌼','작은 꽃이 줄지은 머리띠',(a,b,c,t)=>{ctx.strokeStyle='#5ac85a';ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(0,-55,13.5,Math.PI*1.05,Math.PI*1.95);ctx.stroke();for(let i=0;i<5;i++){const an=Math.PI*(1.12+i*.19),x=Math.cos(an)*13.5,y=-55+Math.sin(an)*13.5;ctx.fillStyle=i%2?a:b;for(let j=0;j<5;j++)B(()=>ctx.arc(x+Math.cos(j*1.26+t)*2.4,y+Math.sin(j*1.26+t)*2.4,1.8,0,7));ctx.fillStyle=c;B(()=>ctx.arc(x,y,1.3,0,7))}}]];
+/* 얼굴 6형 × 5색 */
+const FT=[['동그란 안경','👓','동글동글 둥근 테 안경',(a,b,c)=>{ctx.strokeStyle=a;ctx.lineWidth=1.6;ctx.beginPath();ctx.arc(4,-52,3,0,7);ctx.moveTo(12.5,-52);ctx.arc(9.5,-52,3,0,7);ctx.moveTo(7,-52);ctx.lineTo(6.5,-52);ctx.moveTo(1,-52);ctx.lineTo(-9,-53);ctx.stroke();ctx.fillStyle=c;ctx.globalAlpha=.35;B(()=>{ctx.arc(4,-52,2.4,0,7);ctx.arc(9.5,-52,2.4,0,7)});ctx.globalAlpha=1}],
+['고글','🥽','반짝이는 스포츠 고글',(a,b,c,t)=>{ctx.fillStyle=b;ctx.fillRect(-11,-54,12,2.5);ctx.fillStyle=a;rr(0,-55.5,14,7,3);ctx.fill();ctx.fillStyle=c;ctx.globalAlpha=.6;ctx.fillRect(2+((t*8)%9),-54.5,2,5);ctx.globalAlpha=1}],
+['영웅 가면','🦹','눈을 가린 영웅 가면',(a,b,c)=>{ctx.fillStyle=a;B(()=>{ctx.moveTo(-10,-55);ctx.lineTo(13,-56);ctx.lineTo(13,-49);ctx.lineTo(7,-50);ctx.lineTo(6,-48);ctx.lineTo(-10,-50)});ctx.fillStyle=c;B(()=>{ctx.ellipse(4,-52.5,1.8,1.3,0,0,7);ctx.ellipse(9.5,-52.5,1.8,1.3,0,0,7)})}],
+['별 스티커','⭐','볼에 붙인 반짝 별',(a,b,c,t)=>{ctx.globalAlpha=.8+.2*Math.sin(t*5);cosStar(8,-46,3.2,1.3,a);cosStar(3,-44,1.6,.7,b);ctx.globalAlpha=1}],
+['페이스 페인팅','🎨','볼에 그린 두 줄 무늬',(a,b)=>{ctx.fillStyle=a;rr(4,-48,8,1.8,1);ctx.fill();ctx.fillStyle=b;rr(4,-45,8,1.8,1);ctx.fill()}],
+['외알 안경','🧐','금줄이 달린 외알 안경',(a,b,c)=>{ctx.strokeStyle=a;ctx.lineWidth=1.6;ctx.beginPath();ctx.arc(9.5,-52,3.2,0,7);ctx.stroke();ctx.strokeStyle=b;ctx.lineWidth=.9;ctx.beginPath();ctx.moveTo(9.5,-48.8);ctx.quadraticCurveTo(8,-40,2,-38);ctx.stroke();ctx.fillStyle=c;ctx.globalAlpha=.35;B(()=>ctx.arc(9.5,-52,2.6,0,7));ctx.globalAlpha=1}]];
+/* 옷 6형 × 5색 */
+const BT=[['줄무늬 티','👕','시원한 가로 줄무늬 티셔츠',(a,b)=>{ctx.fillStyle=a;rr(-11,-38,22,24,5);ctx.fill();ctx.fillStyle=b;for(let y=-33;y<-15;y+=6)ctx.fillRect(-11,y,22,2.5)}],
+['조끼 셔츠','🦺','셔츠 위에 걸친 조끼',(a,b,c)=>{ctx.fillStyle=c;rr(-11,-38,22,24,5);ctx.fill();ctx.fillStyle=a;rr(-11,-38,8,24,4);ctx.fill();rr(3,-38,8,24,4);ctx.fill();ctx.fillStyle=b;for(const y of[-31,-25,-19])B(()=>ctx.arc(5,y,1.1,0,7))}],
+['마법 로브','🧥','금빛 테두리 마법 로브',(a,b,c)=>{ctx.fillStyle=a;rr(-12,-38,24,26,5);ctx.fill();ctx.fillStyle=c;ctx.fillRect(-1.5,-38,3,26);ctx.fillStyle=b;ctx.fillRect(-12,-24,24,3);ctx.fillStyle=c;B(()=>ctx.arc(0,-22.5,2,0,7))}],
+['기사 갑옷','🛡️','반짝이는 판금 갑옷',(a,b,c)=>{const g=ctx.createLinearGradient(-11,-38,11,-14);g.addColorStop(0,c);g.addColorStop(.5,a);g.addColorStop(1,b);ctx.fillStyle=g;rr(-11,-38,22,24,5);ctx.fill();ctx.strokeStyle=b;ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(-11,-28);ctx.lineTo(11,-28);ctx.moveTo(0,-38);ctx.lineTo(0,-28);ctx.stroke();ctx.fillStyle=c;for(const x of[-7,7])B(()=>ctx.arc(x,-33,1.2,0,7))}],
+['지퍼 점퍼','🧥','깃이 선 지퍼 점퍼',(a,b,c)=>{ctx.fillStyle=a;rr(-11,-38,22,24,5);ctx.fill();ctx.fillStyle=b;B(()=>{ctx.moveTo(-6,-38);ctx.lineTo(0,-32);ctx.lineTo(6,-38)});ctx.fillStyle=c;ctx.fillRect(-.6,-33,1.2,19);ctx.fillStyle=b;rr(-10,-22,6,5,1.5);ctx.fill();rr(4,-22,6,5,1.5);ctx.fill()}],
+['멜빵 바지','👖','멜빵이 달린 작업복',(a,b,c)=>{ctx.fillStyle=c;rr(-11,-38,22,24,5);ctx.fill();ctx.fillStyle=a;rr(-11,-27,22,13,4);ctx.fill();ctx.fillRect(-8,-38,3,12);ctx.fillRect(5,-38,3,12);ctx.fillStyle=b;rr(-4,-26,8,6,1.5);ctx.fill();for(const x of[-6.5,6.5])B(()=>ctx.arc(x,-27,1.2,0,7))}]];
+/* 무기 6형 × 5색 */
+const WT=[['장검','🗡️','날이 곧은 장검',(a,b,c)=>{ctx.fillStyle=b;rr(-2,-4,4,12,1.5);ctx.fill();ctx.fillStyle=c;ctx.fillRect(-7,-6,14,3);ctx.fillStyle=a;ctx.shadowColor=a;ctx.shadowBlur=8;B(()=>{ctx.moveTo(-3,-6);ctx.lineTo(-3,-40);ctx.lineTo(0,-47);ctx.lineTo(3,-40);ctx.lineTo(3,-6)});ctx.shadowBlur=0;ctx.fillStyle='rgba(255,255,255,.6)';ctx.fillRect(-.6,-40,1.2,32)}],
+['전투 도끼','🪓','양날 전투 도끼',(a,b,c)=>{ctx.fillStyle=b;rr(-1.8,-36,3.6,44,1.5);ctx.fill();ctx.fillStyle=a;for(const s of[-1,1])B(()=>{ctx.moveTo(0,-38);ctx.quadraticCurveTo(s*16,-40,s*14,-24);ctx.quadraticCurveTo(s*7,-28,0,-26)});ctx.fillStyle=c;B(()=>ctx.arc(0,-32,2.2,0,7))}],
+['마법 지팡이','🪄','보주가 빛나는 지팡이',(a,b,c,t)=>{ctx.fillStyle=b;rr(-1.8,-34,3.6,42,1.5);ctx.fill();ctx.strokeStyle=c;ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(0,-40,6,Math.PI*.2,Math.PI*.8,true);ctx.stroke();ctx.fillStyle=a;ctx.shadowColor=a;ctx.shadowBlur=12+4*Math.sin(t*4);B(()=>ctx.arc(0,-41,4.5,0,7));ctx.shadowBlur=0}],
+['망치','🔨','묵직한 전투 망치',(a,b,c)=>{ctx.fillStyle=b;rr(-1.8,-30,3.6,38,1.5);ctx.fill();ctx.fillStyle=a;rr(-10,-42,20,12,3);ctx.fill();ctx.fillStyle=c;ctx.fillRect(-10,-37,20,2)}],
+['창','🔱','긴 창',(a,b,c)=>{ctx.fillStyle=b;rr(-1.5,-40,3,50,1.5);ctx.fill();ctx.fillStyle=c;ctx.fillRect(-4,-41,8,2.5);ctx.fillStyle=a;ctx.shadowColor=a;ctx.shadowBlur=6;B(()=>{ctx.moveTo(-4,-42);ctx.lineTo(0,-58);ctx.lineTo(4,-42)});ctx.shadowBlur=0}],
+['별 요술봉','✨','반짝반짝 별 요술봉',(a,b,c,t)=>{ctx.fillStyle=b;rr(-1.4,-26,2.8,34,1.4);ctx.fill();ctx.save();ctx.translate(0,-32);ctx.rotate(t*1.5);ctx.shadowColor=a;ctx.shadowBlur=10;cosStar(0,0,8,3.4,a);ctx.shadowBlur=0;cosStar(0,0,3,1.3,c);ctx.restore()}]];
+const go=(L,pre,sl,per,pb)=>{let n=0;L.forEach((T,i)=>{for(let j=0;j<per;j++){const C=pick(i,j),k=pre+(++n),f=T[3];add(k,sl,C[0]+' '+T[0],T[1],C[1],pb+((i*7+j*13)%9)*10,C[0]+' '+T[2]+'.');(sl==='wpn'?COSW:COSX)[k]=t=>f(C[1],C[2],C[3],t)}})};
+go(HT,'nh','hat',3,20);go(FT,'nf','face',5,15);go(BT,'nb','body',5,30);go(WT,'nx','wpn',5,60);
+/* 망토 30 (색 × 무늬) */
+const PAT=['shine','star','wave','snow','petal','fire','bolt','leaf','rainbow','check','vamp'],PN={shine:'반짝',star:'별무늬',wave:'물결',snow:'눈꽃',petal:'꽃잎',fire:'불꽃',bolt:'번개',leaf:'나뭇잎',rainbow:'무지개',check:'체크',vamp:'뱀파이어'};
+for(let i=0;i<30;i++){const C=PL[i%12],pt=PAT[(i*4)%PAT.length];add('nc'+(i+1),'cape',C[0]+' '+PN[pt]+' 망토','🧣',C[1],40+(i%8)*15,C[0]+'빛 '+PN[pt]+' 무늬 망토.',{cg:[C[1],C[2]],pat:pt})}
+/* 날개 15 + 오라 15 */
+const WG=['feather','fairy','crystal','bee','bat','mech'],WN={feather:'깃털 날개',fairy:'요정 날개',crystal:'수정 날개',bee:'꿀벌 날개',bat:'박쥐 날개',mech:'기계 날개'};
+for(let i=0;i<15;i++){const C=PL[(i*5+3+Math.floor(i/6))%12],w=WG[i%6];add('nw'+(i+1),'wing',C[0]+' '+WN[w],'🪽',C[1],90+(i%7)*15,C[0]+'빛 '+WN[w]+'.',{wt:w,wc:[C[1],C[2]],gl:C[3]})}
+const AU=[['orbit','star','별 오라'],['orbit','note','음표 오라'],['rise','bubble','거품 오라'],['fall','petal','꽃비 오라'],['rise','spark','불티 오라'],['fall','leaf','낙엽 오라'],['orbit','bolt','번개 오라'],['ring',null,'빛 고리'],['ground','cloud','구름 발판'],['rise','smoke','연기 오라']];
+for(let i=0;i<15;i++){const C=PL[(i*7+1)%12],A=AU[i%AU.length];add('nw'+(16+i),'wing',C[0]+' '+A[2],'✨',C[1],80+(i%6)*15,C[0]+'빛 '+A[2]+'.',Object.assign({au:A[0],ac:A[0]==='ring'?[C[1],C[2],C[3],'#ffffff']:A[0]==='ground'?[C[3]]:[C[1],C[3]]},A[1]?{sh:A[1]}:{}))}
+/* 헤어 30 */
+const HS=[['short','숏컷'],['long','긴 생머리'],['bob','단발'],['pony','포니테일'],['twin','양갈래'],['spiky','삐죽 머리'],['curly','곱슬머리'],['bun','똥머리'],['braid','땋은 머리'],['mohawk','모히칸']],HP=[['민트','#7affd8','#3ac8a8'],['라벤더','#c8a8ff','#9a7ae8'],['은발','#e8eef8','#b8c4d8'],['진홍','#e8344a','#a81a2a'],['오션','#3a8ae8','#2a5ab8'],['노을','#ffa04a','#e8742a']];
+for(let i=0;i<30;i++){const S2=HS[i%10],P2=HP[(i+Math.floor(i/10)*3)%6];add('nr'+(i+1),'hair',P2[0]+' '+S2[1],'💇',P2[1],20+(i%5)*5,P2[0]+' 색 '+S2[1]+'.',{hs:S2[0],hc:[P2[1],P2[2]]})}
+})();
 /* ---------- 출석 체크 ---------- */
 Object.assign(COSDB,{
 attcape:{s:'cape',n:'개근 망토',ic:'📅',c:'#ff8a3d',p:0,ev:1,d:'출석 7일째 보상. 노을빛으로 반짝이는 망토.',cg:['#ffb03a','#e8442a'],pat:'shine'},
@@ -3701,7 +3753,7 @@ addEventListener('pagehide',()=>{save();cloudSave(true)});addEventListener('befo
 }
 </script>
 <div id="verBar" hidden style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;background:#1c2140;border:1px solid #ffcf4a;color:#fff;border-radius:12px;padding:10px 14px;font:14px 'Noto Sans KR',sans-serif;box-shadow:0 8px 30px #0008">새 버전이 나왔어요. <button type="button" style="margin-left:8px;background:#ffcf4a;color:#1c0f05;border:0;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer" onclick="location.replace(location.pathname+'?v='+Date.now())">지금 업데이트</button></div>
-<script>(function(){var B='6d68b9f55063';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
+<script>(function(){var B='d9b01a9a5cce';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
 if(first&&!sessionStorage.getItem('upd_'+m[1])){sessionStorage.setItem('upd_'+m[1],'1');location.replace(location.pathname+'?v='+m[1]);return}document.getElementById('verBar').hidden=false}catch(e){}}
 setTimeout(function(){chk(true)},300);setInterval(function(){chk(false)},180000)})();</script>
 </body>
