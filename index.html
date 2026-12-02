@@ -1757,7 +1757,7 @@ function ptySave(){try{const P0=IX.party,j=P0?JSON.stringify({pid:P0.pid,leader:
 function ptyRestore(){if(PTY_DONE||!NET.room||!NET.uid||!validNick(S.nick))return;PTY_DONE=true;if(IX.party)return;let j='';try{const a=JSON.parse(localStorage.getItem('rpg_party')||'null');if(a&&a.nick===S.nick&&Date.now()-a.t<600000)j=a.p}catch(e){}if(!j&&S.pty&&Date.now()-(+S.savedAt||0)<600000)j=S.pty;if(!j)return;
 try{const d=JSON.parse(j);if(!d||typeof d.pid!=='string'||!Array.isArray(d.members)||!d.members.some(m=>m&&m.u===NET.uid)||d.members.length<2)return;const mem=d.members.filter(m=>m&&typeof m.u==='string').slice(0,4).map(m=>({u:m.u,nk:validNick(m.nk)?m.nk:ixNick(m.u)}));IX.party={pid:d.pid,leader:typeof d.leader==='string'?d.leader:NET.uid,members:mem};const now=Date.now();for(const m of mem)IX.seen[m.u]=now;PTY_SIG=j;
 if(isLeader())partyPush();else ixSend(IX.party.leader,'pchk',{pid:d.pid});log('🤝 업데이트 전의 파티를 다시 이었어요.','#5fe08a');render()}catch(e){}}
-setInterval(()=>{try{ptyRestore();if(PTY_DONE)ptySave()}catch(e){}},1000);
+setInterval(()=>{try{ptyRestore();if(PTY_DONE){ptySave();if(S.meal&&S.meal.p&&(!IX.party||IX.party.pid!==S.meal.p)&&Date.now()<(+S.meal.until||0)){const R=MEALS[S.meal.k];S.meal=null;ST=stats();log(`파티를 떠나서 나눠 받은 ${R?R.ic+' '+R.n:'요리'} 효과가 사라졌어요.`,'#cfd4e6');save()}}}catch(e){}},1000);
 /* ---------- 요리사 · 요리 ---------- */
 const MEALS={stk:{n:'든든한 스테이크',ic:'🥩',need:5,ef:{atk:10},d:'공격력 +10%'},soup:{n:'보양 삼계탕',ic:'🍲',need:5,ef:{hp:15},d:'최대 HP +15%'},cookie:{n:'행운 쿠키',ic:'🍪',need:8,ef:{crit:5},d:'치명타 +5'},feast:{n:'셰프의 만찬',ic:'🍱',need:20,ef:{atk:8,hp:10,crit:3,exp:10},d:'공격력 +8% · HP +10% · 치명타 +3 · 경험치 +10%'}};
 const MEAL_T=30*60e3;
@@ -1766,9 +1766,23 @@ function partyHere(){if(!IX.party)return[];const here=new Set((NET.mapPeers||[])
 function cookMeal(k,share){const R=MEALS[k];if(!R||S.job!=='cook')return;const mates=share?partyHere():[],need=R.need*(1+mates.length);if((S.ingr|0)<need)return log(`식재료가 부족해요 (${need}개 필요 · 보유 ${S.ingr|0}개)`,'#ff5d6c');
 S.ingr-=need;S.meal={k,until:Date.now()+MEAL_T};ST=stats();for(const m of mates)ixSend(m.u,'meal',{k});sfx('job');sparks(P.x,P.y-40,'#ffb35a',24);text(P.x,P.y-110,R.ic+' '+R.n+'!','#ffb35a',20,1.6);
 log(`🍳 <b style="color:#ffb35a">${R.ic} ${R.n}</b> 완성! 30분 동안 ${R.d}${mates.length?` · 파티원 ${mates.length}명에게도 나눠 줬어요`:''}`,'#ffb35a');save();render()}
-function mealGot(from,nk,k){if(!MEALS[k]||!inParty(from))return;const R=MEALS[k];S.meal={k,until:Date.now()+MEAL_T};ST=stats();sfx('job');text(P.x,P.y-110,R.ic+' '+R.n,'#ffb35a',18,1.6);log(`🍳 <b>${esc(nk)}</b>님이 만든 <b style="color:#ffb35a">${R.ic} ${R.n}</b>을(를) 먹었어요! 30분 동안 ${R.d}`,'#ffb35a');save();dirty=1}
+function mealGot(from,nk,k){if(!MEALS[k]||!inParty(from))return;const R=MEALS[k];S.meal={k,until:Date.now()+MEAL_T,p:IX.party&&IX.party.pid};ST=stats();sfx('job');text(P.x,P.y-110,R.ic+' '+R.n,'#ffb35a',18,1.6);log(`🍳 <b>${esc(nk)}</b>님이 만든 <b style="color:#ffb35a">${R.ic} ${R.n}</b>을(를) 먹었어요! 30분 동안 ${R.d}`,'#ffb35a');save();dirty=1}
 function mealLine(){const M=S.meal;if(!M||!MEALS[M.k]||Date.now()>(+M.until||0))return'';const R=MEALS[M.k],left=Math.ceil((M.until-Date.now())/60000);return`<div class="card" style="margin-bottom:10px;border-color:#ffb35a66"><div class="nm" style="color:#ffb35a">${R.ic} ${R.n} 효과 중</div><div class="st">${R.d} · 남은 시간 ${left}분</div></div>`}
 function cookCard(){if(S.job!=='cook')return mealLine();const n=S.ingr|0,mates=partyHere().length;return mealLine()+`<div class="sec" style="margin-top:0">🍳 요리하기</div><div class="st" style="margin-bottom:6px">🥕 식재료 <b>${fmt(n)}</b>개 · 사냥하면 가끔 식재료가 나와요 (보스는 3개)</div>${Object.entries(MEALS).map(([k,R])=>`<div class="item"><div class="ico" style="font-size:20px">${R.ic}</div><div class="grow"><div class="nm">${R.n} <span class="lab">식재료 ${R.need}개</span></div><div class="st">30분 · ${R.d}</div></div><button class="btn sm primary" data-a="cook" data-k="${k}" ${n>=R.need?'':'disabled'}>먹기</button>${mates?`<button class="btn sm" data-a="cookP" data-k="${k}" ${n>=R.need*(1+mates)?'':'disabled'}>파티 ${mates+1}명 (${R.need*(1+mates)})</button>`:''}</div>`).join('')}<div class="note">요리 효과는 한 번에 하나만 적용돼요 (새로 먹으면 바뀌어요). 같은 사냥터의 파티원에게 나눠 주면 재료가 인원수만큼 들어요.</div>`}
+/* ---------- 버프 표시 (상단) ---------- */
+const bufT=s=>{s=Math.max(0,Math.ceil(s));return s>=3600?Math.floor(s/3600)+'시간 '+Math.floor(s%3600/60)+'분':s>=60?Math.floor(s/60)+':'+String(s%60).padStart(2,'0'):s+'초'};
+function buffList(){const L=[],now=Date.now();
+if(S.meal&&MEALS[S.meal.k]&&now<(+S.meal.until||0)){const R=MEALS[S.meal.k];L.push([R.ic,R.n+(S.meal.p?' (파티)':''),(S.meal.until-now)/1000,'#ffb35a'])}
+if(P.buff>0)L.push(['⚔️','공격력 +30%',P.buff,'#ffcf4a']);if(P.bless>0)L.push(['✨','축복',P.bless,'#fff3a0']);if(P.sanct>0)L.push(['🛐','성역',P.sanct,'#ffe08a']);if(P.bone>0)L.push(['🦴','뼈의 갑옷',P.bone,'#e8eadc']);if(P.lich>0)L.push(['💀','리치',P.lich,'#7dff9a']);if(P.sumBuf>0)L.push(['🔮','소환수 강화',P.sumBuf,'#c9a8ff']);
+try{const e=evNow();if(e)L.push(['🎉',(e.name||'이벤트').slice(0,10),((+e.until||now)-now)/1000,'#ffcf4a'])}catch(e){}
+try{if(wkEv()){const d=kstNow(),dd=d.getUTCDay(),sec=d.getUTCHours()*3600+d.getUTCMinutes()*60+d.getUTCSeconds();L.push(['🎊','주말 2배',(dd===5?2:1)*86400-sec,'#7be08a'])}}catch(e){}
+try{if(hotNow()){const d=kstNow(),sec=d.getUTCHours()*3600+d.getUTCMinutes()*60+d.getUTCSeconds();L.push(['🔥','강화 +'+HOT_ADD+'%',1290*60-sec,'#ff8a3d'])}}catch(e){}
+try{const c=catchMul();if(c>1)L.push(['🚀','경험치 +'+Math.round((c-1)*100)+'%',null,'#7be08a'])}catch(e){}
+try{const M=mentorOf();if(M.mentor)L.push(['🤝','멘토',null,'#7be08a']);if(M.mentee)L.push(['🤝','경험치 +30%',null,'#7be08a'])}catch(e){}
+try{const a=devLv('e'),b=devLv('d');if(a||b)L.push(['✨','광장 '+(a?'경험치+'+a+'% ':'')+(b?'드랍+'+b+'%':''),null,'#ffe08a'])}catch(e){}
+return L}
+function drawBuffs(){const L=buffList();if(!L.length)return;ctx.save();ctx.font='12px '+FONT;ctx.textAlign='left';let x=300,y=14;const xm=W-250;
+for(const[ic,n,t,c]of L){const tx=ic+' '+n+(t!=null?' '+bufT(t):''),w=ctx.measureText(tx).width+14;if(x+w>xm){x=300;y+=24;if(y>80)break}ctx.fillStyle='rgba(10,12,30,.62)';rr(x,y,w,20,8);ctx.fill();ctx.strokeStyle=c+'88';ctx.lineWidth=1;ctx.stroke();ctx.fillStyle=c;ctx.fillText(tx,x+7,y+14.5);x+=w+5}ctx.restore()}
 /* ---------- 업데이트 ---------- */
 function respawnP(){ailClear();P.dead=0;P.hp=ST.hp;P.mp=ST.mp;P.x=120;P.y=GROUND;P.vy=0;P.plat=0;P.inv=2;if(S.raid&&!S.town){if((S.raid.lives|0)>0||S.raid.done){P.inv=3;sparks(P.x,P.y-30,'#ff6a3d',20);return}raidEnd('fail','목숨을 모두 잃어 레이드에 실패했어요.');return}if(WB&&!S.town){P.inv=3;return}if(!S.town)goTown(true)}
 function update(dt){
@@ -2630,6 +2644,7 @@ ctx.globalAlpha=1;
 function bar(x,y,w,h,p,c,label){ctx.fillStyle='rgba(0,0,0,.55)';rr(x,y,w,h,h/2);ctx.fill();if(p>0){ctx.fillStyle=c;rr(x+1,y+1,Math.max(h-2,(w-2)*clamp(p,0,1)),h-2,(h-2)/2);ctx.fill()}if(label){ctx.fillStyle='#fff';ctx.font='bold '+(h-3)+'px '+FONT;ctx.textAlign='center';ctx.fillText(label,x+w/2,y+h-3)}}
 function drawHUD(){
 ctx.textAlign='left';ctx.fillStyle='rgba(12,14,30,.7)';rr(12,12,270,98,12);ctx.fill();{const A0=wbActive(),A=A0&&WB_KILLED!==A0.id?A0:null;let tx,tc;if(A0&&!A){tx='🌍 격파 완료! 다음 보스 '+wbNext();tc='#5fe08a'}else if(A){const l=Math.max(0,A.left|0);tx='🌍 월드 보스 출현 중! '+Math.floor(l/60)+':'+String(l%60).padStart(2,'0')+' 남음'+(WB?'':' · W키로 참여');tc='#ff8a3d'}else{const d=kstNow(),sec=d.getUTCHours()*3600+d.getUTCMinutes()*60+d.getUTCSeconds(),nx=(d.getUTCHours()+1)*3600,r=nx-sec,hh=Math.floor(r/3600),mm=Math.floor(r%3600/60),ss=r%60;tx='🌍 월드 보스 '+wbNext()+(wbDay()?' · ':' 출현 · ')+(hh?hh+'시간 '+mm+'분':mm?mm+'분 '+ss+'초':ss+'초')+' 후';tc='#9fe6ff'}{const dn=wbDay();if(dn)tx+=' · 🔥'+dn+'회 ×'+wbDMul(dn).toFixed(2)}ctx.font=(tx.length>34?'11px ':'12px ')+FONT;ctx.fillStyle=tc;ctx.fillText(tx,24,100)}
+try{drawBuffs()}catch(e){}
 ctx.fillStyle='#ffcf4a';ctx.font='22px '+JUA;ctx.fillText('Lv.'+S.lv,24,38);const lvW=ctx.measureText('Lv.'+S.lv).width;ctx.fillStyle=S.job==='none'?'#fff':job().color;ctx.font='14px '+FONT;{const t=(S.nick?S.nick+'  ':'')+job().n,x0=Math.max(92,32+lvW),mw=270-x0;let fs=14;while(fs>10&&ctx.measureText(t).width>mw){fs--;ctx.font=fs+'px '+FONT}ctx.fillText(t,x0,37)}
 bar(24,46,246,16,P.hp/ST.hp,'#ef4458','HP '+fmt(P.hp)+' / '+fmt(ST.hp));bar(24,66,246,14,P.mp/ST.mp,'#3b82f6','MP '+fmt(P.mp)+' / '+fmt(ST.mp));
 const on=!!NET.room;ctx.fillStyle='rgba(12,14,30,.7)';rr(W-232,12,220,on?76:56,12);ctx.fill();if(on){ctx.textAlign='right';ctx.font='13px '+FONT;ctx.fillStyle='#5fe08a';ctx.fillText('함께: 이곳 '+(others().length+1)+'명 · 접속 '+Math.max(1,NET.lobbyPeers.length)+'명',W-24,77)}ctx.textAlign='right';ctx.fillStyle='#fff';ctx.font='16px '+JUA;ctx.fillText(DUEL?'⚔️ 대련장':WB?'🌍 월드 보스':curName(),W-24,36);ctx.font='13px '+FONT;ctx.fillStyle='#ffcf4a';ctx.fillText(fmt(S.gold)+' G   ·   강화석 '+fmt(S.stones),W-24,57);
@@ -3409,6 +3424,7 @@ if(x==='tcx'){ixSend(T.u,'tcx',{tid:T.tid});return tradeEnd('교환을 취소했
 });
 /* ---------- 업데이트 소식 ---------- */
 const PATCH=[
+{id:'p20261203c',d:'12월 3일',t:'⏱️ 버프 표시 · 파티 요리',items:['⏱️ 받은 버프가 <b>화면 위쪽</b>에 아이콘과 <b>남은 시간</b>으로 보여요 (요리 · 공격력 증가 · 축복 · 주말 2배 · 강화 핫타임 · 따라잡기 · 멘토 · 광장 효과 등)','🍳 파티원에게 <b>나눠 받은 요리</b> 효과는 파티를 떠나면 사라져요 (직접 만들어 먹은 요리는 그대로)']},
 {id:'p20261203b',d:'12월 3일',t:'🎣 낚시 미니게임',items:['🎣 낚시가 <b>미니게임 창</b>으로 바뀌었어요! 입질이 오면 누르고(1.5초로 넉넉해졌어요), <b>누르고 있으면 초록 바가 올라가요</b> · 도망다니는 물고기를 초록 바 안에 잡아 두면 진행도가 차서 낚여요','높은 등급 물고기일수록 빠르게 움직이고 초록 바가 좁아요 · PC는 클릭/스페이스, 모바일은 화면 터치','성공하면 결과 카드 · [🎣 한 번 더]로 바로 이어서!']},
 {id:'p20261203a',d:'12월 3일',t:'🍳 새 직업 「요리사」',items:['🍳 <b>요리사</b>: 프라이팬과 식칼로 싸우는 근접 직업이에요. 1~10차 전직 스킬(소스 폭탄 · 웍 회전베기 · 풀코스 요리 · 셰프의 만찬 … 미슐랭 3스타)이 모두 있어요','🥕 사냥하면 가끔 <b>식재료</b>가 나오고, [전직] 탭에서 <b>요리</b>를 만들어 먹으면 30분 동안 버프! (스테이크 · 삼계탕 · 행운 쿠키 · 셰프의 만찬)','🤝 같은 사냥터의 <b>파티원에게 나눠 먹일 수</b> 있어요 · 파티에 요리사 한 명은 꼭!','🎫 출시 기념으로 모두에게 <b>직업 변경권 2장</b>을 드렸어요']},
 {id:'p20261202zzn',d:'12월 2일',t:'🤝 업데이트해도 파티 유지',items:['업데이트·새로고침을 해도 <b>파티가 풀리지 않고</b> 다시 이어져요 (10분 안에 다시 들어오면)','그 사이 파티장이 파티를 해산했거나 내보냈다면 자동으로 정리돼요']},
@@ -4150,7 +4166,7 @@ addEventListener('pagehide',()=>{save();cloudSave(true)});addEventListener('befo
 }
 </script>
 <div id="verBar" hidden style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;background:#1c2140;border:1px solid #ffcf4a;color:#fff;border-radius:12px;padding:10px 14px;font:14px 'Noto Sans KR',sans-serif;box-shadow:0 8px 30px #0008">새 버전이 나왔어요. <button type="button" style="margin-left:8px;background:#ffcf4a;color:#1c0f05;border:0;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer" onclick="location.replace(location.pathname+'?v='+Date.now())">지금 업데이트</button></div>
-<script>(function(){var B='9a9f15846756';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
+<script>(function(){var B='974a2cb61121';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
 if(first&&!sessionStorage.getItem('upd_'+m[1])){sessionStorage.setItem('upd_'+m[1],'1');location.replace(location.pathname+'?v='+m[1]);return}document.getElementById('verBar').hidden=false}catch(e){}}
 setTimeout(function(){chk(true)},300);setInterval(function(){chk(false)},180000)})();</script>
 </body>
