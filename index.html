@@ -3252,6 +3252,7 @@ if(x==='tcx'){ixSend(T.u,'tcx',{tid:T.tid});return tradeEnd('교환을 취소했
 });
 /* ---------- 업데이트 소식 ---------- */
 const PATCH=[
+{id:'p20261202zzj',d:'12월 2일',t:'🤖 자동 사냥 유지 개선 (모바일)',items:['휴대폰에서 게임을 백그라운드로 두었다가 돌아왔을 때(브라우저가 페이지를 새로 불러온 경우) 자동 사냥이 꺼지던 문제를 고쳤어요','사냥터에서 자동 사냥을 켜 둔 상태였다면 12시간 안에 다시 들어올 때 자동 사냥이 다시 켜져요 (직접 끈 경우는 그대로 꺼져 있어요)']},
 {id:'p20261202zzi',d:'12월 2일',t:'🔮 잠재 옵션 · 🍀 강화 부적 · ✨ 광장 가꾸기',items:['🔮 <b>잠재 옵션</b> (대장장이 무쇠 → [잠재 옵션]): 무기에 옵션 3줄(공격력% · 치명타 · 보스 피해% · 치명타 피해% · HP% · 방어력%)이 붙어요. 강화석과 재료로 다시 뽑을 수 있고, 낮은 확률로 레어 → 에픽 → 유니크 → 레전드리로 등급이 올라가요','🍀 <b>강화 부적</b> (대장장이 무쇠 → [강화 부적]): 행운 부적(성공률 +5~20%, 높을수록 강화석이 훨씬 많이 들어요) · 수호 부적(+10 이상 실패해도 단계 유지) · 안정 부적(파괴 확률 절반)','✨ <b>광장 가꾸기</b> (별빛 광장 · 광장지기 한별): 다같이 강화석·재료를 기부하면 <b>모두의 경험치·드랍률이 최대 +8%</b>까지 영구로 올라가요. 1%씩 오를수록 필요한 양이 훨씬 많아져요 · 5만 포인트 기부 시 칭호 「광장의 후원자」']},
 {id:'p20261202zzh',d:'12월 2일',t:'🔍 랭킹에서 정보 보기',items:['[랭킹] 탭에서 친구 이름 옆 <b>[정보]</b> 버튼을 누르면 <b>착용 장비 · 강화 수치 · 능력치(공격력·방어력·HP·MP·치명타) · 칭호</b>를 볼 수 있어요','친구가 접속하지 않아도 볼 수 있어요 (마지막으로 접속했을 때 기준)']},
 {id:'p20261202zzg',d:'12월 2일',t:'✨ 새 마을 「별빛 광장」',items:['바람 마을이 NPC로 붐벼서 옆 마을 <b>✨ 별빛 광장</b>을 열었어요! 바람 마을 <b>왼쪽 끝 포탈</b>로 이어져요','별빛 광장에는 <b>레이드 카론 · 펫 조련사 모모 · 피자촌장 · 염색사 무지</b>(크리스마스 기간엔 꾸밈사 루루 · 보룸요정 하늘도)가 있어요','바람 마을에는 상인 나래 · 장비상인 다온 · 이동술사 루나 · 대장장이 무쇠 · 장로 하람이 넓게 자리 잡았어요']},
@@ -3908,9 +3909,9 @@ ctx.font='13px '+FONT;all.forEach((x,i)=>{ctx.fillStyle=x[2]?'#5fe08a':'#dde';ct
 /* ---------- 업데이트·새로고침 후 이어하기 ---------- */
 let RESUME_AUTO=false;function resumeSave(){try{if(!validNick(S.nick)||KICKED)return;try{localStorage.setItem('rpg_auto',JSON.stringify({on:!!auto||RESUME_AUTO,t:Date.now(),nick:S.nick}))}catch(e){}const b=boss&&!boss.dying&&!boss.wb?{id:boss.id,k:boss.k,plat:boss.plat,x:Math.round(boss.x),hp:boss.hp,team:boss.team||null,rage:boss.rage||0}:null;
 sessionStorage.setItem('rpg_snap',JSON.stringify({t:Date.now(),nick:S.nick,auto:!!auto||RESUME_AUTO,key:String(roomKey()),town:!!S.town,raid:S.raid?{room:S.raid.room}:null,boss:b,wb:WB?{id:WB.id,pm:WB.pm,pz:WB.pz,pts:WB.pts,done:WB.done}:null,P:{x:Math.round(P.x),hp:P.hp,mp:P.mp,dead:P.dead>0}}))}catch(e){}}
-addEventListener('pagehide',resumeSave);addEventListener('beforeunload',resumeSave);setInterval(resumeSave,3000);
+addEventListener('pagehide',resumeSave);addEventListener('beforeunload',resumeSave);setInterval(resumeSave,3000);document.addEventListener('visibilitychange',()=>{if(document.hidden)resumeSave()});document.addEventListener('freeze',resumeSave);
 function resumeAutoGo(wait){RESUME_AUTO=true;let n=0;const go=()=>{if(!RESUME_AUTO)return;if(auto||KICKED){RESUME_AUTO=false;return}if(++n>60){RESUME_AUTO=false;return}if(DUEL||!validNick(S.nick)||(S.town&&!WB)){setTimeout(go,1000);return}toggleAuto();RESUME_AUTO=false;if(auto)log('🤖 업데이트 전에 켜져 있던 자동 사냥을 다시 켰어요.','#9fe6ff')};setTimeout(go,wait)}
-function resumeApply(){const sn=resumeSnap();try{sessionStorage.removeItem('rpg_snap')}catch(e){}if(!sn){try{const a=JSON.parse(localStorage.getItem('rpg_auto')||'null');if(a&&a.on&&a.nick===S.nick&&Date.now()-a.t<600000&&!S.town)resumeAutoGo(2500)}catch(e){}return}if(sn.auto)resumeAutoGo(sn.wb?4500:1500);
+function resumeApply(){const sn=resumeSnap();try{sessionStorage.removeItem('rpg_snap')}catch(e){}if(!sn){try{const a=JSON.parse(localStorage.getItem('rpg_auto')||'null');if(a&&a.on&&a.nick===S.nick&&Date.now()-a.t<12*3600e3&&!S.town)resumeAutoGo(2500)}catch(e){}return}if(sn.auto)resumeAutoGo(sn.wb?4500:1500);
 if(sn.wb){S.map=sn.wb.pm|0;S.zone=sn.wb.pz|0;if(!MAPS[S.map])S.map=0;const a=wbActive();if(a&&a.id===sn.wb.id&&sn.wb.done!==2){S.town=true;setPlats();mobs=[];setTimeout(()=>{wbJoin().then(()=>{if(WB&&WB.id===sn.wb.id)WB.pts=+sn.wb.pts||0})},2500);log('🔄 업데이트 후 월드 보스 전장으로 다시 들어가요…','#9fe6ff');return}save();return}
 if(String(roomKey())!==sn.key||sn.town!==!!S.town)return;
 if(sn.P&&!sn.P.dead){P.x=clamp(+sn.P.x||P.x,16,W-16);P.hp=clamp(+sn.P.hp||ST.hp,1,ST.hp);P.mp=clamp(+sn.P.mp||0,0,ST.mp)}
@@ -3986,7 +3987,7 @@ addEventListener('pagehide',()=>{save();cloudSave(true)});addEventListener('befo
 }
 </script>
 <div id="verBar" hidden style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;background:#1c2140;border:1px solid #ffcf4a;color:#fff;border-radius:12px;padding:10px 14px;font:14px 'Noto Sans KR',sans-serif;box-shadow:0 8px 30px #0008">새 버전이 나왔어요. <button type="button" style="margin-left:8px;background:#ffcf4a;color:#1c0f05;border:0;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer" onclick="location.replace(location.pathname+'?v='+Date.now())">지금 업데이트</button></div>
-<script>(function(){var B='6aca33810fec';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
+<script>(function(){var B='80c93a9294db';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
 if(first&&!sessionStorage.getItem('upd_'+m[1])){sessionStorage.setItem('upd_'+m[1],'1');location.replace(location.pathname+'?v='+m[1]);return}document.getElementById('verBar').hidden=false}catch(e){}}
 setTimeout(function(){chk(true)},300);setInterval(function(){chk(false)},180000)})();</script>
 </body>
