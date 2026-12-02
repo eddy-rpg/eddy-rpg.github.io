@@ -2979,7 +2979,7 @@ if(a==='cosSub'){if(COS_CAT.some(x=>x[0]===b.dataset.k))cosSub=b.dataset.k;rende
 if(a==='gearSub'){gearSub=b.dataset.k==='sell'?'sell':'buy';gearArm=null;renderNpc();return}
 if(a==='bagSub'){bagSub=['use','etc','pet','cos','mk','rc'].includes(b.dataset.k)?b.dataset.k:'eq';render();return}
 if(a==='bagUse'){const k=b.dataset.k;if(k==='cure')useCure();else if(k==='scroll')useTownScroll();else if(k==='hp2')usePot('hp','big');else if(k==='mp2')usePot('mp','big');else usePot(k==='mp'?'mp':'hp','small');render();return}
-if(a==='smithSub'){smithSub=['stone','craft','inh'].includes(b.dataset.k)?b.dataset.k:'enh';inhArm=false;craftArm=null;lastRes=null;renderNpc();return}
+if(a==='smithSub'){smithSub=['stone','craft','inh','pot','chm'].includes(b.dataset.k)?b.dataset.k:'enh';inhArm=false;craftArm=null;lastRes=null;renderNpc();return}
 if(a==='gBuy'){if(npcOpen!=='gear')return;const t=clamp(gearTier|0,0,maxTier()),r=clamp(+b.dataset.r|0,0,2),sl=b.dataset.s,pr=gearPrice(t,r);if(!SLOTS[sl]||!Object.hasOwn(SLOTS,sl))return;
 if(S.inv.length>=BAG)return log('가방이 가득 찼습니다.','#ff5d6c');if(S.gold<pr)return;S.gold-=pr;const it=makeItem(t,sl,r,S.job||'none');S.inv.push(it);sfx('buy');log(`${iname(it)} 구매 (${fmt(pr)} G)`);save();render();return}
 if(a==='gSell'){if(npcOpen!=='gear')return;const it=S.inv.find(i=>i.id===id);if(!it)return;if((it.rar>=2||it.enh>0)&&gearArm!==id){gearArm=id;renderNpc();setTimeout(()=>{if(gearArm===id){gearArm=null;renderNpc()}},3000);return}
@@ -3987,7 +3987,7 @@ addEventListener('pagehide',()=>{save();cloudSave(true)});addEventListener('befo
 }
 </script>
 <div id="verBar" hidden style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;background:#1c2140;border:1px solid #ffcf4a;color:#fff;border-radius:12px;padding:10px 14px;font:14px 'Noto Sans KR',sans-serif;box-shadow:0 8px 30px #0008">새 버전이 나왔어요. <button type="button" style="margin-left:8px;background:#ffcf4a;color:#1c0f05;border:0;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer" onclick="location.replace(location.pathname+'?v='+Date.now())">지금 업데이트</button></div>
-<script>(function(){var B='80c93a9294db';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
+<script>(function(){var B='156e6e279651';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
 if(first&&!sessionStorage.getItem('upd_'+m[1])){sessionStorage.setItem('upd_'+m[1],'1');location.replace(location.pathname+'?v='+m[1]);return}document.getElementById('verBar').hidden=false}catch(e){}}
 setTimeout(function(){chk(true)},300);setInterval(function(){chk(false)},180000)})();</script>
 </body>
