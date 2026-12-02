@@ -771,7 +771,7 @@ function learnNicks(ps){for(const p of ps){const nk=p.presence&&p.presence.nk;if
 const mapCount=i=>NET.lobbyPeers.filter(p=>p.presence&&p.presence.map===i).length;
 async function resolveNames(){} // 계정 이름은 조회하지 않음(게임 닉네임만 사용)
 function dedupe(ps){const m=new Map();for(const p of ps){if(!p.by){m.set(p.peer,p);continue}const o=m.get(p.by),st=+(p.presence&&p.presence.st)||0;if(!o||st>(+(o.presence&&o.presence.st)||0))m.set(p.by,p)}return[...m.values()]}
-function dupKick(){if(KICKED)return;KICKED=true;auto&&toggleAuto();IX.trade=null;IX.req=null;try{ixRender()}catch(e){}
+function dupKick(){if(KICKED)return;KICKED=true;auto&&toggleAuto('sys');IX.trade=null;IX.req=null;try{ixRender()}catch(e){}
 NET.unsubs.forEach(f=>{try{f()}catch(e){}});NET.unsubs=[];try{NET.mapRoom&&NET.mapRoom.leave().catch(()=>{})}catch(e){}NET.mapRoom=null;NET.mapPeers=[];NET.remotes={};
 try{NET.room&&NET.room.leave&&NET.room.leave().catch(()=>{})}catch(e){}NET.room=null;document.getElementById('dupModal').hidden=false}
 function lobbyPresence(){if(!NET.room||KICKED)return;const p={map:S.town?-1:S.raid?-2:DUEL?-3:WB?-4:S.map,z:S.town?0:(S.zone|0),lv:S.lv,j:S.job,jl:S.jobLv|0,cp:cpOf(ST),nk:S.nick,st:TAB_ST};const sig=JSON.stringify(p);if(sig===NET.lpSig)return;NET.lpSig=sig;NET.room.presence(p).catch(()=>{})}
@@ -870,10 +870,11 @@ S=Object.assign(defState(),data);S.equip=Object.assign(defState().equip,data.equ
 ST=stats();P.hp=ST.hp;P.mp=ST.mp;P.dead=0;lastRes=null;selId=null;NET.rankSig='';
 if(S.town)goTown(true);else changeMap(S.map,S.zone|0);
 if(validNick(S.nick))nickModal.hidden=true;else openNick();
+if(S.autoOn&&!S.town&&!auto&&validNick(S.nick)){try{resumeAutoGo(2500)}catch(e){}}
 lastSaved='';save();updTouch();updSnd();applyVol();if(msg)log(`<b style="color:#ffcf4a">${esc(msg)}</b>`);dirty=1;
 }
 function setBan(b,reason){const was=!!NET.banned;NET.banned=b;const m=document.getElementById('banModal');m.hidden=!b;document.getElementById('banReason').textContent=reason?'사유: '+reason:'자세한 내용은 운영자에게 문의해 주세요.';
-if(b&&!was){auto&&toggleAuto();if(NET.mapRoom){NET.mapRoom.leave().catch(()=>{});NET.mapRoom=null;NET.mapPeers=[];NET.remotes={}}}
+if(b&&!was){auto&&toggleAuto('ban');if(NET.mapRoom){NET.mapRoom.leave().catch(()=>{});NET.mapRoom=null;NET.mapPeers=[];NET.remotes={}}}
 if(!b&&was)joinMap()}
 function showNotice(d){CLOUD.notice=d;const bar=document.getElementById('noticeBar');
 if(!d||!d.on||!d.text){bar.hidden=true;return}const text=String(d.text).slice(0,200);document.getElementById('noticeText').textContent=text;
@@ -2746,7 +2747,7 @@ function xferShow(html){document.getElementById('xferBody').innerHTML=html;docum
 async function xferMake(){const db=NET.db,uid=NET.uid;if(!db||!uid||!window.__fb||KICKED){log('서버에 연결된 상태에서만 옮길 수 있어요.','#ff5d6c');return}if(!validNick(S.nick))return;
 if(XF)return;let code='';for(let i=0;i<6;i++)code+=XF_AB[Math.floor(Math.random()*XF_AB.length)];
 const exp=Date.now()+10*60000;try{await db.doc('xfer/'+code).set({from:uid,nk:S.nick,lv:S.lv,exp,at:Date.now()})}catch(e){log('코드를 만들지 못했어요. 잠시 후 다시 해 주세요.','#ff5d6c');return}
-auto&&toggleAuto();XF={code,exp,done:false};
+auto&&toggleAuto('xfer');XF={code,exp,done:false};
 const draw=()=>{if(!XF||XF.done)return;const left=Math.max(0,Math.round((XF.exp-Date.now())/1000));xferShow(`<p>새 기기에서 게임을 열고 <b>이름 정하기 화면</b>(이미 캐릭터가 있으면 <b>[정보] 탭</b>)의 <b>기존 캐릭터 불러오기</b>에 아래 코드를 입력하세요.</p><div style="font:400 44px Jua,sans-serif;letter-spacing:8px;text-align:center;color:#ffcf4a;margin:10px 0">${code}</div><p style="text-align:center">남은 시간 ${Math.floor(left/60)}:${String(left%60).padStart(2,'0')} · <b>이 창을 닫지 마세요</b></p><button class="btn" type="button" data-xc="1" style="width:100%">취소</button>`);if(left<=0)xferCancel('코드 시간이 지났어요. 다시 만들어 주세요.')};
 draw();XF.tm=setInterval(draw,1000);
 XF.unsub=db.doc('xfer/'+code).onSnapshot(sn=>{const d=sn.exists?sn.data()||{}:null;if(!XF||XF.done||!d||!d.to||d.ok)return;xferSend(d.to)},()=>{})}
@@ -3082,7 +3083,7 @@ document.getElementById('sndBtn').addEventListener('click',()=>{audioInit();togg
 function setTab(t){tab=t;document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));panel.scrollTop=0;render()}
 document.getElementById('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b){if(b.dataset.t!=='enh')lastRes=null;setTab(b.dataset.t)}});
 const autoBtn=document.getElementById('autoBtn');
-function toggleAuto(){if(DUEL&&!auto){log('대련 중에는 자동 사냥을 쓸 수 없어요.','#ff5d6c');return}auto=!auto;try{RESUME_AUTO=false}catch(e){}autoBtn.textContent='자동 사냥 '+(auto?'ON':'OFF');autoBtn.classList.toggle('on',auto)}
+function toggleAuto(why){if(DUEL&&!auto){log('대련 중에는 자동 사냥을 쓸 수 없어요.','#ff5d6c');return}auto=!auto;try{RESUME_AUTO=false}catch(e){}try{const w=typeof why==='string'?why:'user';if(w!=='sys'){S.autoOn=auto;if(!auto)S.aoff={r:w,t:Date.now()}}}catch(e){}autoBtn.textContent='자동 사냥 '+(auto?'ON':'OFF');autoBtn.classList.toggle('on',auto)}
 autoBtn.addEventListener('click',toggleAuto);
 {const cb=document.getElementById('cdBtn');if(cb){setInterval(()=>{const v=!CLOUD.owner;if(cb.hidden!==v)cb.hidden=v},2000);cb.addEventListener('click',()=>{if(!CLOUD.owner)return;for(const k in cd)if(!['hp','mp','cure'].includes(k))cd[k]=0;text(P.x,P.y-100,'⏱️ 스킬 재사용 대기시간 초기화!','#ffcf4a',18,1.2);sfx('job')})}}
 document.addEventListener('click',e=>{if(e.target.closest('button'))setTimeout(()=>{if(document.activeElement&&document.activeElement.tagName==='BUTTON')document.activeElement.blur()},0)});
@@ -3090,7 +3091,7 @@ document.addEventListener('click',e=>{if(e.target.closest('button'))setTimeout((
 let nickArm='';
 const nickModal=document.getElementById('nickModal'),nickIn=document.getElementById('nickIn'),nickMsg=document.getElementById('nickMsg'),nickBtn=document.getElementById('nickBtn');
 function nickNote(t,cls){nickMsg.textContent=t;nickMsg.className='nmsg'+(cls?' '+cls:'')}
-function openNick(){nickModal.hidden=false;nickArm='';nickBtn.textContent='이 이름으로 시작하기';nickNote('');auto&&toggleAuto();setTimeout(()=>nickIn.focus(),60)}
+function openNick(){nickModal.hidden=false;nickArm='';nickBtn.textContent='이 이름으로 시작하기';nickNote('');auto&&toggleAuto('sys');setTimeout(()=>nickIn.focus(),60)}
 nickIn.addEventListener('input',()=>{const v=nickIn.value.trim();nickArm='';nickBtn.textContent='이 이름으로 시작하기';
 if(!v)nickNote('');else if(/[^가-힣ㄱ-ㅎㅏ-ㅣ]/.test(v))nickNote('한글만 쓸 수 있어요 (영어·숫자·띄어쓰기·특수문자 불가)','bad');
 else if(v.length>2)nickNote('두 글자까지만 쓸 수 있어요','bad');else if(validNick(v))nickNote('좋아요! 쓸 수 있는 이름이에요','ok');else nickNote(v.length+' / 2글자')});
@@ -3127,7 +3128,7 @@ function ixOpen(){ixModal.hidden=false;ixRender()}
 function ixClose(){IX.menu=null;IX.info=null;ixRender()}
 function ixHit(x,y){for(const k in NET.remotes){const R=NET.remotes[k];if(!R.p||R.p.dd||!R.by)continue;if(Math.abs(x-R.x)<28&&y>R.y-72&&y<R.y+22)return R}return null}
 function ixClickChar(R){const err=ixCan();if(err){log(err,'#ff5d6c');return}
-const nk=validNick(R.p.nk)?R.p.nk:ixNick(R.by);IX.menu={u:R.by,nk,lv:R.p.lv|0,j:R.p.j,jl:R.p.jl|0};IX.info=null;auto&&toggleAuto();ixOpen()}
+const nk=validNick(R.p.nk)?R.p.nk:ixNick(R.by);IX.menu={u:R.by,nk,lv:R.p.lv|0,j:R.p.j,jl:R.p.jl|0};IX.info=null;auto&&toggleAuto('ix');ixOpen()}
 // --- 표시용
 const ixItemName=(it,jobId)=>it.slot==='weapon'?TIERS[it.tier]+' '+JOBS[wjOf(it)].wn+' ('+(wjOf(it)==='none'?'초보자용':JOBS[wjOf(it)].n+' 전용')+')':String(it.name||SLOTS[it.slot].n);
 function ixItemRow(it,jobId,btn){const R0=RAR[it.rar]||RAR[0];return`<div class="item" style="margin:5px 0;text-align:left">${icoHTML(it)}<div class="grow"><div class="nm"><span style="color:${R0.c}">${esc(ixItemName(it,jobId))}</span> <b>+${it.enh|0}</b></div><div class="st">${R0.n} · ${SLOTS[it.slot].l}${potShort(it)}</div></div>${btn||''}</div>`}
@@ -3166,7 +3167,7 @@ function myOfferItems(T){return T.my.ids.map(id=>S.inv.find(i=>i.id===id)).filte
 function tradeSync(){const T=IX.trade;if(!T)return;const items=myOfferItems(T);T.my.h=offHash(items,T.my.gold);
 ixSend(T.u,'toff',{tid:T.tid,items,gold:T.my.gold,lock:T.my.lock,ok:T.my.ok,pair:T.my.ok?[T.my.h,T.th.h]:null})}
 function tradeEnd(msg,c){IX.trade=null;if(msg)log(msg,c||'#9aa1c4');ixRender();render()}
-function tradeStart(u,nk,tid){IX.trade={u,nk,tid,my:{ids:[],gold:0,lock:false,ok:false,h:''},th:{items:[],gold:0,lock:false,ok:false,h:offHash([],0),pair:null},seen:Date.now()};IX.menu=null;IX.info=null;auto&&toggleAuto();ixOpen();tradeSync()}
+function tradeStart(u,nk,tid){IX.trade={u,nk,tid,my:{ids:[],gold:0,lock:false,ok:false,h:''},th:{items:[],gold:0,lock:false,ok:false,h:offHash([],0),pair:null},seen:Date.now()};IX.menu=null;IX.info=null;auto&&toggleAuto('trade');ixOpen();tradeSync()}
 function tradeCheck(){const T=IX.trade;if(!T||!T.my.ok||!T.th.ok||!T.my.lock||!T.th.lock)return;
 const p=T.th.pair;if(!Array.isArray(p)||p[0]!==T.th.h||p[1]!==T.my.h)return;
 const items=myOfferItems(T);if(items.length!==T.my.ids.length||offHash(items,T.my.gold)!==T.my.h||S.gold<T.my.gold){ixSend(T.u,'tcx',{tid:T.tid});return tradeEnd('교환할 물건이 바뀌어서 교환이 취소되었어요.','#ff5d6c')}
@@ -3252,6 +3253,7 @@ if(x==='tcx'){ixSend(T.u,'tcx',{tid:T.tid});return tradeEnd('교환을 취소했
 });
 /* ---------- 업데이트 소식 ---------- */
 const PATCH=[
+{id:'p20261202zzk',d:'12월 2일',t:'🤖 자동 사냥 유지 한 번 더 개선',items:['자동 사냥 ON/OFF 상태를 <b>캐릭터 저장 데이터</b>에도 함께 저장해요','카카오톡 등 앱 안의 브라우저처럼 새로고침할 때 임시 저장이 지워지는 환경에서도, 사냥터에서 켜 두었다면 다시 들어올 때 자동 사냥이 켜져요 (직접 끄면 꺼진 상태로 저장돼요)']},
 {id:'p20261202zzj',d:'12월 2일',t:'🤖 자동 사냥 유지 개선 (모바일)',items:['휴대폰에서 게임을 백그라운드로 두었다가 돌아왔을 때(브라우저가 페이지를 새로 불러온 경우) 자동 사냥이 꺼지던 문제를 고쳤어요','사냥터에서 자동 사냥을 켜 둔 상태였다면 12시간 안에 다시 들어올 때 자동 사냥이 다시 켜져요 (직접 끈 경우는 그대로 꺼져 있어요)']},
 {id:'p20261202zzi',d:'12월 2일',t:'🔮 잠재 옵션 · 🍀 강화 부적 · ✨ 광장 가꾸기',items:['🔮 <b>잠재 옵션</b> (대장장이 무쇠 → [잠재 옵션]): 무기에 옵션 3줄(공격력% · 치명타 · 보스 피해% · 치명타 피해% · HP% · 방어력%)이 붙어요. 강화석과 재료로 다시 뽑을 수 있고, 낮은 확률로 레어 → 에픽 → 유니크 → 레전드리로 등급이 올라가요','🍀 <b>강화 부적</b> (대장장이 무쇠 → [강화 부적]): 행운 부적(성공률 +5~20%, 높을수록 강화석이 훨씬 많이 들어요) · 수호 부적(+10 이상 실패해도 단계 유지) · 안정 부적(파괴 확률 절반)','✨ <b>광장 가꾸기</b> (별빛 광장 · 광장지기 한별): 다같이 강화석·재료를 기부하면 <b>모두의 경험치·드랍률이 최대 +8%</b>까지 영구로 올라가요. 1%씩 오를수록 필요한 양이 훨씬 많아져요 · 5만 포인트 기부 시 칭호 「광장의 후원자」']},
 {id:'p20261202zzh',d:'12월 2일',t:'🔍 랭킹에서 정보 보기',items:['[랭킹] 탭에서 친구 이름 옆 <b>[정보]</b> 버튼을 누르면 <b>착용 장비 · 강화 수치 · 능력치(공격력·방어력·HP·MP·치명타) · 칭호</b>를 볼 수 있어요','친구가 접속하지 않아도 볼 수 있어요 (마지막으로 접속했을 때 기준)']},
@@ -3604,7 +3606,7 @@ const duelBusy=()=>!!(DUEL||S.raid||IX.trade||KICKED);
 function duelAsk(u,nk){if(duelBusy())return log('지금은 대련을 신청할 수 없어요.','#ff5d6c');if(!ixLobby(u))return log('상대가 접속 중이 아니에요.','#ff5d6c');
 const did=NET.uid.slice(0,6)+Date.now().toString(36);IX.asked['d'+u]=did;ixSend(u,'dinv',{did});log(`⚔️ <b>${esc(nk)}</b>님에게 대련을 신청했어요.`,'#ff8a3d')}
 function duelDummy(){return{id:'pv-'+DUEL.id,pv:1,k:0,n:DUEL.nk,type:'pv',x:-9999,plat:0,jy:null,w:34,h:64,hp:1e15,maxhp:1e15,def:0,atk:0,spd:0,anim:0,stackT:0,stack:0,hitT:0,kb:0,aggro:0,dying:0,dir:1,c:'#fff',sc:1}}
-function duelStart(u,nk,did){if(npcOpen)closeNpc();if(IX.trade){ixSend(IX.trade.u,'tcx',{tid:IX.trade.tid});tradeEnd('대련이 시작되어 교환이 취소되었어요.','#ff5d6c')}if(auto)toggleAuto();ixClose();
+function duelStart(u,nk,did){if(npcOpen)closeNpc();if(IX.trade){ixSend(IX.trade.u,'tcx',{tid:IX.trade.tid});tradeEnd('대련이 시작되어 교환이 취소되었어요.','#ff5d6c')}if(auto)toggleAuto('duel');ixClose();
 const op=ixLobby(u),oc=+(op&&op.presence&&op.presence.cp)||cpOf(ST),mc=cpOf(ST)||1;
 DUEL={id:String(did).slice(0,24),u,nk,st:'cd',cd:4,t0:0,buf:0,lt:0,ratio:clamp(Math.sqrt(mc/Math.max(1,oc)),.6,1.7),seen:Date.now(),myH:null,opH:null,quitArm:0};
 SUMS=[];ailClear();S.raid=null;S.town=false;setPlats();SND.step=0;projs=[];eatk=[];boss=null;queue=[];NET.remotes={};mobs=[duelDummy()];joinMap();
@@ -3910,8 +3912,8 @@ ctx.font='13px '+FONT;all.forEach((x,i)=>{ctx.fillStyle=x[2]?'#5fe08a':'#dde';ct
 let RESUME_AUTO=false;function resumeSave(){try{if(!validNick(S.nick)||KICKED)return;try{localStorage.setItem('rpg_auto',JSON.stringify({on:!!auto||RESUME_AUTO,t:Date.now(),nick:S.nick}))}catch(e){}const b=boss&&!boss.dying&&!boss.wb?{id:boss.id,k:boss.k,plat:boss.plat,x:Math.round(boss.x),hp:boss.hp,team:boss.team||null,rage:boss.rage||0}:null;
 sessionStorage.setItem('rpg_snap',JSON.stringify({t:Date.now(),nick:S.nick,auto:!!auto||RESUME_AUTO,key:String(roomKey()),town:!!S.town,raid:S.raid?{room:S.raid.room}:null,boss:b,wb:WB?{id:WB.id,pm:WB.pm,pz:WB.pz,pts:WB.pts,done:WB.done}:null,P:{x:Math.round(P.x),hp:P.hp,mp:P.mp,dead:P.dead>0}}))}catch(e){}}
 addEventListener('pagehide',resumeSave);addEventListener('beforeunload',resumeSave);setInterval(resumeSave,3000);document.addEventListener('visibilitychange',()=>{if(document.hidden)resumeSave()});document.addEventListener('freeze',resumeSave);
-function resumeAutoGo(wait){RESUME_AUTO=true;let n=0;const go=()=>{if(!RESUME_AUTO)return;if(auto||KICKED){RESUME_AUTO=false;return}if(++n>60){RESUME_AUTO=false;return}if(DUEL||!validNick(S.nick)||(S.town&&!WB)){setTimeout(go,1000);return}toggleAuto();RESUME_AUTO=false;if(auto)log('🤖 업데이트 전에 켜져 있던 자동 사냥을 다시 켰어요.','#9fe6ff')};setTimeout(go,wait)}
-function resumeApply(){const sn=resumeSnap();try{sessionStorage.removeItem('rpg_snap')}catch(e){}if(!sn){try{const a=JSON.parse(localStorage.getItem('rpg_auto')||'null');if(a&&a.on&&a.nick===S.nick&&Date.now()-a.t<12*3600e3&&!S.town)resumeAutoGo(2500)}catch(e){}return}if(sn.auto)resumeAutoGo(sn.wb?4500:1500);
+function resumeAutoGo(wait){RESUME_AUTO=true;let n=0;const go=()=>{if(!RESUME_AUTO)return;if(auto||KICKED){RESUME_AUTO=false;return}if(++n>60){RESUME_AUTO=false;return}if(DUEL||!validNick(S.nick)||(S.town&&!WB)){setTimeout(go,1000);return}toggleAuto('resume');RESUME_AUTO=false;if(auto)log('🤖 업데이트 전에 켜져 있던 자동 사냥을 다시 켰어요.','#9fe6ff')};setTimeout(go,wait)}
+function resumeApply(){const sn=resumeSnap();try{sessionStorage.removeItem('rpg_snap')}catch(e){}if(!sn){try{const a=JSON.parse(localStorage.getItem('rpg_auto')||'null');if(((a&&a.on&&a.nick===S.nick&&Date.now()-a.t<12*3600e3)||S.autoOn)&&!S.town)resumeAutoGo(2500)}catch(e){}return}if(sn.auto)resumeAutoGo(sn.wb?4500:1500);
 if(sn.wb){S.map=sn.wb.pm|0;S.zone=sn.wb.pz|0;if(!MAPS[S.map])S.map=0;const a=wbActive();if(a&&a.id===sn.wb.id&&sn.wb.done!==2){S.town=true;setPlats();mobs=[];setTimeout(()=>{wbJoin().then(()=>{if(WB&&WB.id===sn.wb.id)WB.pts=+sn.wb.pts||0})},2500);log('🔄 업데이트 후 월드 보스 전장으로 다시 들어가요…','#9fe6ff');return}save();return}
 if(String(roomKey())!==sn.key||sn.town!==!!S.town)return;
 if(sn.P&&!sn.P.dead){P.x=clamp(+sn.P.x||P.x,16,W-16);P.hp=clamp(+sn.P.hp||ST.hp,1,ST.hp);P.mp=clamp(+sn.P.mp||0,0,ST.mp)}
@@ -3987,7 +3989,7 @@ addEventListener('pagehide',()=>{save();cloudSave(true)});addEventListener('befo
 }
 </script>
 <div id="verBar" hidden style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;background:#1c2140;border:1px solid #ffcf4a;color:#fff;border-radius:12px;padding:10px 14px;font:14px 'Noto Sans KR',sans-serif;box-shadow:0 8px 30px #0008">새 버전이 나왔어요. <button type="button" style="margin-left:8px;background:#ffcf4a;color:#1c0f05;border:0;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer" onclick="location.replace(location.pathname+'?v='+Date.now())">지금 업데이트</button></div>
-<script>(function(){var B='156e6e279651';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
+<script>(function(){var B='ec6af91f560c';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
 if(first&&!sessionStorage.getItem('upd_'+m[1])){sessionStorage.setItem('upd_'+m[1],'1');location.replace(location.pathname+'?v='+m[1]);return}document.getElementById('verBar').hidden=false}catch(e){}}
 setTimeout(function(){chk(true)},300);setInterval(function(){chk(false)},180000)})();</script>
 </body>
