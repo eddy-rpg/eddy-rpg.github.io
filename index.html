@@ -3099,6 +3099,7 @@ if(x==='tcx'){ixSend(T.u,'tcx',{tid:T.tid});return tradeEnd('교환을 취소했
 });
 /* ---------- 업데이트 소식 ---------- */
 const PATCH=[
+{id:'p20261202zm',d:'12월 2일',t:'📅 출석 회차마다 새 치장',items:['🔁 출석 28일을 다 채우면 <b>다음 회차가 시작되고, 7·14·21일째 치장이 매번 새로운 색·무늬로 바뀌어요</b> (바다빛·숲빛·보랏빛·황금빛… 회차마다 다른 테마)','🏅 28일째에는 회차마다 새로운 <b>개근 훈장 오라</b>를 받아요 (처음 개근하면 「개근상」 칭호도 함께!)','📅 출석 창 위쪽에 지금 몇 회차인지 보여요']},
 {id:'p20261202zl',d:'12월 2일',t:'🎟️ 출석 보상 변경 · 레이드 입장권',items:['📅 출석 보상에 <b style="color:#ff8a3d">🎟️ 레이드 입장권</b>이 추가됐어요! 3일째 1장 · 12일째 1장 · 16일째 1장 · 19일째 2장 · 26일째 2장 (한 바퀴에 7장)','◆ 출석 보상에서 <b>강화석은 빠졌어요</b> — 그 자리는 HP 물약·'+'레이드 재료·입장권·골드로 바뀌었어요 (이미 가진 치장 보상도 강화석 대신 입장권 1장으로 바꿔 줘요)','🎟️ 입장권은 모아 둘 수 있고, 하루 레이드 횟수(5번)를 다 쓴 뒤에 자동으로 쓰여요','(입장권 자리에 있던 HP 물약·골드·'+'레이드 재료 보상은 빠졌어요)']},
 {id:'p20261202zk',d:'12월 2일',t:'🍖 펫 먹이 버튼 개선',items:['🍖 ＋로 먹이를 고르면 <b>「먹이 n마리 주고 강화하기」</b> 버튼이 바로 아래 크게 나타나요 (올라간 성공 확률도 함께 보여요)','💡 먹이를 고르기만 하면 아무 일도 일어나지 않아요 — 이 버튼(또는 강화 버튼)을 눌러야 먹이를 먹고 강화돼요']},
 {id:'p20261202zj',d:'12월 2일',t:'★ 전설 드랍 연출',items:['💥 <b>Lv.1000 이상 사냥터</b>에서 몬스터가 <b style="color:#ffcf4a">전설</b>·<b style="color:#ff6a3d">유물</b> 장비를 떨어뜨리면 이펙트가 터지면서 장비가 땅에 떨어져요','🌟 떨어진 자리에 빛기둥이 솟고 장비 이름이 보이다가, 잠시 뒤 내 캐릭터에게 날아와 가방에 들어가요','✦ 유물은 더 크고 화려하게 터져요']},
@@ -3479,28 +3480,42 @@ attcape:{s:'cape',n:'개근 망토',ic:'📅',c:'#ff8a3d',p:0,ev:1,d:'출석 7�
 attaura:{s:'wing',n:'꽃잎 오라',ic:'🌸',c:'#ff9ad8',p:0,ev:1,d:'출석 14일째 보상. 머리 위로 꽃잎이 살랑살랑.',au:'fall',sh:'petal',ac:['#ffb0d8','#ff7ab8','#ffe0f0']},
 attwing:{s:'wing',n:'무지개 요정 날개',ic:'🌈',c:'#8ad8ff',p:0,ev:1,d:'출석 21일째 보상. 무지갯빛 요정 날개.',wt:'fairy',wc:['#a8e8ff','#ffc8f0'],gl:'#c8f0ff'}});
 const ATT_N=28;
+/* 출석 회차별 치장: 28일 한 바퀴마다 새 치장 (자동 생성 · 회차가 늘어도 끝없이 이어져요) */
+const ATT_TH=[['바다빛','#5ad8ff','#2a6aff','#c8f4ff'],['숲빛','#7ae07a','#2a9a5a','#e0ffd0'],['보랏빛','#c77dff','#6a2aff','#f0d8ff'],['황금빛','#ffe066','#ff9a1a','#fff6c0'],['벚꽃빛','#ffb0d8','#ff5d9a','#fff0f8'],['얼음빛','#bfe8ff','#6ab8ff','#ffffff'],['핏빛','#ff5d6c','#a8002a','#ffd0d8'],['밤하늘','#5a6aff','#1a1a6a','#c0c8ff'],['민트빛','#7affd8','#1ab8a0','#e0fff8'],['노을빛','#ffb03a','#e8442a','#fff0c0'],['은빛','#e8eef8','#8a9ab8','#ffffff'],['무지개','#ff8ac8','#5ad8ff','#ffe066']];
+const ATT_PAT=['shine','star','wave','snow','petal','fire','bolt','leaf','rainbow','check'],ATT_SH=['petal','star','spark','note','bubble','leaf','smoke','bolt','cloud'],ATT_AU=['fall','rise','orbit','fall','rise','orbit'],ATT_WT=['fairy','feather','crystal','bee','bat','mech'],ATT_FA=['ring','orbit','ground','rise'];
+function attCosGen(c){if(COSDB['attcape'+c])return;const T=ATT_TH[(c-1)%ATT_TH.length],L=c+1,tg=T[0]+' · '+L+'회차';
+COSDB['attcape'+c]={s:'cape',n:T[0]+' 개근 망토 '+L,ic:'📅',c:T[1],p:0,ev:1,d:'출석 '+L+'회차 7일째 보상. '+tg+' 한정 망토.',cg:[T[1],T[2]],pat:ATT_PAT[(c*3)%ATT_PAT.length]};
+COSDB['attaura'+c]={s:'wing',n:T[0]+' 개근 오라 '+L,ic:'🌸',c:T[1],p:0,ev:1,d:'출석 '+L+'회차 14일째 보상. '+tg+' 한정 오라.',au:ATT_AU[c%ATT_AU.length],sh:ATT_SH[(c*2)%ATT_SH.length],ac:[T[1],T[2],T[3]]};
+COSDB['attwing'+c]={s:'wing',n:T[0]+' 개근 날개 '+L,ic:'🪽',c:T[1],p:0,ev:1,d:'출석 '+L+'회차 21일째 보상. '+tg+' 한정 날개.',wt:ATT_WT[c%ATT_WT.length],wc:[T[1],T[2]],gl:T[3]};
+const fa=ATT_FA[c%ATT_FA.length];COSDB['attfin'+c]={s:'wing',n:T[0]+' 개근 훈장 오라 '+L,ic:'🏅',c:T[1],p:0,ev:1,d:'출석 '+L+'회차 28일 개근 기념 오라.',au:fa,sh:fa==='ground'?'cloud':'star',ac:fa==='ring'?[T[1],T[2],T[3],'#ffffff']:[T[1],T[3]]};
+for(const k of['attcape','attaura','attwing','attfin'])COSDB[k+c].k=k+c}
+COSDB.attfin0={s:'wing',n:'첫 개근 훈장 오라',ic:'🏅',c:'#ffcf4a',p:0,ev:1,d:'출석 1회차 28일 개근 기념 오라. 발밑에서 금빛 고리가 빛나요.',au:'ring',ac:['#ffe066','#ffb03a','#fff6c0','#ffffff'],k:'attfin0'};
+for(let c=1;c<=120;c++)attCosGen(c);
+const attCyc=()=>{const A=attRec();return(A.cyc|0)+(A.n>=ATT_N&&!attToday()?1:0)};
+const attCosKey=v=>{const c=attCyc();if(v==='attfin')return'attfin'+c;if(!c)return v;attCosGen(c);return v+c};
 const attGold=k=>Math.round(1600*TP(2.6,growTier(S.lv))*k/100)*100;
 const ATT_RW=[['g',1],['hp',30],['rt',1],['ps',5],['g',1.5],['pr',1],['cos','attcape'],
 ['g',2],['hp',50],['es',5],['ps',8],['rt',1],['pr',1],['cos','attaura'],
 ['g',3],['rt',1],['cp',5],['ps',12],['rt',2],['pr',2],['cos','attwing'],
-['g',4],['g',4.5],['es',12],['ps',15],['rt',2],['pr',3],['ttl','attend']];
-const attRec=()=>{if(!S.att||typeof S.att!=='object')S.att={n:0,last:'',tot:0};return S.att};
+['g',4],['g',4.5],['es',12],['ps',15],['rt',2],['pr',3],['fin',1]];
+const attRec=()=>{if(!S.att||typeof S.att!=='object')S.att={n:0,last:'',tot:0,cyc:0};return S.att};
 const attToday=()=>attRec().last===kstDay();
 function attInfo(r){const[k,v]=r;switch(k){
 case'g':return['💰',fmt(attGold(v))+' G','#ffcf4a'];case'st':return['◆','강화석 '+v,'#9fe6ff'];case'hp':return['❤️','HP 물약 '+v,'#ff5d7a'];
 case'ps':return['🐾','펫 강화석 '+v,'#c9a8ff'];case'pr':return['📜','파괴 방지 '+v,'#ffcf4a'];case'es':return['✦',ESS+' '+v,ESS_C];case'cp':return['💊','해제 물약 '+v,'#7dffb0'];case'rt':return['🎟️','레이드 입장권 '+v,'#ff8a3d'];
-case'cos':{const D=COSDB[v];return[D.ic,D.n,D.c]}case'ttl':{const T=TITLES[v];return['🏷️','칭호 「'+T.n+'」',T.c]}}return['?','','#fff']}
+case'cos':{const D=COSDB[attCosKey(v)];return[D.ic,D.n,D.c]}case'fin':{const D=COSDB[attCosKey('attfin')];return['🏅',D.n+(ttlOwn().attend?'':' + 칭호 「'+TITLES.attend.n+'」'),D.c]}case'ttl':{const T=TITLES[v];return['🏷️','칭호 「'+T.n+'」',T.c]}}return['?','','#fff']}
 function attGive(r){const[k,v]=r;switch(k){
 case'g':S.gold+=attGold(v);break;case'st':S.stones+=v;break;case'hp':S.hpPot+=v;break;case'ps':S.petStone=(S.petStone|0)+v;break;
 case'pr':S.protect=(S.protect|0)+v;break;case'es':rmat().ess=(rmat().ess|0)+v;break;case'cp':S.curePot=(S.curePot|0)+v;break;case'rt':S.raidBonus=(S.raidBonus|0)+v;return' · 🎟️ 오늘 레이드 횟수를 다 써도 추가로 들어갈 수 있어요 (모아 둘 수 있어요)';
-case'cos':{if(cosOwned(v)||(S.cosInv||[]).length>=COS_MAX){S.raidBonus=(S.raidBonus|0)+1;return' (이미 있어서 🎟️ 레이드 입장권 1장으로 바꿔 줬어요)'}if(!Array.isArray(S.cosInv))S.cosInv=[];S.cosInv.push({k:v,slot:COSDB[v].s});return' · [치장] 가방에서 입어 보세요!'}
+case'fin':{const k=attCosKey('attfin');let msg='';if(!ttlOwn().attend){ttlGive('attend',true);msg=' · 칭호 「'+TITLES.attend.n+'」도 받았어요!'}if(cosOwned(k)||(S.cosInv||[]).length>=COS_MAX){S.raidBonus=(S.raidBonus|0)+1;return msg+' (치장 가방이 가득 차서 🎟️ 레이드 입장권 1장으로 바꿔 줬어요)'}if(!Array.isArray(S.cosInv))S.cosInv=[];S.cosInv.push({k,slot:COSDB[k].s});return msg+' · [치장] 가방에서 입어 보세요!'}
+case'cos':{const ck=attCosKey(v);if(cosOwned(ck)||(S.cosInv||[]).length>=COS_MAX){S.raidBonus=(S.raidBonus|0)+1;return' (이미 있어서 🎟️ 레이드 입장권 1장으로 바꿔 줬어요)'}if(!Array.isArray(S.cosInv))S.cosInv=[];S.cosInv.push({k:ck,slot:COSDB[ck].s});return' · [치장] 가방에서 입어 보세요!'}
 case'ttl':{if(ttlOwn()[v]){S.protect=(S.protect|0)+2;return' (이미 있어서 파괴 방지 2장으로 바꿔 줬어요)'}ttlGive(v,true);return''}}return''}
-function attClaim(){if(attToday())return;const A=attRec();if(A.n>=ATT_N)A.n=0;const r=ATT_RW[A.n];A.n++;A.tot=(A.tot|0)+1;A.last=kstDay();const extra=attGive(r),I=attInfo(r);
-sfx(r[0]==='cos'||r[0]==='ttl'?'job':'drop');fx.push({k:'enh',t:1,c:I[2]});sparks(P.x,P.y-40,I[2],26);
-log(`📅 출석 ${A.n}일째! <b style="color:${I[2]}">${I[0]} ${I[1]}</b>을(를) 받았어요.${extra}`+(A.n>=ATT_N?' <b style="color:#ffb03a">🎉 28일 개근 달성! 내일부터 1일째로 다시 시작해요.</b>':''),'#ffcf4a');save();attShow();dirty=1}
+function attClaim(){if(attToday())return;const A=attRec();if(A.n>=ATT_N){A.n=0;A.cyc=(A.cyc|0)+1}const r=ATT_RW[A.n];A.n++;A.tot=(A.tot|0)+1;A.last=kstDay();const extra=attGive(r),I=attInfo(r);
+sfx(r[0]==='cos'||r[0]==='ttl'||r[0]==='fin'?'job':'drop');fx.push({k:'enh',t:1,c:I[2]});sparks(P.x,P.y-40,I[2],26);
+log(`📅 출석 ${A.n}일째! <b style="color:${I[2]}">${I[0]} ${I[1]}</b>을(를) 받았어요.${extra}`+(A.n>=ATT_N?' <b style="color:#ffb03a">🎉 28일 개근 달성! 내일부터 '+(attCyc()+2)+'회차가 시작돼요 — 새 치장이 기다려요!</b>':''),'#ffcf4a');save();attShow();dirty=1}
 function attHTML(){const A=attRec(),td=attToday(),cur=A.n>=ATT_N&&!td?0:A.n,next=td?-1:cur;
-return`<div style="text-align:center"><h2 style="margin:0 0 4px">📅 출석 체크</h2><div class="st">하루 한 번! 28일 동안 모으면 한정 치장과 칭호를 받아요. (매일 0시 초기화 · 빠진 날이 있어도 이어서 받아요)</div></div>
-<div style="display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin:12px 0">${ATT_RW.map((r,i)=>{const I=attInfo(r),got=i<cur||(A.n>=ATT_N&&td),now=i===next,big=r[0]==='cos'||r[0]==='ttl';
+return`<div style="text-align:center"><h2 style="margin:0 0 4px">📅 출석 체크</h2><div class="st">하루 한 번! 28일 동안 모으면 한정 치장을 받아요. <b style="color:#ffcf4a">한 바퀴를 끝낼 때마다 다음 회차는 새로운 치장으로 바뀌어요.</b> (매일 0시 초기화 · 빠진 날이 있어도 이어서 받아요)</div><div style="margin-top:4px;font-weight:700;color:#ffb03a">📅 ${attCyc()+1}회차</div></div>
+<div style="display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin:12px 0">${ATT_RW.map((r,i)=>{const I=attInfo(r),got=i<cur||(A.n>=ATT_N&&td),now=i===next,big=r[0]==='cos'||r[0]==='ttl'||r[0]==='fin';
 return`<div style="position:relative;border-radius:10px;padding:6px 2px;min-height:64px;text-align:center;background:${now?'linear-gradient(160deg,#5a3a1a,#3a2030)':big?'#2a2440':'#1c1f38'};border:2px solid ${now?'#ffcf4a':big?I[2]+'99':'#2f3558'};${got?'opacity:.45':''}"><div style="font-size:10px;color:#9aa1c4">${i+1}일</div><div style="font-size:20px;line-height:1.3">${I[0]}</div><div style="font-size:10px;line-height:1.2;color:${I[2]};word-break:keep-all">${I[1]}</div>${got?'<div style="position:absolute;inset:0;display:grid;place-items:center;font-size:28px;color:#5fe08a">✔</div>':''}</div>`}).join('')}</div>
 <div class="acts" style="justify-content:center">${td?`<button class="btn" disabled>오늘은 받았어요 · 내일 또 만나요!</button>`:`<button class="btn primary" data-att="get">🎁 ${next+1}일째 보상 받기</button>`}<button class="btn" data-att="close">닫기</button></div><div class="note" style="text-align:center">총 출석 ${A.tot|0}일</div>`}
 function attShow(){let md=document.getElementById('attModal');if(!md){md=document.createElement('div');md.id='attModal';md.className='modal';document.body.appendChild(md);
@@ -3686,7 +3701,7 @@ addEventListener('pagehide',()=>{save();cloudSave(true)});addEventListener('befo
 }
 </script>
 <div id="verBar" hidden style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;background:#1c2140;border:1px solid #ffcf4a;color:#fff;border-radius:12px;padding:10px 14px;font:14px 'Noto Sans KR',sans-serif;box-shadow:0 8px 30px #0008">새 버전이 나왔어요. <button type="button" style="margin-left:8px;background:#ffcf4a;color:#1c0f05;border:0;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer" onclick="location.replace(location.pathname+'?v='+Date.now())">지금 업데이트</button></div>
-<script>(function(){var B='99280fd393a9';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
+<script>(function(){var B='6d68b9f55063';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
 if(first&&!sessionStorage.getItem('upd_'+m[1])){sessionStorage.setItem('upd_'+m[1],'1');location.replace(location.pathname+'?v='+m[1]);return}document.getElementById('verBar').hidden=false}catch(e){}}
 setTimeout(function(){chk(true)},300);setInterval(function(){chk(false)},180000)})();</script>
 </body>
