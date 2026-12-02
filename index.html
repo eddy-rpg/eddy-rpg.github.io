@@ -3008,7 +3008,7 @@ document.getElementById('sndBtn').addEventListener('click',()=>{audioInit();togg
 function setTab(t){tab=t;document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));panel.scrollTop=0;render()}
 document.getElementById('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b){if(b.dataset.t!=='enh')lastRes=null;setTab(b.dataset.t)}});
 const autoBtn=document.getElementById('autoBtn');
-function toggleAuto(){if(DUEL&&!auto){log('대련 중에는 자동 사냥을 쓸 수 없어요.','#ff5d6c');return}auto=!auto;autoBtn.textContent='자동 사냥 '+(auto?'ON':'OFF');autoBtn.classList.toggle('on',auto)}
+function toggleAuto(){if(DUEL&&!auto){log('대련 중에는 자동 사냥을 쓸 수 없어요.','#ff5d6c');return}auto=!auto;try{RESUME_AUTO=false}catch(e){}autoBtn.textContent='자동 사냥 '+(auto?'ON':'OFF');autoBtn.classList.toggle('on',auto)}
 autoBtn.addEventListener('click',toggleAuto);
 document.addEventListener('click',e=>{if(e.target.closest('button'))setTimeout(()=>{if(document.activeElement&&document.activeElement.tagName==='BUTTON')document.activeElement.blur()},0)});
 /* ---------- 닉네임 ---------- */
@@ -3177,6 +3177,7 @@ if(x==='tcx'){ixSend(T.u,'tcx',{tid:T.tid});return tradeEnd('교환을 취소했
 });
 /* ---------- 업데이트 소식 ---------- */
 const PATCH=[
+{id:'p20261202zzf',d:'12월 2일',t:'🤖 자동 사냥 유지 버그 수정',items:['업데이트·새로고침 후 자동 사냥이 꺼지던 문제를 고쳤어요 (업데이트 중 페이지가 한 번 더 새로고침되면 꺼지던 원인)','앱을 완전히 껐다 켜도 10분 안에 사냥터로 돌아오면 자동 사냥이 다시 켜져요']},
 {id:'p20261202zze',d:'12월 2일',t:'👑 랭킹 칭호로 변경',items:['주간 명예 보상(강화석·주문서)을 없애고 <b>랭킹 칭호</b>로 바꿨어요','전투력 랭킹 1~3위는 순위를 지키는 동안 칭호와 능력치를 받아요 · 1위 「👑 최강자」 공격력 +10% · 치명타 +5 / 2위 「🥈 강자」 공격력 +7% · 치명타 +3 / 3위 「🥉 도전자」 공격력 +5% · 치명타 +2','원래 달고 있는 칭호 효과와 함께 적용되고, <b>순위가 떨어지면 바로 사라져요</b> · 머리 위에도 랭킹 칭호가 표시돼요']},
 {id:'p20261202zzd',d:'12월 2일',t:'🤝 멘토 보너스',items:['🤝 <b>멘토 보너스</b>: 나보다 200레벨 이상 낮은 친구(Lv.1000 미만)와 같은 파티로 같은 사냥터에서 사냥하면 — 멘토는 몬스터마다 12% 확률로 강화석 + 골드 3배, 후배는 경험치 +30%','멘토로 300마리를 잡으면 칭호 「든든한 멘토」']},
 {id:'p20261202zzc',d:'12월 2일',t:'🌙 오프라인 보상 · 🔥 강화 핫타임 · 🚀 따라잡기 부스터',items:['🌙 <b>오프라인 보상</b>: Lv.800 이하는 게임을 꺼둔 시간만큼 경험치·골드를 받아요 (최대 12시간)','🔥 <b>강화 핫타임</b>: 매일 저녁 <b>8시 30분 ~ 9시 30분</b> 모든 강화 성공률 +5%','🚀 <b>따라잡기 부스터</b>: Lv.1000 미만이고 친구들 평균 레벨보다 낮으면 사냥 경험치 +50%, 1위와 500레벨 이상 차이 나면 +100%','🎊 <b>주말 이벤트</b>: 매주 <b>금·토요일</b>은 경험치 ×2 · 드랍률 ×2 (운영자 이벤트와 겹치면 더 높은 쪽 적용)']},
@@ -3827,10 +3828,11 @@ function drawWbHud(){if(!WB)return;const a=wbActive(),all=[[S.nick||'나',WB.pts
 ctx.save();ctx.textAlign='right';ctx.fillStyle='rgba(30,12,8,.8)';rr(W-232,132,220,40+all.length*19,12);ctx.fill();ctx.font='14px '+JUA;ctx.fillStyle='#ff8a3d';ctx.fillText(`🌍 기여도 순위 · ${a?Math.floor(a.left/60)+':'+String(a.left%60).padStart(2,'0'):'종료'}`,W-24,154);
 ctx.font='13px '+FONT;all.forEach((x,i)=>{ctx.fillStyle=x[2]?'#5fe08a':'#dde';ctx.fillText(`${i+1}. ${x[0]}  ${tot?Math.round(x[1]/tot*100):0}%`,W-24,175+i*19)});ctx.restore()}
 /* ---------- 업데이트·새로고침 후 이어하기 ---------- */
-function resumeSave(){try{if(!validNick(S.nick)||KICKED)return;const b=boss&&!boss.dying&&!boss.wb?{id:boss.id,k:boss.k,plat:boss.plat,x:Math.round(boss.x),hp:boss.hp,team:boss.team||null,rage:boss.rage||0}:null;
-sessionStorage.setItem('rpg_snap',JSON.stringify({t:Date.now(),nick:S.nick,auto:!!auto,key:String(roomKey()),town:!!S.town,raid:S.raid?{room:S.raid.room}:null,boss:b,wb:WB?{id:WB.id,pm:WB.pm,pz:WB.pz,pts:WB.pts,done:WB.done}:null,P:{x:Math.round(P.x),hp:P.hp,mp:P.mp,dead:P.dead>0}}))}catch(e){}}
+let RESUME_AUTO=false;function resumeSave(){try{if(!validNick(S.nick)||KICKED)return;try{localStorage.setItem('rpg_auto',JSON.stringify({on:!!auto||RESUME_AUTO,t:Date.now(),nick:S.nick}))}catch(e){}const b=boss&&!boss.dying&&!boss.wb?{id:boss.id,k:boss.k,plat:boss.plat,x:Math.round(boss.x),hp:boss.hp,team:boss.team||null,rage:boss.rage||0}:null;
+sessionStorage.setItem('rpg_snap',JSON.stringify({t:Date.now(),nick:S.nick,auto:!!auto||RESUME_AUTO,key:String(roomKey()),town:!!S.town,raid:S.raid?{room:S.raid.room}:null,boss:b,wb:WB?{id:WB.id,pm:WB.pm,pz:WB.pz,pts:WB.pts,done:WB.done}:null,P:{x:Math.round(P.x),hp:P.hp,mp:P.mp,dead:P.dead>0}}))}catch(e){}}
 addEventListener('pagehide',resumeSave);addEventListener('beforeunload',resumeSave);setInterval(resumeSave,3000);
-function resumeApply(){const sn=resumeSnap();try{sessionStorage.removeItem('rpg_snap')}catch(e){}if(!sn)return;if(sn.auto){let n=0;const go=()=>{if(auto||KICKED)return;if(DUEL||!validNick(S.nick)||++n>40){if(n<=40)setTimeout(go,1000);return}if(S.town&&!WB){setTimeout(go,1000);return}toggleAuto();if(auto)log('🤖 업데이트 전에 켜져 있던 자동 사냥을 다시 켰어요.','#9fe6ff')};setTimeout(go,sn.wb?4500:1500)}
+function resumeAutoGo(wait){RESUME_AUTO=true;let n=0;const go=()=>{if(!RESUME_AUTO)return;if(auto||KICKED){RESUME_AUTO=false;return}if(++n>60){RESUME_AUTO=false;return}if(DUEL||!validNick(S.nick)||(S.town&&!WB)){setTimeout(go,1000);return}toggleAuto();RESUME_AUTO=false;if(auto)log('🤖 업데이트 전에 켜져 있던 자동 사냥을 다시 켰어요.','#9fe6ff')};setTimeout(go,wait)}
+function resumeApply(){const sn=resumeSnap();try{sessionStorage.removeItem('rpg_snap')}catch(e){}if(!sn){try{const a=JSON.parse(localStorage.getItem('rpg_auto')||'null');if(a&&a.on&&a.nick===S.nick&&Date.now()-a.t<600000&&!S.town)resumeAutoGo(2500)}catch(e){}return}if(sn.auto)resumeAutoGo(sn.wb?4500:1500);
 if(sn.wb){S.map=sn.wb.pm|0;S.zone=sn.wb.pz|0;if(!MAPS[S.map])S.map=0;const a=wbActive();if(a&&a.id===sn.wb.id&&sn.wb.done!==2){S.town=true;setPlats();mobs=[];setTimeout(()=>{wbJoin().then(()=>{if(WB&&WB.id===sn.wb.id)WB.pts=+sn.wb.pts||0})},2500);log('🔄 업데이트 후 월드 보스 전장으로 다시 들어가요…','#9fe6ff');return}save();return}
 if(String(roomKey())!==sn.key||sn.town!==!!S.town)return;
 if(sn.P&&!sn.P.dead){P.x=clamp(+sn.P.x||P.x,16,W-16);P.hp=clamp(+sn.P.hp||ST.hp,1,ST.hp);P.mp=clamp(+sn.P.mp||0,0,ST.mp)}
@@ -3906,7 +3908,7 @@ addEventListener('pagehide',()=>{save();cloudSave(true)});addEventListener('befo
 }
 </script>
 <div id="verBar" hidden style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;background:#1c2140;border:1px solid #ffcf4a;color:#fff;border-radius:12px;padding:10px 14px;font:14px 'Noto Sans KR',sans-serif;box-shadow:0 8px 30px #0008">새 버전이 나왔어요. <button type="button" style="margin-left:8px;background:#ffcf4a;color:#1c0f05;border:0;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer" onclick="location.replace(location.pathname+'?v='+Date.now())">지금 업데이트</button></div>
-<script>(function(){var B='4f1053b0302b';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
+<script>(function(){var B='db6b17623b9c';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
 if(first&&!sessionStorage.getItem('upd_'+m[1])){sessionStorage.setItem('upd_'+m[1],'1');location.replace(location.pathname+'?v='+m[1]);return}document.getElementById('verBar').hidden=false}catch(e){}}
 setTimeout(function(){chk(true)},300);setInterval(function(){chk(false)},180000)})();</script>
 </body>
