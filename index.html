@@ -570,9 +570,15 @@ function findItem(id){return allItems().find(i=>i.id===id)}
 function removeItem(id){for(const s of SLOT_ORDER)if(S.equip[s]&&S.equip[s].id===id){S.equip[s]=null;return}S.inv=S.inv.filter(i=>i.id!==id)}
 function isEquipped(id){return SLOT_ORDER.some(s=>S.equip[s]&&S.equip[s].id===id)}
 const BAG=200;function autoDisLv(){return S.autoDis===true?1:clamp(S.autoDis|0,0,3)}
+const RC_MAX=60;function rcList(){const d=kstDay();if(!S.rc||typeof S.rc!=='object'||S.rc.d!==d)S.rc={d,l:[]};return S.rc.l}
+function rcAdd(it,k,g,st){try{const L=rcList();L.unshift({it:JSON.parse(JSON.stringify(it)),k,g:g|0,st:st|0,at:Date.now()});if(L.length>RC_MAX)L.length=RC_MAX}catch(e){}}
+function rcRestore(i){const L=rcList(),r=L[i];if(!r)return;if(S.inv.length>=BAG)return log('가방이 가득 찼어요.','#ff5d6c');if(S.gold<r.g)return log(`복구하려면 받은 골드 ${fmt(r.g)} G를 돌려줘야 해요. 골드가 부족해요.`,'#ff5d6c');if(S.stones<r.st)return log(`복구하려면 받은 강화석 ${fmt(r.st)}개를 돌려줘야 해요. 강화석이 부족해요.`,'#ff5d6c');
+S.gold-=r.g;S.stones-=r.st;const it=r.it;it.id=S.nextId++;S.inv.push(it);L.splice(i,1);sfx('enhOk');log(`♻️ <b>${iname(it)}</b>을(를) 복구했어요!${r.g||r.st?` (${[r.g?fmt(r.g)+' G':'',r.st?'강화석 '+fmt(r.st):''].filter(Boolean).join(' · ')} 반환)`:''}`,'#5fe08a');save();render()}
+function rcTab(){const L=rcList();return`<div class="card" style="margin-bottom:10px;border-color:#5fe08a66"><div class="nm" style="color:#5fe08a">♻️ 장비 복구</div><div class="st">오늘 판매·분해한 장비를 되돌릴 수 있어요. 받았던 골드·강화석은 다시 돌려줘야 해요. <b>목록은 매일 0시(한국 시간)에 비워져요.</b> (최근 ${RC_MAX}개)</div></div>`+
+(L.length?L.map((r,i)=>`<div class="item">${icoHTML(r.it)}<div class="grow"><div class="nm">${iname(r.it)}${rarTag(r.it)}</div><div class="st">${r.k==='sell'?'💰 판매':r.k==='auto'?'🔨 자동 분해':'🔨 분해'} · ${new Date(r.at+9*3600e3).toISOString().slice(11,16)}</div><div class="st">복구 비용: ${[r.g?`<b style="color:#ffcf4a">${fmt(r.g)} G</b>`:'',r.st?`<b style="color:#9fe6ff">강화석 ${fmt(r.st)}</b>`:''].filter(Boolean).join(' · ')||'없음'}</div></div><div class="acts"><button class="btn sm primary" data-a="rcGo" data-i="${i}" ${S.gold<r.g||S.stones<r.st||S.inv.length>=BAG?'disabled':''}>복구</button></div></div>`).join(''):'<div class="empty">오늘 판매·분해한 장비가 없어요.</div>')}
 function disVal(it){return{stones:1+it.rar+it.tier+Math.floor(it.enh/3),gold:Math.round(10*(it.rar+1)*TP(2.2,it.tier))}}
 function addLoot(it){
-if((it.rar<autoDisLv()&&!it.epic)||S.inv.length>=BAG){const v=disVal(it);S.stones+=v.stones;S.gold+=v.gold;log(`${RAR[it.rar].n} ${nm(it)} 자동 분해 → 강화석 ${v.stones}`,'#888');return}
+if((it.rar<autoDisLv()&&!it.epic)||S.inv.length>=BAG){const v=disVal(it);S.stones+=v.stones;S.gold+=v.gold;if(it.rar>=2||it.epic)rcAdd(it,'auto',v.gold,v.stones);log(`${RAR[it.rar].n} ${nm(it)} 자동 분해 → 강화석 ${v.stones}`,'#888');return}
 if(it.rar>=2)sfx('drop');S.inv.push(it);log(`장비 획득: <b style="color:${RAR[it.rar].c}">[${RAR[it.rar].n}] ${esc(nm(it))}</b>`);dirty=1;
 }
 if(!S.equip.weapon&&!S.inv.length&&S.kills===0)S.equip.weapon=makeItem(0,'weapon',0,'none');
@@ -2429,8 +2435,8 @@ function petBagTab(){(S.pets||[]).forEach(petOpOk);const L=[...(S.pets||[])].sor
 if(!L.length)return'<div class="empty">아직 펫이 없어요. 마을의 펫 조련사 모모에게서 뽑아 보세요!</div>';
 return`<div class="sec" style="margin-top:0">펫 ${L.length}/${PET_MAX} <span class="lab" style="color:#ff8ad8">💗 펫 강화석 ${fmt(S.petStone|0)}개</span></div>`+petBulkUI()+L.map(p=>{const rf=Math.round(petCost()*PET_R[p.r].rf);const ec=petEnhCost(p),sn=petStoneNeed(p),full=(p.en|0)>=PET_EMAX;return petCard(p,(full?`<span class="lab" style="color:#ffcf4a">최대 강화</span>`:`<button class="btn sm" data-a="petEnh" data-id="${p.id}" ${S.gold>=ec&&(S.petStone|0)>=sn?'':'disabled'}>강화 +${(p.en|0)+1} · ${petRate(p).toFixed(1)}% · 💗${sn} · ${fmt(ec)} G</button>`)+(()=>{const c=petRollCost(p);return`<button class="btn sm" data-a="petRoll" data-id="${p.id}" ${(S.petStone|0)>=c.st&&S.gold>=c.g?'':'disabled'}>🎲 옵션 돌리기 · 💗${c.st} · ${fmt(c.g)} G</button>`})()+(S.pet===p.id?`<button class="btn sm" data-a="petUn">쉬게 하기</button>`:`<button class="btn sm primary" data-a="petEq" data-id="${p.id}">데리고 다니기</button>`)+(S.pet===p.id?'':`<button class="btn sm" data-a="petFree" data-id="${p.id}">${petArm===String(p.id)?'한 번 더 누르면 놓아줘요':'놓아주기 +'+fmt(rf)+' G'}</button>`))}).join('')+'<div class="note">놓아주면 펫이 사라지고 골드를 조금 돌려받아요. 펫 강화는 실패해도 파괴되지 않아요(강화석과 골드만 사라져요). 강화 1단계마다 펫 능력치 +10%, 최대 +10.</div>'}
 function bagTab(){
-const tabs=subTabs(bagSub,[['eq','장비 '+S.inv.length],['use','소비'],['etc','기타'],['pet','펫 '+(S.pets||[]).length],['cos','치장 '+(S.cosInv||[]).length],['mk','🏪 거래소']],'bagSub');
-if(bagSub==='mk')return tabs+mkTab();if(bagSub==='cos')return tabs+cosBagTab();if(bagSub==='pet')return tabs+petBagTab();if(bagSub==='use')return tabs+bagUseTab();if(bagSub==='etc')return tabs+bagEtcTab();
+const tabs=subTabs(bagSub,[['eq','장비 '+S.inv.length],['use','소비'],['etc','기타'],['pet','펫 '+(S.pets||[]).length],['cos','치장 '+(S.cosInv||[]).length],['mk','🏪 거래소'],['rc','♻️ 복구 '+rcList().length]],'bagSub');
+if(bagSub==='mk')return tabs+mkTab();if(bagSub==='rc')return tabs+rcTab();if(bagSub==='cos')return tabs+cosBagTab();if(bagSub==='pet')return tabs+petBagTab();if(bagSub==='use')return tabs+bagUseTab();if(bagSub==='etc')return tabs+bagEtcTab();
 const items=[...S.inv].sort((a,b)=>itemCP(b)-itemCP(a));
 return tabs+`<div class="sec" style="margin:0 0 6px">가방 ${S.inv.length}/${BAG}</div>${rselUI('disSel','disEnh','bulkDis','분해',it=>disVal(it).stones,'강화석')}
 <div class="mapc" style="margin:0 0 8px"><div class="st">♻️ 자동 분해 · 주우면 바로 강화석으로</div><select data-a="autoDis">${['끄기','일반만','고급까지','희귀까지'].map((t,i)=>`<option value="${i}" ${autoDisLv()===i?'selected':''}>${t}</option>`).join('')}</select></div>
@@ -2768,13 +2774,13 @@ masterArm=false;window.__fb.claim().then(()=>{log('마스터로 등록되었어�
 if(a==='town'){if(!S.town)goTown();return}
 if(a==='unequip'){if(S.inv.length>=BAG)return log('가방이 가득 찼습니다.','#ff5d6c');S.inv.push(S.equip[b.dataset.s]);S.equip[b.dataset.s]=null}
 if(a==='equip'){const it=S.inv.find(i=>i.id===id);if(!it)return;if(S.lv<itemReq(it)){log(`Lv.${itemReq(it)}부터 장착할 수 있어요. (지금 Lv.${S.lv})`,'#ff5d6c');return}if(!canWear(it)){const w=wjOf(it);log(S.job==='none'?`${JOBS[w].n} 전용 무기예요. ${JOBS[w].n}(으)로 전직하면 장착할 수 있어요.`:w==='none'?`초보자용 무기는 전직 후에는 장착할 수 없어요. ${job().n} 전용 무기를 써 주세요.`:`${JOBS[w].n} 전용 무기예요. 지금 직업(${job().n})은 ${job().wn}만 장착할 수 있어요.`,'#ff5d6c');return}if(it.slot==='weapon'&&it.enh>=10)setTimeout(()=>equipImpact(it),0);S.inv=S.inv.filter(i=>i.id!==id);if(S.equip[it.slot])S.inv.push(S.equip[it.slot]);S.equip[it.slot]=it;log(`${iname(it)} 장착`)}
-if(a==='dis'){const it=S.inv.find(i=>i.id===id);if(!it)return;const v=disVal(it);S.stones+=v.stones;S.gold+=v.gold;S.inv=S.inv.filter(i=>i.id!==id);log(`${esc(nm(it))} 분해 → 강화석 +${v.stones}, ${fmt(v.gold)} G`)}
+if(a==='dis'){const it=S.inv.find(i=>i.id===id);if(!it)return;const v=disVal(it);S.stones+=v.stones;S.gold+=v.gold;rcAdd(it,'dis',v.gold,v.stones);S.inv=S.inv.filter(i=>i.id!==id);log(`${esc(nm(it))} 분해 → 강화석 +${v.stones}, ${fmt(v.gold)} G`)}
 if(a==='rsel'){const k=b.dataset.k;if(k!=='disSel'&&k!=='sellSel')return;const v=rsel(k),i=+b.dataset.i;if(v[i]==null)return;v[i]=v[i]?0:1;bulkArm='';save();render();if(npcOpen)renderNpc();return}
 if(a==='rselEnh'){const k=b.dataset.k;if(k!=='disEnh'&&k!=='sellEnh')return;S[k]=!S[k];bulkArm='';save();render();if(npcOpen)renderNpc();return}
 if(a==='psel'){const v=psel(),i=+b.dataset.i;if(v[i]==null)return;v[i]=v[i]?0:1;bulkArm='';save();render();return}
 if(a==='pselEnh'){S.petSelEnh=!S.petSelEnh;bulkArm='';save();render();return}
 if(a==='petFreeBulk'){const L=petBulkPick();if(!L.length)return;if(bulkArm!==a){bulkArm=a;render();setTimeout(()=>{if(bulkArm===a){bulkArm='';render()}},4000);return}bulkArm='';let g=0;const ids=new Set(L.map(p=>p.id));for(const p of L)g+=Math.round(petCost()*PET_R[p.r].rf);S.pets=S.pets.filter(p=>!ids.has(p.id));S.gold+=g;sfx('coin');log(`펫 ${L.length}마리를 놓아줬어요. +${fmt(g)} G`,'#ffcf4a');ST=stats();save();render();return}
-if(a==='bulkDis'){const L=bulkPick('disSel','disEnh');if(!L.length)return;if(bulkArm!==a){bulkArm=a;render();setTimeout(()=>{if(bulkArm===a){bulkArm='';render()}},4000);return}bulkArm='';let n=0,st=0;const ids=new Set(L.map(it=>it.id));S.inv=S.inv.filter(it=>{if(ids.has(it.id)){const v=disVal(it);st+=v.stones;S.stones+=v.stones;S.gold+=v.gold;n++;return false}return true});sfx('coin');log(`장비 ${n}개 분해 → 강화석 +${fmt(st)}`,'#ffcf4a')}
+if(a==='bulkDis'){const L=bulkPick('disSel','disEnh');if(!L.length)return;if(bulkArm!==a){bulkArm=a;render();setTimeout(()=>{if(bulkArm===a){bulkArm='';render()}},4000);return}bulkArm='';let n=0,st=0;const ids=new Set(L.map(it=>it.id));S.inv=S.inv.filter(it=>{if(ids.has(it.id)){const v=disVal(it);st+=v.stones;S.stones+=v.stones;S.gold+=v.gold;rcAdd(it,'dis',v.gold,v.stones);n++;return false}return true});sfx('coin');log(`장비 ${n}개 분해 → 강화석 +${fmt(st)}`,'#ffcf4a')}
 if(a==='qAccept'||a==='qDone'||a==='qDaily'){questAct(a,b);return}
 if(a==='qXd'||a==='qWk'){xqAct(a,b);return}
 if(a==='evqAcc'||a==='evqDone'){evqAct(a,b.dataset.k);return}
@@ -2784,14 +2790,14 @@ if(a==='craft'){if(npcOpen!=='smith')return;doCraft(b.dataset.s);return}
 if(a==='warp'){if(npcOpen!=='warp'||!MAPS[id])return;const z=clamp(+b.dataset.z|0,0,zonesOf(id)-1),f=warpFee(id,z);if(S.gold<f)return log('골드가 부족해요.','#ff5d6c');if(warpArm!==id+'-'+z){warpArm=id+'-'+z;renderNpc();clearTimeout(warpArmT);warpArmT=setTimeout(()=>{warpArm=null;if(npcOpen==='warp')renderNpc()},3000);return}warpArm=null;S.gold-=f;sfx('job');flash=.3;closeNpc();changeMap(id,z);log(`이동술사 루나가 <b>${areaName(id,z)}</b>(으)로 보내 줬어요. (-${fmt(f)} G)`,'#c77dff');return}
 if(a==='cosSub'){if(COS_CAT.some(x=>x[0]===b.dataset.k))cosSub=b.dataset.k;renderNpc();return}
 if(a==='gearSub'){gearSub=b.dataset.k==='sell'?'sell':'buy';gearArm=null;renderNpc();return}
-if(a==='bagSub'){bagSub=['use','etc','pet','cos','mk'].includes(b.dataset.k)?b.dataset.k:'eq';render();return}
+if(a==='bagSub'){bagSub=['use','etc','pet','cos','mk','rc'].includes(b.dataset.k)?b.dataset.k:'eq';render();return}
 if(a==='bagUse'){const k=b.dataset.k;if(k==='cure')useCure();else if(k==='scroll')useTownScroll();else if(k==='hp2')usePot('hp','big');else if(k==='mp2')usePot('mp','big');else usePot(k==='mp'?'mp':'hp','small');render();return}
 if(a==='smithSub'){smithSub=['stone','craft','inh'].includes(b.dataset.k)?b.dataset.k:'enh';inhArm=false;craftArm=null;lastRes=null;renderNpc();return}
 if(a==='gBuy'){if(npcOpen!=='gear')return;const t=clamp(gearTier|0,0,maxTier()),r=clamp(+b.dataset.r|0,0,2),sl=b.dataset.s,pr=gearPrice(t,r);if(!SLOTS[sl]||!Object.hasOwn(SLOTS,sl))return;
 if(S.inv.length>=BAG)return log('가방이 가득 찼습니다.','#ff5d6c');if(S.gold<pr)return;S.gold-=pr;const it=makeItem(t,sl,r,S.job||'none');S.inv.push(it);sfx('buy');log(`${iname(it)} 구매 (${fmt(pr)} G)`);save();render();return}
 if(a==='gSell'){if(npcOpen!=='gear')return;const it=S.inv.find(i=>i.id===id);if(!it)return;if((it.rar>=2||it.enh>0)&&gearArm!==id){gearArm=id;renderNpc();setTimeout(()=>{if(gearArm===id){gearArm=null;renderNpc()}},3000);return}
-gearArm=null;const v=sellVal(it);S.inv=S.inv.filter(i=>i.id!==id);S.gold+=v;sfx('coin');log(`${iname(it)} 판매 → +${fmt(v)} G`,'#ffcf4a');save();render();return}
-if(a==='gSellBulk'){if(npcOpen!=='gear')return;const L=bulkPick('sellSel','sellEnh');if(!L.length)return;if(bulkArm!==a){bulkArm=a;renderNpc();setTimeout(()=>{if(bulkArm===a){bulkArm='';renderNpc()}},4000);return}bulkArm='';let n=0,g=0;const ids=new Set(L.map(it=>it.id));S.inv=S.inv.filter(it=>{if(ids.has(it.id)){g+=sellVal(it);n++;return false}return true});if(!n)return;S.gold+=g;sfx('coin');log(`장비 ${n}개 판매 → +${fmt(g)} G`,'#ffcf4a');save();render();return}
+gearArm=null;const v=sellVal(it);S.inv=S.inv.filter(i=>i.id!==id);S.gold+=v;rcAdd(it,'sell',v,0);sfx('coin');log(`${iname(it)} 판매 → +${fmt(v)} G`,'#ffcf4a');save();render();return}
+if(a==='gSellBulk'){if(npcOpen!=='gear')return;const L=bulkPick('sellSel','sellEnh');if(!L.length)return;if(bulkArm!==a){bulkArm=a;renderNpc();setTimeout(()=>{if(bulkArm===a){bulkArm='';renderNpc()}},4000);return}bulkArm='';let n=0,g=0;const ids=new Set(L.map(it=>it.id));S.inv=S.inv.filter(it=>{if(ids.has(it.id)){const v=sellVal(it);g+=v;rcAdd(it,'sell',v,0);n++;return false}return true});if(!n)return;S.gold+=g;sfx('coin');log(`장비 ${n}개 판매 → +${fmt(g)} G`,'#ffcf4a');save();render();return}
 if(a==='stBuy'){if(npcOpen!=='smith')return;const n=clamp(+b.dataset.n|0,1,100),c=stoneUnit()*n;if(S.gold<c)return;S.gold-=c;S.stones+=n;sfx('buy');log(`강화석 ${n}개 구매 (${fmt(c)} G)`);save();render();return}
 if(a==='stSell'){if(npcOpen!=='smith')return;const n=clamp(+b.dataset.n|0,1,100);if(S.stones<n)return;const g=stoneSell()*n;S.stones-=n;S.gold+=g;sfx('coin');log(`강화석 ${n}개 판매 → +${fmt(g)} G`,'#ffcf4a');save();render();return}
 if(a==='qtyAdd'){const s=shopList().find(x=>x.id===b.dataset.id);if(!s)return;const inp=npcBox.querySelector(`[data-q="${s.id}"]`);const cur=inp?(+inp.value|0):(shopQty[s.id]|0||1);shopQty[s.id]=clamp(cur+(+b.dataset.k|0),1,9999);renderNpc();return}
@@ -2845,6 +2851,7 @@ if(a==='petUn'){S.pet=0;ST=stats();P.hp=Math.min(P.hp,ST.hp);NET.presSig='';save
 if(a==='petRoll'){const p=petOf(+b.dataset.id);if(!p)return;const c=petRollCost(p);if((S.petStone|0)<c.st)return log(`펫 강화석이 부족해요 (${c.st}개 필요).`,'#ff5d6c');if(S.gold<c.g)return log('골드가 부족해요.','#ff5d6c');S.petStone-=c.st;S.gold-=c.g;const old=petOpTxt(p);p.op=petGenOp(p.r);const best=Math.max(...p.op.map(o=>o[1]/petOpMax(p,o)));sparks(P.x,P.y-40,best>=.9?'#ffcf4a':PET_R[p.r].c,best>=.9?40:16);sfx(best>=.9?'enhOk':'potion');if(best>=.9)text(P.x,P.y-100,'최상급 옵션!','#ffcf4a',22,1.4);log(`🎲 <b style="color:${PET_R[p.r].c}">${PET_SP[p.sp].n}</b> 옵션 변경: ${petOpTxt(p)}`);ST=stats();save();render();return}
 if(a==='petFree'){const id=+b.dataset.id,p=petOf(id);if(!p||S.pet===id)return;if(petArm!==String(id)){petArm=String(id);render();setTimeout(()=>{if(petArm===String(id)){petArm='';render()}},3000);return}petArm='';const rf=Math.round(petCost()*PET_R[p.r].rf);S.pets=S.pets.filter(q=>q.id!==id);S.gold+=rf;log(`${PET_SP[p.sp].n}을(를) 놓아줬어요. +${fmt(rf)} G`);save();render();return}
 if(a==='attOpen'){attShow();return}
+if(a==='rcGo'){rcRestore(+b.dataset.i);return}
 if(a==='accMode'){ACC.mode=['make','login','pw'].includes(b.dataset.k)?b.dataset.k:'';ACC.msg='';ACC.arm=0;render();return}
 if(a==='accGo'){accGo();return}
 if(a==='accOut'){accOut();return}
@@ -3047,6 +3054,7 @@ if(x==='tcx'){ixSend(T.u,'tcx',{tid:T.tid});return tradeEnd('교환을 취소했
 /* ---------- 업데이트 소식 ---------- */
 const PATCH=[
 {id:'p20261202t',d:'12월 2일',t:'📉 경험치 레벨 차이 조정',items:['📉 내 레벨이 사냥터 몬스터보다 <b>50 이상</b> 높을 때만 경험치를 받을 수 없도록 바뀌었어요. (기존 20 → 50)']},
+{id:'p20261202y',d:'12월 2일',t:'♻️ 장비 복구',items:['♻️ 실수로 <b>판매·분해</b>한 장비를 [가방] → <b>[♻️ 복구]</b>에서 되돌릴 수 있어요!','💰 복구할 때는 받았던 골드·강화석을 다시 돌려줘요.','🕛 복구 목록은 <b>매일 0시(한국 시간)</b>에 비워져요. (최근 60개 · 자동 분해는 희귀 이상만)']},
 {id:'p20261202x',d:'12월 2일',t:'⚖️ 레벨 차이 규칙 조정',items:['⚖️ 사냥터 몬스터가 내 레벨보다 <b>250 이상</b> 높을 때만 경험치·보상을 받을 수 없도록 바뀌었어요. (150 → 250)']},
 {id:'p20261202w',d:'12월 2일',t:'🔐 첫 화면에서 로그인',items:['🔐 새 기기의 <b>이름 정하기 화면</b>에서 바로 <b>[계정으로 로그인]</b>을 누를 수 있어요.']},
 {id:'p20261202v',d:'12월 2일',t:'🔐 아이디·비밀번호 계정',items:['🔐 [정보] 탭에서 <b>내 캐릭터로 계정(아이디·비밀번호)</b>을 만들 수 있어요!','📱💻 다른 기기에서 <b>[계정으로 로그인]</b>만 하면 캐릭터를 그대로 이어서 해요. 코드를 만들 필요가 없어요.','⚠️ 아이디와 비밀번호는 꼭 기억해 두세요. (기존 코드로 옮기기도 그대로 쓸 수 있어요)']},
@@ -3601,7 +3609,7 @@ addEventListener('pagehide',()=>{save();cloudSave(true)});addEventListener('befo
 }
 </script>
 <div id="verBar" hidden style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;background:#1c2140;border:1px solid #ffcf4a;color:#fff;border-radius:12px;padding:10px 14px;font:14px 'Noto Sans KR',sans-serif;box-shadow:0 8px 30px #0008">새 버전이 나왔어요. <button type="button" style="margin-left:8px;background:#ffcf4a;color:#1c0f05;border:0;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer" onclick="location.replace(location.pathname+'?v='+Date.now())">지금 업데이트</button></div>
-<script>(function(){var B='fbb8d84e494d';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
+<script>(function(){var B='e31f8d57a812';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
 if(first&&!sessionStorage.getItem('upd_'+m[1])){sessionStorage.setItem('upd_'+m[1],'1');location.replace(location.pathname+'?v='+m[1]);return}document.getElementById('verBar').hidden=false}catch(e){}}
 setTimeout(function(){chk(true)},300);setInterval(function(){chk(false)},180000)})();</script>
 </body>
