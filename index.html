@@ -1866,9 +1866,9 @@ function mixC(a,b,t,al){const A=hx3(a),B=hx3(b),r=A.map((v,i)=>Math.round(v+(B[i
 const srnd=v=>{const x=Math.sin(v*127.1+311.7)*43758.5453;return x-Math.floor(x)};
 const easeBack=x=>1+2.2*Math.pow(x-1,3)+1.2*Math.pow(x-1,2);
 const COARSE=(()=>{try{return matchMedia('(pointer:coarse)').matches}catch(e){return false}})();
-function gfxWant(){const q=S.gq|0;if(q===2)return 1;let k=1;try{const r=cv.getBoundingClientRect(),dpr=window.devicePixelRatio||1;k=clamp(Math.round((r.width||W)*dpr/W*2)/2,1,2)}catch(e){}if(q===0)k=Math.min(k,GFX.auto,COARSE?1.5:2);return k}
+function gfxWant(){const q=S.gq|0;if(q===2)return 1;let k=1;try{const r=cv.getBoundingClientRect(),dpr=window.devicePixelRatio||1;k=clamp(Math.round((r.width||W)*dpr/W*2)/2,1,2)}catch(e){}if(q===0)k=Math.min(k,GFX.auto,COARSE?1:2);return k}
 function gfxFrame(){const now=performance.now(),d=now-(GFX.lt||now);GFX.lt=now;
-if(d>0&&d<200){GFX.ft=GFX.ft*.95+d*.05;if((S.gq|0)===0&&GFX.k>1){if(GFX.ft>22){GFX.slow+=d;if(GFX.slow>2000){GFX.auto=Math.max(1,GFX.k-.5);GFX.slow=0;GFX.ft=16;GFX.wt=0;GFX.want=0}}else GFX.slow=Math.max(0,GFX.slow-d*.5)}}
+if(d>0&&d<1500){GFX.ft=GFX.ft*.95+Math.min(d,200)*.05;if((S.gq|0)===0&&GFX.k>1){if(GFX.ft>22){GFX.slow+=d;if(GFX.slow>2000){GFX.auto=Math.max(1,GFX.k-.5);GFX.slow=0;GFX.ft=16;GFX.wt=0;GFX.want=0}}else GFX.slow=Math.max(0,GFX.slow-d*.5)}}
 if(!GFX.wt||now-GFX.wt>1500){GFX.wt=now;const w=gfxWant();if(w===GFX.cand||!GFX.want||w<GFX.k)GFX.want=w;GFX.cand=w}
 const k=GFX.want||1,cw=Math.round(W*k);if(cv.width!==cw||GFX.k!==k){cv.width=cw;cv.height=Math.round(H*k);GFX.k=k;GFX.key='';GFX.vk=0}
 ctx.setTransform(GFX.k,0,0,GFX.k,0,0)}
@@ -3473,7 +3473,7 @@ if(x==='tcx'){ixSend(T.u,'tcx',{tid:T.tid});return tradeEnd('교환을 취소했
 });
 /* ---------- 업데이트 소식 ---------- */
 const PATCH=[
-{id:'p20261203f',d:'12월 3일',t:'📱 폰 멈춤 수정',items:['📱 폰에서 화면이 멈추던 현상을 고쳤어요 (오류가 나도 게임이 멈추지 않고 계속 돌아가요)','🖼️ 폰은 그래픽을 조금 가볍게 그려서 더 부드러워졌어요 · 그래도 버벅이면 내 정보 → 화면 → 그래픽 품질 <b>낮음</b>']},
+{id:'p20261203f',d:'12월 3일',t:'📱 폰 멈춤 · 접속 수정',items:['📱 폰에서 화면이 멈추거나 접속이 안 되던 현상을 고쳤어요 (오류가 나도 게임이 멈추지 않아요)','🖼️ 폰은 기본으로 가벼운 그래픽으로 돌아가요 · 더 선명하게 보고 싶으면 내 정보 → 화면 → 그래픽 품질 <b>높음</b>']},
 {id:'p20261203e',d:'12월 3일',t:'🖼️ 그래픽 개선',items:['🖥️ 화면이 <b>선명해졌어요</b> (고해상도 화면 대응) · 느리면 자동으로 가볍게 바뀌어요','⛰️ 사냥터에 <b>먼 산 · 햇빛 · 안개</b>가 생기고, 움직이면 배경이 살짝 따라와 깊이감이 생겼어요','🌱 땅과 발판에 <b>풀 · 그림자 · 돌</b> 질감이 생겼어요','👾 몬스터가 <b>숨 쉬듯 움직이고</b>, 맞으면 찌그러지고, 나타날 때 톡 튀어나와요','💥 타격 이펙트 · 처치 연기 · 데미지 숫자 튀는 효과 · 보스 발밑 오라','🌙 마을은 <b>저녁 · 밤</b>이 되면 어두워지고 가로등이 켜져요','⚙️ 내 정보 → 화면에서 <b>그래픽 품질</b>(자동 · 높음 · 낮음)을 고를 수 있어요']},
 {id:'p20261203d',d:'12월 3일',t:'🎣 낚시 쉬워짐',items:['🎣 초록 바가 <b>더 넓어지고</b> 물고기 움직임이 <b>느려졌어요</b>','⏳ 입질 후 누를 수 있는 시간이 <b>1.5초 → 2.5초</b>','🙂 입질 전에 눌러도 이제 <b>실패하지 않아요</b>','📈 게이지가 더 빨리 차고, 놓쳤을 때 덜 깎여요 (전설 물고기는 여전히 손맛 있어요)']},
 {id:'p20261203c',d:'12월 3일',t:'⏱️ 버프 표시 · 파티 요리',items:['⏱️ 받은 버프가 <b>화면 위쪽</b>에 아이콘과 <b>남은 시간</b>으로 보여요 (요리 · 공격력 증가 · 축복 · 주말 2배 · 강화 핫타임 · 따라잡기 · 멘토 · 광장 효과 등)','🍳 파티원에게 <b>나눠 받은 요리</b> 효과는 파티를 떠나면 사라져요 (직접 만들어 먹은 요리는 그대로)']},
@@ -4219,7 +4219,7 @@ addEventListener('pagehide',()=>{save();cloudSave(true)});addEventListener('befo
 }
 </script>
 <div id="verBar" hidden style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;background:#1c2140;border:1px solid #ffcf4a;color:#fff;border-radius:12px;padding:10px 14px;font:14px 'Noto Sans KR',sans-serif;box-shadow:0 8px 30px #0008">새 버전이 나왔어요. <button type="button" style="margin-left:8px;background:#ffcf4a;color:#1c0f05;border:0;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer" onclick="location.replace(location.pathname+'?v='+Date.now())">지금 업데이트</button></div>
-<script>(function(){var B='2cd0a01f54e6';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
+<script>(function(){var B='098c8c4b155c';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
 if(first&&!sessionStorage.getItem('upd_'+m[1])){sessionStorage.setItem('upd_'+m[1],'1');location.replace(location.pathname+'?v='+m[1]);return}document.getElementById('verBar').hidden=false}catch(e){}}
 setTimeout(function(){chk(true)},300);setInterval(function(){chk(false)},180000)})();</script>
 </body>
