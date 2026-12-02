@@ -382,7 +382,7 @@ const RAIDS=[
 {id:'r26',n:'균열의 심장부',min:1351,max:1400,set:'니드호그',mat:'균열의 심장',mc:'#c87aff',boss:{n:'세계를 갉는 자 니드호그',type:'dragon',c:'#8a1aff'}},
 {id:'r27',n:'종언의 제단',min:1401,max:1450,set:'라그나',mat:'종언의 재',mc:'#ff7a6a',boss:{n:'종언의 신 라그나로크',type:'skeleton',c:'#ff3a3a'}},
 {id:'r28',n:'무한의 근원',min:1451,max:1500,set:'알파오메가',mat:'근원의 조각',mc:'#ffffff',boss:{n:'시작과 끝 알파오메가',type:'wisp',c:'#f0f0ff'}}].map(R=>{let mi=0;MAPS.forEach((M,i)=>{if(M.req<=R.min+25)mi=i});return Object.assign(R,{mi,it:Math.min(TIERS.length-1,mi+1)})});
-const RDIFF=[{n:'이지',c:'#5fe08a',hp:.5,atk:.6,rw:.6,lives:15,pt:1.4,pa:.8,px:0,rnx:-1,eq:2,d:'체력 ×0.5 · 공격 ×0.6 · 패턴 느리고 약함 · 목숨 15개 · 보상 ×0.6'},{n:'노말',c:'#9fe6ff',hp:1,atk:1,rw:1,lives:10,pt:1,pa:1,px:0,rnx:0,eq:6,d:'기본 난이도'},{n:'하드',c:'#ff8a3d',hp:3,atk:1.8,rw:2,lives:6,pt:.75,pa:1.25,px:1,rnx:2,eq:14,d:'체력 ×3 · 공격 ×1.8 · 패턴 자주 + 연속 패턴 · 패턴 피해 ×1.25 · 목숨 6개 · 보상 ×2'},{n:'헬',c:'#ff2a4a',hp:8,atk:2.8,rw:4,lives:3,pt:.55,pa:1.5,px:2,rnx:4,eq:25,d:'체력 ×8 · 공격 ×2.8 · 패턴 매우 자주 + 2~3연속 패턴 · 패턴 피해 ×1.5 · 목숨 3개 · 보상 ×4'}];
+const RDIFF=[{n:'이지',c:'#5fe08a',hpa:.03,hp:.5,atk:.6,rw:.6,lives:15,pt:1.4,pa:.8,px:0,rnx:-1,eq:2,d:'체력 ×0.5 · 공격 ×0.6 · 패턴 느리고 약함 · 목숨 15개 · 보상 ×0.6'},{n:'노말',c:'#9fe6ff',hpa:.05,hp:1,atk:1,rw:1,lives:10,pt:1,pa:1,px:0,rnx:0,eq:6,d:'기본 난이도'},{n:'하드',c:'#ff8a3d',hpa:.08,hp:2.2,atk:1.8,rw:2,lives:6,pt:.75,pa:1.25,px:1,rnx:2,eq:14,d:'체력 ×2.2 · 공격 ×1.8 · 패턴 자주 + 연속 패턴 · 패턴 피해 ×1.25 · 목숨 6개 · 보상 ×2'},{n:'헬',c:'#ff2a4a',hpa:.11,hp:8,atk:2.8,rw:4,lives:3,pt:.55,pa:1.5,px:2,rnx:4,eq:25,d:'체력 ×8 · 공격 ×2.8 · 패턴 매우 자주 + 2~3연속 패턴 · 패턴 피해 ×1.5 · 목숨 3개 · 보상 ×4'}];
 const rdfOf=Rd=>clamp(Rd&&Rd.df!=null?Rd.df|0:1,0,3),rdSel=()=>clamp(S.raidDf==null?1:S.raidDf|0,0,3),rdLives=()=>RDIFF[rdfOf(S.raid)].lives;
 const RAID_LIVES=10,RAID_TIME=15*60,RAID_CRAFT=30,RAID_PLATS=[{x:0,y:470,w:960},{x:70,y:352,w:190},{x:700,y:352,w:190},{x:385,y:250,w:190}];
 const raidOf=id=>RAIDS.find(R=>R.id===id)||null;
@@ -1045,7 +1045,7 @@ if(window.__fb){NET.fbState=await window.__fb.state();dirty=1}
 dirty=1;
 }catch(e){}
 }
-function mobStats(t,k,b){const rb=b&&S.raid&&!S.town;if(rb){const o=raidBossStats(S.raid.i|0),solo=(S.raid.ps|0)<=1;const DF=RDIFF[rdfOf(S.raid)];o.hp=Math.round(o.hp*25/9*(solo?1.4:1)*DF.hp);o.atk=Math.round(o.atk*1.75*(solo?1.3:1)*DF.atk);o.def=Math.round(o.def*.7*(solo?1.2:1));return o}return mobStats0(t,k,b)}
+function mobStats(t,k,b){const rb=b&&S.raid&&!S.town;if(rb){const o=raidBossStats(S.raid.i|0),solo=(S.raid.ps|0)<=1;const DF=RDIFF[rdfOf(S.raid)];o.hp=Math.round(o.hp*25/9*(solo?1.4:1)*DF.hp);o.atk=Math.max(Math.round(o.atk*1.75*(solo?1.3:1)*DF.atk),Math.round((ST&&ST.hp||0)*DF.hpa));o.def=Math.round(o.def*.7*(solo?1.2:1));return o}return mobStats0(t,k,b)}
 function mobStats0(t,k,b){const z=S.town||S.raid?0:(S.zone|0),zh=[1,1.7,2.4][z]||1,za=[1,1.3,1.6][z]||1,zr=[1,1.5,2][z]||1;return{hp:Math.round(40*TP(3,t)*(1+k*.35)*(b?28:1)*zh),atk:Math.round(34*TP(1.8,t)*(t?1:.75)*(1+k*.25)*(b?1.8:1)*za),def:Math.round(2*TP(2.4,t)*(b?2:1)*za),exp:Math.round((MEXP[t]||10)*(1+k*.3)*(b?35:1)*zr),gold:Math.round(6*TP(2.7,t)*(1+k*.3)*(b?40:1)*zr)}}
 function spawnMob(isBoss,team){
 const M=curMap();let def,k,pi;
@@ -3106,6 +3106,7 @@ if(x==='tcx'){ixSend(T.u,'tcx',{tid:T.tid});return tradeEnd('교환을 취소했
 });
 /* ---------- 업데이트 소식 ---------- */
 const PATCH=[
+{id:'p20261202zu',d:'12월 2일',t:'⚔️ 레이드 밸런스 점검',items:['🩸 레이드 보스 공격이 <b>내 체력에 맞춰</b> 세져요 — 이지 3% · 노말 5% · 하드 8% · 헬 11% (한 대 기준, 패턴은 더 아파요). 이제 고레벨이어도 물약을 챙겨야 해요!','🛡️ 하드 보스 체력 ×3 → <b>×2.2</b> — 혼자서도 도전할 만하게','👥 헬은 여전히 <b>파티(3명 이상) 추천</b> — 혼자면 15분 안에 잡기 어려워요']},
 {id:'p20261202zt',d:'12월 2일',t:'🌍 월드 보스 밸런스 조정',items:['👥 보스 체력이 <b>함께 싸우는 인원에 맞춰</b> 정해져요 (1명당 12만) — 혼자 와도 15분 안에 잡을 수 있고, 여럿이 오면 그만큼 튼튼해져요','⚔️ 보스 공격이 내 체력에 맞춰 세져요 — 레벨이 높아도 맞으면 아파요! 패턴은 꼭 피하세요','📊 데미지 기여도는 지금처럼 레벨이 아니라 스킬·장비 강화로 정해져서, 레벨이 달라도 함께 겨룰 수 있어요']},
 {id:'p20261202zs',d:'12월 2일',t:'🔥 월드 보스 연속 참여 보너스',items:['🔥 하루 동안 월드 보스에 <b>참여할수록 보상이 커져요</b>! 참여할 때마다 <b>+15%</b>씩, 7번째부터 <b>최대 ×2</b>','⚔️ 보스에게 피해를 넣은 판만 참여로 쳐요 · 기존 순위 보너스(1위 ×2 · 2~3위 ×1.5)와 곱해져요','⏰ 왼쪽 위 월드 보스 시간 옆에 오늘 참여 횟수와 배율이 보여요 · 매일 0시(한국 시간)에 초기화']},
 {id:'p20261202zr',d:'12월 2일',t:'🌍 월드 보스 매시간 출현',items:['⏰ 월드 보스가 이제 <b>3시간마다 → 매시 정각</b>에 15분 동안 나타나요!','🌍 HUD 왼쪽 위에서 다음 출현까지 남은 시간을 확인하세요']},
@@ -3822,7 +3823,7 @@ addEventListener('pagehide',()=>{save();cloudSave(true)});addEventListener('befo
 }
 </script>
 <div id="verBar" hidden style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;background:#1c2140;border:1px solid #ffcf4a;color:#fff;border-radius:12px;padding:10px 14px;font:14px 'Noto Sans KR',sans-serif;box-shadow:0 8px 30px #0008">새 버전이 나왔어요. <button type="button" style="margin-left:8px;background:#ffcf4a;color:#1c0f05;border:0;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer" onclick="location.replace(location.pathname+'?v='+Date.now())">지금 업데이트</button></div>
-<script>(function(){var B='d889468ddf70';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
+<script>(function(){var B='c95ee6ff835f';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
 if(first&&!sessionStorage.getItem('upd_'+m[1])){sessionStorage.setItem('upd_'+m[1],'1');location.replace(location.pathname+'?v='+m[1]);return}document.getElementById('verBar').hidden=false}catch(e){}}
 setTimeout(function(){chk(true)},300);setInterval(function(){chk(false)},180000)})();</script>
 </body>
