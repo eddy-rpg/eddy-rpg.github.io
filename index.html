@@ -275,7 +275,7 @@ uid:async()=>{const u=await ready;return u?u.uid:null}};
 <button data-k="s10" id="tS10" hidden>10차</button><button data-k="s9" id="tS9" hidden>9차</button><button data-k="s8" id="tS8" hidden>8차</button><button data-k="s7" id="tS7" hidden>7차</button><button data-k="s6" id="tS6" hidden>5차</button><button data-k="s5" id="tS5" hidden>4차</button><button data-k="s4" id="tS4" hidden>3차</button><button data-k="s3" id="tS3" hidden>2차</button><button data-k="s2" id="tS2">스킬2</button><button data-k="s1" id="tS1">스킬1</button><button data-k="jump" id="tJump">점프</button><button data-k="attack" id="tAtk">공격</button>
 </div>
 <div class="bar">
-<button class="btn" id="autoBtn">자동 사냥 OFF</button><button class="btn on" id="sndBtn">소리 켜짐</button>
+<button class="btn" id="autoBtn">자동 사냥 OFF</button><button class="btn on" id="sndBtn">소리 켜짐</button><button class="btn" id="cdBtn" hidden style="border-color:#ffcf4a;color:#ffcf4a">⏱️ 스킬 초기화</button>
 <span class="keys"><kbd>←</kbd><kbd>→</kbd> 이동 · <kbd>Space</kbd> 점프 · <kbd>↓</kbd>+<kbd>Space</kbd> 내려가기 · <kbd>Z</kbd> 공격 · <kbd>X</kbd> 스킬 1 · <kbd>C</kbd> 스킬 2 · <kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><kbd>F</kbd> 상위 전직 스킬 · <kbd>G</kbd><kbd>H</kbd><kbd>J</kbd><kbd>K</kbd> 7~10차 스킬 · <kbd>1</kbd><kbd>2</kbd> 물약 · <kbd>4</kbd> 상태이상 해제 · <kbd>E</kbd> 대화·포털 · <kbd>Q</kbd> 자동 · <kbd>B</kbd> 보스 소환 · <kbd>W</kbd> 월드 보스 · <kbd>M</kbd> 소리</span>
 </div>
 <div id="log"></div>
@@ -3021,6 +3021,7 @@ document.getElementById('tabs').addEventListener('click',e=>{const b=e.target.cl
 const autoBtn=document.getElementById('autoBtn');
 function toggleAuto(){if(DUEL&&!auto){log('대련 중에는 자동 사냥을 쓸 수 없어요.','#ff5d6c');return}auto=!auto;try{RESUME_AUTO=false}catch(e){}autoBtn.textContent='자동 사냥 '+(auto?'ON':'OFF');autoBtn.classList.toggle('on',auto)}
 autoBtn.addEventListener('click',toggleAuto);
+{const cb=document.getElementById('cdBtn');if(cb){setInterval(()=>{const v=!CLOUD.owner;if(cb.hidden!==v)cb.hidden=v},2000);cb.addEventListener('click',()=>{if(!CLOUD.owner)return;for(const k in cd)if(!['hp','mp','cure'].includes(k))cd[k]=0;text(P.x,P.y-100,'⏱️ 스킬 재사용 대기시간 초기화!','#ffcf4a',18,1.2);sfx('job')})}}
 document.addEventListener('click',e=>{if(e.target.closest('button'))setTimeout(()=>{if(document.activeElement&&document.activeElement.tagName==='BUTTON')document.activeElement.blur()},0)});
 /* ---------- 닉네임 ---------- */
 let nickArm='';
@@ -3921,7 +3922,7 @@ addEventListener('pagehide',()=>{save();cloudSave(true)});addEventListener('befo
 }
 </script>
 <div id="verBar" hidden style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;background:#1c2140;border:1px solid #ffcf4a;color:#fff;border-radius:12px;padding:10px 14px;font:14px 'Noto Sans KR',sans-serif;box-shadow:0 8px 30px #0008">새 버전이 나왔어요. <button type="button" style="margin-left:8px;background:#ffcf4a;color:#1c0f05;border:0;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer" onclick="location.replace(location.pathname+'?v='+Date.now())">지금 업데이트</button></div>
-<script>(function(){var B='fe6864e8c08d';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
+<script>(function(){var B='8b56e28f7729';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
 if(first&&!sessionStorage.getItem('upd_'+m[1])){sessionStorage.setItem('upd_'+m[1],'1');location.replace(location.pathname+'?v='+m[1]);return}document.getElementById('verBar').hidden=false}catch(e){}}
 setTimeout(function(){chk(true)},300);setInterval(function(){chk(false)},180000)})();</script>
 </body>
