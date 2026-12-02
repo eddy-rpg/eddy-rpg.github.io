@@ -567,7 +567,7 @@ function statLine(s){const p=[];if(s.atk)p.push('공격 '+fmt(s.atk));if(s.def)p
 const iname=it=>`<span style="color:${RAR[it.rar].c}">${it.enh?'+'+it.enh+' ':''}${esc(nm(it))}</span>${it.slot==='weapon'?' '+wjTag(it):''}`;
 const rarTag=it=>it?`<span class="rtag" style="color:${RAR[it.rar].c};border-color:${RAR[it.rar].c}88;background:${RAR[it.rar].c}1a">${RAR[it.rar].n}</span>`:'';
 const icoHTML=it=>`<div class="ico" style="border-color:${it?RAR[it.rar].c:'#555c80'};color:${it?RAR[it.rar].c:'#777'};background:${it?RAR[it.rar].c+'22':'#2a3054'}${it&&(it.enh>=10||it.rar>=4)?';box-shadow:0 0 '+(it.rar>=5?14:10)+'px '+RAR[it.rar].c:''}">${it?SLOTS[it.slot].g:'·'}</div>`;
-function rollRar(bonus,min){const r=rnd()*100;let k=r<0.8+bonus*0.4?4:r<4+bonus?3:r<14+bonus*2?2:r<40+bonus*2?1:0;return Math.max(k,min||0)}
+function rollRar(bonus,min){const r=rnd()*100;let k=r<0.8+bonus*0.4?4:r<4+bonus?3:r<14+bonus*2?2:r<40+bonus*2?1:0;if(k===4&&!S.town&&!S.raid&&areaReq(S.map,S.zone|0)>=1000&&rnd()>.2)k=3;return Math.max(k,min||0)}
 function allItems(){return[...SLOT_ORDER.map(s=>S.equip[s]).filter(Boolean),...S.inv]}
 function findItem(id){return allItems().find(i=>i.id===id)}
 function removeItem(id){for(const s of SLOT_ORDER)if(S.equip[s]&&S.equip[s].id===id){S.equip[s]=null;return}S.inv=S.inv.filter(i=>i.id!==id)}
@@ -3684,7 +3684,7 @@ addEventListener('pagehide',()=>{save();cloudSave(true)});addEventListener('befo
 }
 </script>
 <div id="verBar" hidden style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;background:#1c2140;border:1px solid #ffcf4a;color:#fff;border-radius:12px;padding:10px 14px;font:14px 'Noto Sans KR',sans-serif;box-shadow:0 8px 30px #0008">새 버전이 나왔어요. <button type="button" style="margin-left:8px;background:#ffcf4a;color:#1c0f05;border:0;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer" onclick="location.replace(location.pathname+'?v='+Date.now())">지금 업데이트</button></div>
-<script>(function(){var B='cddc51da1c32';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
+<script>(function(){var B='692c07e33665';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
 if(first&&!sessionStorage.getItem('upd_'+m[1])){sessionStorage.setItem('upd_'+m[1],'1');location.replace(location.pathname+'?v='+m[1]);return}document.getElementById('verBar').hidden=false}catch(e){}}
 setTimeout(function(){chk(true)},300);setInterval(function(){chk(false)},180000)})();</script>
 </body>
