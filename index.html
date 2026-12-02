@@ -662,9 +662,9 @@ for(const s of SLOT_ORDER){const it=S.equip[s];if(!it)continue;const v=itemStat(
 {const mm=Math.max(0,S.spM|0);o.mp=(o.mp+mm*2)*(1+mm*.0005);const a=Math.max(0,S.spS|0),h=Math.max(0,S.spV|0),d=Math.max(0,S.spD|0),l=Math.max(0,S.spL|0);o.atk=(o.atk+a*.5)*(1+a*.0003);o.hp=(o.hp+h*5)*(1+h*.0005);o.def=(o.def+d*.3)*(1+d*.0005);o.crit+=l*.008;
 const xa=clamp(+S.xAtk||0,-90,1e5),xd=clamp(+S.xDef||0,-90,1e5),xh=clamp(+S.xHp||0,-90,1e5);o.atk*=1+xa/100;o.def*=1+xd/100;o.hp*=1+xh/100;o.crit+=clamp(+S.xCrit||0,-50,80)}
 {const dx=rdexN();if(dx){o.atk*=1+dx*.005;o.hp*=1+dx*.005}}
-{o.atk*=1+mealEf('atk')/100;o.hp*=1+mealEf('hp')/100;o.crit+=mealEf('crit')}
-{const P0=potSum();o.atk*=1+P0.atk/100;o.hp*=1+P0.hp/100;o.def*=1+P0.def/100;o.crit+=P0.crit;o.boss=P0.boss;o.cdmg=P0.cdmg}
-{o.atk*=1+titleEf('atk')/100;o.hp*=1+titleEf('hp')/100;o.def*=1+titleEf('def')/100;o.crit+=titleEf('crit')}
+try{o.atk*=1+mealEf('atk')/100;o.hp*=1+mealEf('hp')/100;o.crit+=mealEf('crit')}catch(e){}
+{let P0;try{P0=potSum()}catch(e){P0={atk:0,crit:0,boss:0,cdmg:0,hp:0,def:0}}o.atk*=1+P0.atk/100;o.hp*=1+P0.hp/100;o.def*=1+P0.def/100;o.crit+=P0.crit;o.boss=P0.boss;o.cdmg=P0.cdmg}
+try{o.atk*=1+titleEf('atk')/100;o.hp*=1+titleEf('hp')/100;o.def*=1+titleEf('def')/100;o.crit+=titleEf('crit')}catch(e){}
 {const sc=setCounts();for(const id in sc){const n=sc[id],p=setPct(id==='grow'?myRaidIdx():RAIDS.findIndex(R=>R.id===id))/100;if(n>=2){o.atk*=1+p;o.hp*=1+p}if(n>=4){o.crit+=5;o.def*=1+p*1.5}if(n>=6){o.atk*=1+p*1.5;o.hp*=1+p*1.5}}}
 const md=job().mod;o.atk*=md.atk||1;o.def*=md.def||1;o.hp*=md.hp||1;o.mp*=md.mp||1;o.crit+=md.crit||0;
 const ad=S.job!=='none'&&JADV[S.jobLv|0];if(ad){o.atk*=ad.atk;o.hp*=ad.hp;o.def*=ad.def;o.crit+=ad.crit}
@@ -1591,7 +1591,7 @@ setInterval(mentorTick,10000);setTimeout(mentorTick,12000);
 /* ---------- 잠재 옵션 · 강화 부적 · 광장 기부 ---------- */
 const POT_K={atk:{n:'공격력',u:'%',v:[3,5,8,12]},crit:{n:'치명타',u:'',v:[1,2,3,4]},boss:{n:'보스 피해',u:'%',v:[4,7,10,14]},cdmg:{n:'치명타 피해',u:'%',v:[5,9,14,20]},hp:{n:'최대 HP',u:'%',v:[4,6,9,12]},def:{n:'방어력',u:'%',v:[4,6,9,12]}};
 const POT_G=[{n:'레어',c:'#5aa9ff'},{n:'에픽',c:'#c77dff'},{n:'유니크',c:'#ffcf4a'},{n:'레전드리',c:'#7be08a'}],POT_UP=[.06,.025,.008];
-function potSum(){const o={atk:0,crit:0,boss:0,cdmg:0,hp:0,def:0};const w=S.equip&&S.equip.weapon;if(w&&Array.isArray(w.pot))for(const x of w.pot)if(x&&POT_K[x.k])o[x.k]+=+x.v||0;return o}
+function potSum(){const o={atk:0,crit:0,boss:0,cdmg:0,hp:0,def:0};const w=S.equip&&S.equip.weapon;if(w&&Array.isArray(w.pot))for(const x of w.pot)if(x&&Object.prototype.hasOwnProperty.call(o,x.k))o[x.k]+=+x.v||0;return o}
 const potLine=x=>`${POT_K[x.k].n} +${x.v}${POT_K[x.k].u}`;
 const potShort=it=>it&&Array.isArray(it.pot)&&it.pot.length?` · <span style="color:${POT_G[it.pg|0].c}">[${POT_G[it.pg|0].n}] ${it.pot.map(potLine).join(', ')}</span>`:'';
 function potLines(g){const ks=Object.keys(POT_K),out=[];for(let i=0;i<3;i++){const k=ks[Math.floor(rnd()*ks.length)],mx=POT_K[k].v[g];out.push({k,v:Math.max(1,Math.round(mx*(.6+.4*rnd())))})}return out}
@@ -3473,6 +3473,7 @@ if(x==='tcx'){ixSend(T.u,'tcx',{tid:T.tid});return tradeEnd('교환을 취소했
 });
 /* ---------- 업데이트 소식 ---------- */
 const PATCH=[
+{id:'p20261203g',d:'12월 3일',t:'🛠️ 접속 오류 수정',items:['🛠️ 무기에 <b>잠재옵션</b>이나 <b>요리 효과</b>가 있으면 게임 화면이 검게 멈추던 오류를 고쳤어요','🙏 불편을 드려 죄송해요! 장비 · 잠재옵션 · 재화는 모두 그대로예요']},
 {id:'p20261203f',d:'12월 3일',t:'📱 폰 멈춤 · 접속 수정',items:['📱 폰에서 화면이 멈추거나 접속이 안 되던 현상을 고쳤어요 (오류가 나도 게임이 멈추지 않아요)','🖼️ 폰은 기본으로 가벼운 그래픽으로 돌아가요 · 더 선명하게 보고 싶으면 내 정보 → 화면 → 그래픽 품질 <b>높음</b>']},
 {id:'p20261203e',d:'12월 3일',t:'🖼️ 그래픽 개선',items:['🖥️ 화면이 <b>선명해졌어요</b> (고해상도 화면 대응) · 느리면 자동으로 가볍게 바뀌어요','⛰️ 사냥터에 <b>먼 산 · 햇빛 · 안개</b>가 생기고, 움직이면 배경이 살짝 따라와 깊이감이 생겼어요','🌱 땅과 발판에 <b>풀 · 그림자 · 돌</b> 질감이 생겼어요','👾 몬스터가 <b>숨 쉬듯 움직이고</b>, 맞으면 찌그러지고, 나타날 때 톡 튀어나와요','💥 타격 이펙트 · 처치 연기 · 데미지 숫자 튀는 효과 · 보스 발밑 오라','🌙 마을은 <b>저녁 · 밤</b>이 되면 어두워지고 가로등이 켜져요','⚙️ 내 정보 → 화면에서 <b>그래픽 품질</b>(자동 · 높음 · 낮음)을 고를 수 있어요']},
 {id:'p20261203d',d:'12월 3일',t:'🎣 낚시 쉬워짐',items:['🎣 초록 바가 <b>더 넓어지고</b> 물고기 움직임이 <b>느려졌어요</b>','⏳ 입질 후 누를 수 있는 시간이 <b>1.5초 → 2.5초</b>','🙂 입질 전에 눌러도 이제 <b>실패하지 않아요</b>','📈 게이지가 더 빨리 차고, 놓쳤을 때 덜 깎여요 (전설 물고기는 여전히 손맛 있어요)']},
@@ -4219,7 +4220,7 @@ addEventListener('pagehide',()=>{save();cloudSave(true)});addEventListener('befo
 }
 </script>
 <div id="verBar" hidden style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;background:#1c2140;border:1px solid #ffcf4a;color:#fff;border-radius:12px;padding:10px 14px;font:14px 'Noto Sans KR',sans-serif;box-shadow:0 8px 30px #0008">새 버전이 나왔어요. <button type="button" style="margin-left:8px;background:#ffcf4a;color:#1c0f05;border:0;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer" onclick="location.replace(location.pathname+'?v='+Date.now())">지금 업데이트</button></div>
-<script>(function(){var B='098c8c4b155c';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
+<script>(function(){var B='f17aeef33ab2';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
 if(first&&!sessionStorage.getItem('upd_'+m[1])){sessionStorage.setItem('upd_'+m[1],'1');location.replace(location.pathname+'?v='+m[1]);return}document.getElementById('verBar').hidden=false}catch(e){}}
 setTimeout(function(){chk(true)},300);setInterval(function(){chk(false)},180000)})();</script>
 </body>
