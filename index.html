@@ -2020,7 +2020,7 @@ rect(x,y,ww,hh,col){g.fillStyle=col;g.fillRect(Math.round(x),Math.round(y),Math.
 shape(x0,y0,x1,y1,test,colf){x0=Math.max(0,Math.floor(x0));y0=Math.max(0,Math.floor(y0));x1=Math.min(w,Math.ceil(x1));y1=Math.min(h,Math.ceil(y1));for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++){if(!test(x+.5,y+.5))continue;const c2=colf(x,y);if(c2){g.fillStyle=c2;g.fillRect(x,y,1,1)}}}}}
 function bgRnd(s){let a=s|0||1;return()=>{a=(a*16807)%2147483647;return(a-1)/2147483646}}
 const bgDith=(x,y,t)=>{const M=[[0,8,2,10],[12,4,14,6],[3,11,1,9],[15,7,13,5]];return t*16>M[y&3][x&3]+.5};
-function bgTone(R,v,x,y){v=Math.max(0,Math.min(5,v));const a=Math.floor(v),f=v-a;return R[Math.min(5,bgDith(x,y,f)?a+1:a)]}
+function bgTone(R,v,x,y){v=Math.max(0,Math.min(5,v));const a=Math.floor(v),f=v-a;return R[Math.min(5,f<.38?a:f>.62?a+1:((x+y)&1)?a+1:a)]}
 // 산/언덕 능선
 function bgRidge(P,base,amp,fq,ph,R,lit,haze,gy){const H0=P.h;for(let x=0;x<P.w;x++){const top=Math.round(base-amp*(.55*Math.sin(x*fq+ph)+.3*Math.sin(x*fq*2.3+ph*1.7)+.15*Math.sin(x*fq*5.1+ph*.3)));const sl=(base-amp*(.55*Math.sin((x+1)*fq+ph)+.3*Math.sin((x+1)*fq*2.3+ph*1.7)+.15*Math.sin((x+1)*fq*5.1+ph*.3)))-top;
 for(let y=Math.max(0,top);y<gy;y++){const d=(y-top);let v=lit-Math.min(1.6,d/26)+(sl>0?.5:-.35);if(d<2)v+=.8;P.px(x,y,bgTone(R,v,x,y))}}}
@@ -2171,10 +2171,14 @@ if(GFX.gnd)ctx.drawImage(GFX.gnd,0,0,W,H);else{
 ctx.fillStyle=M.dirt;ctx.fillRect(0,GROUND,W,H-GROUND);ctx.fillStyle=M.top;ctx.fillRect(0,GROUND,W,10);ctx.fillStyle='rgba(0,0,0,.18)';for(let x=0;x<W;x+=48)ctx.fillRect(x+(x/48%2)*20,GROUND+26,22,6);
 for(let i=1;i<plats.length;i++){const p=plats[i];ctx.fillStyle='rgba(0,0,0,.25)';rr(p.x+4,p.y+6,p.w,18,8);ctx.fill();ctx.fillStyle=M.dirt;rr(p.x,p.y,p.w,18,8);ctx.fill();ctx.fillStyle=M.top;rr(p.x,p.y,p.w,7,4);ctx.fill();ctx.fillStyle='rgba(255,255,255,.18)';ctx.fillRect(p.x+8,p.y+1,p.w-16,2)}}
 }
-function drawPortal(x,label){const t=performance.now()/400;ctx.save();ctx.translate(x,GROUND-46);for(let i=3;i>=0;i--){ctx.fillStyle=`rgba(${120+i*30},${180+i*15},255,${.18+i*.12})`;ctx.beginPath();ctx.ellipse(0,0,26-i*4+Math.sin(t+i)*2,44-i*6,0,0,7);ctx.fill()}
-ctx.strokeStyle='rgba(255,255,255,.7)';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(0,0,24,42,0,t%6.28,(t%6.28)+2);ctx.stroke();ctx.restore();
+function drawPortal(x,label){const t=performance.now()/400;ctx.save();ctx.translate(x,GROUND-46);
+if(pxOn()&&S.gbpx!==0){const C=['#3a5ac8','#5a8af0','#8ab8ff','#d8ecff'],x0=Math.round(x/2)*2-x,ph=t;for(let i=0;i<4;i++){const rx=26-i*5,ry=44-i*8;for(let yy=-ry;yy<=ry;yy+=2){const w=Math.round(rx*Math.sqrt(1-(yy/ry)**2)/2)*2;if(w<=0)continue;ctx.fillStyle=C[i];ctx.globalAlpha=i===0?.55:.75;ctx.fillRect(x0-w,yy,w*2,2)}}ctx.globalAlpha=1;
+ctx.fillStyle='#ffffff';for(let k=0;k<10;k++){const a=ph*1.3+k*.628,r=(k%2?.6:.9);ctx.globalAlpha=k%2?.6:1;ctx.fillRect(x0+Math.round(Math.cos(a)*22*r/2)*2,Math.round(Math.sin(a)*38*r/2)*2,2,2)}ctx.globalAlpha=1;
+for(let k=0;k<5;k++){const ph2=(t*.4+k/5)%1;ctx.globalAlpha=1-ph2;ctx.fillStyle='#bfe3ff';ctx.fillRect(x0+Math.round(Math.sin(k*2.1+t)*14/2)*2,Math.round((40-ph2*90)/2)*2,2,2)}ctx.globalAlpha=1;ctx.restore()}
+else{for(let i=3;i>=0;i--){ctx.fillStyle=`rgba(${120+i*30},${180+i*15},255,${.18+i*.12})`;ctx.beginPath();ctx.ellipse(0,0,26-i*4+Math.sin(t+i)*2,44-i*6,0,0,7);ctx.fill()}
+ctx.strokeStyle='rgba(255,255,255,.7)';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(0,0,24,42,0,t%6.28,(t%6.28)+2);ctx.stroke();ctx.restore()}
 ctx.font='12px '+FONT;ctx.textAlign='center';const tw=ctx.measureText(label).width+12,lx=clamp(x,tw/2+4,W-tw/2-4);ctx.fillStyle='rgba(12,14,30,.7)';rr(lx-tw/2,GROUND-112,tw,18,5);ctx.fill();ctx.fillStyle='#bfe3ff';ctx.fillText(label,lx,GROUND-99)}
-function drawPet(x,y,sp,r,t,sc){
+var PETB={},PETB_N=0;function drawPet(x,y,sp,r,t,sc){
 const Sp=PET_SP[sp]||PET_SP[0],R=PET_R[r]||PET_R[0];sc=sc||1;ctx.save();ctx.translate(x,y);ctx.scale(sc,sc);const bob=Math.sin(t*5)*2;
 if(r>=2){ctx.globalAlpha=.35+.15*Math.sin(t*3);ctx.fillStyle=R.c;ctx.beginPath();ctx.ellipse(0,-12,18,16,0,0,7);ctx.fill();ctx.globalAlpha=1}
 ctx.fillStyle='rgba(0,0,0,.22)';ctx.beginPath();ctx.ellipse(0,0,10,3,0,0,7);ctx.fill();
@@ -2407,7 +2411,7 @@ function bpRgb(H,S,L){H=((H%360)+360)%360;const C=(1-Math.abs(2*L-1))*S,X=C*(1-M
 function bpShift(H,to,t){let d=((to-H+540)%360)-180;return H+d*t}
 var BP_SKIN={'#ffe2cc':['#5a3438','#b0705a','#e8a888','#ffdcbc','#ffe8d4','#fff4ea']};
 function bpRamp(c){if(!/^#[0-9a-f]{6}$/i.test(c))c='#888888';if(BP_SKIN[c])return BP_SKIN[c];let[H,S,L,Cr]=bpHsl(c);S=Math.min(S,Cr*2.2+.02);const T=[[-.62,.55],[-.42,.38],[-.22,.2],[0,0],[.16,.14],[.32,.28]];
-return T.map(([dl,sh],i)=>{const dark=dl<0,h0=dark?bpShift(H,250,sh):bpShift(H,52,sh*.8),hd=Math.max(-32,Math.min(32,((h0-H+540)%360)-180)),h=H+hd,s=Math.min(1,S*(dark?1-(-dl)*(L>.7?.55:.1):1-dl*.6)),l=Math.max(.04,Math.min(.97,L+dl*(dark?L*1.05:(1-L)*1.6)));return bpRgb(h,s,l)})}
+return T.map(([dl,sh],i)=>{const dark=dl<0,h0=dark?bpShift(H,250,sh):bpShift(H,52,sh*.8),cap=(dl<0&&H>15&&H<75)?12:32,hd=Math.max(-cap,Math.min(cap,((h0-H+540)%360)-180)),h=H+hd,s=Math.min(1,S*(dark?1-(-dl)*(L>.7?.55:.1):1-dl*.6)),l=Math.max(.04,Math.min(.97,L+dl*(dark?L*1.05:(1-L)*1.6)));return bpRgb(h,s,l)})}
 function BP(W,H,k){k=k||1;this.k=k;this.VW=W;this.VH=H;W=Math.ceil(W*k);H=Math.ceil(H*k);this.W=W;this.H=H;this.c=new Array(W*H).fill(null);this.p=new Int16Array(W*H).fill(-1);this.n=0;this.glow=[]}
 BP.prototype.set=function(x,y,col,pid){if(x<0||y<0||x>=this.W||y>=this.H)return;const q=y*this.W+x;this.c[q]=col;this.p[q]=pid}
 // 공통: 영역 채우기 + 조명 (L=왼쪽 위)
@@ -2830,6 +2834,19 @@ for(const s of[-1,1])for(let i=0;i<3;i++){let px0=36+s*16,py0=40+i*8;for(let j=1
 B.fill((x,y)=>{const r=Math.hypot((x-36)/22,(y-38)/30);return r<=1&&r>.72},(x,y)=>{const a=Math.atan2(y-38,x-36)+ph;return 3+Math.sin(a*3)*1.2},R);
 B.fill((x,y)=>Math.hypot((x-36)/16,(y-38)/22)<=1,(x,y)=>{const a=Math.atan2(y-38,x-36)*6+ph*2,r=Math.hypot((x-36)/16,(y-38)/22);return Math.sin(a+r*8)>0?1:2},bpRamp('#140c22'));
 B.ell(36,38,6,6,bpRamp('#ff3a5a'),{k:.4});B.ell(36,38,2,4,bpRamp('#140c1a'),{k:-1});B.px(34,36,'#ffffff');return B.render(K)}
+function petBP(sp,c,f,k){const W=40,H=40,B=new BP(W,H,k),R=bpRamp(c),RW=bpRamp('#fff8f0'),K=bpMix(pxHex(c,.2),'#140c22',.5),b=[0,-1,-2,-1][f],eye=(x,y)=>{B.ell(x,y,1.8,2.3,bpRamp('#1a1426'),{k:-1});B.px(x-.6,y-1,'#ffffff')},blush=()=>{B.ell(13,25+b,1.8,1,bpRamp('#ff9ab0'));B.ell(27,25+b,1.8,1,bpRamp('#ff9ab0'))};
+const body=(rx,ry,cy)=>B.ell(20,cy+b,rx,ry,R);
+if(sp===0){B.fill((x,y)=>{const nx=(x-20)/12,ny=(y-26-b)/10;return(nx*nx+ny*ny<=1)||(Math.abs(x-20)<(y-10-b)*.9&&y<28+b&&y>10+b)},(x,y)=>3.4-(x-20)/14-(y-22-b)/12,R);B.ell(15,19+b,2.5,1.6,RW,{k:.8});eye(16,24);eye(24,24);blush()}
+else if(sp===1){B.ell(31,28+b,6,4,R,{k:.2});B.ell(34,26+b,3,2.6,RW,{k:.4});for(const s of[-1,1])B.poly([[20+s*4,14+b],[20+s*10,4+b],[20+s*11,15+b]],R,()=>4);body(11,10,24);B.ell(20,28+b,7,4,RW,{k:.4});eye(16,23);eye(24,23);B.px(20,26+b,'#1a1426');blush()}
+else if(sp===2){B.poly([[28,30+b],[37,28+b],[30,26+b]],R,()=>3);B.ell(37,25+b,2,3,bpRamp('#ffd84a'),{k:.8});body(11,10,24);for(const s of[-1,1])B.poly([[20+s*5,16+b],[20+s*7,10+b],[20+s*9,17+b]],bpRamp('#ffd84a'),()=>4);B.ell(20,28+b,6,3.4,bpRamp(bpMix(c,'#ffe0a0',.6)),{k:.3});eye(16,23);eye(24,23);blush()}
+else if(sp===3){B.ell(20,30+b,4,3,bpRamp('#c8b890'),{k:.3});B.fill((x,y)=>{const nx=(x-20)/13,ny=(y-26-b)/11;return nx*nx+ny*ny<=1&&y<=29+b},(x,y)=>{let v=3.4-(x-20)/16-(y-22-b)/12;if((Math.floor(x/4)+Math.floor((y-b)/4))%2===0)v-=.6;return v},R);B.ell(20,14+b,6,5.5,bpRamp('#b8c890'));eye(18,14);eye(23,14);B.rect(8,29+b,24,2,R,1)}
+else if(sp===4){for(const s of[-1,1])B.ell(20+s*11,24+b,4,7,R,{k:-.2});body(11,12,22);for(const s of[-1,1])B.poly([[20+s*6,13+b],[20+s*10,6+b],[20+s*10,14+b]],R,()=>4);for(const ex of[15,25]){B.ell(ex,20+b,4,4,RW,{k:.6});eye(ex,20)}B.poly([[19,24+b],[21,24+b],[20,27+b]],bpRamp('#ffb02a'),()=>4);B.px(20,30+b,'#fff6a0');B.px(19,31+b,'#fff6a0');B.px(21,31+b,'#fff6a0');B.px(20,32+b,'#fff6a0')}
+else if(sp===5){B.poly([[29,30+b],[36,20+b],[32,20+b],[37,10+b],[30,18+b],[33,18+b],[27,26+b]],bpRamp('#ffd84a'),()=>4);body(10,10,25);for(const s of[-1,1])B.ell(20+s*7,15+b,3.4,3.4,R,{k:.2});B.ell(20,29+b,6,3.6,RW,{k:.3});eye(16,24);eye(24,24);B.ell(12.5,27+b,2,1.4,bpRamp('#ff5a4a'));B.ell(27.5,27+b,2,1.4,bpRamp('#ff5a4a'))}
+else if(sp===6){B.ell(16,34+b,3,1.4,bpRamp('#ffa02a'));B.ell(24,34+b,3,1.4,bpRamp('#ffa02a'));B.ell(20,22+b,11,12,bpRamp(bpMix(c,'#2a3a6a',.55)));B.ell(20,25+b,7,8,RW,{k:.4});for(const s of[-1,1])B.ell(20+s*11,24+b,2.4,6,bpRamp(bpMix(c,'#2a3a6a',.55)),{k:-.2});eye(16,18);eye(24,18);B.poly([[18,21+b],[22,21+b],[20,24+b]],bpRamp('#ffa02a'),()=>4)}
+else if(sp===7){B.line(30,30+b,36,20+b+(f%2),2.4,R,3);body(11,10,24);for(const s of[-1,1])B.poly([[20+s*3,15+b],[20+s*9,7+b],[20+s*10,17+b]],R,()=>4);for(const s of[-1,1])B.poly([[20+s*4.5,14+b],[20+s*8.4,9.5+b],[20+s*8.8,15.5+b]],bpRamp('#ff9ab0'),()=>3);eye(16,23);eye(24,23);B.px(20,26+b,'#ff7a9a');for(const s of[-1,1]){B.line(20+s*5,26+b,20+s*11,25+b,.6,bpRamp('#5a4a3a'),2);B.line(20+s*5,27+b,20+s*11,28+b,.6,bpRamp('#5a4a3a'),2)}}
+else if(sp===8){B.ell(15,33+b,2,2.5,bpRamp('#3a3040'));B.ell(25,33+b,2,2.5,bpRamp('#3a3040'));for(const[x,y,r]of[[12,22,6],[20,18,7],[28,22,6],[14,29,6],[26,29,6],[20,27,7]])B.ell(x,y+b,r,r*.9,R);B.ell(20,24+b,6,6,bpRamp('#4a3a4a'));eye(18,24);eye(23,24);B.ell(13,19+b,3,2,R,{k:.4});B.ell(27,19+b,3,2,R,{k:.4})}
+else{for(const s of[-1,1])B.poly([[20+s*8,20+b],[20+s*18,10+b-(f%2)*2],[20+s*16,22+b],[20+s*12,26+b]],bpRamp(pxHex(c,.75)),()=>3);body(11,11,24);for(const s of[-1,1])B.poly([[20+s*4,15+b],[20+s*7,7+b],[20+s*8,15+b]],bpRamp('#f4e8c8'),()=>4);B.ell(20,28+b,6,4,bpRamp(bpMix(c,'#ffe0b0',.55)),{k:.3});eye(16,23);eye(24,23);blush()}
+return B.render(K)}
 var BSPR={},BSPR_N=0;
 function bossSpr(m,c,t){if(!(m.boss||m.wb))return null;const LK=m.lk||mobLook(m.n||'');{const LX=MOBBP_LK[LK];if(LX){const fr=Math.floor((((t*LX[2])%1)+1)%1*4),key='X'+LK+'|'+c+'|'+fr;let e=BSPR[key];if(!e){if(BSPR_N>120){BSPR={};BSPR_N=0}try{e=BSPR[key]={cv:LX[0](c,fr,LX[1]*2.3*(LX[3]||1))}}catch(err){return null}BSPR_N++}return e}}if(!(LK===''||LK==='_'||LK==='ice'||(LK==='fire'&&m.type==='wisp')))return null;
 const ty=m.type,ph=v=>Math.floor((((t*v)%1)+1)%1*4);let k,fr,mk;if(ty==='slime'){fr=ph(6/6.2832);k='sl';mk=()=>mobSlimeKingBP(c,fr,.48*2.3)}else if(ty==='skeleton'){fr=ph(1.3);k='sk';mk=()=>mobSkelBP(c,fr,.55*2.3)}else if(ty==='dragon'){fr=ph(1.3);k='d';mk=()=>bossDragon(c,fr,LK==='ice')}else if(ty==='golem'){fr=ph(.9);k='g';mk=()=>bossGolem(c,fr)}else if(ty==='wisp'){fr=ph(2);k='w';mk=()=>bossWisp(c,fr)}else return null;
@@ -4534,6 +4551,7 @@ if(x==='tcx'){ixSend(T.u,'tcx',{tid:T.tid});return tradeEnd('교환을 취소했
 /* ---------- 업데이트 소식 ---------- */
 const PATCH=[
 {id:'p20261203z7',d:'12월 3일',t:'🐾 펫 · 아이콘 · 땅 도트',items:['🐾 펫이 도트 그림으로 바뀌었어요','🗡️ 가방 · 장비창 아이템 아이콘이 글자 대신 <b>도트 그림</b>으로 나와요 (등급 색깔 그대로)','🌱 사냥터 땅과 발판도 도트 느낌으로 다듬었어요']},
+{id:'p20261204g',d:'12월 4일',t:'🌀 포털 도트 · 색감 다듬기',items:['🌀 포털이 도트로 바뀌고 반짝이는 빛 알갱이가 올라가요','🎨 주황 · 노랑 계열 몬스터 그림자 색을 자연스럽게 다듬고, 배경 점묘를 깔끔하게 정리했어요']},
 {id:'p20261204f',d:'12월 4일',t:'🎨 도트 완성 패치',items:['👑 레이드 · 월드 보스 고유 모습(아틀라스 · 서리 여왕 · 심연룡 · 히드라 · 태양 · 강철 거신 · 거인왕 · 별의 눈 · 시계 · 해신)이 <b>손도트</b>로 새로 그려졌어요','🦀 나머지 몬스터(토끼 · 양 · 매머드 · 그리핀 · 상어 · 해파리 · 전갈 · 게 · 스핑크스 · 미라 · 해적 · 드론 · 열차 · 사슴 · 책 · 고래 · 거북 · 웜 · 거미 등)도 모두 손도트로 바뀌었어요','🏠 마을 집들이 손도트로 새로 지어졌어요 · 나무 벽 · 기와 지붕 · 굴뚝 · 불 켜진 창문','❄️ 설원엔 눈이 내리고, 하늘 지역엔 구름이 흐르고, 화산엔 불씨가 날려요']},
 {id:'p20261204e',d:'12월 4일',t:'🏞️ 배경 도트',items:['🏞️ 사냥터 배경이 <b>도트</b>로 새로 그려졌어요 · 초원 · 숲 · 수정 동굴 · 폐허 · 가시 지형 · 화산 · 하늘 · 설원','🌅 하늘과 먼 산이 도트 게임처럼 층층이 칠해져요','🏘️ 마을 배경도 도트 느낌으로 바뀌었어요']},
 {id:'p20261204d',d:'12월 4일',t:'🦇 몬스터 손도트 2차',items:['🦇 박쥐 · 요정 · 천사 · 악마 · 문어 · 버섯 · 나무 정령 · 공룡도 <b>손도트</b>로 새로 그려졌어요','👑 같은 모습의 레이드 · 월드 보스(천사 · 악마 · 문어 · 공룡 · 요정)도 함께 바뀌었어요']},
@@ -5316,7 +5334,7 @@ addEventListener('pagehide',()=>{save();cloudSave(true)});addEventListener('befo
 }
 </script>
 <div id="verBar" hidden style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;background:#1c2140;border:1px solid #ffcf4a;color:#fff;border-radius:12px;padding:10px 14px;font:14px 'Noto Sans KR',sans-serif;box-shadow:0 8px 30px #0008">새 버전이 나왔어요. <button type="button" style="margin-left:8px;background:#ffcf4a;color:#1c0f05;border:0;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer" onclick="location.replace(location.pathname+'?v='+Date.now())">지금 업데이트</button></div>
-<script>(function(){var B='dc7ae40c0b3b';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
+<script>(function(){var B='1933b51b8afd';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
 if(first&&!sessionStorage.getItem('upd_'+m[1])){sessionStorage.setItem('upd_'+m[1],'1');location.replace(location.pathname+'?v='+m[1]);return}document.getElementById('verBar').hidden=false}catch(e){}}
 setTimeout(function(){chk(true)},300);setInterval(function(){chk(false)},180000)})();</script>
 </body>
