@@ -568,7 +568,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 function defState(){return{cos:{},cosInv:[],prot18:0,pets:[],pet:0,petStone:0,lv:1,exp:0,gold:500,stones:10,protect:0,hpPot:10,mpPot:6,map:0,equip:{weapon:null,helmet:null,armor:null,gloves:null,shoes:null,ring:null},inv:[],nextId:1,autoDis:false,autoPot:true,autoMp:true,potHp:35,potMp:20,kills:0,bossKills:0,bestEnh:0,destroyed:0,enhTry:0,job:'none',nick:'',town:true,sfxOn:true,bgmOn:true,vol:.7}}
 function fixArr(o,dp){dp=dp|0;if(!o||typeof o!=='object'||dp>8)return o;if(Array.isArray(o)){for(let i=0;i<o.length;i++)o[i]=fixArr(o[i],dp+1);return o}const ks=Object.keys(o);if(dp>0&&ks.length&&ks.every(k=>/^\d+$/.test(k)))return ks.sort((a,b)=>a-b).map(k=>fixArr(o[k],dp+1)).filter(v=>v!=null);for(const k of ks)o[k]=fixArr(o[k],dp+1);return o}
 let S=defState();S.born=Date.now();
-const GRANTS=[{id:'jt1203b',jobTicket:2,before:Date.parse('2026-12-05T00:00:00+09:00'),msg:'🎫 직업 변경권 2장이 지급되었어요! (새 직업 🐉 용기사 출시 기념)'},{id:'jt1203',jobTicket:2,before:Date.parse('2026-12-04T00:00:00+09:00'),msg:'🎫 직업 변경권 2장이 지급되었어요! (새 직업 🍳 요리사 출시 기념)'},{id:'jt1202',jobTicket:2,before:Date.parse('2026-12-02T12:00:00+09:00'),msg:'🎫 직업 변경권 2장이 지급되었어요! (운영자 선물)'},{id:'jt1201',jobTicket:2,before:Date.parse('2026-12-01T19:00:00+09:00'),msg:'🎫 직업 변경권 2장이 지급되었어요! (기존 플레이어 감사 선물)'}];
+const GRANTS=[{id:'jt1203c',jobTicket:2,before:Date.parse('2026-12-05T00:00:00+09:00'),msg:'🎫 직업 변경권 2장이 지급되었어요! (새 직업 🎵 음유시인 출시 기념)'},{id:'jt1203b',jobTicket:2,before:Date.parse('2026-12-05T00:00:00+09:00'),msg:'🎫 직업 변경권 2장이 지급되었어요! (새 직업 🐉 용기사 출시 기념)'},{id:'jt1203',jobTicket:2,before:Date.parse('2026-12-04T00:00:00+09:00'),msg:'🎫 직업 변경권 2장이 지급되었어요! (새 직업 🍳 요리사 출시 기념)'},{id:'jt1202',jobTicket:2,before:Date.parse('2026-12-02T12:00:00+09:00'),msg:'🎫 직업 변경권 2장이 지급되었어요! (운영자 선물)'},{id:'jt1201',jobTicket:2,before:Date.parse('2026-12-01T19:00:00+09:00'),msg:'🎫 직업 변경권 2장이 지급되었어요! (기존 플레이어 감사 선물)'}];
 function tk500(){if(S.tk500||S.lv<500)return'';S.tk500=1;S.jobTicket=(S.jobTicket|0)+1;return'🎫 Lv.500 달성 보상! 직업 변경권 1장을 받았어요.'}
 function applyGrants(){if(!S.gr||typeof S.gr!=='object')S.gr={};const out=[];{const m=tk500();if(m)out.push(m)}for(const g of GRANTS){if(S.gr[g.id])continue;S.gr[g.id]=1;if((S.born|0)&&S.born>=g.before)continue;if(g.jobTicket)S.jobTicket=(S.jobTicket|0)+g.jobTicket;out.push(g.msg)}return out}
 try{const d=fixArr(JSON.parse(localStorage.getItem(KEY)||'null'));if(d&&d.lv){S=Object.assign(defState(),d);S.equip=Object.assign(defState().equip,d.equip||{});}}catch(e){}
@@ -3556,6 +3556,7 @@ if(x==='tcx'){ixSend(T.u,'tcx',{tid:T.tid});return tradeEnd('교환을 취소했
 });
 /* ---------- 업데이트 소식 ---------- */
 const PATCH=[
+{id:'p20261203r',d:'12월 3일',t:'🎫 음유시인 출시 기념 선물',items:['🎫 음유시인 출시 기념 <b>직업 변경권 2장</b> 추가 지급! (용기사 기념 2장과 별도)']},
 {id:'p20261203q',d:'12월 3일',t:'🎵 새 직업 음유시인',items:['🎵 <b>새 직업 「음유시인」</b> 출시! 류트로 음표를 날리는 원거리 직업','🎼 사냥터에서는 늘 노래를 연주해요 · <b>직접 만든 멜로디</b>가 흘러나와요 (효과음 켜기)','⚔️ 전투의 행진곡: 파티 공격력 +15% · 💚 치유의 세레나데: 파티 HP 매초 1.5% 회복 · 🍃 바람의 왈츠: 파티 치명타 +8%','👥 같은 사냥터에 있는 <b>파티원</b>도 노래 효과를 받아요 · 곡은 [전직] 탭에서 바꿀 수 있어요']},
 {id:'p20261203p',d:'12월 3일',t:'🐉 새 직업 용기사 · 🕯️ 새 던전',items:['🐉 <b>새 직업 「용기사」</b> 출시! 긴 용창으로 싸우는 근접 직업 · 체력 +15% · 공격 +15%','🔥 몬스터를 때리면 <b>용의 힘</b>이 차올라요 · 가득 차면 <b>C</b>로 <b>드래곤 변신</b>! 10초간 데미지 +35% · 0.8초마다 화염 브레스 자동 발사','🎫 용기사 출시 기념 <b>직업 변경권 2장</b> 지급!','🕯️ <b>새 던전 「빛이 사라진 미궁」</b> (무한의 끝 · Lv.1495) · 미궁이 어둠에 잠겨 내 주변만 보여요','👀 어둠 속에서는 몬스터의 <b>빨간 눈</b>만 보여요 · 가끔 나오는 <b>🕯️ 등불 정령</b>을 잡으면 10초간 미궁이 밝아지고 경험치·드롭 ×1.5']},
 {id:'p20261203o',d:'12월 3일',t:'🛡️ 접속 안정성 점검',items:['🛡️ 서버에서 불러온 저장 데이터 형식이 조금 달라도 <b>접속이 막히지 않도록</b> 보강했어요','🔍 모든 탭 · 마을 NPC · 사냥터를 여러 형태의 저장 데이터로 점검했어요']},
@@ -4318,7 +4319,7 @@ addEventListener('pagehide',()=>{save();cloudSave(true)});addEventListener('befo
 }
 </script>
 <div id="verBar" hidden style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;background:#1c2140;border:1px solid #ffcf4a;color:#fff;border-radius:12px;padding:10px 14px;font:14px 'Noto Sans KR',sans-serif;box-shadow:0 8px 30px #0008">새 버전이 나왔어요. <button type="button" style="margin-left:8px;background:#ffcf4a;color:#1c0f05;border:0;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer" onclick="location.replace(location.pathname+'?v='+Date.now())">지금 업데이트</button></div>
-<script>(function(){var B='588b7b7e9306';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
+<script>(function(){var B='37b05386de24';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
 if(first&&!sessionStorage.getItem('upd_'+m[1])){sessionStorage.setItem('upd_'+m[1],'1');location.replace(location.pathname+'?v='+m[1]);return}document.getElementById('verBar').hidden=false}catch(e){}}
 setTimeout(function(){chk(true)},300);setInterval(function(){chk(false)},180000)})();</script>
 </body>
