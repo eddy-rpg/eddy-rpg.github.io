@@ -1112,10 +1112,11 @@ const myTeam=()=>[NET.uid||'me'].concat(IX.party?IX.party.members.map(x=>x.u).fi
 const onTeam=(m,u)=>!m.team||!m.team.length||m.team.includes(u);
 const locked=m=>!!(m&&m.boss&&!onTeam(m,NET.uid||'me'));
 let lockMsgT=0;
+const JOB_BAL={warrior:[.84,.89],archer:[.93,.93],mage:[1.17,.92],thief:[1.11,1.7],priest:[1.25,1.48],gunner:[1.06,1.6],summoner:[1,1.02],necro:[1.51,1.72],mech:[1.25,1.52],cook:[.7,.81],dknight:[.62,.66],bard:[.61,.64]};
 function hitMob(m,mult){
 if(m.dying)return;if(locked(m)){if(performance.now()-lockMsgT>2500){lockMsgT=performance.now();text(m.x,mobY(m)-m.h-20,'소환한 사람·파티만 공격할 수 있어요','#ffcf4a',15,1.4)}return}
 if(m.pv){duelHitOut(m,mult);return}
-const BA=bardAura(),crit=rnd()*100<ST.crit+(P.forceCrit?100:0)+(BA==='crit'?8:0);let d=(BA==='atk'?1.15:1)*ST.atk*mult*(0.85+rnd()*0.3)*(P.buff>0?1.3:1)*(P.bless>0?1.2:1)*(m.curse>0?1.3:1)*(P.drg>0&&S.job==='dknight'?1.3:1);if(S.job==='dknight'&&!(P.drg>0)&&!m.pv){const was=P.dg|0;P.dg=Math.min(100,(P.dg||0)+(m.boss?1.2:.8));if(was<100&&P.dg>=100){text(P.x,P.y-120,'🐉 용의 힘 가득! C로 변신','#ff6a4a',17,1.6);sfx('job')}}if(crit)d*=1.8+(ST.cdmg||0)/100;if(m.boss&&!m.wb)d*=1+(ST.boss||0)/100;
+const JB=JOB_BAL[S.job];if(JB)mult*=m.boss||m.wb?JB[1]:JB[0];const BA=bardAura(),crit=rnd()*100<ST.crit+(P.forceCrit?100:0)+(BA==='crit'?8:0);let d=(BA==='atk'?1.15:1)*ST.atk*mult*(0.85+rnd()*0.3)*(P.buff>0?1.3:1)*(P.bless>0?1.2:1)*(m.curse>0?1.3:1)*(P.drg>0&&S.job==='dknight'?1.3:1);if(S.job==='dknight'&&!(P.drg>0)&&!m.pv){const was=P.dg|0;P.dg=Math.min(100,(P.dg||0)+(m.boss?1.2:.8));if(was<100&&P.dg>=100){text(P.x,P.y-120,'🐉 용의 힘 가득! C로 변신','#ff6a4a',17,1.6);sfx('job')}}if(crit)d*=1.8+(ST.cdmg||0)/100;if(m.boss&&!m.wb)d*=1+(ST.boss||0)/100;
 d=Math.max(1,Math.round(d-m.def*0.5));if(m.wb){d=Math.max(1,Math.round(d/Math.max(1,ST.atk)*30*wbGear()));if(WB)WB.pts+=d}m.hp-=d;sfx(crit?'crit':'hit');m.hitT=.15;m.aggro=8;
 if(!m.boss&&!NOKB)m.kb=(m.x>P.x?1:-1)*140;
 if(m.stackT<=0)m.stack=0;m.stackT=.5;
@@ -3562,6 +3563,7 @@ if(x==='tcx'){ixSend(T.u,'tcx',{tid:T.tid});return tradeEnd('교환을 취소했
 });
 /* ---------- 업데이트 소식 ---------- */
 const PATCH=[
+{id:'p20261203w',d:'12월 3일',t:'⚖️ 직업 밸런스 조정',items:['⚖️ 12개 직업을 같은 레벨·장비로 <b>사냥(여러 마리)</b>과 <b>보스(한 마리)</b> 상황에서 측정해서 데미지 차이를 줄였어요 (최대 2.8배 → 1.3배 이내)','🔮 <b>마법사</b>: 광역 강함 · 보스는 조금 약함 (광역 특화) · 🗡️ <b>도적</b>: 보스 강함 (단일 특화) · 🔫 <b>거너</b>: 보스 상향','⬆️ 상향: 💀 네크로맨서 · 🤖 메카닉 · ✨ 사제 · 🗡️ 도적 · 🔫 거너 · 🔮 마법사(광역)','⬇️ 하향: 🐉 용기사 · 🎵 음유시인 · 🍳 요리사 (새 직업이 너무 강했어요) · ⚔️ 전사 · 🏹 궁수 (조금)','🤝 사제 · 음유시인 · 요리사는 파티를 도와주는 만큼 개인 데미지가 조금 낮아요']},
 {id:'p20261203v',d:'12월 3일',t:'🌍 월드 보스 체력 재조정',items:['📊 친구들 실제 장비·레벨로 다시 계산해서 월드 보스 체력을 맞췄어요 · 다 같이 싸우면 <b>8분 정도</b>','🌱 레벨이 낮은 친구가 참가해도 보스 체력이 덜 늘어나요 (Lv.1100 미만은 레벨에 비례 · 최소 30%)','🐉 용기사 드래곤 변신 조정: 데미지 +35% → +30% · 화염 브레스 100% → 60% (보스전에서 너무 강했어요)']},
 {id:'p20261203u',d:'12월 3일',t:'🌍 월드 보스 강화',items:['🌍 월드 보스 체력이 <b>약 2.7배</b>로 늘었어요 (참가자 1명당 12만 → 33만)','⏱️ 이제 다 같이 힘을 모아도 <b>9분 정도</b> 걸려요 · 15분 안에 못 잡으면 보스가 떠나니 서둘러요!']},
 {id:'p20261203t',d:'12월 3일',t:'🐉 용기사 변신 모습 개선',items:['🐉 드래곤 변신 모습이 새로워졌어요 · <b>빛나는 용의 날개</b>가 펄럭이고, 머리 위에 <b>용혼</b>이 떠올라요','🔥 발밑에 불꽃 고리와 불티가 피어올라요']},
@@ -4329,7 +4331,7 @@ addEventListener('pagehide',()=>{save();cloudSave(true)});addEventListener('befo
 }
 </script>
 <div id="verBar" hidden style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;background:#1c2140;border:1px solid #ffcf4a;color:#fff;border-radius:12px;padding:10px 14px;font:14px 'Noto Sans KR',sans-serif;box-shadow:0 8px 30px #0008">새 버전이 나왔어요. <button type="button" style="margin-left:8px;background:#ffcf4a;color:#1c0f05;border:0;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer" onclick="location.replace(location.pathname+'?v='+Date.now())">지금 업데이트</button></div>
-<script>(function(){var B='2de1da59e7ff';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
+<script>(function(){var B='5fb4b60c8625';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
 if(first&&!sessionStorage.getItem('upd_'+m[1])){sessionStorage.setItem('upd_'+m[1],'1');location.replace(location.pathname+'?v='+m[1]);return}document.getElementById('verBar').hidden=false}catch(e){}}
 setTimeout(function(){chk(true)},300);setInterval(function(){chk(false)},180000)})();</script>
 </body>
