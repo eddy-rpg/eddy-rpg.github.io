@@ -789,7 +789,7 @@ function dedupe(ps){const m=new Map();for(const p of ps){if(!p.by){m.set(p.peer,
 function dupKick(){if(KICKED)return;KICKED=true;auto&&toggleAuto('sys');IX.trade=null;IX.req=null;try{ixRender()}catch(e){}
 NET.unsubs.forEach(f=>{try{f()}catch(e){}});NET.unsubs=[];try{NET.mapRoom&&NET.mapRoom.leave().catch(()=>{})}catch(e){}NET.mapRoom=null;NET.mapPeers=[];NET.remotes={};
 try{NET.room&&NET.room.leave&&NET.room.leave().catch(()=>{})}catch(e){}NET.room=null;document.getElementById('dupModal').hidden=false}
-function lobbyPresence(){if(!NET.room||KICKED)return;const p={map:S.town?-1:S.raid?-2:DUEL?-3:WB?-4:S.map,z:S.town?0:(S.zone|0),lv:S.lv,j:S.job,jl:S.jobLv|0,cp:cpOf(ST),nk:S.nick,st:TAB_ST};const sig=JSON.stringify(p);if(sig===NET.lpSig)return;NET.lpSig=sig;NET.room.presence(p).catch(()=>{})}
+function lobbyPresence(){if(!NET.room||KICKED)return;const p={map:S.town?-1:S.raid?-2:DUEL?-3:WB?-4:S.map,z:S.town?0:(S.zone|0),lv:S.lv,j:S.job,jl:S.jobLv|0,cp:cpOf(ST),nk:S.nick,st:TAB_ST,pq:lpPq()};const sig=JSON.stringify(p);if(sig===NET.lpSig)return;NET.lpSig=sig;NET.room.presence(p).catch(()=>{})}
 function setupLobby(){
 const r=NET.room;
 r.onPeers(ch=>{if(KICKED)return;if(NET.uid&&ch.peers.some(p=>!p.sameTab&&p.by===NET.uid&&(+(p.presence&&p.presence.st)||0)>TAB_ST)){dupKick();return}const vw=ch.peers.filter(p=>p.kind==='viewer');NET.lobbyPeers=vw.filter(p=>p.sameTab).concat(dedupe(vw.filter(p=>!p.sameTab&&p.by!==NET.uid)));learnNicks(NET.lobbyPeers);const me=ch.peers.find(p=>p.sameTab);if(me){NET.myPeer=me.peer;NET.myTag=me.peer.slice(-5)}resolveNames(NET.lobbyPeers.map(p=>p.by)).then(()=>{if(tab==='party'||tab==='map')dirty=1})},()=>{});
@@ -3491,7 +3491,7 @@ ST=stats();save();CLOUD.last=0;cloudSave(true);sfx('coin');
 tradeEnd(`<b style="color:#5fe08a">${esc(T.nk)}</b>님과 교환을 마쳤어요. (아이템 ${got.length}개 · ${fmt(T.th.gold)} G 받음)`,'#5fe08a')}
 // --- 파티
 function partyPush(){const P0=IX.party;if(!P0||!isLeader())return;for(const m of P0.members)if(m.u!==NET.uid)ixSend(m.u,'pupd',{pid:P0.pid,leader:P0.leader,members:P0.members})}
-function partyLeave(){const P0=IX.party;if(!P0)return;if(isLeader()){for(const m of P0.members)if(m.u!==NET.uid)ixSend(m.u,'pdis',{pid:P0.pid});log('파티를 해산했어요.','#9aa1c4')}else{ixSend(P0.leader,'plv',{pid:P0.pid});log('파티에서 나왔어요.','#9aa1c4')}IX.party=null;render()}
+function partyLeave(){const P0=IX.party;if(!P0)return;if(WB)WB.noAP=1;if(isLeader()){for(const m of P0.members)if(m.u!==NET.uid)ixSend(m.u,'pdis',{pid:P0.pid});log('파티를 해산했어요.','#9aa1c4')}else{ixSend(P0.leader,'plv',{pid:P0.pid});log('파티에서 나왔어요.','#9aa1c4')}IX.party=null;render()}
 function partyInvite(u,nk){const err=ixCan();if(err)return log(err,'#ff5d6c');if(inParty(u))return;
 if(!IX.party)IX.party={pid:NET.uid.slice(0,6)+Date.now().toString(36),leader:NET.uid,members:[{u:NET.uid,nk:S.nick}]};
 if(!isLeader())return log('파티장만 초대할 수 있어요.','#ff5d6c');if(IX.party.members.length>=4)return log('파티 인원이 가득 찼어요 (최대 4명).','#ff5d6c');
@@ -3509,6 +3509,8 @@ if(t==='muid'){const M=marOk();if(M&&M.u!==from&&Array.isArray(d.old)&&d.old.inc
 if(t==='mcx'||t==='mdiv'){const M=marOk();if(M&&M.u===from)marDivorce(t==='mcx'?'결혼이 취소되었어요.':`💔 <b>${esc(nk)}</b>님이 이혼했어요. 이제 미혼이에요.`);return}
 if(t==='iq'){const eq=SLOT_ORDER.map(k=>S.equip[k]).filter(Boolean);ixSend(from,'ia',{eq,sx:sxOf(),lv:S.lv,j:S.job,cp:cpOf(ST),best:S.bestEnh,boss:S.bossKills,nk:S.nick,mar:marOk()?{nk:S.mar.nk,at:S.mar.at}:null});return}
 if(t==='ia'){const I=IX.info;if(I&&I.u===from){Object.assign(I,{wait:false,sx:d.sx&&typeof d.sx==='object'?d.sx:null,eq:(Array.isArray(d.eq)?d.eq:[]).map(ixCleanItem).filter(Boolean).slice(0,6),lv:d.lv|0,j:d.j,cp:+d.cp||0,best:d.best|0,boss:d.boss|0,mar:d.mar&&typeof d.mar==='object'&&validNick(d.mar.nk)?{nk:d.mar.nk,at:+d.mar.at||0}:null});ixRender()}return}
+if(t==='pinv'&&d.wb&&WB&&WB.id===d.wb&&!WB.noAP&&!IX.party&&!IX.req&&!IX.trade&&!NET.banned&&validNick(S.nick)){ixSend(from,'pacc',{pid:d.pid});return}
+if(t==='pjreq'){const P0=IX.party;if(!WB||WB.id!==d.wb||!P0||!isLeader()||inParty(from)||P0.members.length>=4)return;P0.members.push({u:from,nk});P0.ap=0;NET.lpSig='';partyPush();log(`🌍 <b style="color:#5fe08a">${esc(nk)}</b>님이 월드 보스 자동 파티에 들어왔어요.`,'#5fe08a');render();return}
 if(t==='tinv'||t==='pinv'){const k=t==='tinv'?'trade':'party';
 if(k==='trade'&&!S.town){ixSend(from,'tdec',{tid:d.tid,why:'town'});return}
 if(NET.banned||!validNick(S.nick)||IX.req||IX.trade||(k==='party'&&IX.party)){ixSend(from,t==='tinv'?'tdec':'pdec',{tid:d.tid,pid:d.pid,why:'busy'});return}
@@ -3520,7 +3522,7 @@ const items=(Array.isArray(d.items)?d.items:[]).slice(0,8);const h=offHash(items
 T.th.items=items;T.th.gold=Math.max(0,d.gold|0);T.th.lock=!!d.lock;T.th.ok=!!d.ok;T.th.pair=d.pair;if(!T.th.lock&&T.my.ok){T.my.ok=false;tradeSync()}ixRender();tradeCheck();return}
 if(t==='tcx'){const T=IX.trade;if(T&&T.u===from&&T.tid===d.tid)tradeEnd(`<b>${esc(nk)}</b>님이 교환을 취소했어요.`);return}
 if(t==='pacc'){const P0=IX.party;if(!P0||!isLeader()||P0.pid!==d.pid||inParty(from))return;if(P0.members.length>=4){ixSend(from,'pdis',{pid:d.pid});log('파티 인원이 가득 찼어요 (최대 4명).','#ff5d6c');return}
-P0.members.push({u:from,nk});partyPush();log(`<b style="color:#5fe08a">${esc(nk)}</b>님이 파티에 들어왔어요.`,'#5fe08a');render();return}
+P0.members.push({u:from,nk});P0.ap=0;partyPush();log(`<b style="color:#5fe08a">${esc(nk)}</b>님이 파티에 들어왔어요.`,'#5fe08a');render();return}
 if(t==='pupd'){if(!Array.isArray(d.members))return;if(IX.party&&IX.party.pid===d.pid&&IX.party.leader!==from)return;const mem=d.members.filter(m=>m&&typeof m.u==='string').slice(0,4).map(m=>({u:m.u,nk:validNick(m.nk)?m.nk:ixNick(m.u)}));
 if(mem.some(m=>m.u===NET.uid)){const fresh=!IX.party||IX.party.pid!==d.pid,ld=mem.some(m=>m.u===d.leader)?d.leader:from,was=IX.party&&IX.party.leader;IX.party={pid:String(d.pid),leader:ld,members:mem};IX.seen[ld]=Date.now();IX.pchk=null;
 if(!fresh&&was!==ld){const lm=mem.find(m=>m.u===ld);log(ld===NET.uid?'<b style="color:#ffcf4a">내가 파티장이 되었어요.</b> 파티원 관리는 [함께] 탭에서 할 수 있어요.':`<b style="color:#ffcf4a">${esc(lm?lm.nk:'')}</b>님이 파티장이 되었어요.`,'#9aa1c4')}if(fresh)log(`<b style="color:#5fe08a">${esc(nk)}</b>님의 파티에 들어갔어요. 같은 곳에서 사냥하면 경험치 보너스를 받아요.`,'#5fe08a')}
@@ -3530,8 +3532,19 @@ if(t==='pchk'){const P0=IX.party;if(!P0){if(PTY_DONE&&Date.now()-PTY_AT>20000)ix
 if(t==='plv'){const P0=IX.party;if(!P0||!isLeader()||P0.pid!==d.pid)return;P0.members=P0.members.filter(m=>m.u!==from);log(`<b>${esc(nk)}</b>님이 파티에서 나갔어요.`,'#9aa1c4');if(P0.members.length<2){IX.party=null;log('파티원이 없어 파티가 해산되었어요.','#9aa1c4')}else partyPush();render();return}
 if(t==='pdis'){if(IX.party&&IX.party.pid===d.pid&&IX.party.leader===from){IX.party=null;log('파티가 해산되었어요.','#9aa1c4');render()}return}
 }
+// --- 월드 보스 자동 파티
+var WBP_T=0;function lpPq(){try{return IX.party?(isLeader()?IX.party.members.length:9):0}catch(e){return 0}}
+function wbAutoParty(now){const P0=IX.party;if(P0&&P0.ap&&P0.members.length<2&&isLeader()&&(!WB||now-P0.ap>20000)){IX.party=null;NET.lpSig='';WBP_T=now;render();return}
+if(!WB||WB.noAP||IX.party||IX.req||IX.trade||ixCan()||now-WBP_T<4000)return;
+const ps=dedupe(NET.lobbyPeers).filter(p=>!p.sameTab&&p.by&&p.by!==NET.uid&&p.presence&&p.presence.map===-4&&validNick(p.presence.nk));if(!ps.length)return;
+const ld=ps.filter(p=>{const q=+p.presence.pq|0;return q>=1&&q<4}).sort((a,b)=>(b.presence.pq|0)-(a.presence.pq|0))[0];
+if(ld){WBP_T=now;ixSend(ld.by,'pjreq',{wb:WB.id});return}
+const solo=ps.filter(p=>!(+p.presence.pq|0));if(!solo.length)return;
+if(solo.some(p=>p.by<NET.uid))return;
+WBP_T=now;IX.party={pid:NET.uid.slice(0,6)+Date.now().toString(36),leader:NET.uid,members:[{u:NET.uid,nk:S.nick}],ap:now};NET.lpSig='';
+for(const p of solo.slice(0,3))ixSend(p.by,'pinv',{pid:IX.party.pid,wb:WB.id});render()}
 // --- 1초마다 점검
-function ixTick(){const now=Date.now();
+function ixTick(){const now=Date.now();try{wbAutoParty(now)}catch(e){}
 if(IX.req){if(now>IX.req.until){const Q=IX.req;IX.req=null;ixSend(Q.u,Q.k==='duel'?'ddec':Q.k==='marry'?'mdec':Q.k==='trade'?'tdec':'pdec',{tid:Q.tid,pid:Q.pid,mid:Q.mid,did:Q.did});ixRender()}else ixRender()}
 const T=IX.trade;if(T){if(ixLobby(T.u))T.seen=now;else if(now-T.seen>30000)tradeEnd(`<b>${esc(T.nk)}</b>님의 연결이 끊겨 교환이 취소되었어요.`,'#ff5d6c')}
 const P0=IX.party;if(P0){for(const m of P0.members){if(m.u===NET.uid||ixLobby(m.u))IX.seen[m.u]=now;else if(!IX.seen[m.u])IX.seen[m.u]=now}
@@ -3567,6 +3580,7 @@ if(x==='tcx'){ixSend(T.u,'tcx',{tid:T.tid});return tradeEnd('교환을 취소했
 });
 /* ---------- 업데이트 소식 ---------- */
 const PATCH=[
+{id:'p20261203z',d:'12월 3일',t:'🌍 월드 보스 자동 파티',items:['🤝 월드 보스에 참가하면 <b>자동으로 파티</b>에 들어가요 (자리가 남은 참가자 파티에 합류 · 없으면 새로 만들어요 · 최대 4명)','✨ 같은 전장에 있는 파티원만큼 경험치 보너스 · 음유시인 노래 · 셰프의 만찬도 함께 받아요','🚪 원하지 않으면 [함께] 탭에서 언제든 파티를 나갈 수 있어요']},
 {id:'p20261203y',d:'12월 3일',t:'🛠️ 파티 유지 · 저장 안정화',items:['🤝 게임을 <b>나갔다 와도</b> 파티가 풀리지 않아요 (최대 6시간 동안 파티 유지 · 접속하면 자동으로 다시 연결)','🔄 업데이트로 파티원이 <b>동시에 새로고침</b>해도 파티가 유지돼요','💾 <b>레벨·진행 상황 저장 강화</b>: 서버 저장이 멈추던 경우를 고치고, 폰·PC처럼 여러 기기에서 할 때 <b>더 많이 진행된 쪽</b>을 불러와요','📅 출석체크는 하루(한국 시간 자정 기준)에 한 번씩 · 빠진 날이 있어도 칸이 초기화되지 않고 이어서 쌓여요']},
 {id:'p20261203x',d:'12월 3일',t:'✨ 지원 직업 스킬 리뉴얼',items:['🙋 <b>사제 · 음유시인 · 요리사</b>가 혼자서도 편하게 사냥할 수 있게 스킬을 바꿨어요','✨ <b>사제</b>: 성광탄이 적 3마리까지 관통 · 힐 공격 범위 넓어짐 (140%) · <b>축복</b>에 주변 성스러운 폭발 3번 추가','🎵 <b>음유시인</b>: 음표 화살 3마리 · 화음 연타 최대 6마리','🍳 <b>요리사</b>: 프라이팬 강타 3마리 · 칼질 난무 최대 6마리','🧍 <b>혼자 사냥할 때</b>(같은 사냥터에 파티원이 없을 때) 데미지 +15% · 파티와 함께면 버프·회복으로 팀을 도와요']},
 {id:'p20261203w',d:'12월 3일',t:'⚖️ 직업 밸런스 조정',items:['⚖️ 12개 직업을 같은 레벨·장비로 <b>사냥(여러 마리)</b>과 <b>보스(한 마리)</b> 상황에서 측정해서 데미지 차이를 줄였어요 (최대 2.8배 → 1.3배 이내)','🔮 <b>마법사</b>: 광역 강함 · 보스는 조금 약함 (광역 특화) · 🗡️ <b>도적</b>: 보스 강함 (단일 특화) · 🔫 <b>거너</b>: 보스 상향','⬆️ 상향: 💀 네크로맨서 · 🤖 메카닉 · ✨ 사제 · 🗡️ 도적 · 🔫 거너 · 🔮 마법사(광역)','⬇️ 하향: 🐉 용기사 · 🎵 음유시인 · 🍳 요리사 (새 직업이 너무 강했어요) · ⚔️ 전사 · 🏹 궁수 (조금)','🤝 사제 · 음유시인 · 요리사는 파티를 도와주는 만큼 개인 데미지가 조금 낮아요']},
@@ -4337,7 +4351,7 @@ addEventListener('pagehide',()=>{save();cloudSave(true)});addEventListener('befo
 }
 </script>
 <div id="verBar" hidden style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;background:#1c2140;border:1px solid #ffcf4a;color:#fff;border-radius:12px;padding:10px 14px;font:14px 'Noto Sans KR',sans-serif;box-shadow:0 8px 30px #0008">새 버전이 나왔어요. <button type="button" style="margin-left:8px;background:#ffcf4a;color:#1c0f05;border:0;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer" onclick="location.replace(location.pathname+'?v='+Date.now())">지금 업데이트</button></div>
-<script>(function(){var B='568b26bd7a20';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
+<script>(function(){var B='8dd21a6c9663';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
 if(first&&!sessionStorage.getItem('upd_'+m[1])){sessionStorage.setItem('upd_'+m[1],'1');location.replace(location.pathname+'?v='+m[1]);return}document.getElementById('verBar').hidden=false}catch(e){}}
 setTimeout(function(){chk(true)},300);setInterval(function(){chk(false)},180000)})();</script>
 </body>
