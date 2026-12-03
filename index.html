@@ -1987,7 +1987,7 @@ if(M.deco!=='town'){const FW=W+80,[c,g]=mkCv(FW,H,'far');
 const gx=200+srnd(seed)*560,gy=70+srnd(seed+1)*70,rg=g.createRadialGradient(gx,gy,0,gx,gy,280);rg.addColorStop(0,mixC(sky1,'#ffffff',.75,.42));rg.addColorStop(1,mixC(sky1,'#ffffff',.5,0));g.fillStyle=rg;g.fillRect(0,0,FW,H);
 g.save();g.globalAlpha=.06;g.fillStyle=mixC(sky1,'#ffffff',.85);for(let i=0;i<5;i++){const a=.45+i*.3+srnd(seed+i)*.12;g.beginPath();g.moveTo(gx,gy);g.lineTo(gx+Math.cos(a)*900-50,gy+Math.sin(a)*900);g.lineTo(gx+Math.cos(a)*900+50,gy+Math.sin(a)*900);g.fill()}g.restore();
 if(M.deco!=='clouds')[[.3,.5,GROUND-235,85,.009],[.55,.75,GROUND-150,60,.015]].forEach(([t,al,base,amp,fq],j)=>{g.fillStyle=mixC(sky1,dirt,t,al);g.beginPath();g.moveTo(0,H);for(let x=0;x<=FW;x+=8){const y=base-amp*(.55*Math.sin(x*fq+seed+j*3)+.3*Math.sin(x*fq*2.3+seed*.7+j)+.15*Math.sin(x*fq*5.1+j*7));g.lineTo(x,y)}g.lineTo(FW,H);g.fill()});
-const hz=g.createLinearGradient(0,GROUND-190,0,GROUND);hz.addColorStop(0,mixC(sky1,'#ffffff',.2,0));hz.addColorStop(1,mixC(sky1,'#ffffff',.2,.5));g.fillStyle=hz;g.fillRect(0,GROUND-190,FW,190);GFX.far=c}else GFX.far=null;
+const hz=g.createLinearGradient(0,GROUND-190,0,GROUND);hz.addColorStop(0,mixC(sky1,'#ffffff',.2,0));hz.addColorStop(1,mixC(sky1,'#ffffff',.2,.5));g.fillStyle=hz;g.fillRect(0,GROUND-190,FW,190);if(pxOn()&&S.gbpx!==0){const lc=document.createElement('canvas');lc.width=Math.round(FW/PXU);lc.height=Math.round(H/PXU);const lg=lc.getContext('2d',{willReadFrequently:true});lg.drawImage(c,0,0,lc.width,lc.height);pxQuant(lc,14);GFX.far=lc}else GFX.far=c}else GFX.far=null;
 const[c,g]=mkCv(W,H,'gnd');
 let gg=g.createLinearGradient(0,GROUND,0,H);gg.addColorStop(0,shade(dirt,.06));gg.addColorStop(1,shade(dirt,-.38));g.fillStyle=gg;g.fillRect(0,GROUND,W,H-GROUND);
 for(let i=0;i<60;i++){const x=srnd(seed+i*3)*W,y=GROUND+20+srnd(seed+i*5)*(H-GROUND-24),r=1.5+srnd(seed+i*7)*3.5;g.fillStyle=i%3?'rgba(0,0,0,.15)':'rgba(255,255,255,.08)';g.beginPath();g.ellipse(x,y,r*1.7,r,0,0,7);g.fill()}
@@ -2013,11 +2013,87 @@ ctx.globalCompositeOperation='lighter';for(const m of mobs){if(m.dying)continue;
 if(DGL>0){ctx.save();ctx.font='14px '+JUA;ctx.textAlign='center';ctx.fillStyle='#ffe08a';ctx.fillText(`🕯️ 빛 ${Math.ceil(DGL)}초 · 경험치·드롭 ×1.5`,W/2,104);ctx.restore()}
 else{ctx.save();ctx.font='13px '+JUA;ctx.textAlign='center';ctx.fillStyle='rgba(255,224,138,.8)';ctx.fillText('🕯️ 등불 정령을 잡으면 미궁이 밝아져요',W/2,104);ctx.restore()}}
 const GLOW_K={sl:1,ring:1,bolt:1,nova:1,beam:1,chain:1,boom2:1,enh:1,pillar:1};
-function drawBG(){
-const M=curMap(),g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,M.sky[0]);g.addColorStop(1,M.sky[1]);ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+// ---- 배경 손도트 테마 ----
+function PXC(w,h){const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');return{c,g,w,h,
+px(x,y,col){g.fillStyle=col;g.fillRect(x|0,y|0,1,1)},
+rect(x,y,ww,hh,col){g.fillStyle=col;g.fillRect(Math.round(x),Math.round(y),Math.round(ww),Math.round(hh))},
+shape(x0,y0,x1,y1,test,colf){x0=Math.max(0,Math.floor(x0));y0=Math.max(0,Math.floor(y0));x1=Math.min(w,Math.ceil(x1));y1=Math.min(h,Math.ceil(y1));for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++){if(!test(x+.5,y+.5))continue;const c2=colf(x,y);if(c2){g.fillStyle=c2;g.fillRect(x,y,1,1)}}}}}
+function bgRnd(s){let a=s|0||1;return()=>{a=(a*16807)%2147483647;return(a-1)/2147483646}}
+const bgDith=(x,y,t)=>{const M=[[0,8,2,10],[12,4,14,6],[3,11,1,9],[15,7,13,5]];return t*16>M[y&3][x&3]+.5};
+function bgTone(R,v,x,y){v=Math.max(0,Math.min(5,v));const a=Math.floor(v),f=v-a;return R[Math.min(5,bgDith(x,y,f)?a+1:a)]}
+// 산/언덕 능선
+function bgRidge(P,base,amp,fq,ph,R,lit,haze,gy){const f=x=>base-amp*(.55*Math.sin(x*fq+ph)+.3*Math.sin(x*fq*2.3+ph*1.7)+.15*Math.sin(x*fq*5.1+ph*.3)),g0=x=>-amp*(.55*Math.sin(x*fq+ph)+.3*Math.sin(x*fq*2.3+ph*1.7));
+for(let x=0;x<P.w;x++){const top=Math.round(f(x)),sl=g0(x+3)-g0(x-3),sv=sl>1.2?.45:sl<-1.2?-.35:0;for(let y=Math.max(0,top);y<gy;y++){const d=y-top;let v=lit-Math.min(1.5,d/30)+sv;if(d<2)v+=.9;P.px(x,y,bgTone(R,v,x,y))}}}
+function bgCloud(P,cx,cy,s,R){const B=[[0,0,1],[-1.1,.25,.7],[1.1,.3,.75],[-.5,-.45,.75],[.55,-.4,.65]];P.shape(cx-s*2.2,cy-s*1.4,cx+s*2.2,cy+s*1.2,(x,y)=>B.some(([a,b,r])=>Math.hypot(x-cx-a*s,y-cy-b*s)<r*s),(x,y)=>{let best=9;for(const[a,b,r]of B){const d=Math.hypot(x-cx-a*s,y-cy-b*s)/(r*s);if(d<1){const ny=(y-cy-b*s)/(r*s);best=Math.min(best,ny)}}return bgTone(R,best<-.35?5:best<.15?4.4:best<.5?3.6:3,x,y)})}
+function bgTreeRound(P,x,gy,h,R,RT){P.rect(x-1,gy-h*.45,3,h*.45,RT[2]);P.px(x-1,gy-h*.45,RT[3]);const cy=gy-h*.62,r=h*.36;for(const[a,b,s]of[[0,0,1],[-.6,.3,.7],[.6,.3,.7],[0,-.5,.7]])P.shape(x+a*r-r,cy+b*r-r,x+a*r+r,cy+b*r+r,(xx,yy)=>Math.hypot(xx-x-a*r,yy-cy-b*r)<s*r,(xx,yy)=>{const nx=(xx-x)/r,ny=(yy-cy)/r;return bgTone(R,3.2-nx*.9-ny*1.1,xx,yy)})}
+function bgPine(P,x,gy,h,R,RT,snow){P.rect(x-1,gy-h*.18,2,h*.18,RT[1]);const tiers=4;for(let i=0;i<tiers;i++){const ty=gy-h*.15-i*h*.2,hw=h*.3*(1-i*.18),th=h*.32;P.shape(x-hw,ty-th,x+hw,ty,(xx,yy)=>{const t=(ty-yy)/th;return t>=0&&Math.abs(xx-x)<=hw*(1-t)},(xx,yy)=>{const t=(ty-yy)/th;let v=xx<x?3.6:2.2;if(t<.15)v-=.6;if(snow&&t>.55)return'#f4f8ff';if(snow&&t<.12&&(xx+yy)%3===0)return'#e8f0ff';return bgTone(R,v,xx,yy)})}}
+const BGT={
+hills(M){const W2=Math.round(W/PXU),H2=Math.round(H/PXU),gy=Math.round(GROUND/PXU),P=PXC(W2,H2),rn=bgRnd([...M.name].reduce((a,c)=>a+c.charCodeAt(0),7)),R=bpRamp(M.dc),RF=bpRamp(mixHex(M.dc,M.sky[1],.45)),RT=bpRamp('#7a5232'),RC=bpRamp(mixHex('#ffffff',M.sky[1],.25));
+for(let i=0;i<4;i++)bgCloud(P,30+i*120+rn()*40,24+rn()*40,8+rn()*6,RC);
+bgRidge(P,gy-70,22,.018,rn()*6,RF,3.4,0,gy);bgRidge(P,gy-34,20,.012,rn()*6,R,3.6,0,gy);
+for(let i=0;i<9;i++){const x=Math.round(rn()*W2),top=gy-34-20*(.55*Math.sin(x*.012)+.3*Math.sin(x*.012*2.3)) ;bgTreeRound(P,x,gy-8-rn()*14,18+rn()*12,bpRamp(mixHex(M.dc,'#2a6a3a',.35)),RT)}
+for(let i=0;i<70;i++){const x=Math.round(rn()*W2),y=gy-2-Math.round(rn()*22);P.px(x,y,['#ffffff','#ffe14a','#ff8ab8'][i%3])}
+return P.c},
+trees(M){const W2=Math.round(W/PXU),H2=Math.round(H/PXU),gy=Math.round(GROUND/PXU),P=PXC(W2,H2),rn=bgRnd([...M.name].reduce((a,c)=>a+c.charCodeAt(0),11)),RF=bpRamp(mixHex(M.dc,M.sky[1],.55)),RM=bpRamp(mixHex(M.dc,M.sky[1],.25)),R=bpRamp(M.dc),RT=bpRamp(mixHex('#5a3a22',M.dc,.3));
+for(let i=0;i<26;i++)bgPine(P,Math.round(i*W2/25+rn()*8),gy-30,46+rn()*22,RF,RF);
+for(let i=0;i<16;i++)bgPine(P,Math.round(i*W2/15+rn()*10),gy-14,64+rn()*30,RM,RT);
+for(let i=0;i<11;i++){const x=Math.round(i*W2/10+rn()*16);bgPine(P,x,gy,90+rn()*40,R,RT)}
+P.g.globalAlpha=.16;for(let i=0;i<4;i++){const x0=40+i*120+rn()*40;P.shape(x0-30,0,x0+90,gy,(x,y)=>{const u=x-x0-y*.45;return u>0&&u<14+i*3},(x,y)=>bgDith(x,y,.5)?'#fffbe0':null)}P.g.globalAlpha=1;
+return P.c},
+crystals(M){const W2=Math.round(W/PXU),H2=Math.round(H/PXU),gy=Math.round(GROUND/PXU),P=PXC(W2,H2),rn=bgRnd([...M.name].reduce((a,c)=>a+c.charCodeAt(0),13)),RK=bpRamp(mixHex(M.sky[0],'#3a3050',.5)),C1=bpRamp(M.dc),C2=bpRamp(mixHex(M.dc,'#c77dff',.55));
+for(let x=0;x<W2;x++){const h=8+Math.round(6*Math.sin(x*.05)+4*Math.sin(x*.17));for(let y=0;y<h;y++)P.px(x,y,bgTone(RK,1.6+(y>h-3?1:0)+(x%23<2?-.5:0),x,y))}
+for(let i=0;i<14;i++){const x=rn()*W2,h=6+rn()*22,w=3+rn()*4;P.shape(x-w,0,x+w,h+10,(xx,yy)=>Math.abs(xx-x)<w*(1-yy/(h+8)),(xx,yy)=>bgTone(RK,xx<x?2.6:1.4,xx,yy))}
+const prism=(x,by,h,w,R,ang)=>{P.shape(x-w-h*.3,by-h-w,x+w+h*.3,by,(xx,yy)=>{const t=(by-yy)/h,cx=x+ang*(by-yy);return t>=0&&t<=1.15&&Math.abs(xx-cx)<=w*(t>1?(1.15-t)/.15:1)},(xx,yy)=>{const cx=x+ang*(by-yy),t=(by-yy)/h;if(t>1)return R[5];return xx<cx-w*.3?R[4]:xx<cx+w*.2?R[3]:R[2]})};
+for(let i=0;i<18;i++){const x=rn()*W2,by=gy+1-rn()*6,big=rn();prism(x,by,8+big*26,2+big*3,i%2?C1:C2,(rn()-.5)*.5);if(big>.5){prism(x-5,by,6+big*12,1.6+big,i%2?C2:C1,-.35);prism(x+5,by,5+big*10,1.4+big,i%2?C1:C2,.35)}}
+for(let i=0;i<40;i++){P.px(rn()*W2,rn()*gy,rn()<.5?C1[5]:C2[5])}
+return P.c},
+pillars(M){const W2=Math.round(W/PXU),H2=Math.round(H/PXU),gy=Math.round(GROUND/PXU),P=PXC(W2,H2),rn=bgRnd([...M.name].reduce((a,c)=>a+c.charCodeAt(0),17)),R=bpRamp(M.dc),RF=bpRamp(mixHex(M.dc,M.sky[1],.5)),RV=bpRamp('#4a8a3a');
+for(let i=0;i<5;i++){const x=20+i*100+rn()*20,h=60+rn()*40;for(let j=0;j<3;j++)P.rect(x+j*16,gy-h,10,h,RF[2]);P.rect(x-4,gy-h-8,52,8,RF[3]);P.shape(x-4,gy-h-30,x+48,gy-h-8,(xx,yy)=>{const t=(gy-h-8-yy)/22;return Math.abs(xx-x-22)<26*(1-t)},(xx,yy)=>RF[2])}
+const col=(x,h,broken)=>{const w=14,top=gy-h;P.shape(x,top,x+w,gy,(xx,yy)=>!broken||yy>top+((xx*7)%5),(xx,yy)=>{const u=xx-x;let v=u<2?4.2:u<5?3.4:u<9?3:u<12?2.2:1.6;if(u%4===1)v-=.7;return bgTone(R,v,xx,yy)});
+if(!broken){P.rect(x-3,top-4,w+6,4,R[4]);P.rect(x-3,top-1,w+6,1,R[2]);P.rect(x-2,top-7,w+4,3,R[3])}P.rect(x-3,gy-4,w+6,4,R[3]);P.rect(x-3,gy-4,w+6,1,R[4]);
+for(let k=0;k<6;k++){const vx=x+Math.floor(rn()*w),vl=4+rn()*18;for(let y=0;y<vl;y++)P.px(vx+(y%5===0?1:0),top+(broken?4:0)+y,bgTone(RV,3.4-y/vl,vx,y))}};
+for(let i=0;i<7;i++){col(Math.round(10+i*W2/7+rn()*20),50+rn()*60,rn()<.4)}
+for(let i=0;i<10;i++){const x=rn()*W2,w=4+rn()*6;P.rect(x,gy-3,w,3,R[2]);P.rect(x,gy-3,w,1,R[4])}
+return P.c},
+spikes(M){const W2=Math.round(W/PXU),H2=Math.round(H/PXU),gy=Math.round(GROUND/PXU),P=PXC(W2,H2),rn=bgRnd([...M.name].reduce((a,c)=>a+c.charCodeAt(0),19)),R=bpRamp(M.dc),RF=bpRamp(mixHex(M.dc,M.sky[1],.45)),G=bpRamp(mixHex(M.dc,'#ffffff',.5));
+const spire=(x,h,w,RR,glow)=>{P.shape(x-w,gy-h,x+w,gy,(xx,yy)=>{const t=(gy-yy)/h;return Math.abs(xx-x+Math.sin(t*4+x)*2*t)<=w*(1-t)},(xx,yy)=>{const t=(gy-yy)/h;let v=xx<x?3.4:2;if(t>.85)v+=1;return bgTone(RR,v-(1-t)*.6,xx,yy)});if(glow){let px0=x,py0=gy-2;for(let k=0;k<h*.6;k+=2){px0+=(rn()-.5)*2;P.px(px0,py0-k,G[5])}}};
+for(let i=0;i<18;i++)spire(rn()*W2,30+rn()*50,5+rn()*6,RF,false);
+for(let i=0;i<11;i++)spire(rn()*W2,40+rn()*90,7+rn()*8,R,rn()<.5);
+for(let i=0;i<30;i++)P.px(rn()*W2,rn()*gy*.6,G[5]);
+return P.c},
+clouds(M){const W2=Math.round(W/PXU),H2=Math.round(H/PXU),gy=Math.round(GROUND/PXU),P=PXC(W2,H2),rn=bgRnd([...M.name].reduce((a,c)=>a+c.charCodeAt(0),23)),RC=bpRamp(mixHex('#ffffff',M.dc,.3)),RC2=bpRamp(mixHex('#ffffff',M.sky[1],.35)),RI=bpRamp(mixHex(M.dc,'#8a6a4a',.5)),RG=bpRamp('#6ac05a');
+for(let i=0;i<10;i++)bgCloud(P,i*55+rn()*20,gy-20-rn()*14,14+rn()*8,RC2);
+for(let i=0;i<3;i++){const x=60+i*160+rn()*40,y=50+rn()*60,w=22+rn()*14;P.shape(x-w,y,x+w,y+w,(xx,yy)=>Math.abs(xx-x)<w*(1-(yy-y)/w),(xx,yy)=>bgTone(RI,xx<x?3.4:2.2,xx,yy));P.rect(x-w,y-2,w*2,3,RG[3]);P.rect(x-w,y-2,w*2,1,RG[5]);bgTreeRound(P,x-w*.4,y-1,12,bpRamp('#3a8a4a'),bpRamp('#7a5232'))}
+for(let i=0;i<9;i++)bgCloud(P,i*60+rn()*20,gy+4-rn()*6,16+rn()*6,RC);
+return P.c},
+snow(M){const W2=Math.round(W/PXU),H2=Math.round(H/PXU),gy=Math.round(GROUND/PXU),P=PXC(W2,H2),rn=bgRnd([...M.name].reduce((a,c)=>a+c.charCodeAt(0),29)),R=bpRamp(mixHex(M.dc,'#c8d8f0',.5)),RF=bpRamp(mixHex(M.dc,M.sky[1],.6)),RP=bpRamp('#2e5a4a');
+const mtn=(x,h,w,RR)=>{P.shape(x-w,gy-h,x+w,gy,(xx,yy)=>Math.abs(xx-x)<=w*(gy-yy)/h,(xx,yy)=>{const t=(gy-yy)/h,ridge=Math.sin((xx-x)*.5+yy*.3)*.04;if(t>.62+ridge+Math.sin(xx*1.3)*.03)return xx<x?'#ffffff':'#d8e4f4';return bgTone(RR,(xx<x?3.6:2)+(t-.5)*.6,xx,yy)})};
+for(let i=0;i<5;i++)mtn(rn()*W2,70+rn()*50,60+rn()*30,RF);for(let i=0;i<4;i++)mtn(rn()*W2,50+rn()*50,50+rn()*30,R);
+for(let i=0;i<14;i++)bgPine(P,rn()*W2,gy,24+rn()*20,RP,RP,true);
+return P.c},
+lava(M){const W2=Math.round(W/PXU),H2=Math.round(H/PXU),gy=Math.round(GROUND/PXU),P=PXC(W2,H2),rn=bgRnd([...M.name].reduce((a,c)=>a+c.charCodeAt(0),31)),RK=bpRamp('#4a2420'),RF=bpRamp(mixHex('#3a1a1a',M.sky[1],.45)),L=bpRamp(M.dc),cx=150,top=78;
+for(let i=0;i<3;i++){const x=260+i*80+rn()*30,h=40+rn()*30;P.shape(x-70,gy-h,x+70,gy,(xx,yy)=>Math.abs(xx-x)<=70*(gy-yy)/h,(xx,yy)=>bgTone(RF,xx<x?3:2,xx,yy))}
+P.shape(cx-130,top,cx+130,gy,(x,y)=>{const t=(y-top)/(gy-top),hw=14+116*Math.pow(t,1.15);return Math.abs(x-cx)<=hw&&!(y<top+5&&Math.abs(x-cx)<10-(y-top))},(x,y)=>{const t=(y-top)/(gy-top),hw=14+116*Math.pow(t,1.15),u=(x-cx)/hw;let v=u<-.3?3.2:u<.25?2.4:1.6;if(Math.floor(y+Math.sin(x*.2)*2)%9===0)v-=.6;v+=(1-t)*.5;return bgTone(RK,v,x,y)});
+for(let y=top-2;y<top+6;y++)for(let x=cx-12;x<=cx+12;x++){const d=Math.hypot((x-cx)/12,(y-top-2)/4);if(d<1)P.px(x,y,d<.5?L[5]:L[4])}
+let lx=cx+2;for(let y=top+4;y<gy;y++){lx+=Math.sin(y*.11)*.6+.12;const w=2.2+Math.sin(y*.29)*1;for(let x=Math.round(lx-w-1);x<=lx+w+1;x++){const d=Math.abs(x-lx);if(d<=w*.45)P.px(x,y,L[5]);else if(d<=w)P.px(x,y,L[4]);else if(bgDith(x,y,.5))P.px(x,y,L[2])}}
+for(let y=gy-26;y<gy;y++){const t=(y-gy+26)/26;for(let x=0;x<W2;x++)if(bgDith(x,y,t*.35))P.px(x,y,L[3])}
+for(let i=0;i<40;i++)P.px(rn()*W2,rn()*gy,i%2?L[5]:L[4]);
+return P.c}};
+var BGTH={},BGTH_K='';
+function bgTheme(M){if(!(pxOn()&&S.gbpx!==0))return null;const T=BGT[M.deco];if(!T)return null;const key=M.name+'|'+W+'|'+H+'|'+GROUND;if(BGTH_K!==key){BGTH_K=key;try{BGTH=T(M)}catch(e){BGTH=null}}return BGTH}
+var BGLO=null;function pxQuant(c,lv){try{const w=c.width,h=c.height,x=c.getContext('2d',{willReadFrequently:true}),im=x.getImageData(0,0,w,h),d=im.data;for(let i=0;i<d.length;i+=4){if(!d[i+3])continue;for(let j=0;j<3;j++)d[i+j]=Math.round(d[i+j]/255*lv)/lv*255;d[i+3]=Math.round(d[i+3]/255*6)/6*255}x.putImageData(im,0,0)}catch(e){}}
+function skyBand(c0,c1){const n=12,bh=Math.ceil(H/n);for(let i=0;i<n;i++){ctx.fillStyle=mixC(c0,c1,i/(n-1));ctx.fillRect(0,i*bh,W,bh+1)}
+for(let i=1;i<n;i++){ctx.fillStyle=mixC(c0,c1,(i-1)/(n-1));const y=i*bh;for(let x=0;x<W;x+=4){ctx.fillRect(x,y,2,2);ctx.fillRect(x+2,y+2,2,2)}}}
+function drawBG(){if(!(pxOn()&&S.gbpx!==0))return drawBGV();
+if(!BGLO||BGLO.c.width!==Math.round(W/PXU)||BGLO.c.height!==Math.round(H/PXU)){const c=document.createElement('canvas');c.width=Math.round(W/PXU);c.height=Math.round(H/PXU);BGLO={c,g:c.getContext('2d')}}
+const old=ctx,tf=old.getTransform();ctx=BGLO.g;ctx.setTransform(1/PXU,0,0,1/PXU,0,0);ctx.imageSmoothingEnabled=true;try{drawBGV()}catch(e){}finally{ctx=old}
+const sm=ctx.imageSmoothingEnabled;ctx.imageSmoothingEnabled=false;ctx.drawImage(BGLO.c,0,0,W,H);ctx.imageSmoothingEnabled=sm}
+function drawBGV(){
+const M=curMap();if(pxOn()&&S.gbpx!==0)skyBand(M.sky[0],M.sky[1]);else{const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,M.sky[0]);g.addColorStop(1,M.sky[1]);ctx.fillStyle=g;ctx.fillRect(0,0,W,H)}
 try{bgBuild(M)}catch(e){GFX.far=null;GFX.gnd=null}if(GFX.far)ctx.drawImage(GFX.far,-40-clamp((P.x-W/2)*.04,-38,38),0,W+80,H);
 ctx.save();
-if(M.deco==='hills'){ctx.fillStyle='rgba(255,255,255,.85)';[[120,80],[520,60],[820,110]].forEach(([x,y])=>{ctx.beginPath();ctx.arc(x,y,26,0,7);ctx.arc(x+30,y-10,32,0,7);ctx.arc(x+64,y,24,0,7);ctx.fill()});
+const BTH=bgTheme(M);if(BTH){ctx.drawImage(BTH,0,0,W,H)}
+else if(M.deco==='hills'){ctx.fillStyle='rgba(255,255,255,.85)';[[120,80],[520,60],[820,110]].forEach(([x,y])=>{ctx.beginPath();ctx.arc(x,y,26,0,7);ctx.arc(x+30,y-10,32,0,7);ctx.arc(x+64,y,24,0,7);ctx.fill()});
 ctx.fillStyle=shade(M.dc,.25);ctx.beginPath();ctx.ellipse(220,GROUND+30,330,200,0,Math.PI,0);ctx.fill();ctx.fillStyle=M.dc;ctx.beginPath();ctx.ellipse(760,GROUND+40,380,230,0,Math.PI,0);ctx.fill()}
 else if(M.deco==='trees'){for(let i=0;i<11;i++){const x=i*95+20,h=180+(i*53%90);ctx.fillStyle=i%2?M.dc:shade(M.dc,.15);ctx.fillRect(x+22,GROUND-h*.4,10,h*.4);ctx.beginPath();ctx.moveTo(x,GROUND-h*.35);ctx.lineTo(x+27,GROUND-h);ctx.lineTo(x+54,GROUND-h*.35);ctx.fill()}ctx.fillStyle='rgba(220,240,230,.18)';ctx.fillRect(0,GROUND-140,W,90)}
 else if(M.deco==='crystals'){ctx.shadowColor=M.dc;ctx.shadowBlur=18;for(let i=0;i<9;i++){const x=i*115+30,h=70+(i*37%80);ctx.fillStyle=i%2?'rgba(143,216,255,.55)':'rgba(199,125,255,.45)';ctx.beginPath();ctx.moveTo(x,GROUND);ctx.lineTo(x+16,GROUND-h);ctx.lineTo(x+32,GROUND);ctx.fill();ctx.beginPath();ctx.moveTo(x+20,0);ctx.lineTo(x+32,h*.8);ctx.lineTo(x+44,0);ctx.fill()}}
@@ -4221,6 +4297,7 @@ if(x==='tcx'){ixSend(T.u,'tcx',{tid:T.tid});return tradeEnd('교환을 취소했
 /* ---------- 업데이트 소식 ---------- */
 const PATCH=[
 {id:'p20261203z7',d:'12월 3일',t:'🐾 펫 · 아이콘 · 땅 도트',items:['🐾 펫이 도트 그림으로 바뀌었어요','🗡️ 가방 · 장비창 아이템 아이콘이 글자 대신 <b>도트 그림</b>으로 나와요 (등급 색깔 그대로)','🌱 사냥터 땅과 발판도 도트 느낌으로 다듬었어요']},
+{id:'p20261204e',d:'12월 4일',t:'🏞️ 배경 도트',items:['🏞️ 사냥터 배경이 <b>도트</b>로 새로 그려졌어요 · 초원 · 숲 · 수정 동굴 · 폐허 · 가시 지형 · 화산 · 하늘 · 설원','🌅 하늘과 먼 산이 도트 게임처럼 층층이 칠해져요','🏘️ 마을 배경도 도트 느낌으로 바뀌었어요']},
 {id:'p20261204d',d:'12월 4일',t:'🦇 몬스터 손도트 2차',items:['🦇 박쥐 · 요정 · 천사 · 악마 · 문어 · 버섯 · 나무 정령 · 공룡도 <b>손도트</b>로 새로 그려졌어요','👑 같은 모습의 레이드 · 월드 보스(천사 · 악마 · 문어 · 공룡 · 요정)도 함께 바뀌었어요']},
 {id:'p20261204c',d:'12월 4일',t:'👾 몬스터 손도트',items:['👾 자주 나오는 몬스터(젤리 · 정령 · 기사 · 골렘 · 새끼 용 · 늑대)가 <b>손도트</b>로 새로 그려졌어요','🎨 그림자와 빛에 색감이 들어가고 테두리가 부드러워졌어요','🏃 젤리는 말랑말랑, 늑대·기사는 걸을 때 다리가 움직이고, 용은 날개를 펄럭여요']},
 {id:'p20261204b',d:'12월 4일',t:'🐉 보스 도트 · 보스 연출',items:['🐉 맵 보스(드래곤 · 골렘 · 정령 계열)가 <b>손도트</b>로 새로 그려졌어요 · 날개 펄럭임, 빛나는 핵, 일렁이는 불꽃','⚠️ 보스가 나타나면 <b>WARNING 등장 연출</b>이 나와요','❤️ 보스 체력바가 새로워졌어요 · 깎인 만큼 잔상이 남고 분노 구간(30%)이 표시돼요','😡 보스가 분노하면 화면이 붉게 물들고, 스킬 쓰기 전 기를 모으는 모습이 보여요','💥 보스를 쓰러뜨리면 격파 연출이 나와요','🙂 정면을 볼 때 턱 그림자 때문에 수염처럼 보이던 얼굴을 다듬었어요']},
@@ -5001,7 +5078,7 @@ addEventListener('pagehide',()=>{save();cloudSave(true)});addEventListener('befo
 }
 </script>
 <div id="verBar" hidden style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;background:#1c2140;border:1px solid #ffcf4a;color:#fff;border-radius:12px;padding:10px 14px;font:14px 'Noto Sans KR',sans-serif;box-shadow:0 8px 30px #0008">새 버전이 나왔어요. <button type="button" style="margin-left:8px;background:#ffcf4a;color:#1c0f05;border:0;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer" onclick="location.replace(location.pathname+'?v='+Date.now())">지금 업데이트</button></div>
-<script>(function(){var B='4f93bb86f467';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
+<script>(function(){var B='0b93387fa4f8';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
 if(first&&!sessionStorage.getItem('upd_'+m[1])){sessionStorage.setItem('upd_'+m[1],'1');location.replace(location.pathname+'?v='+m[1]);return}document.getElementById('verBar').hidden=false}catch(e){}}
 setTimeout(function(){chk(true)},300);setInterval(function(){chk(false)},180000)})();</script>
 </body>
