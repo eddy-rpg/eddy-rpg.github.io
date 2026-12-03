@@ -3562,6 +3562,7 @@ if(x==='tcx'){ixSend(T.u,'tcx',{tid:T.tid});return tradeEnd('교환을 취소했
 });
 /* ---------- 업데이트 소식 ---------- */
 const PATCH=[
+{id:'p20261203u',d:'12월 3일',t:'🌍 월드 보스 강화',items:['🌍 월드 보스 체력이 <b>약 2.7배</b>로 늘었어요 (참가자 1명당 12만 → 33만)','⏱️ 이제 다 같이 힘을 모아도 <b>9분 정도</b> 걸려요 · 15분 안에 못 잡으면 보스가 떠나니 서둘러요!']},
 {id:'p20261203t',d:'12월 3일',t:'🐉 용기사 변신 모습 개선',items:['🐉 드래곤 변신 모습이 새로워졌어요 · <b>빛나는 용의 날개</b>가 펄럭이고, 머리 위에 <b>용혼</b>이 떠올라요','🔥 발밑에 불꽃 고리와 불티가 피어올라요']},
 {id:'p20261203s',d:'12월 3일',t:'🍱 평일 점심 · 🌆 퇴근길 이벤트',items:['🍱 <b>점심시간 이벤트</b>: 평일(월~금) 12:00~13:00 <b>경험치 ×1.5</b>','🌆 <b>퇴근길 이벤트</b>: 평일(월~금) 18:30~19:30 <b>드롭률 ×1.5</b>','➕ 주말·운영자 이벤트, 마을 가꾸기 효과와 <b>함께 곱해져요</b> (금요일 점심은 경험치 ×3!)','⏱️ 진행 중이면 화면 위쪽에 남은 시간이 표시돼요']},
 {id:'p20261203r',d:'12월 3일',t:'🎫 음유시인 출시 기념 선물',items:['🎫 음유시인 출시 기념 <b>직업 변경권 2장</b> 추가 지급! (용기사 기념 2장과 별도)']},
@@ -4198,7 +4199,7 @@ ${MK.state==='loading'&&!MK.list.length?'<div class="empty">불러오는 중…<
 if(x.pt){const p=x.pt;return`<div class="item">${mkIco(x)}<div class="grow"><div class="nm">🐾 ${mkName(x)}</div><div class="st">${petTxt(p)}</div><div class="st">✨ ${petOpTxt(p)}</div>${seller(x)}</div>${buyBtn(x)}</div>`}
 const eq=S.equip[x.it.slot],diff=Math.round(itemCP(x.it)-(eq?itemCP(eq):0));return`<div class="item">${icoHTML(x.it)}<div class="grow"><div class="nm">${iname(x.it)}${rarTag(x.it)} <span class="lab" style="color:${S.lv>=itemReq(x.it)?'var(--muted)':'var(--bad)'}">Lv.${itemReq(x.it)}+</span></div><div class="st">${statLine(itemStat(x.it))}</div><div class="${diff>=0?'up':'down'}">${diff>=0?'▲':'▼'} 착용 장비 대비 ${fmt(Math.abs(diff))}</div>${seller(x)}</div>${buyBtn(x)}</div>`}).join('')}`}
 /* ---------- 월드 보스 ---------- */
-var WB=null,WB_HS=null;let WB_SEEN='',WB_KILLED='',WB_CHKT=0;const WB_HP=500000,WB_WIN=15,WB_PER=120000;const wbMaxHp=()=>WB_PER*Math.max(1,(WB&&WB.peak)|0);
+var WB=null,WB_HS=null;let WB_SEEN='',WB_KILLED='',WB_CHKT=0;const WB_HP=500000,WB_WIN=15,WB_PER=330000;const wbMaxHp=()=>WB_PER*Math.max(1,(WB&&WB.peak)|0);
 const WB_LIST=[{n:'대지의 거신 가이아',type:'golem',c:'#8a6a3a',lk:'atlas'},{n:'하늘을 삼킨 용 아르카',type:'dragon',c:'#5ad8ff',lk:'serpent'},{n:'불꽃 태양신 라',type:'wisp',c:'#ffb03a',lk:'sun'},{n:'심연의 눈 아자젤',type:'wisp',c:'#8a4aff',lk:'eye'},
 {n:'머리 셋 괴수 키메라',type:'dragon',c:'#5fe08a',lk:'hydra'},{n:'강철 거신 메카노스',type:'golem',c:'#9aa1c4',lk:'robot'},{n:'지옥의 군주 바알',type:'golem',c:'#e8344a',lk:'demon'},{n:'영겁의 시계 크로노스',type:'golem',c:'#ffe07a',lk:'clockface'}];
 const kstNow=()=>new Date(Date.now()+9*3600e3);
@@ -4327,7 +4328,7 @@ addEventListener('pagehide',()=>{save();cloudSave(true)});addEventListener('befo
 }
 </script>
 <div id="verBar" hidden style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;background:#1c2140;border:1px solid #ffcf4a;color:#fff;border-radius:12px;padding:10px 14px;font:14px 'Noto Sans KR',sans-serif;box-shadow:0 8px 30px #0008">새 버전이 나왔어요. <button type="button" style="margin-left:8px;background:#ffcf4a;color:#1c0f05;border:0;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer" onclick="location.replace(location.pathname+'?v='+Date.now())">지금 업데이트</button></div>
-<script>(function(){var B='9bf5acf9c453';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
+<script>(function(){var B='f54e6c74f9d6';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
 if(first&&!sessionStorage.getItem('upd_'+m[1])){sessionStorage.setItem('upd_'+m[1],'1');location.replace(location.pathname+'?v='+m[1]);return}document.getElementById('verBar').hidden=false}catch(e){}}
 setTimeout(function(){chk(true)},300);setInterval(function(){chk(false)},180000)})();</script>
 </body>
