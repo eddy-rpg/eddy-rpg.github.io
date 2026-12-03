@@ -1117,7 +1117,7 @@ if(S.job==='cook'&&!m.pv&&performance.now()-(P.ingrT||0)>1500&&rnd()<(m.boss?.08
 sparks(m.x,mobY(m)-m.h/2,crit?'#ffb84a':'#ffffff',crit?10:5);if(fx.length<260)fx.push({k:'hit',x:m.x+(rnd()-.5)*12,y:mobY(m)-m.h/2+(rnd()-.5)*10,t:.16,max:.16,c:crit?'#ffb84a':'#ffffff',cr:crit,a:rnd()*3});
 if(online()&&!m.inv)NET.hitBuf.push([m.id,d,crit?1:0]);
 m.lastBy=NET.uid||null;if(NET.uid){m.dmgBy=m.dmgBy||{};m.dmgBy[NET.uid]=(m.dmgBy[NET.uid]||0)+d}
-if(m.hp<=0){if(isHost()||m.inv)killMob(m);else{m.dying=.5;m.hp=0}}
+if(m.hp<=0){if(isHost()||m.inv||m.wb)killMob(m);else{m.dying=.5;m.hp=0}}
 }
 function killMob(m){
 m.dying=.5;m.hp=0;NET.killed.add(m.id);if(m.boss)boss=null;
@@ -3477,6 +3477,7 @@ if(x==='tcx'){ixSend(T.u,'tcx',{tid:T.tid});return tradeEnd('교환을 취소했
 });
 /* ---------- 업데이트 소식 ---------- */
 const PATCH=[
+{id:'p20261203n',d:'12월 3일',t:'🌍 월드 보스 재등장 버그 수정',items:['🌍 월드 보스를 쓰러뜨린 뒤 <b>다시 나타나던</b> 버그를 고쳤어요 (방장이 아닌 사람이 막타를 쳤을 때 · 방장이 나갔을 때)','✅ 이제 전장에 있던 모두가 격파 기록을 남겨서, 한 번 쓰러지면 그 시간에는 다시 나오지 않아요']},
 {id:'p20261203m',d:'12월 3일',t:'🌍 월드 보스 체력 회복 버그 수정',items:['🌍 월드 보스 전장을 나갔다 다시 들어오거나, 방장이 바뀔 때 보스 체력이 <b>가득 차서 다시 나오던</b> 버그를 고쳤어요','💾 이제 보스 체력이 서버에 저장돼서, 다시 들어와도 깎아 둔 체력 그대로 이어서 싸워요']},
 {id:'p20261203l',d:'12월 3일',t:'💥 +21 강화부터 파괴 방지 불가',items:['💥 <b>+21 강화부터는 파괴 방지 주문서를 쓸 수 없어요</b> · 실패하면 정말 부서질 수 있으니 신중하게!','💠 <b>안정 부적</b>은 그대로 쓸 수 있어요 (파괴 확률 절반)']},
 {id:'p20261203k',d:'12월 3일',t:'⭐ 최대 강화 +30 · 행운 부적 조정',items:['⭐ 장비를 <b>+30</b>까지 강화할 수 있어요! (+21부터 성공률 8% → +30 도전은 2%)','💪 +21 이상은 강화 1단계마다 능력치가 더 크게 올라요','💥 +20 이상은 실패해도 <b>단계가 내려가지 않지만</b>, 파괴 확률이 조금씩 올라가요 (파괴 방지 주문서 · 안정 부적 사용 가능)','🍀 <b>행운 부적</b> 성공률 조정: 작은 +3% · 보통 +5% · 큰 +7% · 최상급 +10% (+20 이상에서는 효과 30%만 적용)','🔥 강화 핫타임은 +20 이상에서 +1%']},
@@ -4139,7 +4140,8 @@ let sh=-1,smx=0;try{const R=rk&&rk.exists?rk.data():{};for(const k in R){const h
 if(WB_HS&&WB_HS.id===WB.id&&WB_HS.hp>0){if(sh<0||WB_HS.hp<sh)sh=WB_HS.hp;smx=Math.max(smx,WB_HS.mx|0)}
 if(smx>wbMaxHp())WB.peak=Math.max(WB.peak|0,Math.ceil(smx/WB_PER));
 const m=spawnMob(true);m.team=null;m.maxhp=Math.max(m.maxhp,wbMaxHp());if(m.hp>m.maxhp||known>0||sh>0)m.hp=m.maxhp;if(known>0)m.hp=Math.min(m.hp,known);if(sh>0)m.hp=Math.min(m.hp,sh);log(`🌍 <b style="color:#ff8a3d">${WB.def.n}</b>이(가) 깨어났다!`);flash=.35;shake=.5;WB.chk=0}).catch(()=>{WB&&(WB.chk=0,WB.cd=2)})}
-function wbWin(remote){if(!WB||WB.done===2)return;WB_KILLED=WB.id;const first=WB.done!==2;WB.done=2;if(!remote)NET.db.doc('xfer/wb'+WB.id).set({from:NET.uid,exp:Date.now()+864e5,wb:1}).catch(()=>{});
+function wbMarkDead(id,n){if(!NET.db||!NET.uid)return;const r=NET.db.doc('xfer/wb'+id);r.get().then(sn=>{if(sn&&sn.exists)return;return r.set({from:NET.uid,exp:Date.now()+864e5,wb:1})}).catch(()=>{if((n|0)<3)setTimeout(()=>wbMarkDead(id,(n|0)+1),2000)})}
+function wbWin(remote){if(!WB||WB.done===2)return;WB_KILLED=WB.id;const first=WB.done!==2;WB.done=2;WB_HS=null;if(NET.db&&NET.uid)NET.db.doc('ranking/'+NET.uid+'/wbh').set(null).catch(()=>{});wbMarkDead(WB.id);
 if(!(WB.pts>0)){log(`🌍 <b>${WB.def.n}</b>이(가) 쓰러졌어요!`,'#ffcf4a');return}
 const all=[[S.nick||'나',WB.pts,1]].concat(NET.mapPeers.map(p=>[validNick((p.presence||{}).nk)?p.presence.nk:'모험가',+((p.presence||{}).wd)||0,0])).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]);
 const rk=all.findIndex(x=>x[2])+1,tot=all.reduce((s,x)=>s+x[1],0),dn=wbDay(),dm=wbDMul(dn),mul=(rk===1?2:rk<=3?1.5:1)*dm;{const R0=wbRec();R0.dd=kstDay();R0.dn=dn+1}
@@ -4234,7 +4236,7 @@ addEventListener('pagehide',()=>{save();cloudSave(true)});addEventListener('befo
 }
 </script>
 <div id="verBar" hidden style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;background:#1c2140;border:1px solid #ffcf4a;color:#fff;border-radius:12px;padding:10px 14px;font:14px 'Noto Sans KR',sans-serif;box-shadow:0 8px 30px #0008">새 버전이 나왔어요. <button type="button" style="margin-left:8px;background:#ffcf4a;color:#1c0f05;border:0;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer" onclick="location.replace(location.pathname+'?v='+Date.now())">지금 업데이트</button></div>
-<script>(function(){var B='a9df66e65bd0';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
+<script>(function(){var B='92d901d9dde2';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
 if(first&&!sessionStorage.getItem('upd_'+m[1])){sessionStorage.setItem('upd_'+m[1],'1');location.replace(location.pathname+'?v='+m[1]);return}document.getElementById('verBar').hidden=false}catch(e){}}
 setTimeout(function(){chk(true)},300);setInterval(function(){chk(false)},180000)})();</script>
 </body>
