@@ -898,10 +898,11 @@ if(b&&!was){auto&&toggleAuto('ban');if(NET.mapRoom){NET.mapRoom.leave().catch(()
 if(!b&&was)joinMap()}
 function showNotice(d){CLOUD.notice=d;const bar=document.getElementById('noticeBar');
 if(!d||!d.on||!d.text){bar.hidden=true;return}const text=String(d.text).slice(0,200);document.getElementById('noticeText').textContent=text;
-const old=(+d.at||0)&&Date.now()-(+d.at)>24*3600e3;if(old){bar.hidden=true;return}
-if(d.id!==S.seenNotice){bar.hidden=false;noticeText=text;noticeT=7;sfx('drop');log('<b style="color:#ffcf4a">[공지]</b> '+esc(text))}}
+const old=(+d.at||0)&&Date.now()-(+d.at)>14*24*3600e3;if(old){bar.hidden=true;return}
+if(d.id!==S.seenNotice){const fresh=CLOUD.noticeId!==d.id;CLOUD.noticeId=d.id;bar.hidden=false;if(fresh){noticeText=text;noticeT=9;sfx('drop');log('<b style="color:#ffcf4a">[공지]</b> '+esc(text))}}else bar.hidden=true}
 async function cloudInit(){
 const db=NET.db,uid=NET.uid;
+try{db.doc('admin/notice').onSnapshot(sn=>showNotice(sn.exists?sn.data():null),()=>{})}catch(e){}
 try{const es=await db.doc('edits/'+uid).get();if(es.exists){const d=es.data()||{},rev=+d.rev||0;if(rev>(+S.adminRev||0))adoptEdit(d,rev)}}catch(e){}
 try{const sn=await db.doc('saves/'+uid).get();
 if(sn.exists){const d=sn.data();if(d&&d.data&&typeof d.data==='object'){const ck=+(d.k!=null?d.k:d.data.kills)||0,lk=S.kills|0,newer=(+d.at||0)>(+S.savedAt||0)+1000;if(ck>lk||(ck===lk&&newer)||(newer&&!(S.lv>1)))adoptSave(d.data,'서버에 저장된 캐릭터를 불러왔어요.')}}
@@ -910,7 +911,6 @@ if(validNick(S.nick)&&NICK_CHECK()){const r=await claimNick(S.nick);if(r==='take
 db.doc('edits/'+uid).onSnapshot(sn=>{if(!sn.exists)return;const d=sn.data()||{},rev=+d.rev||0;
 if(rev>(+S.adminRev||0)&&(d.ops||d.data)){adoptEdit(d,rev);CLOUD.last=0;CLOUD.sig='';cloudSave(true);pushRank(true)}},()=>{});
 db.doc('bans/'+uid).onSnapshot(sn=>{const d=sn.exists?sn.data()||{}:{};CLOUD.noRank=!!d.noRank;setBan(!!d.banned,String(d.reason||'').slice(0,100))},()=>{});
-db.doc('admin/notice').onSnapshot(sn=>showNotice(sn.exists?sn.data():null),()=>{});
 db.doc('admin/rankHide').onSnapshot(sn=>{const d=sn.exists?sn.data()||{}:{};RANK_HIDE={u:Array.isArray(d.uids)?d.uids.filter(x=>typeof x==='string'):[],n:Array.isArray(d.nicks)?d.nicks.filter(x=>typeof x==='string'):[]};if(tab==='rank')dirty=1},()=>{});
 db.doc('admin/townOwn').onSnapshot(sn=>{TDEV.own=sn.exists?(sn.data()||{}):{};TDEV.t=0;if(npcOpen==='dev')renderNpc()},()=>{});
 db.doc('admin/event').onSnapshot(sn=>{const was=evNow();EVENT=sn.exists?(sn.data()||null):null;const e=evNow();if(e&&(!was||was.at!==e.at))log(`🎉 <b style="color:#ffcf4a">${esc(e.name||'이벤트')}</b> 진행 중! ${evTxt(e)} (${evEndTxt(e)}까지)`);render();if(CLOUD.owner&&tab==='admin')render()},()=>{});
@@ -4694,6 +4694,9 @@ ctx.translate(8,-28);ctx.rotate(dag&&sw?1.2-sw*.6:ang);ctx.fillStyle=c.g>=0?RAR[
 if(wp){if(glow){ctx.shadowColor=wc;ctx.shadowBlur=8+wp[1]}ctx.fillStyle='#6a4a2a';ctx.fillRect(-2,-3,4,10);ctx.fillStyle='#c9b37a';ctx.fillRect(-7,-5,14,3);const bg=ctx.createLinearGradient(0,-5,0,-len);bg.addColorStop(0,'#e9eefc');bg.addColorStop(1,wc);ctx.fillStyle=bg;ctx.beginPath();ctx.moveTo(-bw,-5);ctx.lineTo(-bw+.5,-len+6);ctx.lineTo(0,-len);ctx.lineTo(bw-.5,-len+6);ctx.lineTo(bw,-5);ctx.fill()}
 if(dag&&wp){ctx.restore();ctx.save();ctx.translate(-9,-26);ctx.rotate(.5);ctx.fillStyle=wc;ctx.beginPath();ctx.moveTo(-2,0);ctx.lineTo(0,-16);ctx.lineTo(2,0);ctx.fill()}}
 ctx.restore()}
+// 방향을 바꿀 때 0.1초 동안 정면을 거쳐서 몸을 돌림 (종이처럼 뒤집히지 않게)
+var TURN={},TURN_N=0;function charTurn(c,T){if(c.dead)return false;const k=c.me?'me':(c.peer||c.tag||'');if(!k)return false;let st=TURN[k];if(!st){if(TURN_N>200){TURN={};TURN_N=0}st=TURN[k]={d:c.dir,t:-9};TURN_N++}
+if(c.front){st.d=c.dir;st.t=-9;return false}if(st.d!==c.dir){st.d=c.dir;st.t=c.swing>0?-9:T}return T-st.t<.1}
 function drawChar(c){
 if(c.dead)return;
 const x=c.x,y=c.y,d=c.dir,wp=c.w,J=c.job,JB=JOBS[J]||JOBS.none;
@@ -4702,7 +4705,7 @@ if(wp&&wp[1]>=12&&!c.blink)drawAura(x,y,wp[1],RAR[wp[0]]?RAR[wp[0]].c:'#fff');if
 if(!c.blink){
 ctx.save();ctx.translate(x,y);
 ctx.fillStyle='rgba(0,0,0,.28)';ctx.beginPath();ctx.ellipse(0,0,16,4,0,0,7);ctx.fill();
-const PXC=pxOn()&&S.gcpx!==0,FR=!!c.front&&!PXC,FRP=!!c.front&&PXC;if(!FR&&!FRP)ctx.scale(d,1);if(c.swing>0&&!FR&&!FRP){const p=1-clamp(c.swing/.25,0,1),rg=J==='archer'||J==='gunner',lg=rg?-Math.max(0,1-p*2.2)*2:Math.sin(Math.min(1,p/.6)*Math.PI)*2;const L=Math.round(lg)*2;if(L)ctx.translate(L,0)}
+const cf=!!c.front||charTurn(c,T),PXC=pxOn()&&S.gcpx!==0,FR=cf&&!PXC,FRP=cf&&PXC;if(!FR&&!FRP)ctx.scale(d,1);if(c.swing>0&&!FR&&!FRP){const p=1-clamp(c.swing/.25,0,1),rg=J==='archer'||J==='gunner',lg=rg?-Math.max(0,1-p*2.2)*2:Math.sin(Math.min(1,p/.6)*Math.PI)*2;const L=Math.round(lg)*2;if(L)ctx.translate(L,0)}
 if(PXC){const TP=6.2832,ph=(((c.walk||0)%TP)+TP)%TP,f4=c.mv?Math.floor(ph/TP*4):0,tq=Math.floor((T*6)%12),cq=Object.assign({},c,{walk:c.mv?f4/4*TP:0}),Tq=tq/6;
 const CB=cs.body&&COSDB[cs.body],CH=cs.hair&&COSDB[cs.hair],hairC=CH?(CH.hs==='bald'?'#ffdcb8':CH.hs==='mohawk'?'#b08a6a':(CH.hc&&CH.hc[0])||CH.c):null,ar=CB&&/^#[0-9a-f]{6}$/i.test(CB.c)?CB.c:c.a>=0&&RAR[c.a]?RAR[c.a].c:null,hc=c.h>=0&&RAR[c.h]?RAR[c.h].c:null,sc=c.s>=0&&RAR[c.s]?RAR[c.s].c:null;
 if(cs.wing||cs.cape){const brB=c.mv?(f4%2):Math.floor(T*1.6)%2;if(brB)ctx.translate(0,2);const pW=pxcIs(cs.wing),pC=pxcIs(cs.cape);if(pW)pxcWing(cs.wing,FRP,T);const csB=pW||pC?Object.assign({},cs,{wing:pW?0:cs.wing,cape:pC?0:cs.cape}):cs;if(csB.wing||csB.cape){const kb='b|'+(FRP?'F':'')+(csB.wing||'')+'|'+(csB.cape||'')+'|'+f4+'|'+tq;if(!FRP)ctx.translate(-4,0);pxDraw(pxSpriteC(kb,()=>{if(FRP){const cb=csB.cape==='backpack'||csB.cape==='shell'?{wing:csB.wing}:csB;mirror2(()=>cosBehind(cb,Tq,0))}else cosBehind(csB,Tq,cq.walk)}));if(!FRP)ctx.translate(4,0)}if(pC)pxcCape(cs.cape,FRP,brB);if(brB)ctx.translate(0,-2)}
@@ -5607,6 +5610,7 @@ if(x==='tcx'){ixSend(T.u,'tcx',{tid:T.tid});return tradeEnd('교환을 취소했
 /* ---------- 업데이트 소식 ---------- */
 const PATCH=[
 {id:'p20261203z7',d:'12월 3일',t:'🐾 펫 · 아이콘 · 땅 도트',items:['🐾 펫이 도트 그림으로 바뀌었어요','🗡️ 가방 · 장비창 아이템 아이콘이 글자 대신 <b>도트 그림</b>으로 나와요 (등급 색깔 그대로)','🌱 사냥터 땅과 발판도 도트 느낌으로 다듬었어요']},
+{id:'p20261204l',d:'12월 4일',t:'🔄 자연스러운 방향 전환 · 공지 수정',items:['캐릭터가 방향을 바꿀 때 종이처럼 휙 뒤집히지 않고, 정면을 한 번 거쳐서 몸을 돌려요.','공지가 가끔 안 뜨던 문제를 고쳤어요. 접속할 때 서버 연결이 늦어도 공지가 바로 떠요.','공지는 하루가 지나도 운영자가 내리거나 [닫기]를 누를 때까지 보여요.','업데이트 소식 창이 다른 창(출석 등)에 가려 안 뜨던 문제를 고쳤어요. 다른 창을 닫으면 이어서 떠요.']},
 {id:'p20261204k',d:'12월 4일',t:'⚔️ 공격·스킬 모션 개선',items:['공격과 스킬을 쓸 때 무기를 살짝 당겼다가 빠르게 휘두르고, 부드럽게 제자리로 돌아와요.','휘두를 때 몸이 앞으로 한 걸음 내딛고, 활·총은 쏠 때 살짝 반동이 생겨요.','무기 휘두르는 동작의 도트 프레임이 2배로 늘어 더 매끄러워졌어요.']},
 {id:'p20261204j',d:'12월 4일',t:'👟 신발 치장 30종 추가',items:['신발 치장이 30종 더 들어와서 모두 60종이 됐어요!','유리 구두·피겨 스케이트·롤러스케이트·공룡 발 슬리퍼·해적 선장 부츠 등 다양한 신발이 생겼어요.','비눗방울·번개·벚꽃·네잎클로버·심연의 어둠 등 걸을 때 나오는 이펙트 신발도 있어요.']},
 {id:'p20261204i',d:'12월 4일',t:'👟 신발 치장 & 손도트 치장 170종',items:['새 치장 부위 [신발]이 생겼어요! 운동화·부츠·로켓 부츠 등 30종, 일부는 걸을 때 도트 이펙트가 나와요.','모자·얼굴·옷·망토·날개/오라·무기·헤어에 손으로 찍은 도트 치장이 20종씩 새로 들어왔어요.','새 헤어 20종(울프컷·히메컷·드릴 트윈테일·불꽃 머리 등)은 걸을 때 머리카락이 함께 흔들려요.','새 치장도 염색사 무지에게서 원하는 색으로 염색할 수 있어요.','치장 상점이 바뀌었어요: 미리보기 창이 위에 고정되고, 아이템을 누르면 바로 입어 보며 고를 수 있어요.','치장 가방이 400칸으로 늘었어요.','몬스터 HP바가 몬스터 그림을 가리던 문제를 고쳤어요.']},
@@ -6378,7 +6382,7 @@ b.addEventListener('pointerdown',on);b.addEventListener('pointerup',off);b.addEv
 if(!MAPS[S.map])S.map=0;if((S.zone|0)>=zonesOf(S.map))S.zone=0;
 document.getElementById('patchOk').addEventListener('click',closePatch);
 if(typeof S.guide==='number'&&S.guide>=0&&!S.guideDone)setTimeout(()=>guideStart(S.guide),1200);
-if(S.seenPatch!==PATCH[0].id){if(S.lv<=1&&S.kills===0){S.seenPatch=PATCH[0].id}else setTimeout(()=>{if(nickModal.hidden&&!KICKED)showPatch()},1500)}
+if(S.seenPatch!==PATCH[0].id){if(S.lv<=1&&S.kills===0){S.seenPatch=PATCH[0].id}else{let tries=0;const tp=()=>{if(KICKED||S.seenPatch===PATCH[0].id)return;const busy=!nickModal.hidden||[...document.querySelectorAll('.modal')].some(m=>!m.hidden&&m.id!=='patchModal');if(!busy){showPatch();return}if(++tries<120)setTimeout(tp,1000)};setTimeout(tp,1500)}}
 setPlats();ST=stats();P.hp=ST.hp;P.mp=ST.mp;if(S.town)P.x=470;else for(let k=0;k<6;k++)spawnMob(false);resumeApply();
 log('강화의 길에 오신 걸 환영합니다! 몬스터를 사냥해 보세요.');updTouch();updSnd();if(!validNick(S.nick))openNick();
 render();
@@ -6394,7 +6398,7 @@ addEventListener('pagehide',()=>{save();cloudSave(true)});addEventListener('befo
 }
 </script>
 <div id="verBar" hidden style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;background:#1c2140;border:1px solid #ffcf4a;color:#fff;border-radius:12px;padding:10px 14px;font:14px 'Noto Sans KR',sans-serif;box-shadow:0 8px 30px #0008">새 버전이 나왔어요. <button type="button" style="margin-left:8px;background:#ffcf4a;color:#1c0f05;border:0;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer" onclick="location.replace(location.pathname+'?v='+Date.now())">지금 업데이트</button></div>
-<script>(function(){var B='a3aa7a464fce';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
+<script>(function(){var B='dd4b5cd9fda9';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
 if(first&&!sessionStorage.getItem('upd_'+m[1])){sessionStorage.setItem('upd_'+m[1],'1');location.replace(location.pathname+'?v='+m[1]);return}document.getElementById('verBar').hidden=false}catch(e){}}
 setTimeout(function(){chk(true)},300);setInterval(function(){chk(false)},180000)})();</script>
 </body>
