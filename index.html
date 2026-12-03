@@ -562,11 +562,12 @@ const rnd=Math.random,clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const fmt=n=>{n=Math.floor(n);if(n>=1e16)return(n/1e16).toFixed(2)+'경';if(n>=1e12)return(n/1e12).toFixed(2)+'조';if(n>=1e8)return(n/1e8).toFixed(2)+'억';if(n>=1e5)return Math.floor(n/1e4).toLocaleString('ko-KR')+'만';return n.toLocaleString('ko-KR')};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function defState(){return{cos:{},cosInv:[],prot18:0,pets:[],pet:0,petStone:0,lv:1,exp:0,gold:500,stones:10,protect:0,hpPot:10,mpPot:6,map:0,equip:{weapon:null,helmet:null,armor:null,gloves:null,shoes:null,ring:null},inv:[],nextId:1,autoDis:false,autoPot:true,autoMp:true,potHp:35,potMp:20,kills:0,bossKills:0,bestEnh:0,destroyed:0,enhTry:0,job:'none',nick:'',town:true,sfxOn:true,bgmOn:true,vol:.7}}
+function fixArr(o,dp){dp=dp|0;if(!o||typeof o!=='object'||dp>8)return o;if(Array.isArray(o)){for(let i=0;i<o.length;i++)o[i]=fixArr(o[i],dp+1);return o}const ks=Object.keys(o);if(dp>0&&ks.length&&ks.every(k=>/^\d+$/.test(k)))return ks.sort((a,b)=>a-b).map(k=>fixArr(o[k],dp+1)).filter(v=>v!=null);for(const k of ks)o[k]=fixArr(o[k],dp+1);return o}
 let S=defState();S.born=Date.now();
 const GRANTS=[{id:'jt1203',jobTicket:2,before:Date.parse('2026-12-04T00:00:00+09:00'),msg:'🎫 직업 변경권 2장이 지급되었어요! (새 직업 🍳 요리사 출시 기념)'},{id:'jt1202',jobTicket:2,before:Date.parse('2026-12-02T12:00:00+09:00'),msg:'🎫 직업 변경권 2장이 지급되었어요! (운영자 선물)'},{id:'jt1201',jobTicket:2,before:Date.parse('2026-12-01T19:00:00+09:00'),msg:'🎫 직업 변경권 2장이 지급되었어요! (기존 플레이어 감사 선물)'}];
 function tk500(){if(S.tk500||S.lv<500)return'';S.tk500=1;S.jobTicket=(S.jobTicket|0)+1;return'🎫 Lv.500 달성 보상! 직업 변경권 1장을 받았어요.'}
 function applyGrants(){if(!S.gr||typeof S.gr!=='object')S.gr={};const out=[];{const m=tk500();if(m)out.push(m)}for(const g of GRANTS){if(S.gr[g.id])continue;S.gr[g.id]=1;if((S.born|0)&&S.born>=g.before)continue;if(g.jobTicket)S.jobTicket=(S.jobTicket|0)+g.jobTicket;out.push(g.msg)}return out}
-try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d&&d.lv){S=Object.assign(defState(),d);S.equip=Object.assign(defState().equip,d.equip||{});}}catch(e){}
+try{const d=fixArr(JSON.parse(localStorage.getItem(KEY)||'null'));if(d&&d.lv){S=Object.assign(defState(),d);S.equip=Object.assign(defState().equip,d.equip||{});}}catch(e){}
 applyGrants().forEach(t=>setTimeout(()=>{try{log('<b style="color:#ffcf4a">'+t+'</b>','#ffcf4a');save()}catch(e){}},1500));
 let lastSaved='';
 let KICKED=false;const TAB_ST=Date.now()*1000+Math.floor(Math.random()*1000);
@@ -673,7 +674,7 @@ const pt=S.pet&&petOf(S.pet);if(pt){const b=petBonus(pt);for(const k in b){if(k=
 {const sy=raidSync();if(sy){o.atk*=sy.a;o.hp*=sy.h;o.def*=sy.d}}o.crit=Math.min(o.crit,80);return o;
 }
 const cpOf=s=>{const v=Math.floor((+s.atk||0)*8+(+s.def||0)*5+(+s.hp||0)*0.8+(+s.mp||0)*0.4+(+s.crit||0)*(+s.atk||0)*0.1);return Number.isFinite(v)&&v>0?v:0};
-function cpOfState(st){if(!st||typeof st!=='object')return 0;const keep=S;try{S=Object.assign(defState(),st);S.equip=Object.assign(defState().equip,st.equip||{});return cpOf(stats())}catch(e){return 0}finally{S=keep}}
+function cpOfState(st){if(!st||typeof st!=='object')return 0;const keep=S;try{st=fixArr(JSON.parse(JSON.stringify(st)));S=Object.assign(defState(),st);S.equip=Object.assign(defState().equip,st.equip||{});return cpOf(stats())}catch(e){return 0}finally{S=keep}}
 const MEXP=MAPS.map((M,t)=>10*(t<=9?TP(2.8,t):TP(2.8,9)*Math.pow(1.6,t-9)));
 const EXP_SLOW=lv=>lv>1000?2*(1+(lv-1000)/30)*Math.pow(1.003,lv-1000):1;
 const EXPT=(()=>{const a=[0];const R=MAPS.map(M=>M.req);for(let lv=1;lv<=MAX_LV;lv++){let i=0;while(i+1<R.length&&R[i+1]<=lv)i++;let le;
@@ -874,7 +875,7 @@ await NET.db.doc('saves/'+NET.uid).set({uid:NET.uid,data,at:now,nick:S.nick,lv:S
 CLOUD.sig=JSON.stringify(S);CLOUD.last=now}catch(e){if(e&&e.code==='invalid_argument')CLOUD.on=false}CLOUD.busy=false;
 }
 function adoptSave(data,msg){
-S=Object.assign(defState(),data);S.equip=Object.assign(defState().equip,data.equip||{});if(!Array.isArray(S.inv))S.inv=[];if(!MAPS[S.map])S.map=0;if((S.zone|0)>=zonesOf(S.map))S.zone=0;if(S.raid){S.raid=null;S.town=true}migrateWj();if(S.townScroll===undefined)S.townScroll=3;(S.pets||[]).forEach(petOpOk);applyGrants().forEach(t=>setTimeout(()=>log('<b style="color:#ffcf4a">'+t+'</b>','#ffcf4a'),800));
+data=fixArr(data);S=Object.assign(defState(),data);S.equip=Object.assign(defState().equip,data.equip||{});if(!Array.isArray(S.inv))S.inv=[];if(!MAPS[S.map])S.map=0;if((S.zone|0)>=zonesOf(S.map))S.zone=0;if(S.raid){S.raid=null;S.town=true}migrateWj();if(S.townScroll===undefined)S.townScroll=3;(S.pets||[]).forEach(petOpOk);applyGrants().forEach(t=>setTimeout(()=>log('<b style="color:#ffcf4a">'+t+'</b>','#ffcf4a'),800));
 ST=stats();P.hp=ST.hp;P.mp=ST.mp;P.dead=0;lastRes=null;selId=null;NET.rankSig='';
 if(S.town)goTown(true);else changeMap(S.map,S.zone|0);
 if(validNick(S.nick))nickModal.hidden=true;else openNick();
@@ -3477,6 +3478,7 @@ if(x==='tcx'){ixSend(T.u,'tcx',{tid:T.tid});return tradeEnd('교환을 취소했
 });
 /* ---------- 업데이트 소식 ---------- */
 const PATCH=[
+{id:'p20261203o',d:'12월 3일',t:'🛡️ 접속 안정성 점검',items:['🛡️ 서버에서 불러온 저장 데이터 형식이 조금 달라도 <b>접속이 막히지 않도록</b> 보강했어요','🔍 모든 탭 · 마을 NPC · 사냥터를 여러 형태의 저장 데이터로 점검했어요']},
 {id:'p20261203n',d:'12월 3일',t:'🌍 월드 보스 재등장 버그 수정',items:['🌍 월드 보스를 쓰러뜨린 뒤 <b>다시 나타나던</b> 버그를 고쳤어요 (방장이 아닌 사람이 막타를 쳤을 때 · 방장이 나갔을 때)','✅ 이제 전장에 있던 모두가 격파 기록을 남겨서, 한 번 쓰러지면 그 시간에는 다시 나오지 않아요']},
 {id:'p20261203m',d:'12월 3일',t:'🌍 월드 보스 체력 회복 버그 수정',items:['🌍 월드 보스 전장을 나갔다 다시 들어오거나, 방장이 바뀔 때 보스 체력이 <b>가득 차서 다시 나오던</b> 버그를 고쳤어요','💾 이제 보스 체력이 서버에 저장돼서, 다시 들어와도 깎아 둔 체력 그대로 이어서 싸워요']},
 {id:'p20261203l',d:'12월 3일',t:'💥 +21 강화부터 파괴 방지 불가',items:['💥 <b>+21 강화부터는 파괴 방지 주문서를 쓸 수 없어요</b> · 실패하면 정말 부서질 수 있으니 신중하게!','💠 <b>안정 부적</b>은 그대로 쓸 수 있어요 (파괴 확률 절반)']},
@@ -4236,7 +4238,7 @@ addEventListener('pagehide',()=>{save();cloudSave(true)});addEventListener('befo
 }
 </script>
 <div id="verBar" hidden style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;background:#1c2140;border:1px solid #ffcf4a;color:#fff;border-radius:12px;padding:10px 14px;font:14px 'Noto Sans KR',sans-serif;box-shadow:0 8px 30px #0008">새 버전이 나왔어요. <button type="button" style="margin-left:8px;background:#ffcf4a;color:#1c0f05;border:0;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer" onclick="location.replace(location.pathname+'?v='+Date.now())">지금 업데이트</button></div>
-<script>(function(){var B='92d901d9dde2';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
+<script>(function(){var B='ad8dd254b4c8';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
 if(first&&!sessionStorage.getItem('upd_'+m[1])){sessionStorage.setItem('upd_'+m[1],'1');location.replace(location.pathname+'?v='+m[1]);return}document.getElementById('verBar').hidden=false}catch(e){}}
 setTimeout(function(){chk(true)},300);setInterval(function(){chk(false)},180000)})();</script>
 </body>
