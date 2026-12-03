@@ -921,7 +921,7 @@ db.collection('bans').onSnapshot(sn=>{CLOUD.bans={};sn.docs.forEach(d=>CLOUD.ban
 }
 // --- 운영 탭
 const tsKo=t=>t?new Date(+t).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}):'-';
-const ADM_F=[['lv','레벨',1,1500],['raidBonus','레이드 추가 입장',0,99],['spBonus','추가 스탯 포인트',0,1e7],['spS','스탯: 힘',0,1e7],['spV','스탯: 체력',0,1e7],['spD','스탯: 방어',0,1e7],['spL','스탯: 행운',0,1e7],['spM','스탯: 지혜(MP)',0,1e7],['xAtk','보너스 공격력 %',-90,1e5],['xDef','보너스 방어력 %',-90,1e5],['xHp','보너스 체력 %',-90,1e5],['xCrit','보너스 치명타 %p',-50,80],['gold','골드',0,1e12],['stones','강화석',0,1e9],['protect','파괴 방지',0,1e6],['jobTicket','직업 변경권',0,99],['hpPot','HP 물약',0,1e6],['mpPot','MP 물약',0,1e6]];
+const ADM_F=[['lv','레벨',1,1500],['raidBonus','레이드 추가 입장',0,99],['spBonus','추가 스탯 포인트',0,1e7],['spS','스탯: 힘',0,1e7],['spV','스탯: 체력',0,1e7],['spD','스탯: 방어',0,1e7],['spL','스탯: 행운',0,1e7],['spM','스탯: 지혜(MP)',0,1e7],['xAtk','보너스 공격력 %',-90,1e5],['xDef','보너스 방어력 %',-90,1e5],['xHp','보너스 체력 %',-90,1e5],['xCrit','보너스 치명타 %p',-50,80],['gold','골드',0,1e12],['stones','강화석',0,1e9],['protect','파괴 방지',0,1e6],['jobTicket','직업 변경권',0,99],['hpPot','HP 물약',0,1e6],['mpPot','MP 물약',0,1e6],['xc15','경험치 1.5배 쿠폰',0,999],['xc2','경험치 2배 쿠폰',0,999]];
 const okItem=it=>it&&typeof it==='object'&&RAR[it.rar]&&SLOTS[it.slot]&&TIERS[it.tier]!=null&&Object.hasOwn(SLOTS,it.slot);
 function dItems(d){const out=[];for(const sl of SLOT_ORDER)if(d.equip&&okItem(d.equip[sl]))out.push([d.equip[sl],true]);for(const it of Array.isArray(d.inv)?d.inv:[])if(okItem(it))out.push([it,false]);return out}
 function adminTab(){
@@ -1222,7 +1222,11 @@ let EVD={};
 const EV_DEFAULT={on:true,name:'경험치·드랍·골드 1.5배 이벤트',msg:'12월 2일까지 모든 사냥터에서 경험치·드랍률·골드가 1.5배! 이 기회에 쑥쑥 성장해 보게나!',exp:1.5,drop:1.5,gold:1.5,until:Date.UTC(2026,11,2,15,0,0)-1000};
 let EVENT=undefined;
 const evNow=()=>{const e=EVENT===undefined||EVENT===null?EV_DEFAULT:EVENT;return e&&e.on&&Date.now()<(+e.until||0)?e:null};
-const wkDay=()=>new Date(Date.now()+9*3600e3).getUTCDay();const wkEv=()=>{const d=wkDay();return d===5||d===6?{exp:2,drop:2}:null};const evMul=k=>{const e=evNow(),w=wkEv();return Math.max(e?clamp(+e[k]||1,1,10):1,w&&w[k]||1)*(k==='exp'||k==='drop'?townMul(k)*(DGL>0&&isDark()?1.5:1)*((officeEv()||{})[k]||1):1)};
+var XC={xc15:{m:1.5,n:'경험치 1.5배 쿠폰',c:'#9be08a'},xc2:{m:2,n:'경험치 2배 쿠폰',c:'#ffcf4a'}},XC_T=1800;
+function xcMul(){try{const b=S.xcB;return b&&b.t>0?clamp(+b.m||1,1,3):1}catch(e){return 1}}
+function useXc(k){const X=XC[k];if(!X||(S[k]|0)<=0)return;const b=S.xcB&&S.xcB.t>0?S.xcB:null;if(b&&+b.m!==X.m)return log(`다른 경험치 쿠폰(×${b.m})이 아직 ${Math.ceil(b.t/60)}분 남아 있어요. 끝난 뒤에 써 주세요.`,'#ff5d6c');if(b&&b.t+XC_T>4*3600)return log('쿠폰 시간은 최대 4시간까지 모아 둘 수 있어요.','#ff5d6c');
+S[k]=(S[k]|0)-1;S.xcB={m:X.m,t:(b?b.t:0)+XC_T};save();sfx('job');log(`🎟️ <b style="color:${X.c}">${X.n}</b> 사용! 경험치 ×${X.m} · 남은 시간 ${Math.ceil(S.xcB.t/60)}분 (접속해 있는 동안만 줄어들어요)`,X.c);dirty=1}
+const wkDay=()=>new Date(Date.now()+9*3600e3).getUTCDay();const wkEv=()=>{const d=wkDay();return d===5||d===6?{exp:2,drop:2}:null};const evMul=k=>{const e=evNow(),w=wkEv();return Math.max(e?clamp(+e[k]||1,1,10):1,w&&w[k]||1)*(k==='exp'||k==='drop'?townMul(k)*(DGL>0&&isDark()?1.5:1)*((officeEv()||{})[k]||1):1)*(k==='exp'?xcMul():1)};
 const evEndTxt=e=>{const d=new Date(+e.until);return`${d.getMonth()+1}월 ${d.getDate()}일 ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`};
 const evTxt=e=>[['exp','경험치'],['drop','드랍률'],['gold','골드']].filter(([k])=>(+e[k]||1)>1).map(([k,n])=>`${n} ×${+e[k]}`).join(' · ');
 let expWarnMap=-1;
@@ -1794,7 +1798,7 @@ function ptySave(){try{const P0=IX.party,j=P0?JSON.stringify({pid:P0.pid,leader:
 function ptyRestore(){if(PTY_DONE||!NET.room||!NET.uid||!validNick(S.nick))return;PTY_DONE=true;PTY_AT=Date.now();if(IX.party)return;let j='';try{const a=JSON.parse(localStorage.getItem('rpg_party')||'null');if(a&&a.nick===S.nick&&Date.now()-a.t<21600000)j=a.p}catch(e){}if(!j&&S.pty&&Date.now()-(+S.ptyT||+S.savedAt||0)<21600000)j=S.pty;if(!j)return;
 try{const d=JSON.parse(j);if(!d||typeof d.pid!=='string'||!Array.isArray(d.members)||!d.members.some(m=>m&&m.u===NET.uid)||d.members.length<2)return;const mem=d.members.filter(m=>m&&typeof m.u==='string').slice(0,4).map(m=>({u:m.u,nk:validNick(m.nk)?m.nk:ixNick(m.u)}));IX.party={pid:d.pid,leader:typeof d.leader==='string'?d.leader:NET.uid,members:mem};const now=Date.now();for(const m of mem)IX.seen[m.u]=now;PTY_SIG=j;
 if(isLeader())partyPush();else{ixSend(IX.party.leader,'pchk',{pid:d.pid});IX.pchk={pid:d.pid,t:Date.now(),n:1}}log('🤝 이전 파티를 다시 이었어요.','#5fe08a');render()}catch(e){}}
-setInterval(()=>{try{if(S.meal&&!S.meal.p&&S.job!=='cook'){S.meal=null;ST=stats()}ptyRestore();{const Q=IX.pchk,P0=IX.party;if(Q&&P0&&P0.pid===Q.pid&&!isLeader()&&Q.n<10&&Date.now()-Q.t>12000){Q.t=Date.now();Q.n++;ixSend(P0.leader,'pchk',{pid:Q.pid})}else if(Q&&(!P0||P0.pid!==Q.pid))IX.pchk=null}if(PTY_DONE){ptySave();if(S.meal&&S.meal.p&&(!IX.party||IX.party.pid!==S.meal.p)&&Date.now()<(+S.meal.until||0)){const R=MEALS[S.meal.k];S.meal=null;ST=stats();log(`파티를 떠나서 나눠 받은 ${R?R.ic+' '+R.n:'요리'} 효과가 사라졌어요.`,'#cfd4e6');save()}}}catch(e){}},1000);
+setInterval(()=>{try{if(S.xcB&&!(S.xcB.t>0))S.xcB=null;else if(S.xcB&&!document.hidden){S.xcB.t-=1;if(S.xcB.t<=0){S.xcB=null;log('🎟️ 경험치 쿠폰 시간이 끝났어요.','#9aa1c4')}}}catch(e){}try{if(S.meal&&!S.meal.p&&S.job!=='cook'){S.meal=null;ST=stats()}ptyRestore();{const Q=IX.pchk,P0=IX.party;if(Q&&P0&&P0.pid===Q.pid&&!isLeader()&&Q.n<10&&Date.now()-Q.t>12000){Q.t=Date.now();Q.n++;ixSend(P0.leader,'pchk',{pid:Q.pid})}else if(Q&&(!P0||P0.pid!==Q.pid))IX.pchk=null}if(PTY_DONE){ptySave();if(S.meal&&S.meal.p&&(!IX.party||IX.party.pid!==S.meal.p)&&Date.now()<(+S.meal.until||0)){const R=MEALS[S.meal.k];S.meal=null;ST=stats();log(`파티를 떠나서 나눠 받은 ${R?R.ic+' '+R.n:'요리'} 효과가 사라졌어요.`,'#cfd4e6');save()}}}catch(e){}},1000);
 /* ---------- 요리사 · 요리 ---------- */
 const MEALS={stk:{n:'든든한 스테이크',ic:'🥩',need:5,ef:{atk:10},d:'공격력 +10%'},soup:{n:'보양 삼계탕',ic:'🍲',need:5,ef:{hp:15},d:'최대 HP +15%'},cookie:{n:'행운 쿠키',ic:'🍪',need:8,ef:{crit:5},d:'치명타 +5'},feast:{n:'셰프의 만찬',ic:'🍱',need:20,ef:{atk:8,hp:10,crit:3,exp:10},d:'공격력 +8% · HP +10% · 치명타 +3 · 경험치 +10%'}};
 const MEAL_T=30*60e3;
@@ -1853,6 +1857,7 @@ if(S.meal&&MEALS[S.meal.k]&&now<(+S.meal.until||0)&&(S.meal.p||S.job==='cook')){
 {const a=bardAura();if(a){const B=BARD_SONGS.find(x=>x.k===a);L.push(['🎵',B.n+(S.job==='bard'?'':' (파티)'),null,B.c])}}
 if(S.job==='dknight'){if(P.drg>0)L.push(['🐉','드래곤 변신',P.drg,'#ff6a4a']);else L.push(['🐉','용의 힘 '+Math.min(100,P.dg|0)+'%',null,(P.dg|0)>=100?'#ff6a4a':'#c8ccdd'])}
 if(P.buff>0)L.push(['⚔️','공격력 +30%',P.buff,'#ffcf4a']);if(P.bless>0)L.push(['✨','축복',P.bless,'#fff3a0']);if(P.sanct>0)L.push(['🛐','성역',P.sanct,'#ffe08a']);if(P.bone>0)L.push(['🦴','뼈의 갑옷',P.bone,'#e8eadc']);if(P.lich>0)L.push(['💀','리치',P.lich,'#7dff9a']);if(P.sumBuf>0)L.push(['🔮','소환수 강화',P.sumBuf,'#c9a8ff']);
+try{const b=S.xcB;if(b&&b.t>0)L.push(['🎟️','경험치 ×'+b.m,b.t,+b.m>=2?'#ffcf4a':'#9be08a'])}catch(e){}
 try{const e=evNow();if(e)L.push(['🎉',(e.name||'이벤트').slice(0,10),((+e.until||now)-now)/1000,'#ffcf4a'])}catch(e){}
 try{if(wkEv()){const d=kstNow(),dd=d.getUTCDay(),sec=d.getUTCHours()*3600+d.getUTCMinutes()*60+d.getUTCSeconds();L.push(['🎊','주말 2배',(dd===5?2:1)*86400-sec,'#7be08a'])}}catch(e){}
 try{const o=officeEv();if(o){const d=kstNow(),sec=d.getUTCHours()*3600+d.getUTCMinutes()*60+d.getUTCSeconds();L.push([o.ic,o.n+' '+o.d,o.end*60-sec,o.c])}}catch(e){}
@@ -2847,6 +2852,7 @@ bagRow('❤','#ff5d7a','고급 HP 물약',S.hpPot2|0,'HP를 70% 회복해요. �
 bagRow('💧','#7fb2ff','MP 물약',S.mpPot,'MP를 40% 회복해요. (단축키 2)',`<button class="btn sm" data-a="bagUse" data-k="mp" ${S.mpPot>0&&!S.town?'':'disabled'}>사용</button>`)+
 bagRow('💧','#5a9cff','고급 MP 물약',S.mpPot2|0,'MP를 70% 회복해요. 단축키 2를 누르면 MP가 35% 아래일 때 먼저 써요.',`<button class="btn sm" data-a="bagUse" data-k="mp2" ${(S.mpPot2|0)>0&&!S.town?'':'disabled'}>사용</button>`)+
 bagRow('✨','#c8ffb0','상태이상 회복 물약',S.curePot|0,'독 · 둔화 · 기절을 풀어 줘요. (단축키 4)',`<button class="btn sm" data-a="bagUse" data-k="cure" ${(S.curePot|0)>0&&!S.town?'':'disabled'}>사용</button>`)+
+Object.keys(XC).map(k=>{const X=XC[k],b=S.xcB&&S.xcB.t>0?S.xcB:null;return (S[k]|0)>0||(b&&+b.m===X.m)?bagRow('🎟️',X.c,`<b style="color:${X.c}">${X.n}</b>`,S[k]|0,`30분 동안 사냥 경험치 ×${X.m} · 접속해 있는 동안만 시간이 줄어요 · 같은 쿠폰은 시간이 이어서 늘어나요 (최대 4시간)${b&&+b.m===X.m?` · <b style="color:${X.c}">사용 중 ${Math.ceil(b.t/60)}분 남음</b>`:''}`,`<button class="btn sm primary" data-a="bagUse" data-k="${k}" ${(S[k]|0)>0?'':'disabled'}>사용</button>`):''}).join('')+
 bagRow('🛡','#ffcf4a','파괴 방지 주문서 (만능)',S.protect,'강화 단계 상관없이 파괴를 막아 줘요. 사냥·보스·퀘스트로 얻어요.','')+
 bagRow('🛡','#c3c7d6','파괴 방지 주문서 (18강용)',S.prot18,'+18 강화까지만 파괴를 막아 줘요. 상인 나래에게서 살 수 있어요. 강화할 때 만능보다 먼저 쓰여요.','')+
 `<div class="note">소비 아이템은 상인 나래에게서 살 수 있어요. 물약은 사냥터에서만 쓸 수 있어요.</div>`}
@@ -3291,7 +3297,7 @@ if(a==='warp'){if(npcOpen!=='warp'||!MAPS[id])return;const z=clamp(+b.dataset.z|
 if(a==='cosSub'){if(COS_CAT.some(x=>x[0]===b.dataset.k))cosSub=b.dataset.k;renderNpc();return}
 if(a==='gearSub'){gearSub=b.dataset.k==='sell'?'sell':'buy';gearArm=null;renderNpc();return}
 if(a==='bagSub'){bagSub=['use','etc','pet','cos','mk','rc'].includes(b.dataset.k)?b.dataset.k:'eq';render();return}
-if(a==='bagUse'){const k=b.dataset.k;if(k==='cure')useCure();else if(k==='scroll')useTownScroll();else if(k==='hp2')usePot('hp','big');else if(k==='mp2')usePot('mp','big');else usePot(k==='mp'?'mp':'hp','small');render();return}
+if(a==='bagUse'){const k=b.dataset.k;if(XC[k]){useXc(k);render();return}if(k==='cure')useCure();else if(k==='scroll')useTownScroll();else if(k==='hp2')usePot('hp','big');else if(k==='mp2')usePot('mp','big');else usePot(k==='mp'?'mp':'hp','small');render();return}
 if(a==='smithSub'){smithSub=['stone','craft','inh','pot','chm'].includes(b.dataset.k)?b.dataset.k:'enh';inhArm=false;craftArm=null;lastRes=null;renderNpc();return}
 if(a==='gBuy'){if(npcOpen!=='gear')return;const t=clamp(gearTier|0,0,maxTier()),r=clamp(+b.dataset.r|0,0,2),sl=b.dataset.s,pr=gearPrice(t,r);if(!SLOTS[sl]||!Object.hasOwn(SLOTS,sl))return;
 if(S.inv.length>=BAG)return log('가방이 가득 찼습니다.','#ff5d6c');if(S.gold<pr)return;S.gold-=pr;const it=makeItem(t,sl,r,S.job||'none');S.inv.push(it);sfx('buy');log(`${iname(it)} 구매 (${fmt(pr)} G)`);save();render();return}
@@ -4351,7 +4357,7 @@ addEventListener('pagehide',()=>{save();cloudSave(true)});addEventListener('befo
 }
 </script>
 <div id="verBar" hidden style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;background:#1c2140;border:1px solid #ffcf4a;color:#fff;border-radius:12px;padding:10px 14px;font:14px 'Noto Sans KR',sans-serif;box-shadow:0 8px 30px #0008">새 버전이 나왔어요. <button type="button" style="margin-left:8px;background:#ffcf4a;color:#1c0f05;border:0;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer" onclick="location.replace(location.pathname+'?v='+Date.now())">지금 업데이트</button></div>
-<script>(function(){var B='8dd21a6c9663';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
+<script>(function(){var B='d23a5e59669f';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
 if(first&&!sessionStorage.getItem('upd_'+m[1])){sessionStorage.setItem('upd_'+m[1],'1');location.replace(location.pathname+'?v='+m[1]);return}document.getElementById('verBar').hidden=false}catch(e){}}
 setTimeout(function(){chk(true)},300);setInterval(function(){chk(false)},180000)})();</script>
 </body>
