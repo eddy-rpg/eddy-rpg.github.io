@@ -522,16 +522,16 @@ none:{n:'모험가',wn:'검',range:85,color:'#4a6fd6',body:'#4a6fd6',desc:'아�
 warrior:{n:'전사',wn:'대검',range:85,color:'#ff8a3d',body:'#b8432f',desc:'단단한 체력과 방어력으로 맞서 싸우는 근접 직업.',bonus:'체력 +40% · 방어 +30% · 공격 +5%',mod:{hp:1.4,def:1.3,atk:1.05},sk:{z:{n:'베기',a:'베기',cd:.36,d:'앞의 적 1마리'},x:{n:'삼연참',a:'삼연',cd:.9,d:'3연타, 최대 4마리'},c:{n:'천둥 강타',a:'강타',cd:6,d:'주변 넓은 범위 강타'}}},
 archer:{n:'궁수',wn:'활',range:330,color:'#5fe08a',body:'#3f7d3f',desc:'멀리서 화살을 쏘는 원거리 직업.',bonus:'공격 +15% · 치명타 +10%',mod:{atk:1.15,crit:10},sk:{z:{n:'화살',a:'화살',cd:.42,d:'멀리 날아가는 화살'},x:{n:'연속 사격',a:'연사',cd:1,d:'관통 화살 3발'},c:{n:'화살비',a:'화살비',cd:7,d:'앞쪽 넓은 범위에 5번 공격'}}},
 mage:{n:'마법사',wn:'지팡이',range:300,color:'#5aa9ff',body:'#4b3f9a',desc:'강력한 마법으로 적을 쓸어버리는 직업.',bonus:'공격 +25% · MP 2.4배 · 체력 -15%',mod:{atk:1.25,mp:2.4,hp:.85},sk:{z:{n:'매직 볼트',a:'볼트',cd:.5,d:'마법 구체 발사'},x:{n:'체인 라이트닝',a:'체인',cd:1.2,d:'가까운 적 5마리에 연쇄 번개'},c:{n:'메테오',a:'메테오',cd:9,d:'화면 대부분에 운석 낙하'}}},
-priest:{n:'성직자',wn:'성홀',range:250,color:'#ffe08a',body:'#efe6d0',desc:'아군을 치유하고 축복으로 파티를 강하게 만드는 지원 직업. 성스러운 빛으로 싸울 수도 있어요.',bonus:'체력 +20% · 방어 +15% · MP 1.6배 · 공격 -5%',mod:{hp:1.2,def:1.15,mp:1.6,atk:.95},sk:{z:{n:'성광탄',a:'성광',cd:.48,d:'성스러운 빛 구체 발사'},x:{n:'힐',a:'힐',cd:3,d:'나와 같은 사냥터 파티원 HP 25% 회복 + 주변 적에게 120%'},c:{n:'축복',a:'축복',cd:25,d:'20초간 나와 파티원 공격력 +20% · 받는 피해 -15%'}}},
+priest:{n:'성직자',wn:'성홀',range:250,color:'#ffe08a',body:'#efe6d0',desc:'아군을 치유하고 축복으로 파티를 강하게 만드는 지원 직업. 성스러운 빛으로 싸울 수도 있어요.',bonus:'체력 +20% · 방어 +15% · MP 1.6배 · 공격 -5% · 혼자 사냥할 때 데미지 +15%',mod:{hp:1.2,def:1.15,mp:1.6,atk:.95},sk:{z:{n:'성광탄',a:'성광',cd:.48,d:'성스러운 빛 구체 발사 · 적 3마리까지 관통'},x:{n:'힐',a:'힐',cd:3,d:'나와 같은 사냥터 파티원 HP 25% 회복 + 넓은 주변 적에게 140%'},c:{n:'축복',a:'축복',cd:25,d:'20초간 나와 파티원 공격력 +20% · 받는 피해 -15% + 주변 적에게 성스러운 폭발 3번 (각 90%)'}}},
 gunner:{n:'총잡이',wn:'권총',range:360,color:'#ffb84a',body:'#5a4636',desc:'빠른 총알과 폭발물로 멀리서 몰아치는 원거리 직업.',bonus:'공격 +18% · 치명타 +8%',mod:{atk:1.18,crit:8},sk:{z:{n:'사격',a:'사격',cd:.34,d:'아주 빠른 총알 한 발'},x:{n:'산탄 사격',a:'산탄',cd:1,d:'앞쪽 가까운 적에게 산탄 5발 (각 55%)'},c:{n:'유탄 발사',a:'유탄',cd:7,d:'멀리 유탄을 쏘아 넓게 폭발 (280%)'}}},
 summoner:{n:'소환사',wn:'소환서',range:300,color:'#b78cff',body:'#3b2d5c',desc:'정령·골렘·불사조를 불러 함께 싸우는 직업. 소환수가 알아서 적을 공격해요.',bonus:'체력 +5% · MP 1.4배 · 소환수가 대신 싸워요',mod:{hp:1.05,mp:1.4},sk:{z:{n:'영혼탄',a:'영혼탄',cd:.5,d:'보랏빛 영혼 구체 발사'},x:{n:'정령 소환',a:'정령',cd:4,d:'20초간 정령 1마리 소환(최대 3) · 1초마다 가까운 적에게 55%'},c:{n:'골렘 소환',a:'골렘',cd:18,d:'25초간 돌 골렘 소환 · 1.6초마다 주변 적을 내려찍어 160%'}}},
 necro:{n:'사령술사',wn:'해골 지팡이',range:300,color:'#7dff9a',body:'#1c2620',desc:'죽은 자를 일으켜 해골 병사와 망령을 부리는 언데드 마법사. 적의 생명을 빨아들여 버텨요.',bonus:'공격 +5% · MP 1.3배 · 적을 쓰러뜨리면 20% 확률로 해골 병사가 일어나요',mod:{atk:1.05,mp:1.3},sk:{z:{n:'흡혼탄',a:'흡혼탄',cd:.5,d:'초록빛 해골 구체 발사'},x:{n:'시체 일으키기',a:'해골',cd:3,d:'18초간 해골 병사 소환(최대 4, 내 HP의 60%) · 달려가 0.9초마다 베기 70% · 몬스터에게 맞으면 부서져요'},c:{n:'생명 흡수',a:'흡수',cd:8,d:'가까운 적 3마리에게 180% · 최대 HP 8% 회복'}}},
 mech:{n:'메카닉',wn:'렌치',range:320,color:'#5ad8ff',body:'#3a5068',desc:'직접 만든 전투 로봇과 함께 싸우는 기계 직업. 로봇이 늘 곁에서 레이저를 쏘고, 미사일과 돌격으로 적을 쓸어버려요.',bonus:'체력 +10% · 방어 +10% · 공격 +5% · 전투 로봇이 항상 함께 싸워요',mod:{hp:1.1,def:1.1,atk:1.05},sk:{z:{n:'레이저 사격',a:'레이저',cd:.45,d:'손목 장치에서 레이저 발사'},x:{n:'로봇 미사일',a:'미사일',cd:2.5,d:'로봇이 가까운 적 3마리에게 미사일 발사 (각 110%)'},c:{n:'로봇 돌격',a:'돌격',cd:7,d:'로봇이 앞으로 돌진해 주변을 내려찍어요 (280%)'}}},
-cook:{n:'요리사',wn:'프라이팬',range:95,color:'#ffb35a',body:'#f4efe6',desc:'프라이팬과 식칼로 싸우는 근접 직업. 사냥하며 모은 식재료로 요리를 만들어 나와 파티원을 강하게 해요.',bonus:'체력 +20% · 공격 +10% · 식재료 획득 · 요리 버프 (파티원과 나눠 먹기)',mod:{hp:1.2,atk:1.1},sk:{z:{n:'프라이팬 강타',a:'팬',cd:.4,d:'앞의 적 2마리를 프라이팬으로'},x:{n:'칼질 난무',a:'칼질',cd:1,d:'앞쪽 적 최대 4마리에게 4연타'},c:{n:'불쇼',a:'불쇼',cd:7,d:'앞쪽에 불기둥을 일으켜 5번 공격'}}},
+cook:{n:'요리사',wn:'프라이팬',range:95,color:'#ffb35a',body:'#f4efe6',desc:'프라이팬과 식칼로 싸우는 근접 직업. 사냥하며 모은 식재료로 요리를 만들어 나와 파티원을 강하게 해요.',bonus:'체력 +20% · 공격 +10% · 식재료 획득 · 요리 버프 (파티원과 나눠 먹기) · 혼자 사냥할 때 데미지 +15%',mod:{hp:1.2,atk:1.1},sk:{z:{n:'프라이팬 강타',a:'팬',cd:.4,d:'앞의 적 3마리를 프라이팬으로'},x:{n:'칼질 난무',a:'칼질',cd:1,d:'앞쪽 적 최대 6마리에게 4연타'},c:{n:'불쇼',a:'불쇼',cd:7,d:'앞쪽에 불기둥을 일으켜 5번 공격'}}},
 thief:{n:'도적',wn:'단검',range:70,color:'#c77dff',body:'#2b2b3e',desc:'빠른 연타와 치명타로 몰아치는 직업.',bonus:'공격 +10% · 치명타 +15% · 이동 속도 +20%',mod:{atk:1.1,crit:15,spd:1.2},sk:{z:{n:'급소 찌르기',a:'찌르기',cd:.24,d:'아주 빠른 근접 공격'},x:{n:'표창 던지기',a:'표창',cd:.8,d:'관통 표창 2개'},c:{n:'그림자 난무',a:'난무',cd:6,d:'돌진하며 주변 6연타'}}}
 };
 JOBS.dknight={n:'용기사',wn:'용창',range:125,color:'#ff6a4a',body:'#4f5872',desc:'긴 용창으로 싸우는 근접 직업. 공격할수록 🐉 용의 힘이 차오르고, 가득 차면 C로 드래곤으로 변신해요.',bonus:'체력 +15% · 공격 +15% · 용의 힘 가득 → 🐉 드래곤 변신 (10초간 데미지 +30% · 자동 화염 브레스)',mod:{hp:1.15,atk:1.15},sk:{z:{n:'용창 찌르기',a:'찌르기',cd:.4,d:'앞쪽 일직선 적 2마리를 꿰뚫어요'},x:{n:'회전 창술',a:'회전창',cd:1,d:'앞쪽 적 최대 4마리에게 4연타'},c:{n:'용창 돌격',a:'돌격',cd:7,d:'앞으로 돌진하며 5번 공격 · 🐉 용의 힘이 가득 차면 드래곤 변신!'}}};
-JOBS.bard={n:'음유시인',wn:'류트',range:260,color:'#c87dff',body:'#3e4f8a',desc:'류트를 연주하며 음표로 싸우는 원거리 직업. 사냥터에서는 늘 노래를 연주해서 나와 같은 사냥터의 파티원을 강하게 해요. (직접 만든 멜로디가 흘러나와요 🎵)',bonus:'체력 +5% · 공격 +5% · 🎵 노래 3곡 (파티 공격력 +15% / 파티 HP 회복 / 파티 치명타 +8%)',mod:{hp:1.05,atk:1.05},sk:{z:{n:'음표 화살',a:'음표',cd:.45,d:'멀리 있는 적 2마리에게 음표를 날려요'},x:{n:'화음 연타',a:'화음',cd:1,d:'앞쪽 적 최대 4마리에게 4연타'},c:{n:'포르티시모',a:'포르테',cd:7,d:'큰 소리의 음파로 앞쪽 적에게 5번 공격'}}};
+JOBS.bard={n:'음유시인',wn:'류트',range:260,color:'#c87dff',body:'#3e4f8a',desc:'류트를 연주하며 음표로 싸우는 원거리 직업. 사냥터에서는 늘 노래를 연주해서 나와 같은 사냥터의 파티원을 강하게 해요. (직접 만든 멜로디가 흘러나와요 🎵)',bonus:'체력 +5% · 공격 +5% · 🎵 노래 3곡 (파티 공격력 +15% / 파티 HP 회복 / 파티 치명타 +8%) · 혼자 사냥할 때 데미지 +15%',mod:{hp:1.05,atk:1.05},sk:{z:{n:'음표 화살',a:'음표',cd:.45,d:'멀리 있는 적 3마리에게 음표를 날려요'},x:{n:'화음 연타',a:'화음',cd:1,d:'앞쪽 적 최대 6마리에게 4연타'},c:{n:'포르티시모',a:'포르테',cd:7,d:'큰 소리의 음파로 앞쪽 적에게 5번 공격'}}};
 const JOB_ORDER=['warrior','archer','mage','thief','priest','gunner','summoner','necro','mech','cook','dknight','bard'];
 const JN={mech:['메카닉','엔지니어','로봇 기사','메카 파일럿','기갑 마스터','강철의 지휘관','오버드라이버','기계 군주','기신 조종사','최종 병기'],warrior:['전사','기사','성기사','영웅','검성','검제','전쟁군주','파천검신','불멸의 투신','천하무쌍'],archer:['궁수','레인저','저격수','신궁','천궁','바람의 사수','성좌의 궁수','천벌의 궁신','별을 꿰는 자','궁신'],mage:['마법사','위자드','대마법사','아크메이지','대현자','원소의 군주','차원술사','마도왕','시공의 현자','마신'],thief:['도적','어쌔신','섀도어','나이트로드','그림자 군주','밤의 지배자','무영','암흑제','그림자 신','허무의 칼날'],priest:['성직자','프리스트','비숍','대주교','대천사','성자','빛의 사도','열천사','신의 대리인','창세의 빛'],gunner:['총잡이','건슬링어','샤프슈터','데드아이','건 마스터','헬파이어','건 로드','포격의 제왕','총신','종말의 사수'],summoner:['소환사','정령술사','소환술사','계약자','소환의 군주','정령왕','계약의 현자','차원 소환사','만물의 주인','창조의 소환사'],bard:['음유시인','거리의 악사','방랑 시인','궁정 악사','음악의 기사','선율의 현자','전설의 가객','천상의 지휘자','뮤즈의 총아','영원의 선율'],dknight:['용기사','견습 창기사','창술사','드래곤 라이더','비룡 기사','용기사단장','드래곤 로드','천룡 기사','용왕','드래곤 마스터'],cook:['요리사','견습 셰프','라인 쿡','수셰프','헤드 셰프','오너 셰프','스타 셰프','요리의 장인','미각의 신','전설의 셰프'],necro:['사령술사','강령술사','망자의 군주','죽음의 사도','리치 킹','죽음의 군주','언데드 황제','명계의 왕','영원한 리치','죽음 그 자체']};
 const JADV=[null,null,{lv:60,cost:30000,atk:1.2,hp:1.12,def:1.1,crit:3},{lv:100,cost:300000,atk:1.45,hp:1.25,def:1.2,crit:6},{lv:200,cost:3000000,atk:1.8,hp:1.45,def:1.35,crit:10},{lv:500,cost:300000000,atk:2.4,hp:1.75,def:1.6,crit:15},{lv:700,cost:1e9,atk:3.1,hp:2.05,def:1.9,crit:18},{lv:900,cost:3e9,atk:3.9,hp:2.4,def:2.2,crit:21},{lv:1100,cost:1e10,atk:4.8,hp:2.8,def:2.55,crit:24},{lv:1300,cost:3e10,atk:5.8,hp:3.2,def:2.9,crit:27},{lv:1500,cost:1e11,atk:7,hp:3.7,def:3.3,crit:30}];
@@ -1112,11 +1112,12 @@ const myTeam=()=>[NET.uid||'me'].concat(IX.party?IX.party.members.map(x=>x.u).fi
 const onTeam=(m,u)=>!m.team||!m.team.length||m.team.includes(u);
 const locked=m=>!!(m&&m.boss&&!onTeam(m,NET.uid||'me'));
 let lockMsgT=0;
-const JOB_BAL={warrior:[.84,.89],archer:[.93,.93],mage:[1.17,.92],thief:[1.11,1.7],priest:[1.25,1.48],gunner:[1.06,1.6],summoner:[1,1.02],necro:[1.51,1.72],mech:[1.25,1.52],cook:[.7,.81],dknight:[.62,.66],bard:[.61,.64]};
+const SUP_J={priest:1,bard:1,cook:1};let SOLO_T=0,SOLO_V=true;function supSolo(){const n=performance.now();if(n-SOLO_T>1000){SOLO_T=n;try{SOLO_V=!IX.party||!partyHere().length}catch(e){SOLO_V=true}}return SOLO_V}
+const JOB_BAL={warrior:[.84,.89],archer:[.93,.93],mage:[1.17,.92],thief:[1.11,1.7],priest:[1.07,1.18],gunner:[1.06,1.6],summoner:[1,1.02],necro:[1.51,1.72],mech:[1.25,1.52],cook:[.58,.7],dknight:[.62,.66],bard:[.49,.55]};
 function hitMob(m,mult){
 if(m.dying)return;if(locked(m)){if(performance.now()-lockMsgT>2500){lockMsgT=performance.now();text(m.x,mobY(m)-m.h-20,'소환한 사람·파티만 공격할 수 있어요','#ffcf4a',15,1.4)}return}
 if(m.pv){duelHitOut(m,mult);return}
-const JB=JOB_BAL[S.job];if(JB)mult*=m.boss||m.wb?JB[1]:JB[0];const BA=bardAura(),crit=rnd()*100<ST.crit+(P.forceCrit?100:0)+(BA==='crit'?8:0);let d=(BA==='atk'?1.15:1)*ST.atk*mult*(0.85+rnd()*0.3)*(P.buff>0?1.3:1)*(P.bless>0?1.2:1)*(m.curse>0?1.3:1)*(P.drg>0&&S.job==='dknight'?1.3:1);if(S.job==='dknight'&&!(P.drg>0)&&!m.pv){const was=P.dg|0;P.dg=Math.min(100,(P.dg||0)+(m.boss?1.2:.8));if(was<100&&P.dg>=100){text(P.x,P.y-120,'🐉 용의 힘 가득! C로 변신','#ff6a4a',17,1.6);sfx('job')}}if(crit)d*=1.8+(ST.cdmg||0)/100;if(m.boss&&!m.wb)d*=1+(ST.boss||0)/100;
+const JB=JOB_BAL[S.job];if(JB)mult*=m.boss||m.wb?JB[1]:JB[0];if(SUP_J[S.job]&&supSolo())mult*=1.15;const BA=bardAura(),crit=rnd()*100<ST.crit+(P.forceCrit?100:0)+(BA==='crit'?8:0);let d=(BA==='atk'?1.15:1)*ST.atk*mult*(0.85+rnd()*0.3)*(P.buff>0?1.3:1)*(P.bless>0?1.2:1)*(m.curse>0?1.3:1)*(P.drg>0&&S.job==='dknight'?1.3:1);if(S.job==='dknight'&&!(P.drg>0)&&!m.pv){const was=P.dg|0;P.dg=Math.min(100,(P.dg||0)+(m.boss?1.2:.8));if(was<100&&P.dg>=100){text(P.x,P.y-120,'🐉 용의 힘 가득! C로 변신','#ff6a4a',17,1.6);sfx('job')}}if(crit)d*=1.8+(ST.cdmg||0)/100;if(m.boss&&!m.wb)d*=1+(ST.boss||0)/100;
 d=Math.max(1,Math.round(d-m.def*0.5));if(m.wb){d=Math.max(1,Math.round(d/Math.max(1,ST.atk)*30*wbGear()));if(WB)WB.pts+=d}m.hp-=d;sfx(crit?'crit':'hit');m.hitT=.15;m.aggro=8;
 if(!m.boss&&!NOKB)m.kb=(m.x>P.x?1:-1)*140;
 if(m.stackT<=0)m.stack=0;m.stackT=.5;
@@ -1433,8 +1434,8 @@ const out=sm.slice(0,10).filter(v=>Array.isArray(v)&&SUMK[v[0]]).map((v,i)=>{con
 function necroRaise(x,y){if(S.town||S.job!=='necro')return;const u=sumAdd('sk',x);if(y!=null){u.y=y;u.gy=y}u.t=SUM_LIFE.sk;sparks(u.x,u.y-10,'#7dff9a',12)}
 function jobSkill(J,k,later){
 if(J==='bard'){
-if(k==='z'){targetsFront(300,2).forEach((m,i)=>later(i*.06,()=>{if(!m.dying)hitMob(m,1)}));fx.push({k:'emo',e:'♪',x:P.x+P.dir*60,y0:P.y-40,y1:P.y-60,t:.3,max:.3,s:22});bardPluck(0)}
-else if(k==='x'){const ts=targetsFront(260,4);for(let i=0;i<4;i++)later(i*.09,()=>{ts.forEach(m=>{if(!m.dying)hitMob(m,.55)});fx.push({k:'emo',e:i%2?'♫':'♪',x:P.x+P.dir*(70+i*40),y0:P.y-30,y1:P.y-70,t:.3,max:.3,s:20});bardPluck(i+1)})}
+if(k==='z'){targetsFront(340,3).forEach((m,i)=>later(i*.06,()=>{if(!m.dying)hitMob(m,.9)}));fx.push({k:'emo',e:'♪',x:P.x+P.dir*60,y0:P.y-40,y1:P.y-60,t:.3,max:.3,s:22});bardPluck(0)}
+else if(k==='x'){const ts=targetsFront(300,6);for(let i=0;i<4;i++)later(i*.09,()=>{ts.forEach(m=>{if(!m.dying)hitMob(m,.55)});fx.push({k:'emo',e:i%2?'♫':'♪',x:P.x+P.dir*(70+i*40),y0:P.y-30,y1:P.y-70,t:.3,max:.3,s:20});bardPluck(i+1)})}
 else{const cx=clamp(P.x+P.dir*150,20,W-20);for(let i=0;i<5;i++)later(.08+i*.13,()=>{nearMobs(cx,190,150).forEach(m=>hitMob(m,.8));fx.push({k:'ring',x:cx,y:P.y,t:.35});bardPluck(i+2)});text(P.x,P.y-100,'포르티시모!','#c87dff',16,.9);shake=.15}
 return true}
 if(J==='dknight'){
@@ -1444,8 +1445,8 @@ else if((P.dg|0)>=100&&!(P.drg>0)){dkTransform()}
 else{const x0=P.x;P.x=clamp(P.x+P.dir*150,20,W-20);P.inv=Math.max(P.inv,.4);const lo=Math.min(x0,P.x)-60,hi=Math.max(x0,P.x)+90;for(let i=0;i<5;i++)later(.05+i*.12,()=>{mobs.filter(m=>!m.dying&&!locked(m)&&m.x>lo&&m.x<hi&&Math.abs(plats[m.plat].y-P.y)<90).forEach(m=>hitMob(m,.8));fx.push({k:'sl',x:P.x,y:P.y-30,dir:P.dir,t:.2,r:120})});fx.push({k:'beam',x0,x1:P.x,y:P.y-30,c:'#ff6a4a',t:.3,max:.3,w:18});text(P.x,P.y-100,'돌격!','#ff6a4a',16,.9);shake=.2}
 return true}
 if(J==='cook'){
-if(k==='z'){targetsFront(105,2).forEach(m=>hitMob(m,1.05));fx.push({k:'sl',x:P.x,y:P.y-28,dir:P.dir,t:.2,r:70})}
-else if(k==='x'){const ts=targetsFront(150,4);for(let i=0;i<4;i++)later(i*.09,()=>{ts.forEach(m=>{if(!m.dying)hitMob(m,.55)});fx.push({k:'sl',x:P.x,y:P.y-28-i*4,dir:P.dir,t:.15,r:90})})}
+if(k==='z'){targetsFront(130,3).forEach(m=>hitMob(m,.95));fx.push({k:'sl',x:P.x,y:P.y-28,dir:P.dir,t:.2,r:85})}
+else if(k==='x'){const ts=targetsFront(180,6);for(let i=0;i<4;i++)later(i*.09,()=>{ts.forEach(m=>{if(!m.dying)hitMob(m,.55)});fx.push({k:'sl',x:P.x,y:P.y-28-i*4,dir:P.dir,t:.15,r:90})})}
 else{const cx=clamp(P.x+P.dir*130,20,W-20);for(let i=0;i<5;i++)later(.1+i*.14,()=>{nearMobs(cx,170,140).forEach(m=>hitMob(m,.8));fx.push({k:'boom',x:cx+(rnd()-.5)*80,y:P.y-20,t:.35})});text(P.x,P.y-100,'불쇼!','#ff8a3d',16,.9);shake=.2}
 return true}
 if(J==='mech'){const rb=SUMS.find(u=>u.k==='rb');
@@ -1464,9 +1465,9 @@ else if(k==='x'){sumAdd('sp');text(P.x,P.y-100,'정령 소환!','#c9a8ff',16,.9)
 else{sumAdd('gl');text(P.x,P.y-100,'골렘 소환!','#c9a8ff',16,.9)}
 return true}
 if(J==='priest'){
-if(k==='z')shoot('holy',.95,1,700,430);
-else if(k==='x'){partyHeal(.25,false);nearMobs(P.x,170,100).forEach(m=>hitMob(m,1.2));fx.push({k:'ring',x:P.x,y:P.y,t:.5})}
-else{partyBless(20)}
+if(k==='z')shoot('holy',.95,3,700,460);
+else if(k==='x'){partyHeal(.25,false);nearMobs(P.x,260,130).forEach(m=>hitMob(m,1.4));fx.push({k:'ring',x:P.x,y:P.y,t:.5})}
+else{partyBless(20);for(let i=0;i<3;i++)later(.1+i*.2,()=>{nearMobs(P.x,320,160).forEach(m=>hitMob(m,.9));fx.push({k:'ring',x:P.x,y:P.y,t:.45})})}
 return true}
 if(J==='gunner'){
 if(k==='z')shoot('bullet',1,1,1500,520);
@@ -3563,6 +3564,7 @@ if(x==='tcx'){ixSend(T.u,'tcx',{tid:T.tid});return tradeEnd('교환을 취소했
 });
 /* ---------- 업데이트 소식 ---------- */
 const PATCH=[
+{id:'p20261203x',d:'12월 3일',t:'✨ 지원 직업 스킬 리뉴얼',items:['🙋 <b>사제 · 음유시인 · 요리사</b>가 혼자서도 편하게 사냥할 수 있게 스킬을 바꿨어요','✨ <b>사제</b>: 성광탄이 적 3마리까지 관통 · 힐 공격 범위 넓어짐 (140%) · <b>축복</b>에 주변 성스러운 폭발 3번 추가','🎵 <b>음유시인</b>: 음표 화살 3마리 · 화음 연타 최대 6마리','🍳 <b>요리사</b>: 프라이팬 강타 3마리 · 칼질 난무 최대 6마리','🧍 <b>혼자 사냥할 때</b>(같은 사냥터에 파티원이 없을 때) 데미지 +15% · 파티와 함께면 버프·회복으로 팀을 도와요']},
 {id:'p20261203w',d:'12월 3일',t:'⚖️ 직업 밸런스 조정',items:['⚖️ 12개 직업을 같은 레벨·장비로 <b>사냥(여러 마리)</b>과 <b>보스(한 마리)</b> 상황에서 측정해서 데미지 차이를 줄였어요 (최대 2.8배 → 1.3배 이내)','🔮 <b>마법사</b>: 광역 강함 · 보스는 조금 약함 (광역 특화) · 🗡️ <b>도적</b>: 보스 강함 (단일 특화) · 🔫 <b>거너</b>: 보스 상향','⬆️ 상향: 💀 네크로맨서 · 🤖 메카닉 · ✨ 사제 · 🗡️ 도적 · 🔫 거너 · 🔮 마법사(광역)','⬇️ 하향: 🐉 용기사 · 🎵 음유시인 · 🍳 요리사 (새 직업이 너무 강했어요) · ⚔️ 전사 · 🏹 궁수 (조금)','🤝 사제 · 음유시인 · 요리사는 파티를 도와주는 만큼 개인 데미지가 조금 낮아요']},
 {id:'p20261203v',d:'12월 3일',t:'🌍 월드 보스 체력 재조정',items:['📊 친구들 실제 장비·레벨로 다시 계산해서 월드 보스 체력을 맞췄어요 · 다 같이 싸우면 <b>8분 정도</b>','🌱 레벨이 낮은 친구가 참가해도 보스 체력이 덜 늘어나요 (Lv.1100 미만은 레벨에 비례 · 최소 30%)','🐉 용기사 드래곤 변신 조정: 데미지 +35% → +30% · 화염 브레스 100% → 60% (보스전에서 너무 강했어요)']},
 {id:'p20261203u',d:'12월 3일',t:'🌍 월드 보스 강화',items:['🌍 월드 보스 체력이 <b>약 2.7배</b>로 늘었어요 (참가자 1명당 12만 → 33만)','⏱️ 이제 다 같이 힘을 모아도 <b>9분 정도</b> 걸려요 · 15분 안에 못 잡으면 보스가 떠나니 서둘러요!']},
@@ -4331,7 +4333,7 @@ addEventListener('pagehide',()=>{save();cloudSave(true)});addEventListener('befo
 }
 </script>
 <div id="verBar" hidden style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;background:#1c2140;border:1px solid #ffcf4a;color:#fff;border-radius:12px;padding:10px 14px;font:14px 'Noto Sans KR',sans-serif;box-shadow:0 8px 30px #0008">새 버전이 나왔어요. <button type="button" style="margin-left:8px;background:#ffcf4a;color:#1c0f05;border:0;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer" onclick="location.replace(location.pathname+'?v='+Date.now())">지금 업데이트</button></div>
-<script>(function(){var B='5fb4b60c8625';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
+<script>(function(){var B='96407a2f5a95';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
 if(first&&!sessionStorage.getItem('upd_'+m[1])){sessionStorage.setItem('upd_'+m[1],'1');location.replace(location.pathname+'?v='+m[1]);return}document.getElementById('verBar').hidden=false}catch(e){}}
 setTimeout(function(){chk(true)},300);setInterval(function(){chk(false)},180000)})();</script>
 </body>
