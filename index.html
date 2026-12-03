@@ -629,7 +629,7 @@ const PET_SP=[{n:'아기 슬라임',m:'hp',s:'def',c:'#7be08a',e:0},{n:'꼬마 �
 const PSTAT={atk:'공격력',def:'방어력',hp:'체력',mp:'마나',crit:'치명타'};
 const PET_MAX=300;
 const PROT18=18;
-const protHave=e=>(e<PROT18?(S.prot18|0):0)+(S.protect|0);
+const PROT_MAX=20;const protHave=e=>e>=PROT_MAX?0:(e<PROT18?(S.prot18|0):0)+(S.protect|0);
 const petOf=id=>(S.pets||[]).find(p=>p.id===id);
 const PET_EMAX=10,PET_EB=[60,40,20,8,3];
 const petMul=p=>1+(p.en|0)*.1;
@@ -2852,7 +2852,7 @@ return `<select data-a="sel" aria-label="강화할 장비">${opts}</select>
 <div class="st">${statLine(itemStat(it))}</div>${maxed?'<div style="color:var(--gold);margin-top:6px">최대 강화 달성!</div>':`<div style="margin-top:4px;color:var(--good);font-size:13px">다음 단계 → ${statLine(itemStat(it,e+1))}</div>
 <div class="rates"><span style="color:var(--good)">성공 ${rate}%${hotNow()&&rate>(RATE[e]||0)?` <b style="color:#ff8a3d">🔥핫타임 +${HOT_ADD}%</b>`:''}</span><span style="color:#cfd4e6">${e>=10&&e<20?'실패(하락)':'실패(유지)'} ${fail}%</span>${des?`<span style="color:var(--bad)">파괴 ${des}%</span>`:''}</div>
 <div class="st">비용: <b style="color:var(--gold)">${fmt(c.gold)} G</b> · 강화석 <b style="color:#9fe6ff">${c.stones}</b>개</div>${chmUI(it,e)}
-${des?(()=>{const e=it.enh,h=protHave(e);return`<label class="chk"><input type="checkbox" id="prot" data-a="prot" ${h>0?'':'disabled'} ${useProt&&h>0?'checked':''}> 파괴 방지 주문서 사용 (${e<PROT18?`18강용 ${S.prot18|0} · `:''}만능 ${S.protect|0})</label>${e>=PROT18&&(S.prot18|0)>0?`<div class="st" style="color:#9aa0c0">상점 파괴 방지 주문서(18강용)는 +18까지만 쓸 수 있어요.</div>`:''}`})():''}
+${des?(()=>{const e=it.enh,h=protHave(e);if(e>=PROT_MAX)return`<div class="st" style="color:#ff8a96">⚠️ +21 강화부터는 파괴 방지 주문서를 쓸 수 없어요. (안정 부적으로 파괴 확률을 절반으로 줄일 수 있어요)</div>`;return`<label class="chk"><input type="checkbox" id="prot" data-a="prot" ${h>0?'':'disabled'} ${useProt&&h>0?'checked':''}> 파괴 방지 주문서 사용 (${e<PROT18?`18강용 ${S.prot18|0} · `:''}만능 ${S.protect|0})</label>${e>=PROT18&&(S.prot18|0)>0?`<div class="st" style="color:#9aa0c0">상점 파괴 방지 주문서(18강용)는 +18까지만 쓸 수 있어요.</div>`:''}`})():''}
 <button class="btn primary" style="width:100%;margin-top:8px;font-size:18px" data-a="enhance" ${can?'':'disabled'}>강화하기</button>`}
 ${res}</div>
 <div class="note">+10부터 실패하면 1단계 하락해요. <b style="color:var(--bad)">무기는 +12부터</b>, 방어구는 +15부터 파손되어 사라질 수 있어요. 파괴 방지 주문서는 상점이나 보스에게서 얻을 수 있습니다.</div>`;
@@ -3477,6 +3477,7 @@ if(x==='tcx'){ixSend(T.u,'tcx',{tid:T.tid});return tradeEnd('교환을 취소했
 });
 /* ---------- 업데이트 소식 ---------- */
 const PATCH=[
+{id:'p20261203l',d:'12월 3일',t:'💥 +21 강화부터 파괴 방지 불가',items:['💥 <b>+21 강화부터는 파괴 방지 주문서를 쓸 수 없어요</b> · 실패하면 정말 부서질 수 있으니 신중하게!','💠 <b>안정 부적</b>은 그대로 쓸 수 있어요 (파괴 확률 절반)']},
 {id:'p20261203k',d:'12월 3일',t:'⭐ 최대 강화 +30 · 행운 부적 조정',items:['⭐ 장비를 <b>+30</b>까지 강화할 수 있어요! (+21부터 성공률 8% → +30 도전은 2%)','💪 +21 이상은 강화 1단계마다 능력치가 더 크게 올라요','💥 +20 이상은 실패해도 <b>단계가 내려가지 않지만</b>, 파괴 확률이 조금씩 올라가요 (파괴 방지 주문서 · 안정 부적 사용 가능)','🍀 <b>행운 부적</b> 성공률 조정: 작은 +3% · 보통 +5% · 큰 +7% · 최상급 +10% (+20 이상에서는 효과 30%만 적용)','🔥 강화 핫타임은 +20 이상에서 +1%']},
 {id:'p20261203j',d:'12월 3일',t:'🛠️ 가방 · 장비 탭 오류 수정',items:['🛠️ 일부 캐릭터에서 <b>가방 · 장비 탭</b>을 눌러도 화면이 안 바뀌던 오류를 고쳤어요','🙏 아이템 · 재화는 모두 그대로예요']},
 {id:'p20261203i',d:'12월 3일',t:'🥕 식재료 얻는 방법 변경',items:['🥕 요리사의 식재료가 이제 <b>몬스터를 때릴 때</b> 확률로 나와요 (잡을 때가 아니라!)','👑 <b>보스를 때리면 2배</b> 잘 나와서 레이드 · 보스전에서도 요리 재료를 모을 수 있어요 · 보스를 잡으면 3개 추가']},
@@ -4228,7 +4229,7 @@ addEventListener('pagehide',()=>{save();cloudSave(true)});addEventListener('befo
 }
 </script>
 <div id="verBar" hidden style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;background:#1c2140;border:1px solid #ffcf4a;color:#fff;border-radius:12px;padding:10px 14px;font:14px 'Noto Sans KR',sans-serif;box-shadow:0 8px 30px #0008">새 버전이 나왔어요. <button type="button" style="margin-left:8px;background:#ffcf4a;color:#1c0f05;border:0;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer" onclick="location.replace(location.pathname+'?v='+Date.now())">지금 업데이트</button></div>
-<script>(function(){var B='e7d59df7f6fe';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
+<script>(function(){var B='22d22230a543';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
 if(first&&!sessionStorage.getItem('upd_'+m[1])){sessionStorage.setItem('upd_'+m[1],'1');location.replace(location.pathname+'?v='+m[1]);return}document.getElementById('verBar').hidden=false}catch(e){}}
 setTimeout(function(){chk(true)},300);setInterval(function(){chk(false)},180000)})();</script>
 </body>
