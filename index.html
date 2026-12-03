@@ -852,7 +852,7 @@ const rankHidden=r=>RANK_HIDE.u.includes(r.id)||RANK_HIDE.n.includes(r.nick)||(C
 const sxOf=()=>({a:Math.round(ST.atk),d:Math.round(ST.def),h:Math.round(ST.hp),m:Math.round(ST.mp),c:Math.round(ST.crit*10)/10});
 async function pushRank(force){
 if(CLOUD.owner||CLOUD.noRank||NET.banned||KICKED||!validNick(S.nick)||!NET.db||!NET.uid||NET.rankBusy||NET.rankDenied)return;const now=Date.now();
-const d={nick:S.nick,lv:S.lv,job:S.job,jl:S.jobLv|0,cp:cpOf(ST),best:S.bestEnh,boss:S.bossKills,kills:S.kills,map:S.map,at:now,mar:marOk()?S.mar.u:'',pw:pvpRec().w|0,pl:pvpRec().l|0,eq:SLOT_ORDER.map(k=>S.equip[k]).filter(Boolean).map(it=>JSON.parse(JSON.stringify(it))),sx:sxOf(),tt:S.title&&TITLES[S.title]&&!TITLES[S.title].rk?S.title:'',dn:{e:Math.floor(dnRec().e),d:Math.floor(dnRec().d)},iv:S.iv&&S.iv.id?{id:S.iv.id,k:S.iv.k|0}:null,hb:S.hb||null,fb:S.fish&&S.fish.wk?S.fish.wk:null,er:(()=>{try{const e=JSON.parse(localStorage.getItem('rpg_err')||'null');return e&&Date.now()-e.t<864e5?{w:e.w,m:e.m,s:String(e.s||'').slice(0,200),t:e.t,v:e.v,ua:navigator.userAgent.slice(0,90),k:GFX.k}:null}catch(x){return null}})()};const sig=[JSON.stringify(d.er&&d.er.t),JSON.stringify(d.iv),JSON.stringify(d.hb),JSON.stringify(d.fb),d.dn.e,d.dn.d,d.nick,d.lv,d.job,d.cp,d.best,d.boss,d.mar,d.pw,d.pl,d.tt,JSON.stringify(d.sx),d.eq.map(i=>i.id+':'+i.enh+':'+i.rar).join(',')].join('|');
+const d={nick:S.nick,lv:S.lv,job:S.job,jl:S.jobLv|0,cp:cpOf(ST),best:S.bestEnh,boss:S.bossKills,kills:S.kills,map:S.map,at:now,mar:marOk()?S.mar.u:'',pw:pvpRec().w|0,pl:pvpRec().l|0,eq:SLOT_ORDER.map(k=>S.equip[k]).filter(Boolean).map(it=>JSON.parse(JSON.stringify(it))),sx:sxOf(),tt:S.title&&TITLES[S.title]&&!TITLES[S.title].rk?S.title:'',dn:{e:Math.floor(dnRec().e),d:Math.floor(dnRec().d)},iv:S.iv&&S.iv.id?{id:S.iv.id,k:S.iv.k|0}:null,hb:S.hb||null,fb:S.fish&&S.fish.wk?S.fish.wk:null,wbh:WB_HS&&Date.now()-WB_HS.t<15*60e3?WB_HS:null,er:(()=>{try{const e=JSON.parse(localStorage.getItem('rpg_err')||'null');return e&&Date.now()-e.t<864e5?{w:e.w,m:e.m,s:String(e.s||'').slice(0,200),t:e.t,v:e.v,ua:navigator.userAgent.slice(0,90),k:GFX.k}:null}catch(x){return null}})()};const sig=[JSON.stringify(d.er&&d.er.t),JSON.stringify(d.iv),JSON.stringify(d.hb),JSON.stringify(d.fb),d.dn.e,d.dn.d,d.nick,d.lv,d.job,d.cp,d.best,d.boss,d.mar,d.pw,d.pl,d.tt,JSON.stringify(d.sx),d.eq.map(i=>i.id+':'+i.enh+':'+i.rar).join(',')].join('|');
 if(sig===NET.rankSig||(!force&&now-NET.lastRank<20000))return;
 NET.rankBusy=true;try{await NET.db.doc('ranking/'+NET.uid).set(d);NET.rankSig=sig;NET.lastRank=now}catch(e){if(e&&e.code==='invalid_argument')NET.rankDenied=true}NET.rankBusy=false;
 }
@@ -3477,6 +3477,7 @@ if(x==='tcx'){ixSend(T.u,'tcx',{tid:T.tid});return tradeEnd('교환을 취소했
 });
 /* ---------- 업데이트 소식 ---------- */
 const PATCH=[
+{id:'p20261203m',d:'12월 3일',t:'🌍 월드 보스 체력 회복 버그 수정',items:['🌍 월드 보스 전장을 나갔다 다시 들어오거나, 방장이 바뀔 때 보스 체력이 <b>가득 차서 다시 나오던</b> 버그를 고쳤어요','💾 이제 보스 체력이 서버에 저장돼서, 다시 들어와도 깎아 둔 체력 그대로 이어서 싸워요']},
 {id:'p20261203l',d:'12월 3일',t:'💥 +21 강화부터 파괴 방지 불가',items:['💥 <b>+21 강화부터는 파괴 방지 주문서를 쓸 수 없어요</b> · 실패하면 정말 부서질 수 있으니 신중하게!','💠 <b>안정 부적</b>은 그대로 쓸 수 있어요 (파괴 확률 절반)']},
 {id:'p20261203k',d:'12월 3일',t:'⭐ 최대 강화 +30 · 행운 부적 조정',items:['⭐ 장비를 <b>+30</b>까지 강화할 수 있어요! (+21부터 성공률 8% → +30 도전은 2%)','💪 +21 이상은 강화 1단계마다 능력치가 더 크게 올라요','💥 +20 이상은 실패해도 <b>단계가 내려가지 않지만</b>, 파괴 확률이 조금씩 올라가요 (파괴 방지 주문서 · 안정 부적 사용 가능)','🍀 <b>행운 부적</b> 성공률 조정: 작은 +3% · 보통 +5% · 큰 +7% · 최상급 +10% (+20 이상에서는 효과 30%만 적용)','🔥 강화 핫타임은 +20 이상에서 +1%']},
 {id:'p20261203j',d:'12월 3일',t:'🛠️ 가방 · 장비 탭 오류 수정',items:['🛠️ 일부 캐릭터에서 <b>가방 · 장비 탭</b>을 눌러도 화면이 안 바뀌던 오류를 고쳤어요','🙏 아이템 · 재화는 모두 그대로예요']},
@@ -4105,7 +4106,7 @@ ${MK.state==='loading'&&!MK.list.length?'<div class="empty">불러오는 중…<
 if(x.pt){const p=x.pt;return`<div class="item">${mkIco(x)}<div class="grow"><div class="nm">🐾 ${mkName(x)}</div><div class="st">${petTxt(p)}</div><div class="st">✨ ${petOpTxt(p)}</div>${seller(x)}</div>${buyBtn(x)}</div>`}
 const eq=S.equip[x.it.slot],diff=Math.round(itemCP(x.it)-(eq?itemCP(eq):0));return`<div class="item">${icoHTML(x.it)}<div class="grow"><div class="nm">${iname(x.it)}${rarTag(x.it)} <span class="lab" style="color:${S.lv>=itemReq(x.it)?'var(--muted)':'var(--bad)'}">Lv.${itemReq(x.it)}+</span></div><div class="st">${statLine(itemStat(x.it))}</div><div class="${diff>=0?'up':'down'}">${diff>=0?'▲':'▼'} 착용 장비 대비 ${fmt(Math.abs(diff))}</div>${seller(x)}</div>${buyBtn(x)}</div>`}).join('')}`}
 /* ---------- 월드 보스 ---------- */
-var WB=null;let WB_SEEN='',WB_KILLED='',WB_CHKT=0;const WB_HP=500000,WB_WIN=15,WB_PER=120000;const wbMaxHp=()=>WB_PER*Math.max(1,(WB&&WB.peak)|0);
+var WB=null,WB_HS=null;let WB_SEEN='',WB_KILLED='',WB_CHKT=0;const WB_HP=500000,WB_WIN=15,WB_PER=120000;const wbMaxHp=()=>WB_PER*Math.max(1,(WB&&WB.peak)|0);
 const WB_LIST=[{n:'대지의 거신 가이아',type:'golem',c:'#8a6a3a',lk:'atlas'},{n:'하늘을 삼킨 용 아르카',type:'dragon',c:'#5ad8ff',lk:'serpent'},{n:'불꽃 태양신 라',type:'wisp',c:'#ffb03a',lk:'sun'},{n:'심연의 눈 아자젤',type:'wisp',c:'#8a4aff',lk:'eye'},
 {n:'머리 셋 괴수 키메라',type:'dragon',c:'#5fe08a',lk:'hydra'},{n:'강철 거신 메카노스',type:'golem',c:'#9aa1c4',lk:'robot'},{n:'지옥의 군주 바알',type:'golem',c:'#e8344a',lk:'demon'},{n:'영겁의 시계 크로노스',type:'golem',c:'#ffe07a',lk:'clockface'}];
 const kstNow=()=>new Date(Date.now()+9*3600e3);
@@ -4130,10 +4131,14 @@ if(!a||a.id!==WB.id){if(!WB.done){WB.done=1;log('⏰ 시간이 지나 월드 보
 if(WB.done)return;
 for(const p of NET.mapPeers){const pr=p.presence||{};if(pr.wdn===WB.id&&!WB.done){wbWin(true);return}}
 {const n=1+NET.mapPeers.length;if(n>(WB.peak|0)){const add=(n-(WB.peak|0))*WB_PER;WB.peak=n;if(boss&&boss.wb){boss.maxhp=wbMaxHp();if(isHost())boss.hp+=add}log(`🌍 함께 싸우는 모험가 <b>${n}명</b> · 보스 체력 <b>${fmt(wbMaxHp())}</b>`,'#ff8a3d')}}
+if(boss&&boss.wb&&!boss.dying&&boss.hp>0&&performance.now()-(WB.hsT||0)>4000){WB.hsT=performance.now();WB_HS={id:WB.id,hp:Math.max(1,Math.round(boss.hp)),mx:Math.round(boss.maxhp),t:Date.now()};if(NET.db&&NET.uid)NET.db.doc('ranking/'+NET.uid+'/wbh').set(WB_HS).catch(()=>{})}
 if(boss&&boss.wb)return;WB.cd-=dt;if(WB.cd>0||WB.chk||!isHost())return;WB.chk=1;
-NET.db.doc('xfer/wb'+WB.id).get().then(sn=>{if(!WB||WB.done)return;if(sn.exists){WB.done=1;WB_KILLED=WB.id;log('이미 다른 모험가들이 쓰러뜨렸어요!','#9aa1c4');return}
+Promise.all([NET.db.doc('xfer/wb'+WB.id).get(),NET.db.doc('ranking').get().catch(()=>null)]).then(([sn,rk])=>{if(!WB||WB.done)return;if(sn.exists){WB.done=1;WB_KILLED=WB.id;log('이미 다른 모험가들이 쓰러뜨렸어요!','#9aa1c4');return}
 if(boss&&boss.wb){WB.chk=0;return}let known=-1;for(const p of NET.mapPeers){const b=+((p.presence||{}).bh);if(b>=0&&(known<0||b<known))known=b}
-const m=spawnMob(true);m.team=null;if(known>0)m.hp=Math.min(m.maxhp,known);log(`🌍 <b style="color:#ff8a3d">${WB.def.n}</b>이(가) 깨어났다!`);flash=.35;shake=.5;WB.chk=0}).catch(()=>{WB&&(WB.chk=0,WB.cd=2)})}
+let sh=-1,smx=0;try{const R=rk&&rk.exists?rk.data():{};for(const k in R){const h=R[k]&&R[k].wbh;if(h&&h.id===WB.id&&Date.now()-(+h.t||0)<WB_WIN*60e3&&+h.hp>0){if(sh<0||+h.hp<sh)sh=+h.hp;smx=Math.max(smx,+h.mx||0)}}}catch(e){}
+if(WB_HS&&WB_HS.id===WB.id&&WB_HS.hp>0){if(sh<0||WB_HS.hp<sh)sh=WB_HS.hp;smx=Math.max(smx,WB_HS.mx|0)}
+if(smx>wbMaxHp())WB.peak=Math.max(WB.peak|0,Math.ceil(smx/WB_PER));
+const m=spawnMob(true);m.team=null;m.maxhp=Math.max(m.maxhp,wbMaxHp());if(m.hp>m.maxhp||known>0||sh>0)m.hp=m.maxhp;if(known>0)m.hp=Math.min(m.hp,known);if(sh>0)m.hp=Math.min(m.hp,sh);log(`🌍 <b style="color:#ff8a3d">${WB.def.n}</b>이(가) 깨어났다!`);flash=.35;shake=.5;WB.chk=0}).catch(()=>{WB&&(WB.chk=0,WB.cd=2)})}
 function wbWin(remote){if(!WB||WB.done===2)return;WB_KILLED=WB.id;const first=WB.done!==2;WB.done=2;if(!remote)NET.db.doc('xfer/wb'+WB.id).set({from:NET.uid,exp:Date.now()+864e5,wb:1}).catch(()=>{});
 if(!(WB.pts>0)){log(`🌍 <b>${WB.def.n}</b>이(가) 쓰러졌어요!`,'#ffcf4a');return}
 const all=[[S.nick||'나',WB.pts,1]].concat(NET.mapPeers.map(p=>[validNick((p.presence||{}).nk)?p.presence.nk:'모험가',+((p.presence||{}).wd)||0,0])).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]);
@@ -4229,7 +4234,7 @@ addEventListener('pagehide',()=>{save();cloudSave(true)});addEventListener('befo
 }
 </script>
 <div id="verBar" hidden style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;background:#1c2140;border:1px solid #ffcf4a;color:#fff;border-radius:12px;padding:10px 14px;font:14px 'Noto Sans KR',sans-serif;box-shadow:0 8px 30px #0008">새 버전이 나왔어요. <button type="button" style="margin-left:8px;background:#ffcf4a;color:#1c0f05;border:0;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer" onclick="location.replace(location.pathname+'?v='+Date.now())">지금 업데이트</button></div>
-<script>(function(){var B='22d22230a543';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
+<script>(function(){var B='a9df66e65bd0';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
 if(first&&!sessionStorage.getItem('upd_'+m[1])){sessionStorage.setItem('upd_'+m[1],'1');location.replace(location.pathname+'?v='+m[1]);return}document.getElementById('verBar').hidden=false}catch(e){}}
 setTimeout(function(){chk(true)},300);setInterval(function(){chk(false)},180000)})();</script>
 </body>
