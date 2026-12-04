@@ -304,7 +304,7 @@ const RATE=[95,92,88,85,80,75,70,65,60,55,50,45,40,36,32,30,25,20,15,10,8,7,6,5,
 const DESTROY=[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3,5,7,9,12,13,14,15,16,17,18,19,20,21,22];
 const MAX_ENH=30;
 const DESTROY_W=[0,0,0,0,0,0,0,0,0,0,0,0,3,4,5,6,8,10,12,15,16,17,18,19,20,21,22,23,24,25];
-function officeEv(){const d=new Date(Date.now()+9*3600e3),wd=d.getUTCDay(),m=d.getUTCHours()*60+d.getUTCMinutes();if(wd<1||wd>5)return null;if(wd===5||wd===6)return null;if(m>=720&&m<780)return{k:'lunch',n:'점심시간 이벤트',ic:'🍱',d:'경험치 ×1.5',exp:1.5,drop:1,end:780,c:'#ffcf4a'};if(m>=1110&&m<1170)return{k:'off',n:'퇴근길 이벤트',ic:'🌆',d:'드롭률 ×1.5',exp:1,drop:1.5,end:1170,c:'#ff8ac8'};return null}
+function officeEv(){const d=new Date(Date.now()+9*3600e3),wd=d.getUTCDay(),m=d.getUTCHours()*60+d.getUTCMinutes();if(wd<1||wd>5)return null;if(wd===5||wd===6)return null;if(m>=720&&m<780)return{k:'lunch',n:'점심시간 이벤트',ic:'🍱',d:'경험치 ×1.5',exp:1.5,drop:1,end:780,c:'#ffcf4a'};if(m>=1110&&m<1170)return{k:'off',n:'퇴근길 이벤트',ic:'🌆',d:'경험치·드롭률 ×1.5',exp:1.5,drop:1.5,end:1170,c:'#ff8ac8'};return null}
 const hotNow=()=>{const d=new Date(Date.now()+9*3600e3),m=d.getUTCHours()*60+d.getUTCMinutes();return m>=1230&&m<1290};const HOT_ADD=5;const enhRate=e=>(RATE[e]||0)+(hotNow()&&(RATE[e]||0)<95?(e>=20?1:HOT_ADD):0);
 const desRate=(it,e)=>it&&it.slot==='weapon'?DESTROY_W[e]||0:DESTROY[e]||0;
 const MAPS=[
@@ -5683,6 +5683,7 @@ if(x==='tcx'){ixSend(T.u,'tcx',{tid:T.tid});return tradeEnd('교환을 취소했
 });
 /* ---------- 업데이트 소식 ---------- */
 const PATCH=[
+{id:'p20261204r',d:'12월 4일',t:'🌆 퇴근길 이벤트 강화',items:['🌆 퇴근길 이벤트(월~목 18:30~19:30)에 드롭률뿐 아니라 <b>경험치도 ×1.5</b>가 붙어요!','금·토는 주말 이벤트(경험치·드롭 ×2)만 적용돼요.']},
 {id:'p20261204q',d:'12월 4일',t:'🍱 이벤트 겹침 정리',items:['주말 이벤트(금·토, 경험치·드롭 ×2)가 열리는 날에는 점심시간·퇴근길 이벤트가 열리지 않아요. 이제 금요일에 이벤트가 겹쳐서 배율이 한꺼번에 올라가지 않아요.']},
 {id:'p20261204p',d:'12월 4일',t:'🗼 무한의 탑',items:['새 콘텐츠 <b>무한의 탑</b>이 열렸어요! 마을의 레이드 안내인 카론에게 말을 걸면 맨 위에서 도전할 수 있어요. (Lv.50부터)','층마다 나오는 몬스터를 모두 쓰러뜨리면 위층으로 올라가요. 5층마다 수문장이 나오고, 위로 갈수록 점점 강해져요.','혼자 도전하고, 층마다 제한 시간은 90초예요. 쓰러지면 도전이 끝나지만 경험치는 잃지 않아요. 층을 돌파하면 체력과 마나가 30% 회복돼요.','5층마다 첫 돌파 보상으로 강화석을 받아요. 10층마다 펫 강화석, 50층마다 파괴 방지 주문서도 받아요.','10층마다 체크포인트가 생겨서 다음엔 그 층부터 시작할 수 있어요.','이번 주 최고 층수 랭킹이 탑 안내판과 랭킹에 나와요. 매주 월요일에 초기화돼요.']},
 {id:'p20261204o',d:'12월 4일',t:'🧬 펫 진화',items:['+10까지 강화한 펫을 <b>진화</b>시킬 수 있어요! [가방 → 펫]에서 진화 버튼을 눌러요.','1차 진화는 캐릭터 Lv.500부터, 최종 진화는 Lv.1000부터 할 수 있어요. 펫 강화석과 골드가 들고, 실패 없이 100% 성공해요.','진화하면 펫 능력치가 <b>1차 ×1.4 · 최종 ×1.9</b>로 올라요. 강화 수치는 그대로 유지돼요.','진화한 펫은 몸이 커지고 새 이름과 모습이 생겨요. (예: 꼬마 여우 → 불여우 → 꼬리 아홉 개 구미호, 아기 슬라임 → 슬라임 기사 → 슬라임 킹)','친구들 화면에도 진화한 모습으로 보여요.']},
@@ -6477,7 +6478,7 @@ addEventListener('pagehide',()=>{save();cloudSave(true)});addEventListener('befo
 }
 </script>
 <div id="verBar" hidden style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;background:#1c2140;border:1px solid #ffcf4a;color:#fff;border-radius:12px;padding:10px 14px;font:14px 'Noto Sans KR',sans-serif;box-shadow:0 8px 30px #0008">새 버전이 나왔어요. <button type="button" style="margin-left:8px;background:#ffcf4a;color:#1c0f05;border:0;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer" onclick="location.replace(location.pathname+'?v='+Date.now())">지금 업데이트</button></div>
-<script>(function(){var B='1cca5a9b1625';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
+<script>(function(){var B='1394ae02e393';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
 if(first&&!sessionStorage.getItem('upd_'+m[1])){sessionStorage.setItem('upd_'+m[1],'1');location.replace(location.pathname+'?v='+m[1]);return}document.getElementById('verBar').hidden=false}catch(e){}}
 setTimeout(function(){chk(true)},300);setInterval(function(){chk(false)},180000)})();</script>
 </body>
