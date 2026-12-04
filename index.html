@@ -28,12 +28,12 @@ h1 b{color:var(--fire);font-weight:400}
 .head small{color:var(--muted)}
 #touch button[data-cd]::after{content:attr(data-cd);position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.6);border-radius:inherit;color:#ffcf4a;font:400 18px Jua,sans-serif;pointer-events:none}
 #homeBtn{position:absolute;top:15.5%;right:1.3%;z-index:5;font:400 clamp(12px,1.7vw,16px) Jua,sans-serif;padding:.35em .9em;border-radius:10px;background:rgba(12,14,30,.78);color:#9fe6ff;border:1.5px solid #9fe6ff99;cursor:pointer;box-shadow:0 2px 8px #0006}#homeBtn:active{transform:scale(.95)}
-#emoBtn{position:absolute;top:calc(15.5% + clamp(30px,4.2vw,44px));right:1.3%;z-index:7;width:clamp(34px,4.6vw,46px);height:clamp(34px,4.6vw,46px);border-radius:50%;font-size:clamp(18px,2.6vw,26px);line-height:1;padding:0;background:rgba(12,14,30,.78);border:1.5px solid #ffcf4a99;cursor:pointer;box-shadow:0 2px 8px #0006}
+#emoBtn{position:absolute;left:.8%;bottom:1.2%;z-index:7;width:clamp(26px,3.6vw,36px);height:clamp(26px,3.6vw,36px);border-radius:50%;font-size:clamp(15px,2.1vw,21px);line-height:1;padding:0;background:rgba(12,14,30,.78);border:1.5px solid #ffcf4a99;cursor:pointer;box-shadow:0 2px 8px #0006}
 #emoBtn:active{transform:scale(.92)}
-#emoPick{position:absolute;top:calc(15.5% + clamp(30px,4.2vw,44px));right:calc(1.3% + clamp(40px,5.4vw,54px));z-index:8;display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:6px;border-radius:12px;background:rgba(12,14,30,.9);border:1.5px solid #ffcf4a88;box-shadow:0 4px 14px #0008}
+#emoPick{position:absolute;left:.8%;bottom:calc(1.2% + clamp(26px,3.6vw,36px) + 6px);z-index:8;display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:6px;border-radius:12px;background:rgba(12,14,30,.9);border:1.5px solid #ffcf4a88;box-shadow:0 4px 14px #0008}
 #emoPick[hidden]{display:none}
-#gameWrap:has(#touch) #emoBtn{top:auto;bottom:212px;right:290px;width:50px;height:34px;border-radius:12px;font-size:20px;opacity:.85}
-#gameWrap:has(#touch) #emoPick{top:auto;bottom:130px;right:346px}
+#emoPick button{width:clamp(34px,4.6vw,46px);height:clamp(34px,4.6vw,46px);font-size:clamp(19px,2.7vw,27px);line-height:1;padding:0;border:0;border-radius:9px;background:rgba(255,255,255,.06);cursor:pointer}
+#emoPick button:hover,#emoPick button:active{background:rgba(255,207,74,.25)}
 #emoPick button{width:clamp(36px,4.8vw,48px);height:clamp(36px,4.8vw,48px);font-size:clamp(20px,2.8vw,28px);line-height:1;padding:0;border:0;border-radius:9px;background:rgba(255,255,255,.06);cursor:pointer}
 #emoPick button:hover,#emoPick button:active{background:rgba(255,207,74,.25)}
 #gameWrap{position:relative;width:100%;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#000;box-shadow:0 0 0 2px #2b3156,0 14px 40px rgba(0,0,0,.5)}
@@ -6303,7 +6303,7 @@ if(x==='tcx'){ixSend(T.u,'tcx',{tid:T.tid});return tradeEnd('교환을 취소했
 });
 /* ---------- 업데이트 소식 ---------- */
 const PATCH=[
-{id:'p20261205e',d:'12월 5일',t:'😊 감정 표현 추가',items:['게임 화면 오른쪽의 😊 버튼을 누르고 이모티콘을 고르면, 내 캐릭터 머리 위에 말풍선으로 떠요. (PC는 T키)','같은 사냥터·마을에 있는 친구들에게도 그대로 보여요. 👋 인사, 👍 최고, 🙏 고마워 같은 표현을 한 번에 할 수 있어요.']},
+{id:'p20261205e',d:'12월 5일',t:'😊 감정 표현 추가',items:['게임 화면 왼쪽 아래 구석의 😊 버튼을 누르고 이모티콘을 고르면, 내 캐릭터 머리 위에 말풍선으로 떠요. (PC는 T키)','같은 사냥터·마을에 있는 친구들에게도 그대로 보여요. 👋 인사, 👍 최고, 🙏 고마워 같은 표현을 한 번에 할 수 있어요.']},
 {id:'p20261205d',d:'12월 5일',t:'🧪 재료 개수 오류 수정',items:['일부 재료를 안 가진 상태에서 다시 접속하면, 가지고 있던 재료가 다른 재료로 바뀌어 보이던 문제를 고쳤어요. 이제 재료가 제자리에 그대로 남아요.']},
 {id:'p20261205c',d:'12월 5일',t:'✨ 스킬 이펙트 퀄리티 상향',items:['모든 직업의 스킬 이펙트를 더 화려하게 바꿨어요. 빛이 은은하게 번지고, 베기 궤적·번개·폭발·광선이 겹겹이 빛나요.','화살·마법 구체·총알 같은 발사체 뒤로 빛 꼬리가 남아요.','폭발과 운석에서 불씨가 튀고, 땅에 충격파가 퍼져요.','타격 이펙트도 더 선명해졌어요. 스킬을 많이 써도 화면이 버벅이지 않게 맞췄어요.']},
 {id:'p20261205b',d:'12월 5일',t:'🛠️ 공격하며 이동할 때 납작해지던 문제',items:['때리면서 걸어가면 캐릭터가 옆으로 납작하게 눌려 보이던 문제를 고쳤어요. (둔화 상태일 때도 같은 문제가 있었어요)']},
@@ -7137,7 +7137,7 @@ addEventListener('pagehide',()=>{save();cloudSave(true)});addEventListener('befo
 }
 </script>
 <div id="verBar" hidden style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;background:#1c2140;border:1px solid #ffcf4a;color:#fff;border-radius:12px;padding:10px 14px;font:14px 'Noto Sans KR',sans-serif;box-shadow:0 8px 30px #0008">새 버전이 나왔어요. <button type="button" style="margin-left:8px;background:#ffcf4a;color:#1c0f05;border:0;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer" onclick="location.replace(location.pathname+'?v='+Date.now())">지금 업데이트</button></div>
-<script>(function(){var B='c5efaf888bb2';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
+<script>(function(){var B='46e69810c2bf';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
 if(first&&!sessionStorage.getItem('upd_'+m[1])){sessionStorage.setItem('upd_'+m[1],'1');location.replace(location.pathname+'?v='+m[1]);return}document.getElementById('verBar').hidden=false}catch(e){}}
 setTimeout(function(){chk(true)},300);setInterval(function(){chk(false)},180000)})();</script>
 </body>
