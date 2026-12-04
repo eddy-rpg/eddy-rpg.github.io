@@ -28,6 +28,14 @@ h1 b{color:var(--fire);font-weight:400}
 .head small{color:var(--muted)}
 #touch button[data-cd]::after{content:attr(data-cd);position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.6);border-radius:inherit;color:#ffcf4a;font:400 18px Jua,sans-serif;pointer-events:none}
 #homeBtn{position:absolute;top:15.5%;right:1.3%;z-index:5;font:400 clamp(12px,1.7vw,16px) Jua,sans-serif;padding:.35em .9em;border-radius:10px;background:rgba(12,14,30,.78);color:#9fe6ff;border:1.5px solid #9fe6ff99;cursor:pointer;box-shadow:0 2px 8px #0006}#homeBtn:active{transform:scale(.95)}
+#emoBtn{position:absolute;top:calc(15.5% + clamp(30px,4.2vw,44px));right:1.3%;z-index:7;width:clamp(34px,4.6vw,46px);height:clamp(34px,4.6vw,46px);border-radius:50%;font-size:clamp(18px,2.6vw,26px);line-height:1;padding:0;background:rgba(12,14,30,.78);border:1.5px solid #ffcf4a99;cursor:pointer;box-shadow:0 2px 8px #0006}
+#emoBtn:active{transform:scale(.92)}
+#emoPick{position:absolute;top:calc(15.5% + clamp(30px,4.2vw,44px));right:calc(1.3% + clamp(40px,5.4vw,54px));z-index:8;display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:6px;border-radius:12px;background:rgba(12,14,30,.9);border:1.5px solid #ffcf4a88;box-shadow:0 4px 14px #0008}
+#emoPick[hidden]{display:none}
+#gameWrap:has(#touch) #emoBtn{top:auto;bottom:212px;right:290px;width:50px;height:34px;border-radius:12px;font-size:20px;opacity:.85}
+#gameWrap:has(#touch) #emoPick{top:auto;bottom:130px;right:346px}
+#emoPick button{width:clamp(36px,4.8vw,48px);height:clamp(36px,4.8vw,48px);font-size:clamp(20px,2.8vw,28px);line-height:1;padding:0;border:0;border-radius:9px;background:rgba(255,255,255,.06);cursor:pointer}
+#emoPick button:hover,#emoPick button:active{background:rgba(255,207,74,.25)}
 #gameWrap{position:relative;width:100%;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#000;box-shadow:0 0 0 2px #2b3156,0 14px 40px rgba(0,0,0,.5)}
 #cv{position:absolute;inset:0;width:100%;height:100%;display:block}
 .bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px}
@@ -271,7 +279,7 @@ uid:async()=>{const u=await ready;return u?u.uid:null}};
 <div id="left">
 <div class="head"><h1>강화의 <b>길</b></h1><small>사냥 → 장비 획득 → 강화 → 더 강한 사냥터</small></div>
 <div id="noticeBar" class="notice" hidden><b>공지</b><span id="noticeText"></span><button class="btn sm" id="noticeX" type="button">닫기</button></div>
-<div id="gameWrap"><canvas id="cv" width="960" height="540"></canvas><button id="homeBtn" type="button" hidden>🏠 마을로</button><div id="npcBox" class="npcbox" hidden></div></div>
+<div id="gameWrap"><canvas id="cv" width="960" height="540"></canvas><button id="homeBtn" type="button" hidden>🏠 마을로</button><button id="emoBtn" type="button" aria-label="감정 표현">😊</button><div id="emoPick" hidden></div><div id="npcBox" class="npcbox" hidden></div></div>
 <div id="touch">
 <div id="dpad" aria-label="좌우 이동"><span>◀</span><span>▶</span></div><button data-k="down" id="tDown" aria-label="아래">▼</button>
 <button data-k="hp" class="util" style="left:2px">HP</button><button data-k="mp" class="util" style="left:58px">MP</button><button data-k="talk" class="util" style="left:114px">대화</button><button data-k="portal" class="util" id="tPortal" style="left:170px">포탈</button><button data-k="ts" class="util" style="left:226px">귀환</button><button data-k="cure" class="util" style="left:116px">해제</button><button data-k="boss" class="util" id="tBoss" style="left:172px">보스</button>
@@ -279,7 +287,7 @@ uid:async()=>{const u=await ready;return u?u.uid:null}};
 </div>
 <div class="bar">
 <button class="btn" id="autoBtn">자동 사냥 OFF</button><button class="btn on" id="sndBtn">소리 켜짐</button><button class="btn" id="mkBtn" style="border-color:#c8a0ff;color:#c8a0ff">🏪 거래소</button><button class="btn" id="evBoardBtn" style="border-color:#ffb347;color:#ffb347">📅 이벤트 일정</button><button class="btn" id="attBtn" style="border-color:#5fe08a;color:#5fe08a">✅ 출석 체크</button><button class="btn" id="patchBtn" style="border-color:#9fe6ff;color:#9fe6ff">📜 업데이트 소식</button><button class="btn" id="cdBtn" hidden style="border-color:#ffcf4a;color:#ffcf4a">⏱️ 스킬 초기화</button>
-<span class="keys"><kbd>←</kbd><kbd>→</kbd> 이동 · <kbd>Space</kbd> 점프 · <kbd>↓</kbd>+<kbd>Space</kbd> 내려가기 · <kbd>Z</kbd> 공격 · <kbd>X</kbd> 스킬 1 · <kbd>C</kbd> 스킬 2 · <kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><kbd>F</kbd> 상위 전직 스킬 · <kbd>G</kbd><kbd>H</kbd><kbd>J</kbd><kbd>K</kbd> 7~10차 스킬 · <kbd>1</kbd><kbd>2</kbd> 물약 · <kbd>4</kbd> 상태이상 해제 · <kbd>E</kbd> 대화·포털 · <kbd>Q</kbd> 자동 · <kbd>B</kbd> 보스 소환 · <kbd>W</kbd> 월드 보스 · <kbd>M</kbd> 소리</span>
+<span class="keys"><kbd>←</kbd><kbd>→</kbd> 이동 · <kbd>Space</kbd> 점프 · <kbd>↓</kbd>+<kbd>Space</kbd> 내려가기 · <kbd>Z</kbd> 공격 · <kbd>T</kbd> 감정 표현 · <kbd>X</kbd> 스킬 1 · <kbd>C</kbd> 스킬 2 · <kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><kbd>F</kbd> 상위 전직 스킬 · <kbd>G</kbd><kbd>H</kbd><kbd>J</kbd><kbd>K</kbd> 7~10차 스킬 · <kbd>1</kbd><kbd>2</kbd> 물약 · <kbd>4</kbd> 상태이상 해제 · <kbd>E</kbd> 대화·포털 · <kbd>Q</kbd> 자동 · <kbd>B</kbd> 보스 소환 · <kbd>W</kbd> 월드 보스 · <kbd>M</kbd> 소리</span>
 </div>
 <div id="log"></div>
 </div>
@@ -830,7 +838,7 @@ const fresh=ch.joined.filter(p=>p.kind==='viewer'&&!p.sameTab&&!NET.joinedMsg.ha
 resolveNames(NET.mapPeers.map(p=>p.by)).then(()=>{for(const p of fresh){NET.joinedMsg.add(p.peer+':'+i);log(`<b style="color:#5fe08a">${esc(nameOf(p.by))}</b>님과 같은 사냥터에서 함께 사냥합니다.`)}})},()=>{}));
 NET.unsubs.push(r.on('mobs',onMobs,()=>{}));
 NET.unsubs.push(r.on('hit',onHits,()=>{}));
-NET.unsubs.push(r.on('kill',onKill,()=>{}));   NET.unsubs.push(r.on('sk',m=>{if(m.sameTab||!m.by||m.by===NET.uid||S.showSk===false)return;try{skRemote(m.data)}catch(e){}},()=>{}));
+NET.unsubs.push(r.on('kill',onKill,()=>{}));   NET.unsubs.push(r.on('emo',m=>{try{emoRemote(m)}catch(e){}},()=>{}));   NET.unsubs.push(r.on('sk',m=>{if(m.sameTab||!m.by||m.by===NET.uid||S.showSk===false)return;try{skRemote(m.data)}catch(e){}},()=>{}));
 NET.unsubs.push(r.on('boss',m=>{if(m.sameTab||!isHost()||boss||!m.by)return;const tm0=m.data&&Array.isArray(m.data.tm)?m.data.tm.filter(u=>typeof u==='string'&&u.length<64).slice(0,5):[];const tm=[m.by].concat(tm0.filter(u=>u!==m.by)).slice(0,5);spawnMob(true,tm);resolveNames([m.by]).then(()=>log(`<b style="color:#ff8a3d">${esc(nameOf(m.by))}</b>님이 ${bossDef().n}을(를) 소환했습니다!`));flash=.25},()=>{}));
 NET.unsubs.push(r.on('pbuf',m=>{if(m.sameTab||!m.by||m.by===NET.uid||!IX.party||!IX.party.members.some(x=>x.u===m.by))return;const d=m.data||{};if(d.k==='heal'||d.k==='healc')healSelf(clamp(+d.v||0,0,1),d.k==='healc');else if(d.k==='bless')blessSelf(clamp(+d.t||0,0,30))}));
 NET.unsubs.push(r.on('mskill',m=>{if(m.sameTab||isHost())return;const e=m.data||{};if(!MSK[e.k]||!isFinite(e.x)||!isFinite(e.y))return;if(e.k==='ch'){text(+e.x,+e.y,MSK.ch.n,'#ff8a3d',16,.9);return}if(e.k==='sm'){text(+e.x,+e.y,'부하 소환!','#ff5d6c',18,1);return}if(Array.isArray(e.tm))e.tm=e.tm.filter(u=>typeof u==='string').slice(0,5);else delete e.tm;e.a=clamp(+e.a||0,0,1e12);if(WB)e.a=wbAtk();e.x=+e.x;e.y=+e.y;e.d=+e.d>0?1:-1;mskAdd(e)},()=>{}));
@@ -5452,7 +5460,7 @@ if(flash>0){ctx.fillStyle='rgba(255,240,200,'+flash+')';ctx.fillRect(0,0,W,H)}
 }
 function draw(){gfxFrame();
 ctx.save();if(shake>0)ctx.translate((rnd()-.5)*12*shake/.3,(rnd()-.5)*12*shake/.3);
-drawBG();try{drawNight()}catch(e){}drawWorld();for(const m of mobs)drawMob(m);for(const k in NET.remotes){const R=NET.remotes[k];if(R.p){drawPetFor(k,R.x,R.y,R.p.d>0?1:-1,R.p.pt,R.p.dd);drawSums(remoteSums(R.p.sm,k,R));drawChar(remoteChar(R))}}drawSums(SUMS.map(u=>[u.k,u.x,u.y,u.a,u.k==='ph'||u.k==='gh'||u.k==='dn'?((u.dx||0)>=0?1:-1):u.k==='sk'||u.k==='rb'?(u.dir||1):P.dir,u.sl||0,u.mhp?u.hp/u.mhp:1]));{const q=S.pet&&petOf(S.pet);drawPetFor('me',P.x,P.y,P.dir,q?[q.sp,q.r,petEv(q)]:0,P.dead>0)}drawDragonForm(true);drawChar(localChar());drawDragonForm(false);drawFXP();try{drawDark()}catch(e){}try{drawHaunt()}catch(e){}if((S.gq|0)!==2&&GFX.vig)ctx.drawImage(GFX.vig,0,0,W,H);
+drawBG();try{drawNight()}catch(e){}drawWorld();for(const m of mobs)drawMob(m);for(const k in NET.remotes){const R=NET.remotes[k];if(R.p){drawPetFor(k,R.x,R.y,R.p.d>0?1:-1,R.p.pt,R.p.dd);drawSums(remoteSums(R.p.sm,k,R));drawChar(remoteChar(R));if(R.emo&&!R.p.dd)drawEmo(R,R.x,R.y)}}drawSums(SUMS.map(u=>[u.k,u.x,u.y,u.a,u.k==='ph'||u.k==='gh'||u.k==='dn'?((u.dx||0)>=0?1:-1):u.k==='sk'||u.k==='rb'?(u.dir||1):P.dir,u.sl||0,u.mhp?u.hp/u.mhp:1]));{const q=S.pet&&petOf(S.pet);drawPetFor('me',P.x,P.y,P.dir,q?[q.sp,q.r,petEv(q)]:0,P.dead>0)}drawDragonForm(true);drawChar(localChar());drawDragonForm(false);if(P.emo&&P.dead<=0)drawEmo(P,P.x,P.y);drawFXP();try{drawDark()}catch(e){}try{drawHaunt()}catch(e){}if((S.gq|0)!==2&&GFX.vig)ctx.drawImage(GFX.vig,0,0,W,H);
 guideDraw();
 for(const t of texts){ctx.globalAlpha=Math.min(1,t.t/t.max*2);const ag=t.max-t.t;ctx.font=Math.round(t.size*(ag<.12?1+(1-ag/.12)*.45:1))+'px '+JUA;ctx.textAlign='center';ctx.lineWidth=4;ctx.strokeStyle='rgba(0,0,0,.75)';ctx.strokeText(t.s,t.x,t.y);ctx.fillStyle=t.c;ctx.fillText(t.s,t.x,t.y)}ctx.globalAlpha=1;
 try{bfxWorld()}catch(e){}ctx.restore();drawHUD();try{bfxHud()}catch(e){}drawDuelHud();drawWbHud();drawTwHud();
@@ -6295,6 +6303,7 @@ if(x==='tcx'){ixSend(T.u,'tcx',{tid:T.tid});return tradeEnd('교환을 취소했
 });
 /* ---------- 업데이트 소식 ---------- */
 const PATCH=[
+{id:'p20261205e',d:'12월 5일',t:'😊 감정 표현 추가',items:['게임 화면 오른쪽의 😊 버튼을 누르고 이모티콘을 고르면, 내 캐릭터 머리 위에 말풍선으로 떠요. (PC는 T키)','같은 사냥터·마을에 있는 친구들에게도 그대로 보여요. 👋 인사, 👍 최고, 🙏 고마워 같은 표현을 한 번에 할 수 있어요.']},
 {id:'p20261205d',d:'12월 5일',t:'🧪 재료 개수 오류 수정',items:['일부 재료를 안 가진 상태에서 다시 접속하면, 가지고 있던 재료가 다른 재료로 바뀌어 보이던 문제를 고쳤어요. 이제 재료가 제자리에 그대로 남아요.']},
 {id:'p20261205c',d:'12월 5일',t:'✨ 스킬 이펙트 퀄리티 상향',items:['모든 직업의 스킬 이펙트를 더 화려하게 바꿨어요. 빛이 은은하게 번지고, 베기 궤적·번개·폭발·광선이 겹겹이 빛나요.','화살·마법 구체·총알 같은 발사체 뒤로 빛 꼬리가 남아요.','폭발과 운석에서 불씨가 튀고, 땅에 충격파가 퍼져요.','타격 이펙트도 더 선명해졌어요. 스킬을 많이 써도 화면이 버벅이지 않게 맞췄어요.']},
 {id:'p20261205b',d:'12월 5일',t:'🛠️ 공격하며 이동할 때 납작해지던 문제',items:['때리면서 걸어가면 캐릭터가 옆으로 납작하게 눌려 보이던 문제를 고쳤어요. (둔화 상태일 때도 같은 문제가 있었어요)']},
@@ -7072,10 +7081,26 @@ let busy=0;document.getElementById('accLoginForm').addEventListener('submit',asy
 if(!/^[a-z0-9]{4,16}$/.test(id))return msg('아이디는 영어 소문자·숫자 4~16자예요.');if(pw.length<6)return msg('비밀번호는 6자 이상이에요.');busy=1;msg('로그인하는 중…');
 const r=await window.__acct.login(id,pw);busy=0;if(r==='ok'){msg('✅ 로그인했어요! 캐릭터를 불러와요…');accLeave(`🔐 <b>${esc(id)}</b> 계정으로 로그인했어요.`);return}msg(ACC_ERR[r]||ACC_ERR.err)});
 am.addEventListener('keydown',e=>e.stopPropagation())}
+/* ---------- 감정 표현 ---------- */
+const EMOS=['👋','😄','🤣','😍','😭','😡','😱','👍','👏','🙏','❤️','🎉'];let emoLastT=0;
+function emoShow(o,i){o.emo={i,t:performance.now()}}
+function emoSend(i){i=i|0;if(i<0||i>=EMOS.length)return;const n=performance.now();if(n-emoLastT<1200)return;emoLastT=n;emoShow(P,i);sfx('coin');
+try{if(online()&&NET.mapRoom)NET.mapRoom.emit('emo',{i}).catch(()=>{})}catch(e){}}
+function emoRemote(m){if(!m||m.sameTab||!m.by||m.by===NET.uid)return;const i=m.data&&Number.isInteger(m.data.i)?m.data.i:-1;if(i<0||i>=EMOS.length)return;for(const k in NET.remotes){const R=NET.remotes[k];if(R&&R.by===m.by){const n=performance.now();if(R.emo&&n-R.emo.t<500)return;emoShow(R,i)}}}
+function drawEmo(o,x,y){const e=o&&o.emo;if(!e)return;const a=(performance.now()-e.t)/1000;if(a>3){o.emo=null;return}
+const sc=a<.18?.4+.6*(a/.18)*(1.15-.15*a/.18):1,al=a>2.6?(3-a)/.4:1,by=y-96-Math.min(a,.3)*10;ctx.save();ctx.globalAlpha=al;ctx.translate(x,by);ctx.scale(sc,sc);
+ctx.fillStyle='rgba(255,255,255,.95)';ctx.strokeStyle='rgba(30,20,60,.55)';ctx.lineWidth=2;rr(-24,-24,48,42,14);ctx.fill();ctx.stroke();ctx.beginPath();ctx.moveTo(-6,17);ctx.lineTo(0,27);ctx.lineTo(6,17);ctx.closePath();ctx.fill();
+ctx.font='28px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#000';ctx.fillText(EMOS[e.i]||'',0,-2);ctx.restore()}
+{const b=document.getElementById('emoBtn'),pk=document.getElementById('emoPick');pk.innerHTML=EMOS.map((e,i)=>`<button type="button" data-ei="${i}">${e}</button>`).join('');
+const tog=v=>{pk.hidden=v==null?!pk.hidden:!v};window.emoToggle=tog;
+b.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();tog();b.blur()});
+pk.addEventListener('click',e=>{const t=e.target.closest('[data-ei]');if(!t)return;e.preventDefault();e.stopPropagation();emoSend(+t.dataset.ei);tog(false)});
+['pointerdown','touchstart','mousedown'].forEach(ev=>{b.addEventListener(ev,e=>e.stopPropagation(),{passive:true});pk.addEventListener(ev,e=>e.stopPropagation(),{passive:true})});
+document.addEventListener('pointerdown',e=>{if(!pk.hidden&&!pk.contains(e.target)&&e.target!==b)tog(false)})}
 /* ---------- 입력 ---------- */
 const GAME_KEYS=['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Space','KeyZ','KeyX','KeyC','KeyA','KeyS','KeyD','KeyF','KeyG','KeyH','KeyJ','KeyK'];
 addEventListener('keydown',e=>{if(e.target.tagName==='SELECT'||e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA'||e.target.isContentEditable)return;if(GAME_KEYS.includes(e.code)){e.preventDefault();keys[e.code]=true}
-if(e.code==='Digit1')usePot('hp');if(e.code==='Digit2')usePot('mp');if(e.code==='Digit3'&&!e.repeat)useTownScroll();if(e.code==='Digit4'&&!e.repeat)useCure();if(e.code==='KeyQ'&&!e.repeat)toggleAuto();if(e.code==='KeyE'&&!e.repeat)interact();if(e.code==='Escape')closeNpc();if(e.code==='KeyM'&&!e.repeat)toggleSound();if(e.code==='KeyB'&&!e.repeat)summonBoss(1);if(e.code==='KeyW'&&!e.repeat)wbJoin()});
+if(e.code==='Digit1')usePot('hp');if(e.code==='Digit2')usePot('mp');if(e.code==='Digit3'&&!e.repeat)useTownScroll();if(e.code==='Digit4'&&!e.repeat)useCure();if(e.code==='KeyQ'&&!e.repeat)toggleAuto();if(e.code==='KeyT'&&!e.repeat)emoToggle();if(e.code==='KeyE'&&!e.repeat)interact();if(e.code==='Escape')closeNpc();if(e.code==='KeyM'&&!e.repeat)toggleSound();if(e.code==='KeyB'&&!e.repeat)summonBoss(1);if(e.code==='KeyW'&&!e.repeat)wbJoin()});
 addEventListener('keyup',e=>{if(GAME_KEYS.includes(e.code)){keys[e.code]=false;if(e.target.tagName!=='SELECT'&&e.target.tagName!=='INPUT'&&e.target.tagName!=='TEXTAREA')e.preventDefault()}});
 addEventListener('blur',()=>{for(const k in keys)keys[k]=false});
 const buzz=()=>{try{navigator.vibrate&&navigator.vibrate(8)}catch(e){}};
@@ -7112,7 +7137,7 @@ addEventListener('pagehide',()=>{save();cloudSave(true)});addEventListener('befo
 }
 </script>
 <div id="verBar" hidden style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;background:#1c2140;border:1px solid #ffcf4a;color:#fff;border-radius:12px;padding:10px 14px;font:14px 'Noto Sans KR',sans-serif;box-shadow:0 8px 30px #0008">새 버전이 나왔어요. <button type="button" style="margin-left:8px;background:#ffcf4a;color:#1c0f05;border:0;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer" onclick="location.replace(location.pathname+'?v='+Date.now())">지금 업데이트</button></div>
-<script>(function(){var B='28290684ab4e';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
+<script>(function(){var B='c5efaf888bb2';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
 if(first&&!sessionStorage.getItem('upd_'+m[1])){sessionStorage.setItem('upd_'+m[1],'1');location.replace(location.pathname+'?v='+m[1]);return}document.getElementById('verBar').hidden=false}catch(e){}}
 setTimeout(function(){chk(true)},300);setInterval(function(){chk(false)},180000)})();</script>
 </body>
