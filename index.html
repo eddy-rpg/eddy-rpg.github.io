@@ -2,11 +2,11 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <title>강화의 길 RPG</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
-<style>
+<style>@media (pointer:coarse){input,select,textarea{font-size:16px!important}}
 /*
 VOICE: 밤의 모험 — 따뜻한 등불 아래 게임기 케이스
 IDEA: 대장간 모루와 사냥터 — 왼쪽은 필드, 오른쪽은 대장간 장부
@@ -5045,7 +5045,7 @@ if(!s.q)return`<div class="card shop" style="margin-bottom:8px"><div><div class=
 const q=clamp(shopQty[s.id]|0||1,1,9999),ask=shopAsk&&shopAsk.id===s.id;
 return`<div class="card" style="margin-bottom:8px"><div class="nm">${s.n} <span class="lab">보유 ${fmt(s.have()|0)} · 개당 ${fmt(s.p)} G</span></div><div class="st">${s.d}</div>
 ${ask?`<div class="st" style="margin-top:8px;color:var(--ink)"><b>${s.n} ×${fmt(shopAsk.q)}</b>${shopAsk.q>=BULK_N?` · 정가 <s>${fmt(s.p*shopAsk.q)} G</s> → <b style="color:#5fe08a">묶음 ${BULK_OFF*100}% 할인 ${fmt(shopTotal(s,shopAsk.q))} G</b>`:` · <b>${fmt(shopTotal(s,shopAsk.q))} G</b>`}<br>정말 구매할까요?</div><div class="acts" style="margin-top:6px"><button class="btn sm primary" data-a="buyOk" data-id="${s.id}" ${S.gold>=shopTotal(s,shopAsk.q)?'':'disabled'}>${S.gold>=shopTotal(s,shopAsk.q)?'구매하기':'골드가 부족해요'}</button><button class="btn sm" data-a="buyNo">취소</button></div>`
-:`<div class="acts" style="margin-top:8px;align-items:center"><button class="btn sm" data-a="qtyAdd" data-id="${s.id}" data-k="-10">-10</button><button class="btn sm" data-a="qtyAdd" data-id="${s.id}" data-k="-1">-1</button><input type="number" inputmode="numeric" min="1" max="9999" value="${q}" data-q="${s.id}" style="width:72px;text-align:center;padding:6px;border-radius:8px;border:1px solid var(--line);background:rgba(255,255,255,.06);color:var(--ink);font-size:15px"><button class="btn sm" data-a="qtyAdd" data-id="${s.id}" data-k="1">+1</button><button class="btn sm" data-a="qtyAdd" data-id="${s.id}" data-k="10">+10</button><button class="btn sm primary" data-a="buyQ" data-id="${s.id}">구매</button></div>`}</div>`}).join('')}`}
+:`<div class="acts" style="margin-top:8px;align-items:center"><button class="btn sm" data-a="qtyAdd" data-id="${s.id}" data-k="-10">-10</button><button class="btn sm" data-a="qtyAdd" data-id="${s.id}" data-k="-1">-1</button><input type="number" inputmode="numeric" min="1" max="9999" value="${q}" data-q="${s.id}" style="width:72px;text-align:center;padding:6px;border-radius:8px;border:1px solid var(--line);background:rgba(255,255,255,.06);color:var(--ink);font-size:16px"><button class="btn sm" data-a="qtyAdd" data-id="${s.id}" data-k="1">+1</button><button class="btn sm" data-a="qtyAdd" data-id="${s.id}" data-k="10">+10</button><button class="btn sm primary" data-a="buyQ" data-id="${s.id}">구매</button></div>`}</div>`}).join('')}`}
 function mapPeople(i,z){return dedupe(NET.lobbyPeers).filter(p=>p.presence&&p.presence.map===i&&(z==null||(p.presence.z|0)===z)&&validNick(p.presence.nk)&&p.by!==NET.uid)}
 function mapTab(){const here=(i,z)=>i<0?S.town:!S.town&&S.map===i&&(S.zone|0)===z;
 const who=(i,z)=>{const ps=mapPeople(i,z),me=here(i,z),n=ps.length+(me?1:0);return{n,html:(me?'<b style="color:var(--gold)">나</b>'+(ps.length?', ':''):'')+ps.slice(0,6).map(p=>'<span style="color:'+((JOBS[p.presence.j]||JOBS.none).color)+'">'+esc(p.presence.nk)+'</span> <span style="color:var(--muted)">Lv.'+(p.presence.lv|0)+'</span>').join(', ')+(ps.length>6?' 외 '+(ps.length-6)+'명':'')}};
@@ -5609,7 +5609,7 @@ if(x==='tcx'){ixSend(T.u,'tcx',{tid:T.tid});return tradeEnd('교환을 취소했
 });
 /* ---------- 업데이트 소식 ---------- */
 const PATCH=[
-{id:'p20261203z7',d:'12월 3일',t:'🐾 펫 · 아이콘 · 땅 도트',items:['🐾 펫이 도트 그림으로 바뀌었어요','🗡️ 가방 · 장비창 아이템 아이콘이 글자 대신 <b>도트 그림</b>으로 나와요 (등급 색깔 그대로)','🌱 사냥터 땅과 발판도 도트 느낌으로 다듬었어요']},
+{id:'p20261204m',d:'12월 4일',t:'🧪 상점 터치 · 업데이트 소식 수정',items:['아이폰에서 물약 개수 칸을 누르면 화면이 확대돼서 버튼 위치가 어긋나던 문제를 고쳤어요.','오늘 나온 업데이트 소식이 창에 안 뜨던 문제를 고쳤어요. 이제 새 소식이 순서대로 떠요.','상점·대화창을 보고 있을 때는 업데이트 소식 창이 가리지 않고, 창을 닫은 뒤에 떠요.']},
 {id:'p20261204l',d:'12월 4일',t:'🔄 자연스러운 방향 전환 · 공지 수정',items:['캐릭터가 방향을 바꿀 때 종이처럼 휙 뒤집히지 않고, 정면을 한 번 거쳐서 몸을 돌려요.','공지가 가끔 안 뜨던 문제를 고쳤어요. 접속할 때 서버 연결이 늦어도 공지가 바로 떠요.','공지는 하루가 지나도 운영자가 내리거나 [닫기]를 누를 때까지 보여요.','업데이트 소식 창이 다른 창(출석 등)에 가려 안 뜨던 문제를 고쳤어요. 다른 창을 닫으면 이어서 떠요.']},
 {id:'p20261204k',d:'12월 4일',t:'⚔️ 공격·스킬 모션 개선',items:['공격과 스킬을 쓸 때 무기를 살짝 당겼다가 빠르게 휘두르고, 부드럽게 제자리로 돌아와요.','휘두를 때 몸이 앞으로 한 걸음 내딛고, 활·총은 쏠 때 살짝 반동이 생겨요.','무기 휘두르는 동작의 도트 프레임이 2배로 늘어 더 매끄러워졌어요.']},
 {id:'p20261204j',d:'12월 4일',t:'👟 신발 치장 30종 추가',items:['신발 치장이 30종 더 들어와서 모두 60종이 됐어요!','유리 구두·피겨 스케이트·롤러스케이트·공룡 발 슬리퍼·해적 선장 부츠 등 다양한 신발이 생겼어요.','비눗방울·번개·벚꽃·네잎클로버·심연의 어둠 등 걸을 때 나오는 이펙트 신발도 있어요.']},
@@ -5622,6 +5622,7 @@ const PATCH=[
 {id:'p20261204c',d:'12월 4일',t:'👾 몬스터 손도트',items:['👾 자주 나오는 몬스터(젤리 · 정령 · 기사 · 골렘 · 새끼 용 · 늑대)가 <b>손도트</b>로 새로 그려졌어요','🎨 그림자와 빛에 색감이 들어가고 테두리가 부드러워졌어요','🏃 젤리는 말랑말랑, 늑대·기사는 걸을 때 다리가 움직이고, 용은 날개를 펄럭여요']},
 {id:'p20261204b',d:'12월 4일',t:'🐉 보스 도트 · 보스 연출',items:['🐉 맵 보스(드래곤 · 골렘 · 정령 계열)가 <b>손도트</b>로 새로 그려졌어요 · 날개 펄럭임, 빛나는 핵, 일렁이는 불꽃','⚠️ 보스가 나타나면 <b>WARNING 등장 연출</b>이 나와요','❤️ 보스 체력바가 새로워졌어요 · 깎인 만큼 잔상이 남고 분노 구간(30%)이 표시돼요','😡 보스가 분노하면 화면이 붉게 물들고, 스킬 쓰기 전 기를 모으는 모습이 보여요','💥 보스를 쓰러뜨리면 격파 연출이 나와요','🙂 정면을 볼 때 턱 그림자 때문에 수염처럼 보이던 얼굴을 다듬었어요']},
 {id:'p20261204a',d:'12월 4일',t:'🎨 캐릭터 · 치장 전체 다듬기',items:['⚔️ 모든 직업 무기와 무기 치장이 <b>도트</b>로 바뀌어 캐릭터와 어울려요 (휘두르는 동작 포함)','✋ 무기를 쥔 손이 크게 떠 보이던 문제를 고쳤어요','👕 옷 치장이 몸 밖으로 번지지 않고 몸에 딱 맞게 입혀져요 · 걸을 때 팔도 흔들려요','🏃 걸을 때 상체가 살짝 오르내리고 모자 · 머리 · 얼굴 · 옷 · 날개 · 망토 · 무기가 함께 움직여요']},
+{id:'p20261203z7',d:'12월 3일',t:'🗡️ 아이콘 · 땅 도트',items:['🗡️ 가방 · 장비창 아이템 아이콘이 글자 대신 <b>도트 그림</b>으로 나와요 (등급 색깔 그대로)','🌱 사냥터 땅과 발판도 도트 느낌으로 다듬었어요']},
 {id:'p20261203z6',d:'12월 3일',t:'💇 헤어 치장 · 아이템 아이콘 · 땅 도트',items:['💇 헤어 치장을 하면 원래 머리와 <b>겹쳐 보이던 문제</b>를 고쳤어요 · 머리 모양이 캐릭터 도트에 바로 합쳐져요','🏃 긴 머리 · 포니테일 · 트윈테일 · 땋은 머리가 걸을 때 뒤로 흩날리고 가만히 있으면 살랑 흔들려요','🧍 정면으로 서 있을 때도 헤어 모양이 맞게 보여요 · 무지개 · 별빛 머리도 도트로 표현돼요','🎒 가방 · 장비창 아이템 아이콘이 글자 대신 <b>도트 아이콘</b>(무기는 직업별 모양)으로 바뀌었어요','🌿 사냥터 땅과 발판도 도트 느낌으로 바뀌었어요']},
 {id:'p20261203z5',d:'12월 3일',t:'🧍 정면 보기 · 치장 도트 · NPC 도트',items:['🧍 가만히 서 있으면 캐릭터가 <b>정면</b>을 봐요 (이동 · 공격할 때는 옆모습) · 무기는 몸 옆에 들어요','👒 모자 · 머리 · 얼굴 · 옷 · 망토 · 날개 치장이 도트 캐릭터에 자연스럽게 맞도록 위치와 모양을 다듬었어요 (눈을 가리지 않게)','💇 머리 치장을 하면 원래 머리색도 같은 색으로 바뀌어요 · 치장 옷을 입으면 소매 색도 맞춰져요','🏘️ 마을 NPC와 가판대 · 대장간 · 게시판 같은 소품도 도트로 바뀌었어요']},
 {id:'p20261203zzzz',d:'12월 3일',t:'🧑 캐릭터 도트 그래픽',items:['🧑 모든 직업 캐릭터를 <b>한 픽셀씩 새로 찍은 도트</b>로 바꿨어요! 직업마다 모자 · 옷 디테일이 달라요','🚶 걸을 때 다리와 팔이 움직이고, 가만히 서 있으면 숨쉬듯 살짝 움직여요','🎨 갑옷 · 모자 · 신발 등급 색과 치장(모자 · 머리 · 옷 · 얼굴 · 날개 · 망토)도 그대로 보여요','⚔️ 무기와 스킬 이펙트는 지금처럼 부드럽게 빛나요','👻 몬스터도 한 번 더 다듬었어요: 망령 · 골렘을 새로 찍고, 나머지 몬스터는 입체감 있는 명암']},
@@ -6382,7 +6383,7 @@ b.addEventListener('pointerdown',on);b.addEventListener('pointerup',off);b.addEv
 if(!MAPS[S.map])S.map=0;if((S.zone|0)>=zonesOf(S.map))S.zone=0;
 document.getElementById('patchOk').addEventListener('click',closePatch);
 if(typeof S.guide==='number'&&S.guide>=0&&!S.guideDone)setTimeout(()=>guideStart(S.guide),1200);
-if(S.seenPatch!==PATCH[0].id){if(S.lv<=1&&S.kills===0){S.seenPatch=PATCH[0].id}else{let tries=0;const tp=()=>{if(KICKED||S.seenPatch===PATCH[0].id)return;const busy=!nickModal.hidden||[...document.querySelectorAll('.modal')].some(m=>!m.hidden&&m.id!=='patchModal');if(!busy){showPatch();return}if(++tries<120)setTimeout(tp,1000)};setTimeout(tp,1500)}}
+if(S.seenPatch!==PATCH[0].id){if(S.lv<=1&&S.kills===0){S.seenPatch=PATCH[0].id}else{let tries=0;const tp=()=>{if(KICKED||S.seenPatch===PATCH[0].id)return;const busy=!nickModal.hidden||!!npcOpen||(typeof FISH!=='undefined'&&FISH)||[...document.querySelectorAll('.modal')].some(m=>!m.hidden&&m.id!=='patchModal');if(!busy){showPatch();return}if(++tries<120)setTimeout(tp,1000)};setTimeout(tp,1500)}}
 setPlats();ST=stats();P.hp=ST.hp;P.mp=ST.mp;if(S.town)P.x=470;else for(let k=0;k<6;k++)spawnMob(false);resumeApply();
 log('강화의 길에 오신 걸 환영합니다! 몬스터를 사냥해 보세요.');updTouch();updSnd();if(!validNick(S.nick))openNick();
 render();
@@ -6398,7 +6399,7 @@ addEventListener('pagehide',()=>{save();cloudSave(true)});addEventListener('befo
 }
 </script>
 <div id="verBar" hidden style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;background:#1c2140;border:1px solid #ffcf4a;color:#fff;border-radius:12px;padding:10px 14px;font:14px 'Noto Sans KR',sans-serif;box-shadow:0 8px 30px #0008">새 버전이 나왔어요. <button type="button" style="margin-left:8px;background:#ffcf4a;color:#1c0f05;border:0;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer" onclick="location.replace(location.pathname+'?v='+Date.now())">지금 업데이트</button></div>
-<script>(function(){var B='dd4b5cd9fda9';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
+<script>(function(){var B='408184c58d75';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
 if(first&&!sessionStorage.getItem('upd_'+m[1])){sessionStorage.setItem('upd_'+m[1],'1');location.replace(location.pathname+'?v='+m[1]);return}document.getElementById('verBar').hidden=false}catch(e){}}
 setTimeout(function(){chk(true)},300);setInterval(function(){chk(false)},180000)})();</script>
 </body>
