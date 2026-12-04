@@ -1970,7 +1970,7 @@ if(ailing()&&S.autoCure!==false&&(S.curePot|0)>0&&cd.cure<=0&&(P.ail.stn>0||P.ai
 let I=auto&&!anyMan?autoIntent():man;if(P.ail.stn>0)I={};
 let mv=(I.right?1:0)-(I.left?1:0);if(P.ail.sl>0)mv*=.5;
 if(P.swing>0&&P.onG)mv*=.35;
-if(mv)P.dir=mv;P.vx=mv*235*(job().mod.spd||1)*(1+spAgi(S.spA)/100);
+if(mv)P.dir=mv>0?1:-1;P.vx=mv*235*(job().mod.spd||1)*(1+spAgi(S.spA)/100);
 if(I.jump&&P.onG){if(I.down&&P.plat>0){P.drop=.25;P.onG=false}else{P.vy=-650;P.onG=false;sfx('jump')}}
 if(I.attack)attack('z');if(I.s1)attack('x');if(I.s2)attack('c');if(I.s3)attack('a');if(I.s4)attack('s');if(I.s5)attack('d');if(I.s6)attack('f');if(I.s7)attack('g');if(I.s8)attack('h');if(I.s9)attack('j');if(I.s10)attack('k');
 P.walk+=Math.abs(P.vx)*dt*.05;
@@ -6218,6 +6218,7 @@ if(x==='tcx'){ixSend(T.u,'tcx',{tid:T.tid});return tradeEnd('교환을 취소했
 });
 /* ---------- 업데이트 소식 ---------- */
 const PATCH=[
+{id:'p20261205b',d:'12월 5일',t:'🛠️ 공격하며 이동할 때 납작해지던 문제',items:['때리면서 걸어가면 캐릭터가 옆으로 납작하게 눌려 보이던 문제를 고쳤어요. (둔화 상태일 때도 같은 문제가 있었어요)']},
 {id:'p20261205a',d:'12월 5일',t:'🏪 거래소 버튼 · 보스 깜빡임 수정',items:['<b>🏪 거래소</b>가 [가방] 안에서 게임 화면 아래 <b>소리 켜짐 옆 버튼</b>으로 옮겨졌어요.','파티 레이드에서 보스 체력이 거의 다 닳았을 때 내 화면에서만 보스가 먼저 쓰러졌다가 <b>다시 나타나던 현상</b>을 고쳤어요. 이제 진짜로 쓰러질 때까지 기다려요.']},
 {id:'p20261204zi',d:'12월 4일',t:'📊 스탯 숫자로 찍기 · 행운 안내',items:['스탯마다 <b>숫자 입력 칸</b>이 생겼어요. 원하는 포인트 수를 입력하고 [입력한 만큼 찍기](또는 엔터)를 누르면 한 번에 찍혀요.','🍀 행운에는 <b>지금 치명타가 몇 %이고, 90%까지 몇 포인트 더 찍으면 되는지</b> 표시돼요. 치명타는 장비 · 펫 · 칭호 · 직업에서도 오르기 때문에 사람마다 필요한 행운이 달라요. 90%가 넘는 만큼은 효과가 없어서 더 찍지 못하게 막았어요.']},
 {id:'p20261204zh',d:'12월 4일',t:'👟 새 스탯 「민첩」',items:['[장비] 탭 스탯에 <b>👟 민첩</b>이 생겼어요! 100포인트당 <b>이동속도 +0.75%</b> (최대 +15%, 2,000포인트)','도적의 이동속도 보너스(×1.2)와 곱해져요. 민첩을 다 찍어도 다른 직업은 도적보다 조금 느리고, 도적이 민첩을 찍으면 더 빨라져요.','둔화 상태이상과 공격 중 감속은 그대로 적용돼요.']},
@@ -7032,7 +7033,7 @@ addEventListener('pagehide',()=>{save();cloudSave(true)});addEventListener('befo
 }
 </script>
 <div id="verBar" hidden style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;background:#1c2140;border:1px solid #ffcf4a;color:#fff;border-radius:12px;padding:10px 14px;font:14px 'Noto Sans KR',sans-serif;box-shadow:0 8px 30px #0008">새 버전이 나왔어요. <button type="button" style="margin-left:8px;background:#ffcf4a;color:#1c0f05;border:0;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer" onclick="location.replace(location.pathname+'?v='+Date.now())">지금 업데이트</button></div>
-<script>(function(){var B='4c22e1412334';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
+<script>(function(){var B='1fadd7c32372';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
 if(first&&!sessionStorage.getItem('upd_'+m[1])){sessionStorage.setItem('upd_'+m[1],'1');location.replace(location.pathname+'?v='+m[1]);return}document.getElementById('verBar').hidden=false}catch(e){}}
 setTimeout(function(){chk(true)},300);setInterval(function(){chk(false)},180000)})();</script>
 </body>
