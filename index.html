@@ -792,7 +792,8 @@ function updSnd(){const b=document.getElementById('sndBtn');if(b){b.textContent=
 const NET={room:null,mapRoom:null,user:null,db:null,uid:null,me:'',myPeer:null,myTag:'l'+Math.floor(rnd()*1296).toString(36),mobSeq:0,names:{},nicks:{},remotes:{},hitBuf:[],lastPres:0,lastSnap:0,lastHit:0,presSig:'',swingN:0,lobbyPeers:[],mapPeers:[],unsubs:[],killed:new Set(),rank:[],rankState:'off',rankSig:'',lastRank:0,rankBusy:false,rankDenied:false,lpSig:'',lpT:0,joinedMsg:new Set()};
 const others=()=>NET.mapPeers;
 const online=()=>!!NET.mapRoom&&NET.mapPeers.length>0;
-function isHost(){if(!online())return true;const me=NET.myPeer;if(!me)return true;return!NET.mapPeers.some(p=>p.peer<me)}
+const peerStale=(p,now)=>{const t=(NET.mobT&&NET.mobT[p.peer])||(NET.firstT&&NET.firstT[p.peer]);return t?now-t>3000:false};
+function isHost(){if(!online())return true;const me=NET.myPeer;if(!me)return true;if(S.town)return!NET.mapPeers.some(p=>p.peer<me);const now=performance.now();if(now<(NET.graceUntil||0)&&NET.mapPeers.length)return false;return!NET.mapPeers.some(p=>p.peer<me&&!peerStale(p,now))}
 const NICK_RE=/^[가-힣]{2}$/;
 const validNick=v=>typeof v==='string'&&NICK_RE.test(v);
 const NICK_CHECK=()=>!!window.__fb;
@@ -817,12 +818,12 @@ lobbyPresence();
 }
 async function joinMap(i){i=roomKey();
 if(!NET.room||KICKED)return;
-NET.unsubs.forEach(f=>{try{f()}catch(e){}});NET.unsubs=[];const old=NET.mapRoom;NET.mapRoom=null;NET.mapPeers=[];NET.remotes={};NET.hitBuf=[];NET.presSig='';
+NET.unsubs.forEach(f=>{try{f()}catch(e){}});NET.unsubs=[];const old=NET.mapRoom;NET.mapRoom=null;NET.mapPeers=[];NET.remotes={};NET.hitBuf=[];NET.presSig='';NET.mobT={};NET.firstT={};NET.graceUntil=performance.now()+2500;
 if(old)old.leave().catch(()=>{});
 let r;try{r=await NET.room.join(i==='town'?'town':'map-'+i)}catch(e){return}
 if(roomKey()!==i){r.leave().catch(()=>{});return}
 NET.mapRoom=r;
-NET.unsubs.push(r.onPeers(ch=>{if(KICKED)return;NET.mapPeers=dedupe(ch.peers.filter(p=>p.kind==='viewer'&&!p.sameTab&&p.by!==NET.uid));learnNicks(NET.mapPeers);{const keep=new Set(NET.mapPeers.map(p=>p.peer));for(const k in NET.remotes)if(!keep.has(k))delete NET.remotes[k]}
+NET.unsubs.push(r.onPeers(ch=>{if(KICKED)return;NET.mapPeers=dedupe(ch.peers.filter(p=>p.kind==='viewer'&&!p.sameTab&&p.by!==NET.uid));learnNicks(NET.mapPeers);{const t=performance.now();NET.firstT=NET.firstT||{};for(const p of NET.mapPeers)if(!NET.firstT[p.peer])NET.firstT[p.peer]=t}{const keep=new Set(NET.mapPeers.map(p=>p.peer));for(const k in NET.remotes)if(!keep.has(k))delete NET.remotes[k]}
 const fresh=ch.joined.filter(p=>p.kind==='viewer'&&!p.sameTab&&!NET.joinedMsg.has(p.peer+':'+i));
 resolveNames(NET.mapPeers.map(p=>p.by)).then(()=>{for(const p of fresh){NET.joinedMsg.add(p.peer+':'+i);log(`<b style="color:#5fe08a">${esc(nameOf(p.by))}</b>님과 같은 사냥터에서 함께 사냥합니다.`)}})},()=>{}));
 NET.unsubs.push(r.on('mobs',onMobs,()=>{}));
@@ -834,7 +835,8 @@ NET.unsubs.push(r.on('mskill',m=>{if(m.sameTab||isHost())return;const e=m.data||
 NET.unsubs.push(r.on('slam',m=>{if(m.sameTab||isHost())return;const x=+(m.data&&m.data.x);if(!isFinite(x))return;shake=.35;sfx('slam');fx.push({k:'wave',x,y:GROUND,t:.6});if(!locked(boss)&&P.onG&&P.plat===0&&Math.abs(P.x-x)<320)hurtP(mobStats(S.map,2,true).atk*1.4,x)},()=>{}));
 }
 function onMobs(msg){
-if(msg.sameTab||!NET.myPeer||!(msg.peer<NET.myPeer))return;
+if(msg.sameTab||!NET.myPeer)return;if(msg.peer){NET.mobT=NET.mobT||{};NET.mobT[msg.peer]=performance.now()}
+if(!(msg.peer<NET.myPeer)&&(S.town||!(performance.now()<(NET.graceUntil||0))))return;if(!(msg.peer<NET.myPeer)){const lo=NET.mapPeers.some(p=>p.peer<msg.peer&&!peerStale(p,performance.now()));if(lo)return}
 if(!msg.data||typeof msg.data!=='object')return;const list=Array.isArray(msg.data.m)?msg.data.m:[];const seen=new Set();
 if(msg.data.rc&&S.raid&&!S.raid.done&&Date.now()-S.raid.t0>3000&&!S.town){const d=bossDef();raidClear(Object.assign(mobStats(S.map,2,true),{x:W/2,plat:0,h:90,w:90,boss:true,k:2,n:d.n,type:d.type}))}
 for(const e of list.slice(0,30)){if(!Array.isArray(e))continue;const[id,k,pl,x,hp,b,dir]=e;
@@ -5794,6 +5796,7 @@ if(x==='tcx'){ixSend(T.u,'tcx',{tid:T.tid});return tradeEnd('교환을 취소했
 });
 /* ---------- 업데이트 소식 ---------- */
 const PATCH=[
+{id:'p20261204zc',d:'12월 4일',t:'🌍 월드 보스 끊김 수정',items:['월드 보스(그리고 같이 사냥하는 사냥터 몬스터)가 <b>갑자기 멈추거나, 사라졌다가 다시 나타나던 현상</b>을 고쳤어요.','몬스터를 움직이던 사람이 앱을 내리거나 화면이 꺼지면 다른 사람이 바로 이어받아요. 다시 돌아온 사람도 지금 상태를 먼저 받아 와서 보스 체력이 되돌아가지 않아요.']},
 {id:'p20261204zb',d:'12월 4일',t:'🧭 버튼 위치 정리',items:['<b>✅ 출석 체크</b>와 <b>📜 업데이트 소식</b> 버튼이 [정보] 탭에서 게임 화면 아래 <b>📅 이벤트 일정</b> 옆으로 옮겨졌어요. 오늘 출석 전이면 <b>!</b>, 새 소식이 있으면 <b>N</b>이 붙어요.']},
 {id:'p20261204z',d:'12월 4일',t:'🔨 강화 밸런스 조정',items:['<b>성공률 상향</b>: +5→+6 <b>82%</b>(예전 75%) · +10→+11 <b>60%</b>(50%) · +15→+16 <b>38%</b>(30%) · +19→+20 <b>18%</b>(10%) · +20→+21 <b>10%</b>(8%) · +29→+30 <b>3%</b>(2%)','🔁 <b>연속 실패 보너스</b>: +10 이상에서 실패할 때마다 그 장비의 다음 성공률이 올라가요. (+10~+19는 실패 1번에 +2%, 최대 +10% · +20 이상은 +0.5%, 최대 +5%) 성공하면 초기화돼요.','파괴 확률은 그대로예요. 자동 강화에도 똑같이 적용돼요.']},
 {id:'p20261204y',d:'12월 4일',t:'❤ HP · MP 퍼센트 표시',items:['화면 왼쪽 위 HP · MP 바에 <b>남은 양이 %로</b> 함께 표시돼요. (예: HP 16만 / 16만 (100%))']},
@@ -6590,7 +6593,7 @@ log('강화의 길에 오신 걸 환영합니다! 몬스터를 사냥해 보세�
 render();
 let last=performance.now(),uiT=0,saveT=0;
 var loopErrT=0;function loopErr(e,w){if(performance.now()-loopErrT<10000)return;loopErrT=performance.now();console.warn('loop '+w,e);try{localStorage.setItem('rpg_err',JSON.stringify({w,m:String(e&&e.message||e).slice(0,160),s:String(e&&e.stack||'').slice(0,300),t:Date.now(),v:GAME_VER()}))}catch(x){}}
-function loop(now){requestAnimationFrame(loop);const dt=clamp((now-last)/1000,0,.05);last=now;try{if(validNick(S.nick)&&!NET.banned)update(dt)}catch(e){loopErr(e,'update')}try{draw()}catch(e){loopErr(e,'draw');try{ctx.restore();ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';ctx.filter='none'}catch(x){}}if(npcOpen==='cos'||npcOpen==='dye')cosPrevDraw();if(IX.info&&IX.info.lk)ixPrevDraw();uiT+=dt;saveT+=dt;
+function loop(now){requestAnimationFrame(loop);if(now-last>2000&&last>0)NET.graceUntil=performance.now()+2500;const dt=clamp((now-last)/1000,0,.05);last=now;try{if(validNick(S.nick)&&!NET.banned)update(dt)}catch(e){loopErr(e,'update')}try{draw()}catch(e){loopErr(e,'draw');try{ctx.restore();ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';ctx.filter='none'}catch(x){}}if(npcOpen==='cos'||npcOpen==='dye')cosPrevDraw();if(IX.info&&IX.info.lk)ixPrevDraw();uiT+=dt;saveT+=dt;
 if(dirty&&uiT>.4&&performance.now()-panelBlurT>700&&!(document.activeElement&&(['SELECT','TEXTAREA'].includes(document.activeElement.tagName)||(document.activeElement.tagName==='INPUT'&&document.activeElement.type!=='checkbox'))&&panel.contains(document.activeElement))){uiT=0;render()}else if(uiT>1){uiT=0;renderTop()}
 if(saveT>1){saveT=0;save()}}
 requestAnimationFrame(loop);
@@ -6600,7 +6603,7 @@ addEventListener('pagehide',()=>{save();cloudSave(true)});addEventListener('befo
 }
 </script>
 <div id="verBar" hidden style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;background:#1c2140;border:1px solid #ffcf4a;color:#fff;border-radius:12px;padding:10px 14px;font:14px 'Noto Sans KR',sans-serif;box-shadow:0 8px 30px #0008">새 버전이 나왔어요. <button type="button" style="margin-left:8px;background:#ffcf4a;color:#1c0f05;border:0;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer" onclick="location.replace(location.pathname+'?v='+Date.now())">지금 업데이트</button></div>
-<script>(function(){var B='e77edb2c3e21';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
+<script>(function(){var B='226f4a64d0ba';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
 if(first&&!sessionStorage.getItem('upd_'+m[1])){sessionStorage.setItem('upd_'+m[1],'1');location.replace(location.pathname+'?v='+m[1]);return}document.getElementById('verBar').hidden=false}catch(e){}}
 setTimeout(function(){chk(true)},300);setInterval(function(){chk(false)},180000)})();</script>
 </body>
