@@ -287,7 +287,7 @@ uid:async()=>{const u=await ready;return u?u.uid:null}};
 <button data-k="s12" id="tS12" hidden>12차</button><button data-k="s11" id="tS11" hidden>11차</button><button data-k="s10" id="tS10" hidden>10차</button><button data-k="s9" id="tS9" hidden>9차</button><button data-k="s8" id="tS8" hidden>8차</button><button data-k="s7" id="tS7" hidden>7차</button><button data-k="s6" id="tS6" hidden>5차</button><button data-k="s5" id="tS5" hidden>4차</button><button data-k="s4" id="tS4" hidden>3차</button><button data-k="s3" id="tS3" hidden>2차</button><button data-k="s2" id="tS2">스킬2</button><button data-k="s1" id="tS1">스킬1</button><button data-k="jump" id="tJump">점프</button><button data-k="attack" id="tAtk">공격</button>
 </div>
 <div class="bar">
-<button class="btn" id="autoBtn">자동 사냥 OFF</button><button class="btn" id="ptyBtn" style="border-color:#7be08a;color:#7be08a">🤝 파티</button><button class="btn on" id="sndBtn">소리 켜짐</button><button class="btn" id="mkBtn" style="border-color:#c8a0ff;color:#c8a0ff">🏪 거래소</button><button class="btn" id="evBoardBtn" style="border-color:#ffb347;color:#ffb347">📅 이벤트 일정</button><button class="btn" id="attBtn" style="border-color:#5fe08a;color:#5fe08a">✅ 출석 체크</button><button class="btn" id="patchBtn" style="border-color:#9fe6ff;color:#9fe6ff">📜 업데이트 소식</button><button class="btn" id="cdBtn" hidden style="border-color:#ffcf4a;color:#ffcf4a">⏱️ 스킬 초기화</button>
+<button class="btn" id="autoBtn">자동 사냥 OFF</button><button class="btn" id="abBtn" title="보스 자동소환 (하루 100회)" style="border-color:#ff8a3d;color:#ff8a3d">👹 자동소환 OFF</button><button class="btn" id="ptyBtn" style="border-color:#7be08a;color:#7be08a">🤝 파티</button><button class="btn on" id="sndBtn">소리 켜짐</button><button class="btn" id="mkBtn" style="border-color:#c8a0ff;color:#c8a0ff">🏪 거래소</button><button class="btn" id="evBoardBtn" style="border-color:#ffb347;color:#ffb347">📅 이벤트 일정</button><button class="btn" id="attBtn" style="border-color:#5fe08a;color:#5fe08a">✅ 출석 체크</button><button class="btn" id="patchBtn" style="border-color:#9fe6ff;color:#9fe6ff">📜 업데이트 소식</button><button class="btn" id="cdBtn" hidden style="border-color:#ffcf4a;color:#ffcf4a">⏱️ 스킬 초기화</button>
 <span class="keys"><kbd>←</kbd><kbd>→</kbd> 이동 · <kbd>Space</kbd> 점프 · <kbd>↓</kbd>+<kbd>Space</kbd> 내려가기 · <kbd>Z</kbd> 공격 · <kbd>T</kbd> 감정 표현 · <kbd>X</kbd> 스킬 1 · <kbd>C</kbd> 스킬 2 · <kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><kbd>F</kbd> 상위 전직 스킬 · <kbd>G</kbd><kbd>H</kbd><kbd>J</kbd><kbd>K</kbd> 7~10차 스킬 · <kbd>L</kbd><kbd>V</kbd> 11·12차 스킬 · <kbd>1</kbd><kbd>2</kbd> 물약 · <kbd>4</kbd> 상태이상 해제 · <kbd>E</kbd> 대화·포털 · <kbd>Q</kbd> 자동 · <kbd>B</kbd> 보스 소환 · <kbd>W</kbd> 월드 보스 · <kbd>M</kbd> 소리</span>
 </div>
 <div id="log"></div>
@@ -3944,7 +3944,7 @@ function drawBuffs(){const L=buffList();if(!L.length)return;ctx.save();ctx.font=
 for(const[ic,n,t,c]of L){const tx=ic+' '+n+(t!=null?' '+bufT(t):''),w=ctx.measureText(tx).width+14;if(x+w>xm){x=bs?292:300;y+=24;if(y>y0+50)break}ctx.fillStyle='rgba(10,12,30,.62)';rr(x,y,w,20,8);ctx.fill();ctx.strokeStyle=c+'88';ctx.lineWidth=1;ctx.stroke();ctx.fillStyle=c;ctx.fillText(tx,x+7,y+14.5);x+=w+5}ctx.restore()}
 /* ---------- 업데이트 ---------- */
 function respawnP(){ailClear();P.dead=0;P.hp=ST.hp;P.mp=ST.mp;P.x=120;P.y=GROUND;P.vy=0;P.plat=0;P.inv=2;if(S.raid&&!S.town){if((S.raid.lives|0)>0||S.raid.done){P.inv=3;sparks(P.x,P.y-30,'#ff6a3d',20);return}raidEnd('fail','목숨을 모두 잃어 레이드에 실패했어요.');return}if(WB&&!S.town){P.inv=3;return}if(!S.town)goTown(true)}
-function update(dt){
+function update(dt){try{abTick(dt)}catch(e){}
 try{zoneTick(dt)}catch(e){}try{trTick(dt)}catch(e){}ST=stats();P.hp=Math.min(P.hp,ST.hp);P.mp=Math.min(P.mp,ST.mp);
 for(const k in cd)cd[k]=Math.max(0,cd[k]-dt);
 P.inv-=dt;P.dashT=(P.dashT||0)-dt;P.swing-=dt;P.drop-=dt;P.combat=(P.combat||0)-dt;shake-=dt;flash-=dt;if(tut>0)tut-=dt;
@@ -9022,7 +9022,7 @@ function setTab(t){tab=t;document.querySelectorAll('#tabs button').forEach(b=>b.
 document.getElementById('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b){if(b.dataset.t!=='enh')lastRes=null;setTab(b.dataset.t)}});
 const autoBtn=document.getElementById('autoBtn');
 function toggleAuto(why){if(DUEL&&!auto){log('대련 중에는 자동 사냥을 쓸 수 없어요.','#ff5d6c');return}auto=!auto;try{RESUME_AUTO=false}catch(e){}try{const w=typeof why==='string'?why:'user';if(w!=='sys'){S.autoOn=auto;if(!auto)S.aoff={r:w,t:Date.now()}}}catch(e){}autoBtn.textContent='자동 사냥 '+(auto?'ON':'OFF');autoBtn.classList.toggle('on',auto)}
-autoBtn.addEventListener('click',toggleAuto);
+autoBtn.addEventListener('click',toggleAuto);document.getElementById('abBtn').addEventListener('click',abToggle);setTimeout(()=>{try{abUI()}catch(e){}},500);setInterval(()=>{try{abUI()}catch(e){}},2000);
 {const cb=document.getElementById('cdBtn');if(cb){setInterval(()=>{const v=!CLOUD.owner;if(cb.hidden!==v)cb.hidden=v},2000);cb.addEventListener('click',()=>{if(!CLOUD.owner)return;for(const k in cd)if(!['hp','mp','cure'].includes(k))cd[k]=0;text(P.x,P.y-100,'⏱️ 스킬 재사용 대기시간 초기화!','#ffcf4a',18,1.2);sfx('job')})}}
 document.addEventListener('click',e=>{if(e.target.closest('button'))setTimeout(()=>{if(document.activeElement&&document.activeElement.tagName==='BUTTON')document.activeElement.blur()},0)});
 /* ---------- 닉네임 ---------- */
@@ -9230,6 +9230,7 @@ if(x==='tcx'){ixSend(T.u,'tcx',{tid:T.tid});return tradeEnd('교환을 취소했
 });
 /* ---------- 업데이트 소식 ---------- */
 const PATCH=[
+{id:'p20261206o',d:'12월 6일',t:'👹 보스 자동소환',items:['👹 <b>보스 자동소환</b> 버튼이 생겼어요! 켜 두면 사냥터에 보스가 없을 때 자동으로 불러요.','📅 하루 <b>100회</b>까지 (매일 0시 초기화) · 소환 비용(골드)은 그대로 · 골드가 부족하거나 횟수를 다 쓰면 자동으로 꺼져요.']},
 {id:'p20261206n',d:'12월 6일',t:'✨ 광장 가꾸기는 주간으로',items:['✨ 별빛 광장 경험치·드랍률 버프가 <b>매주 월요일 0시에 초기화</b>돼요. 매주 모두 함께 다시 가꿔요!','📈 최대치가 <b>+8% → +10%</b>로 올라갔어요.']},
 {id:'p20261206m',d:'12월 6일',t:'🔍 친구 정보 업그레이드',items:['🔍 랭킹·주변 친구 [정보 보기]에서 <b>모든 장비의 잠재 옵션</b>이 보여요. 신의 무구·환생한 신의 무구도 이제 제대로 보여요.','📊 친구 정보에 <b>전투력 분석</b>이 생겼어요! 친구가 어디서 전투력을 얻는지, 내 비중과 비교해서 볼 수 있어요.']},
 {id:'p20261206l',d:'12월 6일',t:'🔷 환생 각인',items:['🔷 진화한 「⭐환생한 신의 무구」에 <b>환생 각인 ★1~5</b>를 새길 수 있어요! [지도] 탭 → ⭐ 환생의 차원','📈 ★마다 능력치 <b>+4%</b> (★5면 +20%) · ★5를 찍은 부위는 <b>경험치 +5%</b> 추가','💠 각인에는 환생의 결정이 30→45→60→80→100개 필요해요. 진화는 부위마다 한 번만, 환생할수록 진화 배율은 자동으로 올라가요.']},
@@ -9714,6 +9715,17 @@ const cost=bossCost();if(S.gold<cost)return log(`보스 소환에 ${fmt(cost)} G
 if(isHost()){spawnMob(true,myTeam());log(`<b style="color:#ff8a3d">${bossDef().n}</b> 등장! (-${fmt(cost)} G)`);flash=.25}
 else{NET.mapRoom.emit('boss',{tm:myTeam()}).catch(()=>{});log('파티장에게 보스 소환을 요청했어요…');const mp=S.map;setTimeout(()=>{if(!boss&&S.map===mp){S.gold+=cost;log('보스 소환이 전달되지 않아 골드를 돌려받았어요.','#ff5d6c');dirty=1}},3500)}
 dirty=1;render()}
+/* 👹 보스 자동소환: 하루 100회 */
+const AB_MAX=100;let abT=3;
+const abRec=()=>{const d=kstDay();if(S.abD!==d){S.abD=d;S.abN=0}return S.abN|0};
+const abLeft=()=>Math.max(0,AB_MAX-abRec());
+function abUI(){const b=document.getElementById('abBtn');if(!b)return;const on=!!S.ab,t=on?`👹 자동소환 ON ${abLeft()}`:'👹 자동소환 OFF';if(b.textContent!==t)b.textContent=t;b.classList.toggle('on',on)}
+function abToggle(){if(!S.ab&&abLeft()<=0)return log(`오늘 보스 자동소환 ${AB_MAX}회를 다 썼어요. 내일 0시에 다시 채워져요.`,'#ff5d6c');S.ab=!S.ab;abT=1;log(S.ab?`👹 <b>보스 자동소환 ON</b> · 사냥터에서 보스가 없으면 자동으로 불러요 (오늘 남은 횟수 <b>${abLeft()}회</b> · 소환 비용은 그대로 골드)`:'👹 보스 자동소환 OFF','#ff8a3d');abUI();save()}
+function abTick(dt){if(!S.ab)return;abT-=dt;if(abT>0)return;abT=1.5;
+if(abLeft()<=0){S.ab=false;abUI();log(`👹 오늘 보스 자동소환 ${AB_MAX}회를 다 써서 자동소환이 꺼졌어요.`,'#ff8a3d');save();return}
+if(S.town||S.raid||WB||DUEL||TOWER||TRIAL||boss||P.dead>0||!isHost())return;
+const cost=bossCost();if(S.gold<cost){S.ab=false;abUI();log(`👹 골드가 부족해서 보스 자동소환이 꺼졌어요. (필요 ${fmt(cost)} G)`,'#ff5d6c');save();return}
+summonBoss();if(boss){S.abN=abRec()+1;abT=3;abUI();if(abLeft()===0)log(`👹 오늘 보스 자동소환을 모두 사용했어요.`,'#ff8a3d')}}
 /* ---------- 대련장 (PvP) ---------- */
 var DUEL=null;const DUEL_TIME=90,DUEL_BASE=.03;
 const pvpRec=()=>{if(!S.pvp||typeof S.pvp!=='object')S.pvp={w:0,l:0,d:0};return S.pvp};
@@ -10139,7 +10151,7 @@ addEventListener('pagehide',()=>{save();cloudSave(true)});addEventListener('befo
 }
 </script>
 <div id="verBar" hidden style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;background:#1c2140;border:1px solid #ffcf4a;color:#fff;border-radius:12px;padding:10px 14px;font:14px 'Noto Sans KR',sans-serif;box-shadow:0 8px 30px #0008">새 버전이 나왔어요. <button type="button" style="margin-left:8px;background:#ffcf4a;color:#1c0f05;border:0;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer" onclick="location.replace(location.pathname+'?v='+Date.now())">지금 업데이트</button></div>
-<script>(function(){var B='fd26b633e278';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
+<script>(function(){var B='762f27e8d215';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
 if(first&&!sessionStorage.getItem('upd_'+m[1])){sessionStorage.setItem('upd_'+m[1],'1');location.replace(location.pathname+'?v='+m[1]);return}document.getElementById('verBar').hidden=false}catch(e){}}
 setTimeout(function(){chk(true)},300);setInterval(function(){chk(false)},180000)})();</script>
 </body>
