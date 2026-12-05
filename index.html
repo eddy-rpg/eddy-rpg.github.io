@@ -1138,7 +1138,8 @@ const k=Math.min(1,dt*12),nx=R.x+(clamp(+pr.x,0,W)-R.x)*k;R.walk+=Math.abs(nx-R.
 if(pr.sw!==R.swN){R.swN=pr.sw;R.swing=.25}R.swing-=dt;R.p=pr;R.by=p.by}
 }
 let RANK_HIDE={u:[],n:[]};
-const rankHidden=r=>RANK_HIDE.u.includes(r.id)||RANK_HIDE.n.includes(r.nick)||(CLOUD.owner&&r.id===NET.uid);
+/* 운영자 숨김은 고유번호(uid)로만 · 닉네임으로 숨기면 운영자가 예전에 쓰던 이름의 친구 캐릭터까지 빠져요 */
+const rankHidden=r=>RANK_HIDE.u.includes(r.id)||(CLOUD.owner&&r.id===NET.uid);
 const lkOf=()=>{const c=localChar(),q=S.pet&&petOf(S.pet);return{w:c.w,a:c.a,h:c.h,g:c.g,s:c.s,cs:cosNet(),cf:c.cf||0,pt:q?[q.sp,q.r,petEv(q)]:0,sp:SPS.map(([k])=>Math.max(0,S[k]|0))}};
 const lkClean=l=>{if(!l||typeof l!=='object')return null;const pt=Array.isArray(l.pt)?[clamp(l.pt[0]|0,0,PET_SP.length-1),clamp(l.pt[1]|0,0,PET_R.length-1),clamp(l.pt[2]|0,0,2)]:0;return{w:Array.isArray(l.w)&&rarN(l.w[0])>=0?[l.w[0],clamp(l.w[1]|0,0,20)]:null,a:rarN(l.a),h:rarN(l.h),g:rarN(l.g),s:rarN(l.s),cs:cosFromNet(l.cs),cf:l.cf==='rnose'?'rnose':0,pt,sp:Array.isArray(l.sp)&&l.sp.length>=4&&l.sp.length<=SPS.length?SPS.map((_,i)=>clamp(Math.floor(+l.sp[i]||0),0,1e7)):null}};
 const sxOf=()=>({a:Math.round(ST.atk),d:Math.round(ST.def),h:Math.round(ST.hp),m:Math.round(ST.mp),c:Math.round(ST.crit*10)/10});
@@ -1198,8 +1199,8 @@ db.doc('admin/rankHide').onSnapshot(sn=>{const d=sn.exists?sn.data()||{}:{};RANK
 db.doc('admin/townOwn').onSnapshot(sn=>{TDEV.own=sn.exists?(sn.data()||{}):{};TDEV.t=0;if(npcOpen==='dev')renderNpc()},()=>{});
 db.doc('admin/event').onSnapshot(sn=>{const was=evNow();EVENT=sn.exists?(sn.data()||null):null;const e=evNow();if(e&&(!was||was.at!==e.at))log(`🎉 <b style="color:#ffcf4a">${esc(e.name||'이벤트')}</b> 진행 중! ${evTxt(e)} (${evEndTxt(e)}까지)`);render();if(CLOUD.owner&&tab==='admin')render()},()=>{});
 if(NET.user&&await NET.user.isOwner()){CLOUD.owner=true;try{if(!S.gr||typeof S.gr!=='object')S.gr={};if(!S.gr.own100jt){S.gr.own100jt=1;S.jobTicket=(S.jobTicket|0)+100;save();log('🎫 운영자 지급: 직업 변경권 100장','#ffcf4a');dirty=1}}catch(e){}{const del=()=>NET.db&&NET.uid&&NET.db.doc('ranking/'+NET.uid).delete().catch(()=>{});del();setTimeout(del,5000);setTimeout(del,30000);
-setTimeout(async()=>{try{const sn=await NET.db.doc('admin/rankHide').get(),d=sn.exists?sn.data()||{}:{};const uids=[...new Set([...(Array.isArray(d.uids)?d.uids:[]),NET.uid])].slice(-10),nicks=[...new Set([...(Array.isArray(d.nicks)?d.nicks:[]),...(validNick(S.nick)?[S.nick]:[])])].slice(-10);
-await NET.db.doc('admin/rankHide').set({uids,nicks,at:Date.now()});for(const r of NET.rank||[])if(uids.includes(r.id)||nicks.includes(r.nick))NET.db.doc('ranking/'+r.id).delete().catch(()=>{})}catch(e){}},3000)}document.getElementById('adminTabBtn').hidden=false;admAutoBackup();
+setTimeout(async()=>{try{const sn=await NET.db.doc('admin/rankHide').get(),d=sn.exists?sn.data()||{}:{};const uids=[NET.uid];
+await NET.db.doc('admin/rankHide').set({uids,nicks:[],at:Date.now()});}catch(e){}},3000)}document.getElementById('adminTabBtn').hidden=false;admAutoBackup();
 const t=setTimeout(()=>{if(CLOUD.savesState==='loading'){CLOUD.savesState='slow';dirty=1}},10000);
 db.collection('saves').orderBy('at','desc').limit(500).onSnapshot(sn=>{clearTimeout(t);CLOUD.saves=sn.docs.map(d=>Object.assign({},d.data()||{},{id:d.id}));CLOUD.savesState='ok';if(tab==='admin')dirty=1},()=>{clearTimeout(t);CLOUD.savesState='error';dirty=1});
 db.collection('bans').onSnapshot(sn=>{CLOUD.bans={};sn.docs.forEach(d=>CLOUD.bans[d.id]=d.data()||{});if(tab==='admin')dirty=1},()=>{});}
@@ -9427,6 +9428,7 @@ if(x==='tcx'){ixSend(T.u,'tcx',{tid:T.tid});return tradeEnd('교환을 취소했
 });
 /* ---------- 업데이트 소식 ---------- */
 const PATCH=[
+{id:'p20261207e',d:'12월 6일',t:'🐞 랭킹에서 빠지던 캐릭터',items:['🐞 일부 캐릭터가 <b>랭킹에 아예 보이지 않던 문제</b>를 고쳤어요. 빠져 있던 분은 게임을 한 번 새로고침하면 다시 올라가요.']},
 {id:'p20261207d',d:'12월 6일',t:'👹 주말엔 보스 자동소환 200회',items:['👹 보스 자동소환 횟수가 <b>평일 하루 100회 · 주말(토·일) 하루 200회</b>로 바뀌었어요. (한국 시간 기준, 매일 0시에 다시 채워져요)']},
 {id:'p20261207c',d:'12월 6일',t:'⚖️ 하드 · 헬 레이드 조정',items:['🟠 하드 — 보스 체력 ×2.2 → <b>×1.8</b> · 보스 공격 노말의 1.6배 → <b>1.4배</b> · 패턴 피해 ×1.25 → <b>×1.15</b> · 한 방 피해 상한 30% → <b>28%</b> · 목숨 6개 → <b>8개</b>','🔴 헬 — 보스 체력 ×2.8 → <b>×2.2</b> · 보스 공격 노말의 1.7배 → <b>1.6배</b> · 패턴 피해 ×1.35 → <b>×1.25</b> · 한 방 피해 상한 33% → <b>30%</b> · 보상 ×4 → <b>×3</b> · 목숨 6개 · 제한 시간 20분은 그대로']},
 {id:'p20261207b',d:'12월 6일',t:'🔴 헬 레이드 다시 조정',items:['헬이 <b>하드보다 살짝 어려운</b> 정도로 바뀌었어요 — 보스 체력 ×5 → <b>×2.8</b> · 보스 공격 노말의 1.8배 → <b>1.7배</b> · 패턴 피해 ×1.5 → <b>×1.35</b>','⚡ 패턴이 조금 덜 몰아쳐요 — 연속 패턴이 하드처럼 <b>가끔 한 번 더</b> · 패턴 간격도 조금 여유 있게','❤️ 목숨 5개 → <b>6개</b> · 한 방 피해 상한 최대 HP의 40% → <b>33%</b> · 제한 시간 20분 · 보상 ×4는 그대로','🐞 <b>레이드 보스 체력이 갑자기 다시 차던 문제</b>를 고쳤어요 — 파티원 중 한 명이 잠깐 화면을 끄거나 끊겼다 돌아와도, 보스가 잠깐 사라졌다 다시 나와도 깎아 둔 체력이 그대로 유지돼요','🐞 <b>목숨을 다 잃고 다시 입장하면 같은 보스 싸움에 새 목숨으로 끼어들던 문제</b>를 고쳤어요 — 이제 입장할 때마다 새 레이드가 시작돼요','🐞 레이드 보스의 <b>부하 소환</b>이 끝없이 쌓여서 자동 사냥이 부하만 때리고 보스를 못 때리던 문제를 고쳤어요 — 부하는 최대 4마리 · 체력도 훨씬 약해졌어요']},
@@ -10431,7 +10433,7 @@ addEventListener('pagehide',()=>{save();cloudSave(true)});addEventListener('befo
 }
 </script>
 <div id="verBar" hidden style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;background:#1c2140;border:1px solid #ffcf4a;color:#fff;border-radius:12px;padding:10px 14px;font:14px 'Noto Sans KR',sans-serif;box-shadow:0 8px 30px #0008">새 버전이 나왔어요. <button type="button" style="margin-left:8px;background:#ffcf4a;color:#1c0f05;border:0;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer" onclick="location.replace(location.pathname+'?v='+Date.now())">지금 업데이트</button></div>
-<script>(function(){var B='2c18954e5a5a';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
+<script>(function(){var B='e8f691c57ad4';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
 if(first&&!sessionStorage.getItem('upd_'+m[1])){sessionStorage.setItem('upd_'+m[1],'1');location.replace(location.pathname+'?v='+m[1]);return}document.getElementById('verBar').hidden=false}catch(e){}}
 setTimeout(function(){chk(true)},300);setInterval(function(){chk(false)},180000)})();</script>
 </body>
