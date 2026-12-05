@@ -515,7 +515,7 @@ const GOD_LV=1650,GOD_C='#ff5ab4',GSH_CAP=100,GCORE_PITY=40;
 const GSH_COST=[100,150,200,250,300],GG_NEED=[400,700,1000,1400,1800],GES_RIT=20,GES_COST=[10,15,20,25,30],GES_AWK=40;
 const GOD_MAP=MAPS.findIndex(M=>M&&M.god);
 const godB=it=>!!(it&&it.gs!=null);
-const godGold=n=>{const old=6*TP(2.7,Math.max(0,GOD_MAP))*80*(n+1);let g=0;try{const k=growTier(S.lv),q=MAPS[k]&&MAPS[k].mobs?(MAPS[k].mobs[0]):null;if(q){const sv=S.raid;S.raid=null;try{g=mobStats(k,0,false).gold}finally{S.raid=sv}}}catch(e){}return Math.round(Math.max(old*3,(+g||0)*300*(n+1))/1e6)*1e6};
+const godGold=n=>Math.round(6*TP(2.7,MAPS.length-1)*300*(n+1)/1e8)*1e8;
 const GOD_EF={weapon:{atk:8,t:'공격력 +8% · 공격 시 10% 확률로 ⚡신의 일격 (피해 3배)'},helmet:{hp:10,t:'최대 HP +10% · 맞을 때 15% 확률로 🛡️신의 가호 (피해 무효)'},armor:{def:12,hp:6,t:'방어력 +12% · 최대 HP +6%'},gloves:{cdmg:20,t:'치명타 피해 +20%'},shoes:{boss:12,atk:4,t:'보스 피해 +12% · 공격력 +4%'},ring:{crit:4,cdmg:10,t:'치명타 +4 · 치명타 피해 +10%'}};
 const GOD_SET=[[2,{atk:5},'공격력 +5%'],[4,{boss:15,cdmg:15},'보스 피해 +15% · 치명타 피해 +15%'],[6,{atk:10,hp:10},'공격력 +10% · 최대 HP +10% · 칭호 「신을 깨운 자」 · 치장 「신의 후광」']];
 TITLES.godwake={n:'신을 깨운 자',c:GOD_C,ef:{atk:6,hp:6},how:'신의 무구 6부위 모두 각성'};
@@ -8891,6 +8891,7 @@ if(x==='tcx'){ixSend(T.u,'tcx',{tid:T.tid});return tradeEnd('교환을 취소했
 });
 /* ---------- 업데이트 소식 ---------- */
 const PATCH=[
+{id:'p20261205z',d:'12월 5일',t:'🔱 신의 무구 비용 고정',items:['🔱 신의 무구 골드 비용이 <b>레벨과 상관없이 같은 금액</b>으로 바뀌었어요. (봉인 의식 약 45조부터 · 단계가 오를수록 증가)','레벨이 낮을 때 미리 올려 두면 싸지던 문제를 막았어요.']},
 {id:'p20261205y',d:'12월 5일',t:'🏷️ 칭호 이름표 치장 · 🔱 신의 무구 비용 조정',items:['🏷️ 꾸밈사 루루의 치장 상점에 <b>[칭호 이름표]</b>가 생겼어요. 닉네임 옆에 알록달록한 이름표가 붙어서 친구들에게도 보여요.','🧠 <b>MBTI 16종</b> (분석가 보라 · 외교관 초록 · 관리자 파랑 · 탐험가 노랑)과 <b>재미 이름표 12종</b> (칼퇴 장인 · 야근 요정 · 월요병 환자 · 커피 수혈 중 · 강화 중독 · 팀장님 몰래 등)','능력치가 없는 치장이라 마음대로 바꿔 달 수 있어요. 기존 칭호(능력치)와는 따로 달려요.','🔱 <b>신의 무구</b> 봉인 의식 · 해제 · 각성 골드 비용이 <b>내 레벨의 사냥터 골드에 맞춰</b> 크게 올랐어요. 레벨이 높을수록 비용도 올라가요.']},
 {id:'p20261205x',d:'12월 5일',t:'🎫 타락천사 출시 기념 직업 변경권',items:['🎫 새 직업 <b>🖤 타락천사</b> 출시 기념으로 모두에게 <b>직업 변경권 2장</b>을 드려요. 접속하면 자동으로 받아요.','[전직] 탭에서 직업을 바꾸면 변경권이 먼저 사용돼요. 바꾸기 전에 마을의 <b>수련 교관 바람</b>에게서 먼저 체험해 보세요!']},
 {id:'p20261205w',d:'12월 5일',t:'🌻 신규 던전 · 해바라기 유치원',items:['🌻 <b>창세의 대장간</b>에 새 던전 <b>해바라기 유치원</b>이 생겼어요. (야근 오피스의 유치원 버전!)','🖍️ 크레파스 슬라임 · 🟡 노란모자 꼬마 · 🧱 장난감 블록 골렘이 뛰어다녀요.','🐯 보스 <b>호랑이 원장님</b>: 출석부를 들고 호루라기를 불며 「줄 서!」를 외쳐요. 가끔 🧸🖍️🧃 장난감이 우르르 쏟아져요.','🛝 미끄럼틀 · 그네 · 알록달록 울타리가 있는 새 배경도 함께 그렸어요.','💬 월요일의 부장님 · 호랑이 원장님의 <b>말풍선 글씨가 깨지던 문제</b>를 고쳤어요. 이제 또렷하게 보여요.']},
@@ -9748,7 +9749,7 @@ addEventListener('pagehide',()=>{save();cloudSave(true)});addEventListener('befo
 }
 </script>
 <div id="verBar" hidden style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;background:#1c2140;border:1px solid #ffcf4a;color:#fff;border-radius:12px;padding:10px 14px;font:14px 'Noto Sans KR',sans-serif;box-shadow:0 8px 30px #0008">새 버전이 나왔어요. <button type="button" style="margin-left:8px;background:#ffcf4a;color:#1c0f05;border:0;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer" onclick="location.replace(location.pathname+'?v='+Date.now())">지금 업데이트</button></div>
-<script>(function(){var B='9974691c8880';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
+<script>(function(){var B='913d34f95ac5';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
 if(first&&!sessionStorage.getItem('upd_'+m[1])){sessionStorage.setItem('upd_'+m[1],'1');location.replace(location.pathname+'?v='+m[1]);return}document.getElementById('verBar').hidden=false}catch(e){}}
 setTimeout(function(){chk(true)},300);setInterval(function(){chk(false)},180000)})();</script>
 </body>
