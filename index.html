@@ -437,8 +437,8 @@ const RAIDS=[
 const RAID_TRD={enr:'🔥 광폭화: 1분마다 공격력 ×1.5 (누적)',shd:'🛡️ 보호막: 40초마다 최대 체력 6%의 보호막 · 12초 안에 못 깨면 체력 10% 회복',psn:'☠️ 독 오라: 매초 내 최대 HP의 1~2.8%가 깎여요 (HP 1에서 멈춰요)',pierce:'🗡️ 방어 관통: 내 방어 효과의 60%를 무시해요',regen:'💚 재생: 매초 최대 체력의 0.2~0.44% 회복'};
 const rdP=()=>{if(!S.rdp||typeof S.rdp!=='object')S.rdp={};return S.rdp};
 const rdexChance=(R,df)=>Math.min(100,Math.round([15,30,50,75][clamp(df|0,0,3)]*(R&&R.nw?.6:1)+10*(rdP()[R&&R.id]|0)));
-const RD_CAP=[.15,.2,.3,.4];/* 레이드 한 방 피해 상한 (최대 HP 대비) */
-const RDIFF=[{n:'이지',c:'#5fe08a',hpa:.03,hp:.5,atk:.6,rw:.6,lives:15,pt:1.4,pa:.8,px:0,rnx:-1,eq:2,d:'체력 ×0.5 · 공격 ×0.6 · 패턴 느리고 약함 · 목숨 15개 · 보상 ×0.6'},{n:'노말',c:'#9fe6ff',hpa:.05,hp:1,atk:1,rw:1,lives:10,pt:1,pa:1,px:0,rnx:0,eq:6,d:'기본 난이도'},{n:'하드',c:'#ff8a3d',hpa:.08,hp:2.2,atk:1.8,rw:2,lives:6,pt:.75,pa:1.25,px:1,rnx:2,eq:14,d:'체력 ×2.2 · 공격 ×1.8 · 패턴 자주 + 연속 패턴 · 패턴 피해 ×1.25 · 목숨 6개 · 보상 ×2'},{n:'헬',c:'#ff2a4a',hpa:.09,hp:5,atk:1.8,rw:4,lives:5,tm:20,pt:.55,pa:1.5,px:2,rnx:4,eq:25,d:'체력 ×5 · 공격 ×1.8 · 패턴 매우 자주 + 2~3연속 패턴 · 패턴 피해 ×1.5 · 목숨 5개 · 제한 시간 20분 · 보상 ×4'}];
+const RD_CAP=[.15,.2,.3,.33];/* 레이드 한 방 피해 상한 (최대 HP 대비) */
+const RDIFF=[{n:'이지',c:'#5fe08a',hpa:.03,hp:.5,atk:.6,rw:.6,lives:15,pt:1.4,pa:.8,px:0,rnx:-1,eq:2,d:'체력 ×0.5 · 공격 ×0.6 · 패턴 느리고 약함 · 목숨 15개 · 보상 ×0.6'},{n:'노말',c:'#9fe6ff',hpa:.05,hp:1,atk:1,rw:1,lives:10,pt:1,pa:1,px:0,rnx:0,eq:6,d:'기본 난이도'},{n:'하드',c:'#ff8a3d',hpa:.08,hp:2.2,atk:1.8,rw:2,lives:6,pt:.75,pa:1.25,px:1,rnx:2,eq:14,d:'체력 ×2.2 · 공격 ×1.8 · 패턴 자주 + 연속 패턴 · 패턴 피해 ×1.25 · 목숨 6개 · 보상 ×2'},{n:'헬',c:'#ff2a4a',hpa:.085,hp:2.8,atk:1.7,rw:4,lives:6,tm:20,pt:.65,pa:1.35,px:1,rnx:3,eq:25,d:'체력 ×2.8 · 공격 ×1.7 · 패턴 자주 + 연속 패턴 · 패턴 피해 ×1.35 · 목숨 6개 · 제한 시간 20분 · 보상 ×4'}];
 const rdfOf=Rd=>clamp(Rd&&Rd.df!=null?Rd.df|0:1,0,3),rdSel=()=>clamp(S.raidDf==null?1:S.raidDf|0,0,3),rdLives=()=>RDIFF[rdfOf(S.raid)].lives;
 const RAID_LIVES=10,RAID_TIME=15*60,raidTime=Rd=>(RDIFF[rdfOf(Rd)].tm||RAID_TIME/60)*60,RAID_CRAFT=30,RAID_PLATS=[{x:0,y:470,w:960},{x:70,y:352,w:190},{x:700,y:352,w:190},{x:385,y:250,w:190}];
 const raidOf=id=>RAIDS.find(R=>R.id===id)||null;
@@ -1090,7 +1090,8 @@ NET.unsubs.push(r.on('mobs',onMobs,()=>{}));
 NET.unsubs.push(r.on('hit',onHits,()=>{}));
 NET.unsubs.push(r.on('kill',onKill,()=>{}));   NET.unsubs.push(r.on('emo',m=>{try{emoRemote(m)}catch(e){}},()=>{}));   NET.unsubs.push(r.on('sk',m=>{if(m.sameTab||!m.by||m.by===NET.uid||S.showSk===false)return;try{skRemote(m.data)}catch(e){}},()=>{}));
 NET.unsubs.push(r.on('btm',m=>{try{if(m.sameTab||!m.by)return;const d=m.data||{};btmMerge(d.id,m.by,d.u)}catch(e){}},()=>{}));
-NET.unsubs.push(r.on('boss',m=>{if(m.sameTab||!isHost()||boss||!m.by)return;const tm0=m.data&&Array.isArray(m.data.tm)?m.data.tm.filter(u=>typeof u==='string'&&u.length<64).slice(0,5):[];const tm=[m.by].concat(tm0.filter(u=>u!==m.by)).slice(0,5);spawnMob(true,tm);resolveNames([m.by]).then(()=>log(`<b style="color:#ff8a3d">${esc(nameOf(m.by))}</b>님이 ${bossDef().n}을(를) 소환했습니다!`));flash=.25},()=>{}));
+NET.unsubs.push(r.on('bhp',m=>{try{if(m.sameTab||!isHost()||!S.raid||S.town||!boss||boss.dying)return;const d=m.data||{};if(d.id!==boss.id||(+d.hv||0)!==(boss.hv|0))return;const v=+d.hp;if(isFinite(v)&&v>0&&v<boss.hp)boss.hp=Math.round(v)}catch(e){}},()=>{}));
+NET.unsubs.push(r.on('boss',m=>{if(m.sameTab||!isHost()||boss||!m.by)return;if(S.raid&&!S.town&&m.data&&+m.data.bhr>0&&+m.data.bhr<1)S.raid.bhr=Math.min(+S.raid.bhr>0?+S.raid.bhr:1,+m.data.bhr);const tm0=m.data&&Array.isArray(m.data.tm)?m.data.tm.filter(u=>typeof u==='string'&&u.length<64).slice(0,5):[];const tm=[m.by].concat(tm0.filter(u=>u!==m.by)).slice(0,5);spawnMob(true,tm);resolveNames([m.by]).then(()=>log(`<b style="color:#ff8a3d">${esc(nameOf(m.by))}</b>님이 ${bossDef().n}을(를) 소환했습니다!`));flash=.25},()=>{}));
 NET.unsubs.push(r.on('pbuf',m=>{if(m.sameTab||!m.by||m.by===NET.uid||!IX.party||!IX.party.members.some(x=>x.u===m.by))return;const d=m.data||{};if(d.k==='heal'||d.k==='healc')healSelf(clamp(+d.v||0,0,1),d.k==='healc');else if(d.k==='bless')blessSelf(clamp(+d.t||0,0,30));else if(d.k==='fcurse'){const t=clamp(+d.t||0,0,15);for(const q of mobs)if(!q.dying&&!q.pv)q.curse=Math.max(q.curse||0,t)}}));
 NET.unsubs.push(r.on('mskill',m=>{if(m.sameTab||isHost())return;const e=m.data||{};if(!MSK[e.k]||!isFinite(e.x)||!isFinite(e.y))return;if(e.k==='ch'){text(+e.x,+e.y,MSK.ch.n,'#ff8a3d',16,.9);return}if(e.k==='sm'){text(+e.x,+e.y,'부하 소환!','#ff5d6c',18,1);return}if(Array.isArray(e.tm))e.tm=e.tm.filter(u=>typeof u==='string').slice(0,5);else delete e.tm;e.a=clamp(+e.a||0,0,1e12);if(WB)e.a=wbAtk();e.x=+e.x;e.y=+e.y;e.d=+e.d>0?1:-1;mskAdd(e)},()=>{}));
 NET.unsubs.push(r.on('slam',m=>{if(m.sameTab||isHost())return;const x=+(m.data&&m.data.x);if(!isFinite(x))return;shake=.35;sfx('slam');fx.push({k:'wave',x,y:GROUND,t:.6});if(!locked(boss)&&P.onG&&P.plat===0&&Math.abs(P.x-x)<320)hurtP(mobStats(S.map,2,true).atk*1.4,x)},()=>{}));
@@ -1105,7 +1106,7 @@ if(typeof id!=='string'||id.length>24||![0,1,2].includes(k)||!Number.isInteger(p
 seen.add(id);let m=mobs.find(q=>q.id===id);if(m&&m.dying)continue;if(NET.killed.has(id))continue;
 if(!m)m=makeMob(!!b,k,pl,clamp(+x,0,W),id);
 if(m.plat!==pl&&!m.jmp&&!m.dying&&plats[m.plat]){mobJump(m,pl,clamp(+x,0,W));m.hp=clamp(+hp||0,0,m.maxhp);continue}if(m.jmp)continue;
-if(m.boss&&S.raid&&isFinite(+e[8])&&+e[8]>0)m.maxhp=+e[8];if(m.boss&&S.raid)m.sh=Math.max(0,+e[9]||0);m.tx=clamp(+x,0,W);m.hp=clamp(+hp||0,0,m.maxhp);m.dir=dir>0?1:-1;m.plat=pl;if(m.boss&&Array.isArray(e[7]))m.team=e[7].filter(u=>typeof u==='string').slice(0,5)}
+if(m.boss&&S.raid&&isFinite(+e[8])&&+e[8]>0)m.maxhp=+e[8];if(m.boss&&S.raid)m.sh=Math.max(0,+e[9]||0);m.tx=clamp(+x,0,W);{const nh=clamp(+hp||0,0,m.maxhp),hv=+e[10]||0;if(m.boss&&S.raid&&!S.raid.done&&m.hp>0&&m.syn&&nh>m.hp+m.maxhp*.01&&hv===(m.hv|0)){if(performance.now()-(NET.bhpT||0)>800&&NET.mapRoom){NET.bhpT=performance.now();NET.mapRoom.emit('bhp',{id:m.id,hp:Math.round(m.hp),hv}).catch(()=>{})}}else m.hp=nh;m.hv=hv;m.syn=1}m.dir=dir>0?1:-1;m.plat=pl;if(m.boss&&Array.isArray(e[7]))m.team=e[7].filter(u=>typeof u==='string').slice(0,5)}
 mobs=mobs.filter(m=>seen.has(m.id)||m.dying||m.pv);boss=mobs.find(m=>m.boss&&!m.dying)||null;
 }
 function onHits(msg){
@@ -1130,7 +1131,7 @@ const r=NET.mapRoom;if(!r)return;
 if(now-NET.lastPres>66){NET.lastPres=now;const c=localChar();const p={x:Math.round(P.x),y:Math.round(P.y),d:P.dir,j:S.job,mv:c.mv?1:0,sw:NET.swingN%1000,dd:P.dead>0?1:0,w:c.w||0,a:c.a,h:c.h,g:c.g,s:c.s,hp:Math.round(P.hp/ST.hp*100),tt:c.tt||0,mr:marOk()?1:0,rb:rebN(),lv:S.lv,jl:S.jobLv|0,pt:(()=>{const q=S.pet&&petOf(S.pet);return q?[q.sp,q.r,petEv(q)]:0})(),nk:S.nick,st:TAB_ST,sm:sumNet(),cf:S.cos&&S.cos.face&&S.cos.face.k||0,cs:cosNet(),wd:WB?WB.pts:0,bh:boss&&boss.wb?Math.round(boss.hp):-1,wdn:WB&&WB.done===2?WB.id:0,bs:S.job==='bard'&&!S.town?(S.bsong|0)+1:0,dr:S.job==='dknight'&&P.drg>0?1:0};const sig=JSON.stringify(p);if(sig!==NET.presSig){NET.presSig=sig;r.presence(p).catch(()=>{})}}
 if(!online()){NET.hitBuf.length=0;return}
 if(NET.hitBuf.length&&now-NET.lastHit>100){NET.lastHit=now;r.emit('hit',{h:NET.hitBuf.splice(0,60)}).catch(()=>{})}
-if(!S.town&&isHost()&&now-NET.lastSnap>125){NET.lastSnap=now;r.emit('mobs',{rc:S.raid&&S.raid.done?1:0,m:mobs.filter(m=>!m.dying&&!m.pv).slice(0,30).map(m=>m.boss&&m.team?[m.id,m.k,m.plat,Math.round(m.x),Math.round(m.hp),1,m.dir>0?1:-1,m.team,S.raid?Math.round(m.maxhp):0,Math.round(m.sh||0)]:[m.id,m.k,m.plat,Math.round(m.x),Math.round(m.hp),m.boss?1:0,m.dir>0?1:-1])}).catch(()=>{})}
+if(!S.town&&isHost()&&now-NET.lastSnap>125){NET.lastSnap=now;r.emit('mobs',{rc:S.raid&&S.raid.done?1:0,m:mobs.filter(m=>!m.dying&&!m.pv).sort((a,b)=>(b.boss?1:0)-(a.boss?1:0)).slice(0,30).map(m=>m.boss&&m.team?[m.id,m.k,m.plat,Math.round(m.x),Math.round(m.hp),1,m.dir>0?1:-1,m.team,S.raid?Math.round(m.maxhp):0,Math.round(m.sh||0),m.hv|0]:[m.id,m.k,m.plat,Math.round(m.x),Math.round(m.hp),m.boss?1:0,m.dir>0?1:-1])}).catch(()=>{})}
 for(const p of NET.mapPeers){const pr=p.presence||{};if(!isFinite(pr.x)||!isFinite(pr.y))continue;let R=NET.remotes[p.peer];
 if(!R)R=NET.remotes[p.peer]={x:+pr.x,y:+pr.y,walk:0,swing:0,swN:pr.sw,peer:p.peer};
 const k=Math.min(1,dt*12),nx=R.x+(clamp(+pr.x,0,W)-R.x)*k;R.walk+=Math.abs(nx-R.x)*.05;R.x=nx;R.y+=(clamp(+pr.y,0,H)-R.y)*k;
@@ -1385,7 +1386,7 @@ dirty=1;
 }
 function mobStats(t,k,b){if(S.raid&&!S.town&&!WB){const Rd=S.raid,DF=RDIFF[rdfOf(Rd)],RR=curRaid()||{},n=clamp(Rd.ps|0,1,4),cp=Math.max(1000,+Rd.cp||cpOf(ST)),ea=cp/19,mh=cp*.1,base=raidBossStats(myRaidIdx());
 if(b)return{hp:Math.round((+Rd.hc>0?Math.max(+Rd.hc,cp)/19:ea*(1+.8*(n-1)))*2200*1.1*DF.hp*(RR.hm||1)),atk:Math.round(mh*DF.hpa*1.5*1.1*(RR.am||1)),def:Math.round(ea*.12),exp:base.exp,gold:base.gold};
-return{hp:Math.round(ea*40*1.1*DF.hp),atk:Math.round(mh*DF.hpa*.5*1.1*(RR.am||1)),def:Math.round(ea*.06),exp:Math.round(base.exp/60),gold:Math.round(base.gold/60)}}const r0=mobStats0(t,k,b);if(rbOn()){const R=rbMul(rbF());r0.hp=Math.round(r0.hp*R.hp);r0.atk=Math.round(r0.atk*R.atk);r0.def=Math.round(r0.def*R.def);r0.exp=Math.round(r0.exp*R.exp);r0.gold=Math.round(r0.gold*R.gold)}return r0}
+return{hp:Math.round(ea*8*1.1*Math.min(2,DF.hp)),atk:Math.round(mh*DF.hpa*.5*1.1*(RR.am||1)),def:Math.round(ea*.06),exp:Math.round(base.exp/60),gold:Math.round(base.gold/60)}}const r0=mobStats0(t,k,b);if(rbOn()){const R=rbMul(rbF());r0.hp=Math.round(r0.hp*R.hp);r0.atk=Math.round(r0.atk*R.atk);r0.def=Math.round(r0.def*R.def);r0.exp=Math.round(r0.exp*R.exp);r0.gold=Math.round(r0.gold*R.gold)}return r0}
 // 모든 장비 잠재 옵션 추가에 맞춰 몬스터·보스 강화 (초반 사냥터는 덜 강해져요)
 const PBUF=t=>Math.min(1,t/12);
 // 관통이 체감되도록 Lv.1050+ 사냥터 몬스터 방어력을 단계적으로 올려요 (일반 최대 ×2.3 · 보스 최대 ×1.6)
@@ -1396,7 +1397,7 @@ const M=curMap();let def,k,pi;
 if(isBoss){def=bossDef();k=2;pi=S.raid?0:0}else{k=Math.floor(rnd()*3);if(M.dark&&k===1&&rnd()<.8)k=rnd()<.5?0:2;def=M.mobs[k];pi=Math.floor(rnd()*plats.length)}
 const pl=plats[pi],sz=SIZE[def.type],sc=isBoss?2.3:1,w=sz[0]*sc;let x=0;
 if(isBoss&&S.raid)x=W-230;else for(let i=0;i<12;i++){x=pl.x+w/2+rnd()*(pl.w-w);if(isBoss||Math.abs(x-P.x)>170||pi!==P.plat)break}
-const m=makeMob(isBoss,k,pi,x,(NET.myTag||'l')+(NET.mobSeq++).toString(36));if(isBoss)m.team=Array.isArray(team)&&team.length?team:myTeam();return m;
+const m=makeMob(isBoss,k,pi,x,(NET.myTag||'l')+(NET.mobSeq++).toString(36));if(isBoss)m.team=Array.isArray(team)&&team.length?team:myTeam();if(isBoss&&S.raid&&!S.town&&+S.raid.bhr>0&&+S.raid.bhr<1){m.hp=Math.max(1,Math.round(m.maxhp*S.raid.bhr))}return m;
 }
 function makeMob(isBoss,k,pi,x,id){
 const M=curMap(),def=isBoss?bossDef():M.mobs[k],sz=SIZE[def.type],sc=isBoss?2.3:1,w=sz[0]*sc,h=sz[1]*sc;
@@ -1535,7 +1536,7 @@ let raidQuitArm=0,raidArm=null,raidSel=null,raidCardUI=null,raidPick=null;
 function raidCanEnter(ri,F){const R=RAIDS[ri];if(!R)return'없는 레이드예요.';if(!F&&IX.party&&IX.party.members.length>1&&!isLeader())return'파티장만 레이드를 신청할 수 있어요.';if(S.lv<100)return'Lv.100부터 레이드에 입장할 수 있어요.';if(raidLeft()<=0)return'오늘 입장 횟수를 모두 썼어요. (매일 자정에 초기화)';if(S.rCard)return'먼저 지난 레이드 보상 카드를 골라 주세요.';if(P.dead>0)return'쓰러진 상태에서는 들어갈 수 없어요.';return''}
 function raidEnter(ri,F){ri=clamp(ri|0,0,RAIDS.length-1);const why=raidCanEnter(ri,F);if(why){log(why,'#ff5d6c');return why}const R=RAIDS[ri];
 if(S.rDay!==kstDay()){S.rDay=kstDay();S.rUsed=0}if((S.rUsed|0)<RAID_DAY)S.rUsed=(S.rUsed|0)+1;else S.raidBonus=Math.max(0,(S.raidBonus|0)-1);
-const df=F?clamp(F.df|0,0,3):rdSel(),DF=RDIFF[df],room=F&&typeof F.room==='string'?F.room.replace(/[^a-z0-9-]/g,'').slice(0,40):R.id+'d'+df+'-'+String(IX.party?'p'+IX.party.pid:'s'+(NET.uid||'solo')).toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,30);
+const df=F?clamp(F.df|0,0,3):rdSel(),DF=RDIFF[df],room=F&&typeof F.room==='string'?F.room.replace(/[^a-z0-9-]/g,'').slice(0,40):(R.id+'d'+df+'-'+String(IX.party?'p'+IX.party.pid:'s'+(NET.uid||'solo')).toLowerCase().replace(/[^a-z0-9]/g,'')).slice(0,31)+'-'+Date.now().toString(36);
 if(IX.trade){ixSend(IX.trade.u,'tcx',{tid:IX.trade.tid});tradeEnd('마을을 떠나서 교환이 취소되었어요.','#ff5d6c')}
 closeNpc();S.raid={i:ri,room,df,lives:DF.lives,t0:Date.now(),cd:4,spawned:0,done:0,ps:IX.party?Math.max(1,IX.party.members.length):1,cp:raidCP(),hc:raidHC(),me:cpOf(ST)};S.map=R.mi;S.zone=0;S.town=false;setPlats();SND.step=0;mobs=[];projs=[];eatk=[];NET.remotes={};boss=null;queue=[];
 joinMap();P.x=160;P.dir=1;P.y=GROUND;P.vy=0;P.plat=0;P.hp=ST.hp;P.mp=ST.mp;P.inv=3;flash=.4;shake=.3;sfx('boss');
@@ -1548,10 +1549,11 @@ const ri=clamp(d.ri|0,0,RAIDS.length-1);try{if(npcOpen)closeNpc()}catch(e){}cons
 function raidTick(dt){const Rd=S.raid;if(!Rd||S.town)return;const R=curRaid();if(!R)return;
 if(boss&&(boss.dying||!mobs.includes(boss)))boss=mobs.find(m=>m.boss&&!m.dying)||null;
 if(boss&&!Rd.spawned)Rd.spawned=1;
+if(boss&&!boss.dying&&boss.maxhp>0&&!Rd.done)Rd.bhr=Math.max(.001,Math.min(1,boss.hp/boss.maxhp));
 try{raidTraits(dt)}catch(e){}
 if(!Rd.done&&Rd.spawned&&!boss){Rd.nb=(+Rd.nb||0)+dt;if(Rd.nb>5){Rd.spawned=0;Rd.cd=0;Rd.req=0;Rd.nb=0}}else Rd.nb=0;
 if(!Rd.done&&!Rd.spawned){Rd.cd=(+Rd.cd||0)-dt;if(Rd.cd<=0&&!boss){const ldHere=IX.party&&!isLeader()&&others().some(p=>p.by===IX.party.leader);const mayI=!IX.party||isLeader()||(Rd.cd<-12&&!ldHere);
-if(mayI&&!(Rd.req>0)){if(isHost()){spawnMob(true,myTeam());log(`<b style="color:#ff6a3d">${esc(R.boss.n)}</b>이(가) 깨어났다!`);flash=.35;shake=.5;Rd.spawned=1}else if(NET.mapRoom){NET.mapRoom.emit('boss',{tm:myTeam()}).catch(()=>{});Rd.req=3}}}
+if(mayI&&!(Rd.req>0)){if(isHost()){spawnMob(true,myTeam());log(`<b style="color:#ff6a3d">${esc(R.boss.n)}</b>이(가) 깨어났다!`);flash=.35;shake=.5;Rd.spawned=1}else if(NET.mapRoom){NET.mapRoom.emit('boss',{tm:myTeam(),bhr:+Rd.bhr>0?+Rd.bhr:0}).catch(()=>{});Rd.req=3}}}
 if(Rd.req>0)Rd.req-=dt}
 if(!Rd.done&&(Date.now()-Rd.t0)/1000>raidTime(Rd))raidEnd('fail','제한 시간이 지나 레이드에 실패했어요.')}
 function raidTraits(dt){const Rd=S.raid,R=curRaid();if(!Rd||!R||!R.tr||!boss||boss.dying||Rd.done||S.town)return;const T=R.tr,df=rdfOf(Rd);
@@ -1559,9 +1561,9 @@ if(!(boss.atk0>0))boss.atk0=boss.atk;boss.tt=(boss.tt||0)+dt;
 if(T.includes('enr')){const st=Math.floor(boss.tt/60);if(st!==(boss.enr|0)){boss.enr=st;if(st>0){text(boss.x,mobY(boss)-boss.h-40,'🔥 광폭화 '+st+'단계! 공격력 ×'+Math.pow(1.5,st).toFixed(1),'#ff5d3a',20,1.8);shake=.4}}boss.atk=Math.round(boss.atk0*Math.pow(1.5,boss.enr|0))}
 if(T.includes('psn')&&P.dead<=0){Rd.pT=(Rd.pT||0)+dt;if(Rd.pT>=1){Rd.pT=0;const d=Math.round(ST.hp*(.01+.006*df));if(P.hp>1){P.hp=Math.max(1,P.hp-d);text(P.x,P.y-60,'☠️ -'+fmt(d),'#7be08a',14,.8)}}}
 if(isHost()){
-if(T.includes('regen')){Rd.rgT=(Rd.rgT||0)+dt;if(Rd.rgT>=1){Rd.rgT=0;boss.hp=Math.min(boss.maxhp,boss.hp+Math.round(boss.maxhp*(.002+.0008*df)))}}
+if(T.includes('regen')){Rd.rgT=(Rd.rgT||0)+dt;if(Rd.rgT>=1){Rd.rgT=0;boss.hp=Math.min(boss.maxhp,boss.hp+Math.round(boss.maxhp*(.002+.0008*df)));boss.hv=(boss.hv|0)+1}}
 if(T.includes('shd')){boss.shCd=(boss.shCd==null?20:boss.shCd)-dt;if(!(boss.sh>0)&&boss.shCd<=0){boss.sh=Math.round(boss.maxhp*.06);boss.shT=12;boss.shCd=40;text(boss.x,mobY(boss)-boss.h-40,'🛡️ 보호막! 12초 안에 깨세요','#9fe6ff',20,1.8);sfx('boss')}
-if(boss.sh>0){boss.shT-=dt;if(boss.shT<=0){boss.sh=0;boss.hp=Math.min(boss.maxhp,boss.hp+Math.round(boss.maxhp*.1));text(boss.x,mobY(boss)-boss.h-40,'💚 보호막을 못 깼어요 · 보스 체력 10% 회복','#7be08a',18,1.6)}}}}}
+if(boss.sh>0){boss.shT-=dt;if(boss.shT<=0){boss.sh=0;boss.hp=Math.min(boss.maxhp,boss.hp+Math.round(boss.maxhp*.1));boss.hv=(boss.hv|0)+1;text(boss.x,mobY(boss)-boss.h-40,'💚 보호막을 못 깼어요 · 보스 체력 10% 회복','#7be08a',18,1.6)}}}}}
 function raidEnd(kind,msg){const R=curRaid();if(S.raid)S.raid=null;log(msg,kind==='fail'?'#ff5d6c':'#9aa1c4');goTown(true);save();dirty=1}
 const RAID_PB=[0,1,1.2,1.4,1.6],raidPartyN=()=>{let n=1;try{const L=others()||[];n+=(Array.isArray(L)?L:Object.values(L)).filter(p=>p&&p.by&&p.by!==NET.uid&&inParty(p.by)).length}catch(e){}return clamp(n,1,4)};
 function raidClear(m){const Rd=S.raid,R0=curRaid();if(!Rd||Rd.done||!R0)return;Rd.done=1;S.kills++;S.bossKills++;S.raidClears=(S.raidClears|0)+1;
@@ -1694,7 +1696,7 @@ let eatk=[];
 const MSK={ch:{n:'돌진!',t:2},orb:{n:'마력탄',t:3},zn:{n:'장판 공격',t:5},nv:{n:'폭발!',t:7},sm:{n:'부하 소환!',t:99},gq:{n:'대지 강타',t:999},bm:{n:'광선',t:999},rn:{n:'바위 비',t:999},br:{n:'브레스',t:999},wv:{n:'파도',t:999}};
 const mskList=t=>Object.keys(MSK).filter(k=>t>=MSK[k].t);
 const bossSk=t=>['orb'].concat(t>=1?['zn']:[],t>=3?['nv']:[],t>=4?['sm']:[]);
-function bossSummon(m){const n=(S.map|0)>=7?3:2;let c=0;for(let i=0;i<n&&mobs.filter(q=>!q.dying&&!q.boss).length<14;i++){const k=Math.floor(rnd()*3),pi=0,x=clamp(m.x+(i%2?1:-1)*(60+i*40),40,W-40);const q=makeMob(false,k,pi,x,(NET.myTag||'l')+(NET.mobSeq++).toString(36));q.aggro=6;c++}
+function bossSummon(m){const n=S.raid?2:(S.map|0)>=7?3:2,cap=S.raid?4:14;let c=0;for(let i=0;i<n&&mobs.filter(q=>!q.dying&&!q.boss).length<cap;i++){const k=Math.floor(rnd()*3),pi=0,x=clamp(m.x+(i%2?1:-1)*(60+i*40),40,W-40);const q=makeMob(false,k,pi,x,(NET.myTag||'l')+(NET.mobSeq++).toString(36));q.aggro=6;c++}
 text(m.x,mobY(m)-m.h-30,'부하 소환!','#ff5d6c',18,1);fx.push({k:'wave',x:m.x,y:GROUND,t:.6});if(online()&&NET.mapRoom)NET.mapRoom.emit('mskill',{k:'sm',x:Math.round(m.x),y:Math.round(mobY(m)-m.h-30)}).catch(()=>{})}
 function mskTarget(m){let best={x:P.x,y:P.y},bd=P.dead<=0&&!locked(m)?Math.abs(P.x-m.x)+Math.abs(P.y-plats[m.plat].y):1e9;
 for(const k in NET.remotes){const R=NET.remotes[k];if(!R||R.p&&R.p.dd)continue;if(m.boss&&m.team&&!m.team.includes(R.by))continue;const d=Math.abs(R.x-m.x)+Math.abs(R.y-plats[m.plat].y);if(d<bd){bd=d;best={x:R.x,y:R.y}}}
@@ -9419,6 +9421,7 @@ if(x==='tcx'){ixSend(T.u,'tcx',{tid:T.tid});return tradeEnd('교환을 취소했
 });
 /* ---------- 업데이트 소식 ---------- */
 const PATCH=[
+{id:'p20261207b',d:'12월 6일',t:'🔴 헬 레이드 다시 조정',items:['헬이 <b>하드보다 살짝 어려운</b> 정도로 바뀌었어요 — 보스 체력 ×5 → <b>×2.8</b> · 보스 공격 노말의 1.8배 → <b>1.7배</b> · 패턴 피해 ×1.5 → <b>×1.35</b>','⚡ 패턴이 조금 덜 몰아쳐요 — 연속 패턴이 하드처럼 <b>가끔 한 번 더</b> · 패턴 간격도 조금 여유 있게','❤️ 목숨 5개 → <b>6개</b> · 한 방 피해 상한 최대 HP의 40% → <b>33%</b> · 제한 시간 20분 · 보상 ×4는 그대로','🐞 <b>레이드 보스 체력이 갑자기 다시 차던 문제</b>를 고쳤어요 — 파티원 중 한 명이 잠깐 화면을 끄거나 끊겼다 돌아와도, 보스가 잠깐 사라졌다 다시 나와도 깎아 둔 체력이 그대로 유지돼요','🐞 <b>목숨을 다 잃고 다시 입장하면 같은 보스 싸움에 새 목숨으로 끼어들던 문제</b>를 고쳤어요 — 이제 입장할 때마다 새 레이드가 시작돼요','🐞 레이드 보스의 <b>부하 소환</b>이 끝없이 쌓여서 자동 사냥이 부하만 때리고 보스를 못 때리던 문제를 고쳤어요 — 부하는 최대 4마리 · 체력도 훨씬 약해졌어요']},
 {id:'p20261207a',d:'12월 6일',t:'⚔️ 헬 레이드 완화 · 파티 레이드는 파티장이 신청',items:['🔴 헬 난이도가 쉬워졌어요 — 보스 체력 ×8 → <b>×5</b> · 보스 공격 <b>노말의 1.8배</b>(전보다 약해짐) · 목숨 3개 → <b>5개</b> · 제한 시간 15분 → <b>20분</b>','👑 파티 중에는 <b>파티장만</b> 레이드를 신청할 수 있어요 · 파티장이 입장하면 파티원도 같은 보스 · 같은 난이도로 함께 이동해요','🐞 파티원이 <b>파티장을 따라 레이드에 들어가지 못하던 문제</b>를 고쳤어요. 초대를 놓쳐도 파티장이 레이드에 있는 동안 마을에 있으면 자동으로 따라 들어가요 · 파티장에게 누가 함께 들어왔는지, 누가 못 들어왔는지(이유 포함) 알려 줘요']},
 {id:'p20261206zz',d:'12월 6일',t:'⚖️ 레이드 보스 기준 전투력 조정',items:['🐞 <b>파티 레이드 보스가 너무 약하던 문제</b>를 고쳤어요. 파티원 전투력을 제대로 읽지 못해서 <b>몇 명이 가든 보스 체력이 혼자 갈 때와 같았어요</b>. 이제 파티 인원만큼 보스가 강해져요.','⚔️ 레이드 보스의 기준 전투력이 파티원 <b>평균</b>에서 <b>파티원 중 가장 높은 전투력</b>으로 바뀌었어요. 이제 약한 친구를 데려가도 보스 체력 · 방어력이 <b>가장 강한 파티원이 혼자 갈 때보다 낮아지지 않아요</b>.','🛡️ 보스가 나를 때리는 피해는 지금처럼 <b>각자 전투력 기준</b>이라, 약한 친구가 강한 친구 때문에 한 방에 쓰러지지 않아요. (파티 인원 보상 +20~60%는 그대로)']},
 {id:'p20261206zy',d:'12월 6일',t:'👥 레이드 파티 함께 입장',items:['⚔️ 이제 <b>파티장</b>이 레이드 카론에게서 입장하면 <b>파티원 모두가 같은 레이드 · 같은 난이도로 자동 입장</b>해요! 파티원이 따로 카론을 찾아갈 필요가 없어요.','📝 파티원의 입장 횟수도 각자 1회씩 줄어요. 입장 횟수가 없거나 월드 보스 · 대련 · 무한의 탑 · 교환 중인 파티원은 들어가지 못하고, 파티장에게 이유가 알림으로 떠요.']},
@@ -10420,7 +10423,7 @@ addEventListener('pagehide',()=>{save();cloudSave(true)});addEventListener('befo
 }
 </script>
 <div id="verBar" hidden style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;background:#1c2140;border:1px solid #ffcf4a;color:#fff;border-radius:12px;padding:10px 14px;font:14px 'Noto Sans KR',sans-serif;box-shadow:0 8px 30px #0008">새 버전이 나왔어요. <button type="button" style="margin-left:8px;background:#ffcf4a;color:#1c0f05;border:0;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer" onclick="location.replace(location.pathname+'?v='+Date.now())">지금 업데이트</button></div>
-<script>(function(){var B='6b63c45dc649';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
+<script>(function(){var B='5d7c27c55887';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
 if(first&&!sessionStorage.getItem('upd_'+m[1])){sessionStorage.setItem('upd_'+m[1],'1');location.replace(location.pathname+'?v='+m[1]);return}document.getElementById('verBar').hidden=false}catch(e){}}
 setTimeout(function(){chk(true)},300);setInterval(function(){chk(false)},180000)})();</script>
 </body>
