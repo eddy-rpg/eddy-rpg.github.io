@@ -522,7 +522,7 @@ TITLES.godwake={n:'신을 깨운 자',c:GOD_C,ef:{atk:6,hp:6},how:'신의 무구
 function godSum(){const o={atk:0,crit:0,boss:0,cdmg:0,hp:0,def:0,strike:0,guard:0,n:0};for(const sl of SLOT_ORDER){const it=S.equip&&S.equip[sl];if(!godB(it)||!it.ga)continue;o.n++;const E=GOD_EF[sl];for(const k in E)if(k!=='t'&&k in o)o[k]+=E[k];if(sl==='weapon')o.strike=1;if(sl==='helmet')o.guard=1}for(const[c,e]of GOD_SET)if(o.n>=c)for(const k in e)o[k]+=e[k];return o}
 const gshDay=()=>{const d=kstDay();if(!S.gsd||typeof S.gsd!=='object'||S.gsd.d!==d)S.gsd={d,n:0};return S.gsd};
 function gshAdd(n,m){const D=gshDay(),k=Math.max(0,Math.min(n,GSH_CAP-(D.n|0)));if(k<=0){if(S.gshW!==D.d){S.gshW=D.d;log(`💠 오늘 모을 수 있는 <b style="color:${GOD_C}">신의 파편</b>(${GSH_CAP}개)을 다 모았어요. 자정이 지나면 다시 모을 수 있어요.`,GOD_C)}return 0}D.n=(D.n|0)+k;S.gsh=(S.gsh|0)+k;if(m)text(m.x,mobY(m)-m.h-124,'💠 신의 파편 +'+k,GOD_C,14,1.2);return k}
-function godKill(m){if(GOD_MAP<0||S.map!==GOD_MAP||S.town||S.raid||TOWER||WB||DUEL)return;const DR=evMul('drop');
+function godKill(m){if(GOD_MAP<0||(S.map|0)<GOD_MAP||S.town||S.raid||TOWER||WB||DUEL)return;const DR=evMul('drop');
 for(const sl of SLOT_ORDER){const it=S.equip[sl];if(!godB(it)||it.ga||(it.gs|0)>=5)continue;const need=GG_NEED[it.gs|0];if((it.gg|0)<need){it.gg=Math.min(need,(it.gg|0)+(m.boss?30:1));if(it.gg>=need)log(`🔱 <b style="color:${GOD_C}">${esc(nm(it))}</b>의 봉인 게이지가 가득 찼어요! 대장장이 무쇠의 [신의 무구]에서 봉인을 풀 수 있어요.`,GOD_C)}}
 if(m.boss){gshAdd(12,m);S.gpity=(S.gpity|0)+1;if(rnd()<.05*DR||S.gpity>=GCORE_PITY){S.gpity=0;S.gcore=(S.gcore|0)+1;sfx('job');flash=.3;text(m.x,mobY(m)-m.h-150,'🔮 신의 핵!',GOD_C,22,1.8);log(`<b style="color:${GOD_C}">🔮 신의 핵</b>을 얻었어요! 봉인을 다 푼 신의 무구를 각성시킬 수 있어요.`,GOD_C)}}
 else if(rnd()<.12*DR)gshAdd(1,m)}
@@ -534,14 +534,14 @@ if(c.k==='rit'&&!((it.gr|0)>=5))return log('유물 등급까지 키운 장비만
 const es=rmat().ess|0;if(es<c.es)return log(`${ESS}가 부족해요. (${fmt(es)}/${c.es})`,'#ff5d6c');
 if(S.gold<c.g)return log('골드가 부족해요.','#ff5d6c');
 if(c.sh&&(S.gsh|0)<c.sh)return log(`신의 파편이 부족해요. (${fmt(S.gsh|0)}/${c.sh})`,'#ff5d6c');
-if(c.gg&&(it.gg|0)<c.gg)return log(`봉인 게이지가 부족해요. 이 장비를 끼고 종언의 성채에서 사냥하면 차요. (${fmt(it.gg|0)}/${fmt(c.gg)})`,'#ff5d6c');
-if(c.core&&(S.gcore|0)<1)return log('신의 핵이 없어요. 종언의 성채 보스에게서 얻을 수 있어요.','#ff5d6c');
+if(c.gg&&(it.gg|0)<c.gg)return log(`봉인 게이지가 부족해요. 이 장비를 끼고 Lv.1650 이상 사냥터에서 사냥하면 차요. (${fmt(it.gg|0)}/${fmt(c.gg)})`,'#ff5d6c');
+if(c.core&&(S.gcore|0)<1)return log('신의 핵이 없어요. Lv.1650 이상 사냥터 보스에게서 얻을 수 있어요.','#ff5d6c');
 const key=id+c.k;if(godArm!==key){godArm=key;renderNpc();setTimeout(()=>{if(godArm===key){godArm='';if(npcOpen)renderNpc()}},4000);return}godArm='';
 rmat().ess=es-c.es;S.gold-=c.g;if(c.sh)S.gsh=(S.gsh|0)-c.sh;if(c.core)S.gcore=(S.gcore|0)-1;
 if(c.k==='rit'){it.gs=0;it.gg=0;it.gr=6;it.rar=6}else if(c.k==='up'){it.gs=(it.gs|0)+1;it.gg=0}else it.ga=1;
 GROW_SIG='';ST=stats();sfx(c.k==='awk'?'job':'enhOk');flash=c.k==='awk'?.5:.25;shake=c.k==='awk'?.4:.15;sparks(P.x,P.y-40,GOD_C,c.k==='awk'?60:30);sparks(P.x,P.y-40,'#ffe08a',c.k==='awk'?40:16);
 text(P.x,P.y-110,c.k==='rit'?'🔱 봉인 의식 완료':c.k==='up'?`🔓 봉인 해제 ${it.gs}/5`:'✨ 신의 무구 각성!',GOD_C,c.k==='awk'?30:24,1.8);
-log(c.k==='rit'?`🔱 <b style="color:${GOD_C}">${esc(nm(it))}</b> 봉인 의식 완료! 이제 종언의 성채에서 끼고 사냥하면 봉인 게이지가 차요.`:c.k==='up'?`🔓 <b style="color:${GOD_C}">${esc(nm(it))}</b> 봉인 해제 ${it.gs}/5단계! 능력치가 올랐어요.`:`✨ <b style="color:${GOD_C}">${esc(nm(it))}</b> 각성! ${GOD_EF[it.slot].t}`,GOD_C);
+log(c.k==='rit'?`🔱 <b style="color:${GOD_C}">${esc(nm(it))}</b> 봉인 의식 완료! 이제 Lv.1650 이상 사냥터에서 끼고 사냥하면 봉인 게이지가 차요.`:c.k==='up'?`🔓 <b style="color:${GOD_C}">${esc(nm(it))}</b> 봉인 해제 ${it.gs}/5단계! 능력치가 올랐어요.`:`✨ <b style="color:${GOD_C}">${esc(nm(it))}</b> 각성! ${GOD_EF[it.slot].t}`,GOD_C);
 if(c.k==='awk'&&SLOT_ORDER.every(sl=>{const q=S.equip[sl];return q&&q.id!==it.id?godB(q)&&q.ga:sl===it.slot||godB(q)&&q.ga})){}
 godFull();save();try{cloudSave(true)}catch(e){}if(npcOpen)renderNpc();render();dirty=1}
 function godFull(){const all=growAll().filter(x=>godB(x)&&x.ga),sl=new Set(all.map(x=>x.slot));if(sl.size<SLOT_ORDER.length)return;
@@ -560,10 +560,10 @@ return`<div class="item">${icoHTML(it)}<div class="grow"><div class="nm">${iname
 function godTab(){const L=growAll(),D=gshDay(),G=godSum();
 let h=`<div class="card" style="border-color:${GOD_C}66;margin-bottom:10px"><div class="nm" style="color:${GOD_C}">🔱 신의 무구</div><div class="st" style="margin-top:4px">유물 등급의 영원의 유물에 옛 신의 힘을 봉인하고, 봉인을 조금씩 풀어 각성시켜요. 강화 · 잠재 옵션은 그대로 유지돼요.<br><b style="color:#ff8a3d">🔒 신의 무구와 신의 파편 · 신의 핵은 교환 · 거래소 · 분해가 안 돼요.</b></div>
 <div class="st" style="margin-top:8px">💠 신의 파편 <b style="color:${GOD_C}">${fmt(S.gsh|0)}</b> <span style="color:var(--muted)">(오늘 ${D.n|0}/${GSH_CAP})</span> · 🔮 신의 핵 <b style="color:${GOD_C}">${S.gcore|0}</b> <span style="color:var(--muted)">(보스 ${S.gpity|0}/${GCORE_PITY} · 다 차면 확정)</span> · ✦ ${ESS} <b style="color:${ESS_C}">${fmt(rmat().ess|0)}</b></div>
-${S.lv<GOD_LV?`<div class="st" style="margin-top:6px;color:#ff8a3d">Lv.${GOD_LV}부터 할 수 있어요. 📍 종언의 성채 (Lv.${GOD_LV})</div>`:''}</div>`;
+${S.lv<GOD_LV?`<div class="st" style="margin-top:6px;color:#ff8a3d">Lv.${GOD_LV}부터 할 수 있어요. 📍 종언의 성채부터 (Lv.${GOD_LV}+)</div>`:''}</div>`;
 h+=L.length?SLOT_ORDER.flatMap(sl=>L.filter(it=>it.slot===sl).sort((a,b)=>(isEquipped(b.id)?1:0)-(isEquipped(a.id)?1:0)||(b.gs|0)-(a.gs|0))).map(godRow).join(''):'<div class="empty">영원의 유물이 없어요. 레이드에서 유물을 얻어 유물 등급까지 키워 주세요.</div>';
 h+=`<div class="sec">각성 세트 효과 (착용 중 각성 ${G.n}/6)</div>`+GOD_SET.map(([c,,t])=>`<div class="st" style="color:${G.n>=c?'#ffe08a':'#9aa1c4'}">${G.n>=c?'✔':'·'} ${c}부위: ${t}</div>`).join('');
-h+=`<div class="note">🔱 봉인 의식: 유물 등급 장비 → 「신화」 등급 「봉인된 신의 무구」 (능력치는 유물과 같음)<br>🔓 봉인 해제 1~5단계: 신의 파편 + 봉인 게이지 + ${ESS} · 단계마다 능력치가 올라요<br>✨ 각성: 신의 핵 + ${ESS} · 부위별 고유 효과가 생기고 능력치가 한 번 더 올라요<br>💠 신의 파편: 종언의 성채 몬스터 12% · 보스 12개 (하루 ${GSH_CAP}개까지)<br>🔮 신의 핵: 종언의 성채 보스 5% · 보스 ${GCORE_PITY}번째에 확정<br>⚡ 봉인 게이지: 신의 무구를 끼고 종언의 성채에서 사냥하면 차요 (보스 +30)</div>`;
+h+=`<div class="note">🔱 봉인 의식: 유물 등급 장비 → 「신화」 등급 「봉인된 신의 무구」 (능력치는 유물과 같음)<br>🔓 봉인 해제 1~5단계: 신의 파편 + 봉인 게이지 + ${ESS} · 단계마다 능력치가 올라요<br>✨ 각성: 신의 핵 + ${ESS} · 부위별 고유 효과가 생기고 능력치가 한 번 더 올라요<br>💠 신의 파편: Lv.1650 이상 사냥터 몬스터 12% · 보스 12개 (하루 ${GSH_CAP}개까지)<br>🔮 신의 핵: Lv.1650 이상 사냥터 보스 5% · 보스 ${GCORE_PITY}번째에 확정<br>⚡ 봉인 게이지: 신의 무구를 끼고 Lv.1650 이상 사냥터에서 사냥하면 차요 (보스 +30)</div>`;
 return h}
 /* GOD-END */
 const rdex=()=>{if(!S.rdex||typeof S.rdex!=='object')S.rdex={};return S.rdex};
@@ -7530,8 +7530,8 @@ const L=[
 ['🔨','강화 · 잠재 · 계승',`대장장이 무쇠에서 <b>강화(최대 +30)</b>, 모든 장비 <b>잠재 옵션</b>, <b>강화 부적</b>을 써요. 좋은 장비로 바꿀 땐 <b>강화 계승</b>으로 강화 단계를 옮겨요.`],
 ['🧩','유물 6부위 세트',`무기 · 투구 · 갑옷 · 장갑 · 신발 · 반지를 모두 유물로 맞추면 <b>2 · 4 · 6세트 효과</b>가 붙어요.`],
 ['🔱',`봉인 의식 (Lv.${GOD_LV}+)`,`유물 등급 장비를 <b style="color:${GOD_C}">「신화」 등급 봉인된 신의 무구</b>로 바꿔요. 강화 · 잠재는 그대로! (대장장이 무쇠 → [신의 무구])`],
-['🔓','봉인 해제 1~5단계',`<b>종언의 성채</b>에서 신의 무구를 끼고 사냥해 <b>봉인 게이지</b>를 채우고, <b>신의 파편</b>(하루 ${GSH_CAP}개) + ${ESS}로 봉인을 풀어요. 단계마다 능력치가 올라요.`],
-['✨','각성 · 6부위 완성',`<b>신의 핵</b>(종언의 성채 보스, ${GCORE_PITY}번째 확정)으로 각성하면 <b>부위별 고유 효과</b>가 생겨요. 6부위를 모두 각성하면 칭호 「신을 깨운 자」와 <b>신의 후광</b>!`]];
+['🔓','봉인 해제 1~5단계',`<b>Lv.1650 이상 사냥터</b>(종언의 성채 ~ 창조의 끝)에서 신의 무구를 끼고 사냥해 <b>봉인 게이지</b>를 채우고, <b>신의 파편</b>(하루 ${GSH_CAP}개) + ${ESS}로 봉인을 풀어요. 단계마다 능력치가 올라요.`],
+['✨','각성 · 6부위 완성',`<b>신의 핵</b>(Lv.1650 이상 사냥터 보스, ${GCORE_PITY}번째 확정)으로 각성하면 <b>부위별 고유 효과</b>가 생겨요. 6부위를 모두 각성하면 칭호 「신을 깨운 자」와 <b>신의 후광</b>!`]];
 const rows=L.map(([ic,t,d],i)=>{const done=st[i].ok&&i<cur||cur<0,now=i===cur,c=done?'#7be08a':now?'#ffcf4a':'#667';
 return`<div style="display:flex;gap:10px;align-items:flex-start;padding:8px;margin:4px 0;border-radius:10px;border:1px solid ${now?'#ffcf4a88':'#ffffff14'};background:${now?'#ffcf4a14':'transparent'}"><div style="font-size:20px;width:26px;text-align:center">${ic}</div><div style="flex:1"><div style="font-weight:700;color:${c}">${i+1}. ${t} ${done?'✔':now?'◀ 지금 여기':''}</div><div class="st" style="margin-top:2px">${d}</div></div></div>`}).join('');
 showModal(`<h3 style="margin:0 0 4px;text-align:center">📈 장비 성장 가이드</h3><div class="st" style="text-align:center;margin-bottom:6px">위에서부터 차례대로 하면 돼요. 노란 칸이 <b style="color:#ffcf4a">지금 할 일</b>이에요.</div><div style="max-height:60vh;overflow:auto">${rows}</div>`)}
@@ -8220,7 +8220,7 @@ function matUp(i,n){if(!MATS[i]||!MATS[i+1]||i+1>maxTier())return;const g=matUpG
 function bagEtcTab(){const ms=MATS.map((n,i)=>[n,i]).filter(([n,i])=>(mats()[i]|0)>0);
 return`<div class="sec" style="margin-top:0">기타 아이템</div>`+bagRow('◆','#c0d0ff','강화석',S.stones,'장비 강화에 쓰는 돌이에요. 대장장이에게서 사고팔 수 있어요.','')+
 ((S.rn|0)>0&&!S.rnDone?bagRow('🔴','#ff4d5e','반짝이는 코',S.rn,`루돌프가 잃어버린 코 조각이에요. ${RN_NEED}개를 모아 피자촌장에게 가져가요. (12월 25일까지)`,''):'')+((S.jobTicket|0)>0?bagRow('🎫','#ffcf4a','직업 변경권',S.jobTicket,'골드 없이 직업을 1번 바꿀 수 있어요. [전직] 탭에서 직업을 바꾸면 자동으로 사용돼요. Lv.'+JOB_LOCK+' 이상도 변경권으로는 바꿀 수 있어요. (교환 불가)',''):'')+bagRow('💗','#ff8ad8','펫 강화석',S.petStone,'펫 강화에 쓰는 돌이에요. 펫 조련사 모모에게서 사거나 사냥으로 모아요.','')+
-(((S.gsh|0)||(S.gcore|0))?`<div class="sec">신의 무구 재료</div>`+bagRow('💠',GOD_C,`<span style="color:${GOD_C}">신의 파편</span>`,S.gsh,`종언의 성채에서 얻어요 (하루 ${GSH_CAP}개까지). 신의 무구 봉인 해제에 써요. (교환 불가)`,'')+bagRow('🔮',GOD_C,`<span style="color:${GOD_C}">신의 핵</span>`,S.gcore,`종언의 성채 보스에게서 얻어요. 신의 무구 각성에 써요. (교환 불가)`,''):'')+((rmat().ess|0)?`<div class="sec">레이드 재료</div>`+bagRow('✦',ESS_C,`<span style="color:${ESS_C}">${ESS}</span>`,rmat().ess,`레이드 보상이에요. 레이드 카론에게 ${RAID_CRAFT}개를 가져가면 영원의 유물을 만들 수 있어요.`,''):'')+
+(((S.gsh|0)||(S.gcore|0))?`<div class="sec">신의 무구 재료</div>`+bagRow('💠',GOD_C,`<span style="color:${GOD_C}">신의 파편</span>`,S.gsh,`Lv.1650 이상 사냥터(종언의 성채 ~ 창조의 끝)에서 얻어요 (하루 ${GSH_CAP}개까지). 신의 무구 봉인 해제에 써요. (교환 불가)`,'')+bagRow('🔮',GOD_C,`<span style="color:${GOD_C}">신의 핵</span>`,S.gcore,`Lv.1650 이상 사냥터 보스에게서 얻어요. 신의 무구 각성에 써요. (교환 불가)`,''):'')+((rmat().ess|0)?`<div class="sec">레이드 재료</div>`+bagRow('✦',ESS_C,`<span style="color:${ESS_C}">${ESS}</span>`,rmat().ess,`레이드 보상이에요. 레이드 카론에게 ${RAID_CRAFT}개를 가져가면 영원의 유물을 만들 수 있어요.`,''):'')+
 `<div class="sec">재료</div>`+(ms.length?ms.map(([n,i])=>bagRow('✦',MAT_C[i],`<span style="color:${MAT_C[i]}">${n}</span>`,mats()[i],matDesc(i),matUpBtn(i))).join(''):'<div class="empty">아직 모은 재료가 없어요. 사냥하면 가끔 떨어져요.</div>')}
 let petLast=null,petArm='';
 function petCard(p,acts){const R=PET_R[p.r],Sp=PET_SP[p.sp];return`<div class="item" style="${S.pet===p.id?'border-color:'+R.c:''}"><div class="ico" style="border-color:${R.c};color:${Sp.c};font-size:20px;${p.r>=3?'box-shadow:0 0 10px '+R.c:''}">${['●','▲','◆','✦'][Sp.e]}</div><div class="grow"><div class="nm"><span style="color:${R.c}">[${R.n}]</span> ${petEv(p)?'<b style="color:#ffe066">'+PET_EVS[petEv(p)]+'</b> ':''}${petName(p)}${p.en?` <b style="color:#ffcf4a">+${p.en}</b>`:''}${S.pet===p.id?' <span class="lab" style="color:#5fe08a">함께하는 중</span>':''}</div><div class="st">${petTxt(p)}</div><div class="st">✨ ${petOpTxt(p)}</div>${acts?`<div class="acts">${acts}</div>`:''}</div></div>`}
@@ -9075,6 +9075,8 @@ if(x==='tcx'){ixSend(T.u,'tcx',{tid:T.tid});return tradeEnd('교환을 취소했
 });
 /* ---------- 업데이트 소식 ---------- */
 const PATCH=[
+{id:'p20261205zt',d:'12월 5일',t:'🌍 월드 보스 알림 오류 추가 수정',items:['🌍 이미 쓰러진 월드 보스의 「출현!」 알림이 접속할 때 또 뜨던 문제를 한 번 더 고쳤어요. 접속 직후 서버 연결이 늦어도 <b>두 번 확인</b>하고, 살아 있을 때만 알려요.']},
+{id:'p20261205zs',d:'12월 5일',t:'🔱 신의 무구 재료 사냥터 확대',items:['💠 <b>신의 파편</b>과 🔮 <b>신의 핵</b>이 이제 종언의 성채뿐 아니라 <b>Lv.1650 이상 모든 사냥터</b>(종언의 성채 · 천둥 산맥 · 거울 세계 · 세계수 꼭대기 · 창세의 대장간 · 신들의 전장 · 별을 삼킨 바다 · 창조의 끝)에서 나와요.','🔱 신의 무구 <b>봉인 게이지</b>도 같은 사냥터 어디서든 차요. 한 곳에 사람이 몰리지 않게 흩어져서 사냥해요! (하루 파편 100개 제한 · 핵 40번째 확정은 그대로)']},
 {id:'p20261205zr',d:'12월 5일',t:'🌍 월드 보스 알림 오류 수정',items:['🌍 월드 보스가 이미 쓰러졌는데 <b>새로고침하거나 접속하면 「월드 보스 출현!」 알림이 다시 뜨던 문제</b>를 고쳤어요. 이제 접속하면 먼저 쓰러졌는지 확인하고, 살아 있을 때만 알려요.']},
 {id:'p20261205zq',d:'12월 5일',t:'📈 성장 가이드 버튼 위치',items:['📈 <b>장비 성장 가이드</b> 버튼을 [장비] 탭 맨 위 <b>착용 장비</b> 제목 옆에 두었어요. 뭘 해야 강해지는지 바로 볼 수 있어요.']},
 {id:'p20261205zp',d:'12월 5일',t:'🔮 모든 장비 잠재 옵션',items:['🔮 이제 <b>무기뿐 아니라 투구 · 갑옷 · 장갑 · 신발 · 반지</b>에도 잠재 옵션을 열 수 있어요! 대장장이 무쇠 → [잠재 옵션]에서 장비를 골라요. 착용 중인 장비의 옵션이 <b>모두 더해져서</b> 적용돼요.','무기 이외 장비는 옵션 수치가 <b>무기의 절반</b>이에요. 🎯 옵션 저격 · 자동 재설정도 모든 장비에서 돼요.','등급 상승 확률이 조금 낮아졌어요: 레어 → 에픽 6% → <b>5%</b> · 에픽 → 유니크 2.5% → <b>2%</b> · 유니크 → 레전드리 0.8% → <b>0.5%</b>','⚖️ 강해진 만큼 <b>몬스터 HP +20% · 보스 HP +26% · 공격력 +10%</b> (초반 사냥터는 덜 올라요), <b>레이드 보스 HP · 공격력 +10%</b>로 밸런스를 맞췄어요.']},
@@ -9804,7 +9806,7 @@ ${MK.state==='loading'&&!MK.list.length?'<div class="empty">불러오는 중…<
 if(x.pt){const p=x.pt;return`<div class="item">${mkIco(x)}<div class="grow"><div class="nm">🐾 ${mkName(x)}</div><div class="st">${petTxt(p)}</div><div class="st">✨ ${petOpTxt(p)}</div>${seller(x)}</div>${buyBtn(x)}</div>`}
 const eq=S.equip[x.it.slot],diff=Math.round(itemCP(x.it)-(eq?itemCP(eq):0));return`<div class="item">${icoHTML(x.it)}<div class="grow"><div class="nm">${iname(x.it)}${rarTag(x.it)} <span class="lab" style="color:${S.lv>=itemReq(x.it)?'var(--muted)':'var(--bad)'}">Lv.${itemReq(x.it)}+</span></div><div class="st">${statLine(itemStat(x.it))}</div><div class="${diff>=0?'up':'down'}">${diff>=0?'▲':'▼'} 착용 장비 대비 ${fmt(Math.abs(diff))}</div>${seller(x)}</div>${buyBtn(x)}</div>`}).join('')}`}
 /* ---------- 월드 보스 ---------- */
-var WB=null,WB_HS=null;let WB_SEEN='',WB_KILLED='',WB_CHKT=0,WB_ALIVE='',WB_CHQ='';const WB_HP=500000,WB_WIN=15,WB_PER=270000;const wbW=lv=>clamp((+lv||1)/1100,.3,1);const wbMaxHp=()=>Math.round(WB_PER*Math.max(.3,(WB&&+WB.peak)||1));
+var WB=null,WB_HS=null;let WB_SEEN='',WB_KILLED='',WB_CHKT=0,WB_ALIVE='',WB_CHQ='',WB_TOK=0;const WB_HP=500000,WB_WIN=15,WB_PER=270000;const wbW=lv=>clamp((+lv||1)/1100,.3,1);const wbMaxHp=()=>Math.round(WB_PER*Math.max(.3,(WB&&+WB.peak)||1));
 const WB_LIST=[{n:'대지의 거신 가이아',type:'golem',c:'#8a6a3a',lk:'atlas'},{n:'하늘을 삼킨 용 아르카',type:'dragon',c:'#5ad8ff',lk:'serpent'},{n:'불꽃 태양신 라',type:'wisp',c:'#ffb03a',lk:'sun'},{n:'심연의 눈 아자젤',type:'wisp',c:'#8a4aff',lk:'eye'},
 {n:'머리 셋 괴수 키메라',type:'dragon',c:'#5fe08a',lk:'hydra'},{n:'강철 거신 메카노스',type:'golem',c:'#9aa1c4',lk:'robot'},{n:'지옥의 군주 바알',type:'golem',c:'#e8344a',lk:'demon'},{n:'영겁의 시계 크로노스',type:'golem',c:'#ffe07a',lk:'clockface'}];
 const kstNow=()=>new Date(Date.now()+9*3600e3);
@@ -9827,7 +9829,7 @@ function wbLeave(){if(!WB)return;try{const P0=IX.party;if(P0&&P0.wb){if(isLeader
 function wbTick(dt){const a=wbActive();
 if(!WB&&a&&WB_KILLED!==a.id&&NET.db&&performance.now()-WB_CHKT>30000){WB_CHKT=performance.now();const id=a.id;NET.db.doc('xfer/wb'+id).get().then(sn=>{if(sn&&sn.exists)WB_KILLED=id}).catch(()=>{})}
 // 접속·새로고침 직후엔 이미 잡혔는지 서버에서 먼저 확인하고 나서 알려요
-if(!WB&&a&&WB_KILLED!==a.id&&WB_ALIVE!==a.id){if(!NET.db){if(NET.uid)return;WB_ALIVE=a.id}else{if(WB_CHQ!==a.id){WB_CHQ=a.id;const id=a.id;NET.db.doc('xfer/wb'+id).get().then(sn=>{if(sn&&sn.exists)WB_KILLED=id;else WB_ALIVE=id}).catch(()=>{WB_CHQ=''})}return}}
+if(!WB&&a&&WB_KILLED!==a.id&&WB_ALIVE!==a.id){if(!NET.db||!NET.uid){if(!window.claude)WB_ALIVE=a.id;return}if(WB_CHQ!==a.id){WB_CHQ=a.id;const tk=++WB_TOK,id=a.id,rd=()=>NET.db.doc('xfer/wb'+id).get().then(sn=>!!(sn&&sn.exists)).catch(()=>null);setTimeout(async()=>{if(tk!==WB_TOK)return;const r1=await rd();if(r1){WB_KILLED=id;return}await new Promise(r=>setTimeout(r,2500));if(tk!==WB_TOK)return;const r2=await rd();if(r2){WB_KILLED=id;return}if(tk!==WB_TOK)return;if(r1===false&&r2===false)WB_ALIVE=id;else WB_CHQ=''},1500)}return}
 if(!WB){if(a&&WB_KILLED===a.id)return;if(a&&WB_SEEN!==a.id&&validNick(S.nick)&&!KICKED){WB_SEEN=a.id;sfx('boss');log(`🌍 <b style="color:#ff8a3d">월드 보스 「${a.def.n}」 출현!</b> ${WB_WIN}분 안에 모두 힘을 모아 쓰러뜨리세요! [지도] 탭이나 <b>W</b> 키로 참가`,'#ff8a3d');if(!S.raid&&!DUEL&&S.lv>=30)showModal(`<div style="text-align:center;font-size:46px">🌍</div><h2 style="text-align:center;margin:4px 0;color:#ff8a3d">월드 보스 출현!</h2><p style="text-align:center;line-height:1.7"><b>${a.def.n}</b>이(가) 나타났어요!<br>접속한 모두가 함께 싸우는 거대 보스예요.<br><span class="st">${WB_WIN}분 동안 · 넣은 데미지 순위대로 보상</span></p>`,{ok:'⚔️ 참가하기',cancel:'나중에',onOk:wbJoin})}return}
 if(!a||a.id!==WB.id){if(!WB.done){WB.done=1;log('⏰ 시간이 지나 월드 보스가 떠났어요…','#9aa1c4');setTimeout(()=>{if(!S.town&&!DUEL&&!S.raid)goTown(true)},2500)}return}
 if(WB.done)return;
@@ -9954,7 +9956,7 @@ addEventListener('pagehide',()=>{save();cloudSave(true)});addEventListener('befo
 }
 </script>
 <div id="verBar" hidden style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;background:#1c2140;border:1px solid #ffcf4a;color:#fff;border-radius:12px;padding:10px 14px;font:14px 'Noto Sans KR',sans-serif;box-shadow:0 8px 30px #0008">새 버전이 나왔어요. <button type="button" style="margin-left:8px;background:#ffcf4a;color:#1c0f05;border:0;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer" onclick="location.replace(location.pathname+'?v='+Date.now())">지금 업데이트</button></div>
-<script>(function(){var B='83de1335ff9e';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
+<script>(function(){var B='0b41b047878e';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
 if(first&&!sessionStorage.getItem('upd_'+m[1])){sessionStorage.setItem('upd_'+m[1],'1');location.replace(location.pathname+'?v='+m[1]);return}document.getElementById('verBar').hidden=false}catch(e){}}
 setTimeout(function(){chk(true)},300);setInterval(function(){chk(false)},180000)})();</script>
 </body>
