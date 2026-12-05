@@ -495,6 +495,7 @@ guard:{n:'마을의 수호자',c:'#5fe08a',ef:{def:6,hp:6},how:'마을 침공 �
 golden:{n:'황금 사냥꾼',c:'#ffd700',ef:{gold:10,crit:1},how:'히든 보스 처치'},
 patron:{n:'광장의 후원자',c:'#ffe08a',ef:{exp:4,gold:6},how:'별빛 광장에 5만 포인트 이상 기부'},
 mentor:{n:'든든한 멘토',c:'#7be08a',ef:{gold:8,def:4},how:'멘토로 함께 사냥 300마리'},
+mentorG:{n:'명멘토',c:'#5fe08a',ef:{exp:5,gold:5,atk:3},how:'멘티가 Lv.1000 달성'},
 attend:{n:'개근상',c:'#ffb03a',ef:{exp:5,gold:5,hp:3},how:'출석 체크 28일 달성'}};
 const TTL_EF={atk:'공격력',hp:'최대 HP',def:'방어력',crit:'치명타',exp:'경험치',gold:'골드'};
 const ttlOwn=()=>{if(!S.titles||typeof S.titles!=='object')S.titles={};return S.titles};
@@ -1100,13 +1101,13 @@ const lkClean=l=>{if(!l||typeof l!=='object')return null;const pt=Array.isArray(
 const sxOf=()=>({a:Math.round(ST.atk),d:Math.round(ST.def),h:Math.round(ST.hp),m:Math.round(ST.mp),c:Math.round(ST.crit*10)/10});
 async function pushRank(force){if(TRIAL)return;
 if(CLOUD.owner||CLOUD.noRank||NET.banned||KICKED||!validNick(S.nick)||!NET.db||!NET.uid||NET.rankBusy||NET.rankDenied)return;const now=Date.now();
-const d={nick:S.nick,rb:rebN(),lv:S.lv,job:S.job,jl:S.jobLv|0,cp:cpOf(ST),best:S.bestEnh,boss:S.bossKills,kills:S.kills,map:S.map,at:now,mar:marOk()?S.mar.u:'',pw:pvpRec().w|0,pl:pvpRec().l|0,eq:SLOT_ORDER.map(k=>S.equip[k]).filter(Boolean).map(it=>JSON.parse(JSON.stringify(it))),cb:cbPack(),sx:sxOf(),tt:S.title&&TITLES[S.title]&&!TITLES[S.title].rk?S.title:'',dn:{e:Math.floor(dnRec().e),d:Math.floor(dnRec().d),w:dnRec().w},iv:S.iv&&S.iv.id?{id:S.iv.id,k:S.iv.k|0}:null,hb:S.hb||null,fb:S.fish&&S.fish.wk?S.fish.wk:null,lk:lkOf(),tw:(()=>{const r=twRec();return r.b?{w:fishWk(),f:twWeek(),b:r.b|0}:null})(),wbh:WB_HS&&Date.now()-WB_HS.t<15*60e3?WB_HS:null,er:(()=>{try{const e=JSON.parse(localStorage.getItem('rpg_err')||'null');return e&&Date.now()-e.t<864e5?{w:e.w,m:e.m,s:String(e.s||'').slice(0,200),t:e.t,v:e.v,ua:navigator.userAgent.slice(0,90),k:GFX.k}:null}catch(x){return null}})()};const sig=[JSON.stringify(d.lk),JSON.stringify(d.tw),JSON.stringify(d.er&&d.er.t),JSON.stringify(d.iv),JSON.stringify(d.hb),JSON.stringify(d.fb),d.dn.e,d.dn.d,d.nick,d.lv,d.job,d.cp,d.best,d.boss,d.mar,d.pw,d.pl,d.tt,JSON.stringify(d.sx),d.eq.map(i=>i.id+':'+i.enh+':'+i.rar).join(',')].join('|');
+const d={nick:S.nick,rb:rebN(),lv:S.lv,job:S.job,jl:S.jobLv|0,cp:cpOf(ST),best:S.bestEnh,boss:S.bossKills,kills:S.kills,map:S.map,at:now,mar:marOk()?S.mar.u:'',pw:pvpRec().w|0,pl:pvpRec().l|0,eq:SLOT_ORDER.map(k=>S.equip[k]).filter(Boolean).map(it=>JSON.parse(JSON.stringify(it))),cb:cbPack(),mt:S.mentor&&S.mentor.u?{u:S.mentor.u,ms:(S.mentor.ms||[]).slice(0,3)}:null,sx:sxOf(),tt:S.title&&TITLES[S.title]&&!TITLES[S.title].rk?S.title:'',dn:{e:Math.floor(dnRec().e),d:Math.floor(dnRec().d),w:dnRec().w},iv:S.iv&&S.iv.id?{id:S.iv.id,k:S.iv.k|0}:null,hb:S.hb||null,fb:S.fish&&S.fish.wk?S.fish.wk:null,lk:lkOf(),tw:(()=>{const r=twRec();return r.b?{w:fishWk(),f:twWeek(),b:r.b|0}:null})(),wbh:WB_HS&&Date.now()-WB_HS.t<15*60e3?WB_HS:null,er:(()=>{try{const e=JSON.parse(localStorage.getItem('rpg_err')||'null');return e&&Date.now()-e.t<864e5?{w:e.w,m:e.m,s:String(e.s||'').slice(0,200),t:e.t,v:e.v,ua:navigator.userAgent.slice(0,90),k:GFX.k}:null}catch(x){return null}})()};const sig=[JSON.stringify(d.lk),JSON.stringify(d.tw),JSON.stringify(d.er&&d.er.t),JSON.stringify(d.iv),JSON.stringify(d.hb),JSON.stringify(d.fb),d.dn.e,d.dn.d,d.nick,d.lv,d.job,d.cp,d.best,d.boss,d.mar,d.pw,d.pl,d.tt,JSON.stringify(d.sx),d.eq.map(i=>i.id+':'+i.enh+':'+i.rar).join(',')].join('|');
 if(sig===NET.rankSig||(!force&&now-NET.lastRank<20000))return;
 NET.rankBusy=true;try{await NET.db.doc('ranking/'+NET.uid).set(d);NET.rankSig=sig;NET.lastRank=now}catch(e){if(e&&e.code==='invalid_argument')NET.rankDenied=true}NET.rankBusy=false;
 }
 function setupRank(){
 NET.rankState='loading';const timer=setTimeout(()=>{if(NET.rankState==='loading'){NET.rankState='slow';dirty=1}},10000);
-NET.db.collection('ranking').orderBy('cp','desc').limit(200).onSnapshot(snap=>{clearTimeout(timer);NET.rank=snap.docs.map(d=>Object.assign({id:d.id},d.data()));NET.rankState='ok';
+NET.db.collection('ranking').orderBy('cp','desc').limit(200).onSnapshot(snap=>{clearTimeout(timer);NET.rank=snap.docs.map(d=>Object.assign({id:d.id},d.data()));NET.rankState='ok';try{mtClaim()}catch(e){}
 resolveNames(NET.rank.map(r=>r.id)).then(()=>{if(tab==='rank')dirty=1});if(tab==='rank')dirty=1},e=>{clearTimeout(timer);NET.rankState='error';dirty=1});
 pushRank(true);
 }
@@ -1639,7 +1640,7 @@ function gainExp(n){
 if(S.lv<NEWBIE_LV&&S.newbie)n*=1.3;n*=1+rebN()*REB_EXP/100;if(S.lv>=HI_LV)n*=HI_EXP;n*=1+rbExpB()/100;S.exp+=n;let up=false;
 if(S.lv>=MAX_LV){S.exp=0;if(!S.rebHint&&rebN()<REB_MAX){S.rebHint=1;log(`<b style="color:${REB_C}">♻️ Lv.${MAX_LV} 달성! [전직] 탭에서 환생할 수 있어요.</b>`,REB_C)}return}
 while(S.lv<MAX_LV&&S.exp>=expNeed(S.lv)){S.exp-=expNeed(S.lv);S.lv++;if(S.job!=='none'&&[400,450,490,499].includes(S.lv))setTimeout(()=>{try{log(`⚠️ <b>Lv.${JOB_LOCK}부터는 골드로 직업을 바꿀 수 없어요!</b> ${JOB_LOCK-S.lv}레벨 남았어요. 직업을 바꿀 생각이면 지금 바꿔 두세요.`,'#ff8a3d')}catch(e){}},500);{const m=tk500();if(m)setTimeout(()=>{try{log('<b style="color:#ffcf4a">'+m+'</b>','#ffcf4a');save()}catch(e){}},300)}if(S.lv>=MAX_LV){S.exp=0;log('<b style="color:#ffcf4a">🎉 만렙 Lv.'+MAX_LV+' 달성! 축하합니다!</b>')}up=true;const nm=MAPS.find(M=>M.req===S.lv);if(nm)log(`이제 <b style="color:#ffcf4a">${nm.name}</b> 권장 레벨이 되었어요!`)}
-if(up){try{nbCheck()}catch(e){}sfx('levelup');ST=stats();P.hp=ST.hp;P.mp=ST.mp;fx.push({k:'lv',t:1.6});text(P.x,P.y-90,'LEVEL UP!','#ffcf4a',30,1.6);log(`<b style="color:#ffcf4a">레벨 업! Lv.${S.lv}</b> · 스탯 포인트 <b>${fmt(spFree())}</b>점 사용 가능 ([장비] 탭)`);pushRank(true);cloudSave(true);if(S.lv===JOB_LV&&S.job==='none')log('<b style="color:#ffcf4a">전직할 수 있습니다! 오른쪽 [전직] 탭을 열어 보세요.</b>');dirty=1;save()}
+if(up){try{nbCheck()}catch(e){}try{mtCheck()}catch(e){}sfx('levelup');ST=stats();P.hp=ST.hp;P.mp=ST.mp;fx.push({k:'lv',t:1.6});text(P.x,P.y-90,'LEVEL UP!','#ffcf4a',30,1.6);log(`<b style="color:#ffcf4a">레벨 업! Lv.${S.lv}</b> · 스탯 포인트 <b>${fmt(spFree())}</b>점 사용 가능 ([장비] 탭)`);pushRank(true);cloudSave(true);if(S.lv===JOB_LV&&S.job==='none')log('<b style="color:#ffcf4a">전직할 수 있습니다! 오른쪽 [전직] 탭을 열어 보세요.</b>');dirty=1;save()}
 }
 /* ---------- 몬스터 스킬 ---------- */
 let eatk=[];
@@ -3568,13 +3569,14 @@ if(Math.abs(P.x-cx)<16){I.jump=1;const tx=clamp(best.x,pl.x+30,pl.x+pl.w-30);if(
 return I;
 }
 /* ---------- 따라잡기 · 오프라인 · 핫타임 ---------- */
-const CATCH_LV=1000,OFF_LV=800,OFF_MAX=12,OFF_KPH=100;
+const CATCH_LV=1000,OFF_LV=MAX_LV,OFF_MAX=12,OFF_KPH=2000;
 function catchMul(){try{if(S.lv>CATCH_LV||!NET.rank||!NET.rank.length)return 1;const L=NET.rank.filter(r=>!rankHidden(r)&&(+r.lv|0)>0).map(r=>+r.lv|0);if(L.length<3)return 1;const top=Math.max(...L),avg=L.reduce((a,b)=>a+b,0)/L.length;const r=S.lv/Math.max(1,top);return r<=.5||top-S.lv>=500?2:(r<=.8||S.lv<avg)?1.5:1}catch(e){return 1}}
 const SEEN_K='rpg_seen';let OFF_T0=0,offDone=false;try{OFF_T0=+localStorage.getItem(SEEN_K)||0}catch(e){}const seenSet=()=>{if(!offDone)return;try{localStorage.setItem(SEEN_K,String(Date.now()))}catch(e){}};
 function offlineReward(){if(offDone)return;offDone=true;const t0=OFF_T0;seenSet();if(!t0||KICKED||S.lv>OFF_LV||S.lv<10)return;const h=Math.min(OFF_MAX,(Date.now()-t0)/3600e3);if(h<1/6)return;
 const st=mobStats0?mobStats(growTier(S.lv),0,false):null;if(!st)return;const k=Math.floor(h*OFF_KPH),ex=Math.round(st.exp*k),g=Math.round(st.gold*k);if(ex<=0)return;
-const lv0=S.lv;gainExp(ex);S.gold+=g;ST=stats();save();dirty=1;const hm=h>=1?Math.floor(h)+'시간 '+Math.round((h%1)*60)+'분':Math.round(h*60)+'분';
-log(`🌙 <b style="color:#9fe6ff">오프라인 보상</b> · ${hm} 동안 쉬는 사이 경험치 <b>${fmt(ex)}</b> · <b style="color:#ffcf4a">${fmt(g)} G</b>를 받았어요!${S.lv>lv0?` (Lv.${lv0} → Lv.${S.lv})`:''} <span style="opacity:.7">(Lv.${OFF_LV} 이하 · 최대 ${OFF_MAX}시간)</span>`,'#9fe6ff');render()}
+const tt=growTier(S.lv),sn=Math.round(k*.3*(1+Math.floor(tt/2))*.5),mn=Math.round(k*.22*.5);const lv0=S.lv;gainExp(ex);S.gold+=g;S.stones+=sn;mats()[tt]=(mats()[tt]|0)+mn;ST=stats();save();dirty=1;const hm=h>=1?Math.floor(h)+'시간 '+Math.round((h%1)*60)+'분':Math.round(h*60)+'분';
+log(`🌙 <b style="color:#9fe6ff">오프라인 보상</b> · ${hm} 동안 쉬는 사이 경험치 <b>${fmt(ex)}</b> · <b style="color:#ffcf4a">${fmt(g)} G</b> · 강화석 ${fmt(sn)} · ${MATS[tt]} ${fmt(mn)}개를 받았어요!${S.lv>lv0?` (Lv.${lv0} → Lv.${S.lv})`:''} <span style="opacity:.7">(최대 ${OFF_MAX}시간)</span>`,'#9fe6ff');
+setTimeout(()=>{try{showModal(`<div style="font-size:40px;text-align:center">🌙</div><h3 style="text-align:center;margin:6px 0">쉬는 동안 동료들이 사냥했어요!</h3><div class="st" style="text-align:center;line-height:1.8">자리를 비운 <b>${hm}</b> 동안 (최대 ${OFF_MAX}시간)<br>몬스터 약 <b>${fmt(k)}</b>마리 분의 보상이에요.<br><br>⭐ 경험치 <b>${fmt(ex)}</b>${S.lv>lv0?` <b style="color:#ffcf4a">(Lv.${lv0} → ${S.lv})</b>`:''}<br>💰 골드 <b>${fmt(g)}</b> · 🔨 강화석 <b>${fmt(sn)}</b><br><span style="color:${MAT_C[tt]}">${MATS[tt]}</span> <b>${fmt(mn)}</b>개</div>`,{ok:'받기'})}catch(e){}},800);render()}
 let hotAnn=null,catchAnn=1,wkAnn=null,offAnn=null;function hotTick(){seenSet();{const o=officeEv(),k=o?o.k:'';if(k!==offAnn){if(o)log(`${o.ic} <b style="color:${o.c}">${o.n}</b> 시작! 평일 ${o.k==='lunch'?'12:00~13:00':'18:30~19:30'} 동안 <b>${o.d}</b>`,o.c);else if(offAnn)log('이벤트 시간이 끝났어요. 내일 또 만나요!','#9aa1c4');offAnn=k;dirty=1}}{const w=!!wkEv();if(w!==wkAnn){if(w)log('🎊 <b style="color:#7be08a">주말 이벤트</b> 진행 중! 금요일 저녁 6시부터 토·일요일까지 경험치 ×2 · 드랍률 ×2','#7be08a');wkAnn=w;dirty=1}}const h=hotNow();if(h!==hotAnn){if(h&&hotAnn!==null||h&&hotAnn===null)log(`🔥 <b style="color:#ff8a3d">강화 핫타임!</b> 지금부터 21:30까지 모든 강화 성공률 +${HOT_ADD}%`,'#ff8a3d');else if(hotAnn)log('강화 핫타임이 끝났어요. 내일 저녁 8시 30분에 다시 열려요!','#cfd4e6');hotAnn=h;if(npcOpen==='smith')render()}
 const c=catchMul();if(c!==catchAnn){if(c>1)log(`🚀 <b style="color:#7be08a">따라잡기 부스터</b> 발동! 사냥 경험치 +${Math.round((c-1)*100)}% <span style="opacity:.7">(Lv.${CATCH_LV} 미만 · 친구들 레벨 기준 자동)</span>`,'#7be08a');catchAnn=c}}
 setTimeout(()=>{try{offlineReward()}catch(e){}},7000);setInterval(()=>{try{hotTick()}catch(e){}},30000);setTimeout(()=>{try{hotTick()}catch(e){}},9000);
@@ -9047,6 +9049,10 @@ if(a==='mkSell'){const v=(document.getElementById('mkPrice')||{}).value;mkSell(+
 if(a==='mkBuy'){if(b.disabled)return;b.disabled=true;mkBuy(b.dataset.id);return}
 if(a==='mkCancel'){mkCancel(b.dataset.id);return}
 if(a==='rsort'){rankSort=b.dataset.id;render();return}
+if(a==='dlvDo'){dlvDo(id);return}
+if(a==='exDo'){exDo(id,false);return}
+if(a==='exAll'){exDo(id,true);return}
+if(a==='mtSet'){mtSet(b.dataset.u);return}
 if(a==='recGo'){if(!MAPS[id])return;const z=clamp(+b.dataset.z|0,0,zonesOf(id)-1),why=mapGoWhy();if(why)return log(why,'#ff5d6c');const f=warpFee(id,z);if(S.gold<f)return log('골드가 부족해요.','#ff5d6c');S.gold-=f;sfx('job');flash=.3;changeMap(id,z);log(`🎯 추천 사냥터 <b>${areaName(id,z)}</b>(으)로 이동했어요. (-${fmt(f)} G)`,'#7be08a');render();return}
 if(a==='rbGo'){rbEnter(id);render();return}
 if(a==='rbEv'){rbEvolve(id);return}
@@ -9289,6 +9295,7 @@ if(x==='tcx'){ixSend(T.u,'tcx',{tid:T.tid});return tradeEnd('교환을 취소했
 });
 /* ---------- 업데이트 소식 ---------- */
 const PATCH=[
+{id:'p20261206zk',d:'12월 6일',t:'🌙 오프라인 보상 강화 · 📦 납품 의뢰 · 🤝 멘토 맺기',items:['🌙 <b>오프라인 보상 강화</b>: 이제 <b>모든 레벨</b>이 받아요! (기존 Lv.800 이하) 양도 <b>20배</b>로 늘고, 경험치·골드에 <b>강화석·재료</b>까지 받아요. (최대 12시간)','📦 <b>납품 의뢰</b> ([퀘스트] 탭): 매일 3건, 하위 재료를 납품하면 강화석·골드·펫 강화석! 3건 다 끝내면 파괴 방지 주문서 보너스. 🔄 재료 교환소에서 안 쓰는 하위 재료를 강화석으로 바꿀 수도 있어요.','🤝 <b>멘토 맺기</b> ([퀘스트] 탭): Lv.1000 미만 친구가 Lv.1000 이상 친구를 멘토로 정하면, Lv.100·500·1000을 찍을 때마다 <b>둘 다</b> 보상! 멘티가 Lv.1000을 찍으면 멘토에게 칭호 「명멘토」']},
 {id:'p20261206zj',d:'12월 6일',t:'✦ 신의 무구 초월',items:['✦ 각성한 신의 무구를 <b>초월 ★1~5</b>까지 더 키울 수 있어요! (대장장이 무쇠 → [신의 무구])','📈 ★마다 능력치 <b>+4%</b> (★5면 +20%) · 각성 효과·환생 진화·환생 각인과 함께 쌓여요','💠 초월 재료: 신의 파편 400→1,000 · 신의 핵 10→30 · 유물 정수 20→40 · 골드 (재료 표에서 한눈에 확인)']},
 {id:'p20261206zi',d:'12월 6일',t:'🎯 추천 사냥터 · 📣 강화 응원 · ⚡ 관통 강화',items:['🎯 [지도] 탭 맨 위에 <b>추천 사냥터</b>가 생겼어요! 내 공격력·체력으로 몇 대에 잡고 얼마나 맞는지 계산해서 <b>경험치 최고 · 추천 던전 · 편한 곳</b>을 골라 주고, 바로 이동할 수 있어요.','📣 친구가 <b>+20 이상 강화</b>에 도전하면 접속한 모두에게 알림이 떠요. <b>📣 응원</b>을 누르면 그 친구의 +20 이상 강화 성공률이 <b>+1%p</b> (최대 +5%p · 3분 동안)!','⚡ Lv.1050 이상 사냥터 몬스터의 <b>방어력이 올라갔어요</b> (고레벨일수록 더). 관통 스탯이 더 잘 체감돼요.']},
 {id:'p20261206zh',d:'12월 6일',t:'📈 고레벨 경험치 상향',items:['📈 <b>Lv.1650부터</b> 얻는 경험치가 <b>×2.3</b>배가 돼요! 만렙(Lv.2500)과 환생까지 훨씬 빨라져요.']},
@@ -9760,8 +9767,40 @@ log(E.done,'#ffe6a8');log(`<b style="color:#ffcf4a">[에픽] ${E.t} 완료!</b> 
 if(E.rw.arc)log(`<b style="color:#ffcf4a">🎉 에픽 ${E.rw.arc}를 모두 끝냈어요!</b>`);if(E.rw.title)ttlGive(E.rw.title);if(!EPIC[q.ch])log('<b style="color:#ffcf4a">🎉 모든 에픽 퀘스트를 끝냈어요! 당신은 이 세계의 전설이에요!</b>')}
 else if(a==='qDaily'){ensureDaily();const d=q.d[+b.dataset.i];if(!d||d.ok||d.n<d.need)return;d.ok=true;const txt=giveRw({exp:d.exp,gold:d.gold,mats:{[d.mat]:d.mn}});sfx('coin');log(`<b style="color:#5fe08a">[일반] ${MAPS[d.map].mobs[d.k].n} 사냥 완료!</b> 보상: ${txt}`)}
 ST=stats();save();render()}
+/* 📦 납품 의뢰: 하위 재료를 납품하고 강화석·골드·펫 강화석 받기 (매일 3건) + 재료 교환소 (언제든) */
+const DLV_N=3;
+function dlvTiers(){const mt=maxTier();const lo=[];for(let t=0;t<=Math.max(0,mt-3);t++)lo.push(t);return lo.length?lo:[0]}
+function dlvRec(){const d=kstDay();if(!S.dlv||S.dlv.d!==d){const T=dlvTiers();let h=0;for(const ch of d+(NET.uid||'me'))h=(h*31+ch.charCodeAt(0))>>>0;const L=[];for(let i=0;i<DLV_N;i++){h=(h*1103515245+12345)>>>0;const t=T[h%T.length];L.push({t,n:20+5*Math.min(t,20),done:0})}S.dlv={d,L}}return S.dlv}
+const dlvRw=q=>({st:Math.round(q.n*(q.t+2)*2),g:Math.round(nbGold(30+q.t*2)),ps:2+Math.floor(q.t/4)});
+const exRate=t=>t+1;
+function dlvDo(i){const R=dlvRec(),q=R.L[i];if(!q||q.done)return;if((mats()[q.t]|0)<q.n)return log(`${MATS[q.t]}이(가) 부족해요. (${fmt(mats()[q.t]|0)}/${q.n})`,'#ff5d6c');const w=dlvRw(q);mats()[q.t]-=q.n;q.done=1;S.stones+=w.st;S.gold+=w.g;S.petStone=(S.petStone|0)+w.ps;sfx('coin');sparks(P.x,P.y-30,'#ffcf4a',16);log(`📦 납품 완료! <b style="color:${MAT_C[q.t]}">${MATS[q.t]} ×${q.n}</b> → 강화석 +${fmt(w.st)} · ${fmt(w.g)} G · 펫 강화석 +${w.ps}`,'#ffcf4a');if(R.L.every(x=>x.done)){S.protect=(S.protect|0)+1;log('🎁 오늘 납품 의뢰를 모두 끝냈어요! 보너스로 파괴 방지 주문서 +1','#ffcf4a')}save();render()}
+let exArm='';
+function exDo(t,all){if(t>Math.max(0,maxTier()-3)||!MATS[t])return;const have=mats()[t]|0,n=all?have:Math.min(have,100);if(n<=0)return;const k='ex'+t;if(all&&exArm!==k){exArm=k;render();setTimeout(()=>{if(exArm===k){exArm='';render()}},3000);return}exArm='';mats()[t]-=n;const st=n*exRate(t);S.stones+=st;sfx('coin');log(`🔄 <b style="color:${MAT_C[t]}">${MATS[t]} ×${fmt(n)}</b> → 강화석 +${fmt(st)}`,'#9fe6ff');save();render()}
+function dlvCard(){const R=dlvRec(),done=R.L.filter(x=>x.done).length,lo=Math.max(0,maxTier()-3);
+const rows=R.L.map((q,i)=>{const w=dlvRw(q),have=mats()[q.t]|0,ok=have>=q.n;return`<div class="mapc" style="padding:6px 0;border-top:1px solid rgba(255,255,255,.06)"><div style="flex:1"><div class="nm" style="font-size:14px">📦 <span style="color:${MAT_C[q.t]}">${MATS[q.t]}</span> ×${q.n} <span class="lab" style="color:${ok?'#7be08a':'var(--muted)'}">보유 ${fmt(have)}</span></div><div class="st">→ 강화석 ${fmt(w.st)} · ${fmt(w.g)} G · 펫 강화석 ${w.ps}</div></div>${q.done?'<span class="lab" style="color:#7be08a">✔ 완료</span>':`<button class="btn sm ${ok?'primary':''}" data-a="dlvDo" data-id="${i}" ${ok?'':'disabled'}>납품</button>`}</div>`}).join('');
+const ex=[];for(let t=0;t<=lo;t++){const n=mats()[t]|0;if(n>0)ex.push(`<div class="mapc" style="padding:4px 0"><div style="flex:1" class="st"><span style="color:${MAT_C[t]}">${MATS[t]}</span> ${fmt(n)}개 <span style="color:var(--muted)">(1개 = 강화석 ${exRate(t)})</span></div><button class="btn sm" data-a="exDo" data-id="${t}">100개</button><button class="btn sm ${exArm==='ex'+t?'danger':''}" data-a="exAll" data-id="${t}">${exArm==='ex'+t?'한 번 더!':'전부'}</button></div>`)}
+return`<div class="sec">📦 납품 의뢰 <span class="lab">오늘 ${done}/${DLV_N} · 매일 0시 새로 바뀌어요</span></div><div class="card" style="margin-bottom:10px">${rows}<div class="st" style="margin-top:4px;color:var(--muted)">💡 지금 사냥터보다 낮은 단계 재료를 받아요. 3건을 다 끝내면 파괴 방지 주문서 1장 보너스!</div></div>
+${ex.length?`<details class="card" style="margin-bottom:10px"><summary style="cursor:pointer;font-weight:700">🔄 재료 교환소 <span class="lab">안 쓰는 하위 재료 → 강화석</span></summary>${ex.join('')}</details>`:''}`}
+/* 🤝 멘토 맺기: Lv.1000 미만 친구가 Lv.1000 이상 친구를 멘토로 정하면, 멘티가 Lv.100·500·1000을 찍을 때 둘 다 보상 */
+const MT_MS=[100,500,1000],MT_LV=1000;
+const mtRwE=ms=>({g:nbGold(ms>=1000?400:ms>=500?200:80),st:ms*3,ps:ms>=1000?30:ms>=500?15:5,pr:ms>=500?2:0});
+const mtRwM=ms=>({g:nbGold(ms>=1000?300:ms>=500?150:60),st:ms*2,ps:ms>=1000?20:ms>=500?10:3});
+function mtSet(u,nk){if(S.mentor)return log('멘토는 한 번만 정할 수 있어요.','#ff5d6c');if(S.lv>=MT_LV)return log(`Lv.${MT_LV} 미만일 때만 멘토를 정할 수 있어요.`,'#ff5d6c');if(!u||u===NET.uid)return;const r=(NET.rank||[]).find(x=>x&&x.id===u);if(!r||(r.lv|0)<MT_LV)return log(`멘토는 Lv.${MT_LV} 이상 친구만 될 수 있어요.`,'#ff5d6c');
+if(mtArm!==u){mtArm=u;render();setTimeout(()=>{if(mtArm===u){mtArm='';render()}},3000);return}mtArm='';S.mentor={u,nk:validNick(nk)?nk:r.nick,from:S.lv,ms:[]};sfx('job');log(`🤝 <b style="color:#7be08a">${esc(S.mentor.nk)}</b>님을 멘토로 정했어요! Lv.${MT_MS.filter(m=>m>S.lv).join(' · ')}을 찍을 때마다 둘 다 보상을 받아요.`,'#7be08a');try{pushRank(true)}catch(e){}save();render()}
+let mtArm='';
+function mtCheck(){const M=S.mentor;if(!M)return;M.ms=Array.isArray(M.ms)?M.ms:[];let got=false;for(const ms of MT_MS){if(S.lv>=ms&&ms>(M.from|0)&&!M.ms.includes(ms)){M.ms.push(ms);const w=mtRwE(ms);S.gold+=w.g;S.stones+=w.st;S.petStone=(S.petStone|0)+w.ps;S.protect=(S.protect|0)+w.pr;got=true;log(`🎓 멘티 보상 (Lv.${ms} 달성)! ${fmt(w.g)} G · 강화석 +${fmt(w.st)} · 펫 강화석 +${w.ps}${w.pr?` · 파괴 방지 주문서 +${w.pr}`:''} · 멘토 <b>${esc(M.nk)}</b>님도 보상을 받아요`,'#7be08a')}}if(got){try{pushRank(true)}catch(e){}save()}}
+function mtClaim(){if(!NET.uid)return;S.mtc=S.mtc&&typeof S.mtc==='object'?S.mtc:{};let got=false;for(const r of NET.rank||[]){if(!r||!r.mt||r.mt.u!==NET.uid||!Array.isArray(r.mt.ms))continue;for(const ms of r.mt.ms){if(!MT_MS.includes(ms))continue;const k=r.id+'_'+ms;if(S.mtc[k])continue;if((r.lv|0)<ms)continue;S.mtc[k]=1;const w=mtRwM(ms);S.gold+=w.g;S.stones+=w.st;S.petStone=(S.petStone|0)+w.ps;got=true;log(`🎓 멘티 <b style="color:#7be08a">${esc(validNick(r.nick)?r.nick:'친구')}</b>님이 Lv.${ms}을 달성했어요! 멘토 보상 ${fmt(w.g)} G · 강화석 +${fmt(w.st)} · 펫 강화석 +${w.ps}`,'#7be08a');if(ms>=1000)ttlGive('mentorG')}}if(got){save();dirty=1}}
+function mtCard(){const M=S.mentor;const ms=MT_MS.map(m=>`Lv.${m}`).join(' · ');
+const mine=(NET.rank||[]).filter(r=>r&&r.mt&&r.mt.u===NET.uid);
+let h=`<div class="sec">🤝 멘토 맺기 <span class="lab">신규 친구 성장 도우미</span></div><div class="card" style="margin-bottom:10px">`;
+if(M){const next=MT_MS.find(m=>m>S.lv&&m>(M.from|0));h+=`<div class="st">내 멘토: <b style="color:#7be08a">${esc(M.nk)}</b>${next?` · 다음 보상 <b>Lv.${next}</b> (지금 Lv.${S.lv})`:' · 🎉 멘티 보상을 모두 받았어요!'}</div>`}
+else if(S.lv<MT_LV){const C=(NET.rank||[]).filter(r=>r&&r.id!==NET.uid&&(r.lv|0)>=MT_LV&&validNick(r.nick)&&!rankHidden(r)).sort((a,b)=>(b.lv|0)-(a.lv|0)).slice(0,8);
+h+=`<div class="st" style="margin-bottom:4px">Lv.${MT_LV} 이상 친구를 멘토로 정하면, 내가 <b>${ms}</b>을 찍을 때마다 <b>나와 멘토 모두</b> 보상을 받아요. (한 번만 정할 수 있어요)</div>`+(C.length?C.map(r=>`<div class="mapc" style="padding:4px 0;border-top:1px solid rgba(255,255,255,.06)"><div style="flex:1" class="st"><b style="color:${(JOBS[r.job]||JOBS.none).color}">${esc(r.nick)}</b> Lv.${r.lv|0}</div><button class="btn sm ${mtArm===r.id?'primary':''}" data-a="mtSet" data-u="${r.id}">${mtArm===r.id?'한 번 더!':'멘토로 정하기'}</button></div>`).join(''):'<div class="st" style="color:var(--muted)">아직 Lv.1000 이상 친구가 없어요.</div>')}
+else h+=`<div class="st">Lv.${MT_LV} 이상이라 <b>멘토</b>가 될 수 있어요! 신규 친구가 나를 멘토로 정하면, 멘티가 ${ms}을 찍을 때마다 나도 보상을 받아요. (Lv.1000 달성 시 칭호 「명멘토」)</div>`;
+if(mine.length)h+=`<div class="st" style="margin-top:6px">🎓 내 멘티: ${mine.map(r=>`<b>${esc(validNick(r.nick)?r.nick:'친구')}</b> Lv.${r.lv|0}`).join(' · ')}</div>`;
+return h+'</div>'}
 function questTab(){ensureDaily();const q=qs(),E=epicCur();
-let h=`<div class="sec">에픽 퀘스트 <span class="lab">${Math.min(q.ch,EPIC.length)}/${EPIC.length}장 완료</span></div>`;
+let h=dlvCard()+mtCard()+`<div class="sec">에픽 퀘스트 <span class="lab">${Math.min(q.ch,EPIC.length)}/${EPIC.length}장 완료</span></div>`;
 if(!E)h+=`<div class="card"><div class="nm" style="color:var(--gold)">🎉 모든 장을 끝냈어요!</div><div class="st">바람 마을에 평화가 돌아왔어요. 고마워요, 모험가님!</div></div>`;
 else{const lock=S.lv<MAPS[E.map].req;h+=`<div class="card" style="margin-bottom:10px"><div class="nm" style="color:var(--gold)">${E.t} <span class="lab">${q.ch+1}/${EPIC.length}</span></div>
 ${q.acc?`<div class="st" style="margin:6px 0">${E.intro.join('<br>')}</div><div class="nm" style="margin-top:6px">목표: ${objText(E,q.n)}</div>${E.obj.type==='boss'?'<div class="st">보스는 해당 사냥터의 [지도] 탭에서 소환할 수 있어요.</div>':''}<div class="st">보상: ${E.rw.title?`🏷️ 칭호 <b style="color:${TITLES[E.rw.title].c}">「${TITLES[E.rw.title].n}」</b> + `:''}${E.rw.epic?'⭐ 전설 「'+(E.rw.epic===2?'새벽':'바람')+'의 무기」 + ':''}경험치 ${fmt(E.rw.exp)} · ${fmt(E.rw.gold)} G · 강화석 ${E.rw.stones}${E.rw.protect?' · 파괴 방지 '+E.rw.protect:''}</div>
@@ -10240,7 +10279,7 @@ addEventListener('pagehide',()=>{save();cloudSave(true)});addEventListener('befo
 }
 </script>
 <div id="verBar" hidden style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;background:#1c2140;border:1px solid #ffcf4a;color:#fff;border-radius:12px;padding:10px 14px;font:14px 'Noto Sans KR',sans-serif;box-shadow:0 8px 30px #0008">새 버전이 나왔어요. <button type="button" style="margin-left:8px;background:#ffcf4a;color:#1c0f05;border:0;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer" onclick="location.replace(location.pathname+'?v='+Date.now())">지금 업데이트</button></div>
-<script>(function(){var B='41f895fee821';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
+<script>(function(){var B='68affb62281d';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
 if(first&&!sessionStorage.getItem('upd_'+m[1])){sessionStorage.setItem('upd_'+m[1],'1');location.replace(location.pathname+'?v='+m[1]);return}document.getElementById('verBar').hidden=false}catch(e){}}
 setTimeout(function(){chk(true)},300);setInterval(function(){chk(false)},180000)})();</script>
 </body>
