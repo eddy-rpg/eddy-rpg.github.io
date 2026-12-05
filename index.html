@@ -525,10 +525,10 @@ function gshAdd(n,m){const D=gshDay(),k=Math.max(0,Math.min(n,GSH_CAP-(D.n|0)));
 const gpityV=()=>{if(S.gpv!==2){S.gpv=2;S.gpity=(S.gpity|0)*30}return S.gpity|0};
 function godKill(m){gpityV();if(GOD_MAP<0||(S.map|0)<GOD_MAP||S.town||S.raid||TOWER||WB||DUEL)return;const DR=evMul('drop');
 for(const sl of SLOT_ORDER){const it=S.equip[sl];if(!godB(it)||it.ga||(it.gs|0)>=5)continue;const need=GG_NEED[it.gs|0];if((it.gg|0)<need){it.gg=Math.min(need,(it.gg|0)+(m.boss?30:1));if(it.gg>=need)log(`🔱 <b style="color:${GOD_C}">${esc(nm(it))}</b>의 봉인 게이지가 가득 찼어요! 대장장이 무쇠의 [신의 무구]에서 봉인을 풀 수 있어요.`,GOD_C)}}
-// 신의 핵: 보스를 소환하지 않아도 일반 몬스터에서 확률로 · 사냥 1,500마리마다 확정 (보스는 30마리로 계산)
+// 신의 핵 (드랍률 이벤트 적용 안 됨): 보스를 소환하지 않아도 일반 몬스터에서 확률로 · 사냥 1,500마리마다 확정 (보스는 30마리로 계산)
 const gcGive=()=>{S.gpity=0;S.gcore=(S.gcore|0)+1;sfx('job');flash=.3;text(m.x,mobY(m)-m.h-150,'🔮 신의 핵!',GOD_C,22,1.8);log(`<b style="color:${GOD_C}">🔮 신의 핵</b>을 얻었어요! 봉인을 다 푼 신의 무구를 각성시킬 수 있어요.`,GOD_C)};
-if(m.boss){gshAdd(12,m);S.gpity=(S.gpity|0)+30;if(rnd()<.05*DR||S.gpity>=GCORE_PITY)gcGive()}
-else{if(rnd()<.12*DR)gshAdd(1,m);S.gpity=(S.gpity|0)+1;if(rnd()<.0008*DR||S.gpity>=GCORE_PITY)gcGive()}}
+if(m.boss){gshAdd(12,m);S.gpity=(S.gpity|0)+30;if(rnd()<.05||S.gpity>=GCORE_PITY)gcGive()}
+else{if(rnd()<.12*DR)gshAdd(1,m);S.gpity=(S.gpity|0)+1;if(rnd()<.0008||S.gpity>=GCORE_PITY)gcGive()}}
 function godNext(it){if(!it||!it.grow)return null;if(!godB(it))return{k:'rit',es:GES_RIT,g:godGold(0)};if(it.ga)return null;const s=it.gs|0;if(s<5)return{k:'up',sh:GSH_COST[s],es:GES_COST[s],g:godGold(s+1),gg:GG_NEED[s]};return{k:'awk',core:1,es:GES_AWK,g:godGold(7)}}
 let godArm='';
 function godDo(id){const it=growAll().find(x=>x.id===id);if(!it)return;const c=godNext(it);if(!c)return;
@@ -9140,6 +9140,7 @@ if(x==='tcx'){ixSend(T.u,'tcx',{tid:T.tid});return tradeEnd('교환을 취소했
 });
 /* ---------- 업데이트 소식 ---------- */
 const PATCH=[
+{id:'p20261205zz',d:'12월 5일',t:'🔮 신의 핵 드랍률 고정',items:['🔮 <b>신의 핵</b>은 드랍률 이벤트(주말 ×2 등)의 영향을 받지 않아요. 일반 몬스터 0.08% · 보스 5% · 1,500마리마다 확정으로 늘 똑같아요.']},
 {id:'p20261205zy',d:'12월 5일',t:'🔮 신의 핵 · 일반 몬스터에서도',items:['🔮 <b>신의 핵</b>이 이제 보스를 소환하지 않아도 Lv.1650 이상 사냥터의 <b>일반 몬스터</b>에서 확률(0.08%)로 나와요. 보스는 그대로 5%예요.','확정 획득도 <b>사냥 1,500마리마다</b>로 바뀌었어요 (보스 1마리 = 30마리로 계산). 지금까지 잡은 보스 수는 그대로 이어서 계산돼요 (보스 1마리 → 30마리).']},
 {id:'p20261205zx',d:'12월 5일',t:'🔢 숫자로 대량 사고팔기',items:['🔢 대장장이 무쇠의 <b>강화석 거래</b>와 펫 조련사 모모의 <b>펫 강화석</b>에 <b>개수를 직접 입력</b>해서 사고파는 칸이 생겼어요. [살 수 있는 만큼] · [가진 만큼] 버튼으로 한 번에 채울 수도 있어요.','💗 펫 강화석도 이제 <b>팔 수 있어요</b> (산 값의 20%).']},
 {id:'p20261205zw',d:'12월 5일',t:'🔮 부위별 잠재 옵션',items:['🔮 이제 <b>부위마다 붙는 잠재 옵션이 달라요</b>. 공격력%는 <b>무기에만</b> 붙어요.','🗡️ 무기: 공격력% · 보스 피해% · 치명타 피해% · 치명타 / 🧤 장갑: 치명타 · 치명타 피해% · 보스 피해% / 💍 반지: 치명타 · 보스 피해% · 최대 HP%<br>⛑️ 투구 · 🦺 갑옷: 최대 HP% · 방어력% / 👢 신발: 방어력% · 최대 HP% · 치명타','이미 붙은 옵션 중 그 부위에 맞지 않는 줄은 <b>같은 등급 안에서 맞는 옵션으로 자동으로 다시 돌려졌어요</b> (가방에 있는 장비 포함). 등급은 그대로예요.','⚖️ 공격력이 덜 오르게 된 만큼 몬스터 HP 상승폭을 줄였어요: 일반 +20% → <b>+10%</b> · 보스 +26% → <b>+18%</b>']},
@@ -10026,7 +10027,7 @@ addEventListener('pagehide',()=>{save();cloudSave(true)});addEventListener('befo
 }
 </script>
 <div id="verBar" hidden style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;background:#1c2140;border:1px solid #ffcf4a;color:#fff;border-radius:12px;padding:10px 14px;font:14px 'Noto Sans KR',sans-serif;box-shadow:0 8px 30px #0008">새 버전이 나왔어요. <button type="button" style="margin-left:8px;background:#ffcf4a;color:#1c0f05;border:0;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer" onclick="location.replace(location.pathname+'?v='+Date.now())">지금 업데이트</button></div>
-<script>(function(){var B='eedd748dfbf4';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
+<script>(function(){var B='704ecceb5ae6';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
 if(first&&!sessionStorage.getItem('upd_'+m[1])){sessionStorage.setItem('upd_'+m[1],'1');location.replace(location.pathname+'?v='+m[1]);return}document.getElementById('verBar').hidden=false}catch(e){}}
 setTimeout(function(){chk(true)},300);setInterval(function(){chk(false)},180000)})();</script>
 </body>
