@@ -808,8 +808,8 @@ const petRollCost=p=>({st:3+p.r*3,g:Math.round(petCost()*.15*(p.r+1)/100)*100});
 const petTxt=p=>{const b=petBonus(p),cr=(b.crit||0)*.4+(b.critP||0);return Object.keys(b).filter(k=>k!=='crit'&&k!=='critP').map(k=>`${PSTAT[k]} +${b[k]}%`).concat(cr?[`치명타 +${Math.round(cr*10)/10}`]:[]).join(' · ')};
 const petCost=()=>Math.max(100,Math.round(500*TP(2.4,maxTier())/100)*100);
 function petRoll(min){let r=0,x=Math.random()*100;for(let i=PET_R.length-1;i>=0;i--){let acc=0;for(let j=i;j<PET_R.length;j++)acc+=PET_R[j].w;if(x<acc){r=i;break}}return Math.max(r,min|0)}
-const SP_PER=10,SPS=[['spS','힘','💪','공격력',v=>`공격력 +${fmt(v*.5)} · +${(v*.03).toFixed(1)}%`],['spL','행운','🍀','치명타',v=>`치명타 +${(v*.005).toFixed(2)}% <span style="color:#9aa8c8">(100포인트당 0.5% · 치명타 최대 ${CRIT_CAP}%)</span>`],['spC','집중력','🎯','쿨타임 감소',v=>`스킬 쿨타임 −${spCdr(v).toFixed(2)}% <span style="color:#9aa8c8">(100포인트당 0.5% · 최대 ${SPC_CAP}% = ${fmt(SPC_MAXPT)}포인트)</span>`],['spM','지혜','🔮','최대 MP',v=>`최대 MP +${fmt(v*2)} · +${(v*.05).toFixed(1)}%`],['spA','민첩','👟','이동속도',v=>`이동속도 +${spAgi(v).toFixed(2)}% <span style="color:#9aa8c8">(100포인트당 0.75% · 최대 ${SPA_CAP}% = ${fmt(SPA_MAXPT)}포인트)</span>`]];
-const CRIT_CAP=90,SPC_CAP=10,SPC_MAXPT=2000,spCdr=v=>Math.min(SPC_CAP,Math.max(0,v|0)*.005),SPA_CAP=15,SPA_MAXPT=2000,spAgi=v=>Math.min(SPA_CAP,Math.max(0,v|0)*.0075),SP_MAXPT={spC:SPC_MAXPT,spA:SPA_MAXPT};
+const SP_PER=10,SPS=[['spS','힘','💪','공격력',v=>`공격력 +${fmt(v*.5)} · +${(v*.03).toFixed(1)}%`],['spL','행운','🍀','치명타',v=>`치명타 +${(v*.005).toFixed(2)}% <span style="color:#9aa8c8">(100포인트당 0.5% · 치명타 최대 ${CRIT_CAP}%)</span>`],['spC','집중력','🎯','쿨타임 감소',v=>`스킬 쿨타임 −${spCdr(v).toFixed(2)}% <span style="color:#9aa8c8">(100포인트당 0.5% · 최대 ${SPC_CAP}% = ${fmt(SPC_MAXPT)}포인트)</span>`],['spM','지혜','🔮','최대 MP',v=>`최대 MP +${fmt(v*2)} · +${(v*.05).toFixed(1)}%`],['spA','민첩','👟','공격·이동 속도',v=>`기본 공격 속도 +${spAs(v).toFixed(2)}% · 이동속도 +${spAgi(v).toFixed(2)}% <span style="color:#9aa8c8">(100포인트당 공격 0.5% · 이동 0.75% · 최대 공격 ${SPAS_CAP}% · 이동 ${SPA_CAP}% = ${fmt(SPA_MAXPT)}포인트)</span>`]];
+const CRIT_CAP=90,SPC_CAP=10,SPC_MAXPT=2000,spCdr=v=>Math.min(SPC_CAP,Math.max(0,v|0)*.005),SPA_CAP=15,SPA_MAXPT=2000,spAgi=v=>Math.min(SPA_CAP,Math.max(0,v|0)*.0075),SPAS_CAP=10,spAs=v=>Math.min(SPAS_CAP,Math.max(0,v|0)*.005),SP_MAXPT={spC:SPC_MAXPT,spA:SPA_MAXPT};
 function spMigrate(){let n=0;for(const k of ['spV','spD']){const v=Math.max(0,S[k]|0);if(v)n+=v;if(k in S)delete S[k]}if((S.spC|0)>SPC_MAXPT){n+=(S.spC|0)-SPC_MAXPT;S.spC=SPC_MAXPT}if((S.spA|0)>SPA_MAXPT){n+=(S.spA|0)-SPA_MAXPT;S.spA=SPA_MAXPT}if(n){setTimeout(()=>{try{log(`📊 체력·방어 스탯이 없어져서 찍어 둔 <b>${fmt(n)}포인트</b>를 돌려받았어요. [장비] 탭에서 다시 찍어 주세요!`,'#ffcf4a')}catch(e){}},1500)}return n}
 try{spMigrate()}catch(e){}
 const lukNeed=()=>{let m=0;try{m=mealEf('crit')||0}catch(e){}return Math.max(0,Math.ceil((CRIT_CAP-((ST&&ST.critRaw!=null?ST.critRaw:0)-m))/0.005-1e-9))};
@@ -1618,7 +1618,7 @@ const nearMobs=(cx,rx,ry,n)=>mobs.filter(m=>!m.dying&&!locked(m)&&Math.abs(m.x-c
 function attack(k){
 if(cd[k]>0||P.dead>0)return;const sk=jsk(k);if(!sk)return;
 if(k!=='z'){const c=mpCost(k);if(P.mp<c)return;P.mp-=c}
-cd[k]=sk.cd*(k==='z'?1:(1-.04*Math.max(0,Math.min(7,(S.jobLv|0)-5)))*(1-spCdr(S.spC)/100));P.swing=.25;P.sk=k;NET.swingN++;sfx((CAST[S.job]||CAST.none)[ADV_NEED[k]?'c':k]);const J=S.job,later=(t,fn)=>queue.push({t,fn});
+cd[k]=sk.cd*(k==='z'?1/(1+spAs(S.spA)/100):(1-.04*Math.max(0,Math.min(7,(S.jobLv|0)-5)))*(1-spCdr(S.spC)/100));P.swing=.25;P.sk=k;NET.swingN++;sfx((CAST[S.job]||CAST.none)[ADV_NEED[k]?'c':k]);const J=S.job,later=(t,fn)=>queue.push({t,fn});
 if(k!=='z'&&k!=='x')try{skBcast(k)}catch(e){}
 if(ADV_NEED[k]){if('ghjklv'.includes(k)){ultSkill(J,k,later);return}advSkill(J,k,later);return}
 {const F=B1_FN[J]&&B1_FN[J][k];if(F){try{F(later)}catch(e){console.error(e)}return}}
@@ -9140,6 +9140,7 @@ if(x==='tcx'){ixSend(T.u,'tcx',{tid:T.tid});return tradeEnd('교환을 취소했
 });
 /* ---------- 업데이트 소식 ---------- */
 const PATCH=[
+{id:'p20261206b',d:'12월 6일',t:'👟 민첩 스탯 강화',items:['👟 <b>민첩</b> 스탯이 이동속도에 더해 <b>기본 공격(Z) 속도</b>도 올려 줘요. 100포인트당 공격 속도 +0.5% (최대 <b>+10%</b>) · 이동속도 +0.75% (최대 +15%), 2,000포인트에서 둘 다 최대예요.','이미 민첩을 찍어 둔 모험가는 바로 공격 속도가 올라가요. 자동 사냥에도 적용돼요.']},
 {id:'p20261206a',d:'12월 6일',t:'👾 사냥터 몬스터 수 증가',items:['👾 모든 사냥터에 <b>일반 몬스터가 더 많이</b> 나와요. 혼자일 때 최대 9마리 → <b>15마리</b>, 같은 사냥터에 사람이 있으면 1명마다 +5마리 (최대 34마리)예요.','몬스터가 다시 나오는 속도도 빨라졌고, 사냥터에 처음 들어가면 10마리가 바로 나와 있어요.']},
 {id:'p20261205zz',d:'12월 5일',t:'🔮 신의 핵 드랍률 고정',items:['🔮 <b>신의 핵</b>은 드랍률 이벤트(주말 ×2 등)의 영향을 받지 않아요. 일반 몬스터 0.08% · 보스 5% · 1,500마리마다 확정으로 늘 똑같아요.']},
 {id:'p20261205zy',d:'12월 5일',t:'🔮 신의 핵 · 일반 몬스터에서도',items:['🔮 <b>신의 핵</b>이 이제 보스를 소환하지 않아도 Lv.1650 이상 사냥터의 <b>일반 몬스터</b>에서 확률(0.08%)로 나와요. 보스는 그대로 5%예요.','확정 획득도 <b>사냥 1,500마리마다</b>로 바뀌었어요 (보스 1마리 = 30마리로 계산). 지금까지 잡은 보스 수는 그대로 이어서 계산돼요 (보스 1마리 → 30마리).']},
@@ -10028,7 +10029,7 @@ addEventListener('pagehide',()=>{save();cloudSave(true)});addEventListener('befo
 }
 </script>
 <div id="verBar" hidden style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;background:#1c2140;border:1px solid #ffcf4a;color:#fff;border-radius:12px;padding:10px 14px;font:14px 'Noto Sans KR',sans-serif;box-shadow:0 8px 30px #0008">새 버전이 나왔어요. <button type="button" style="margin-left:8px;background:#ffcf4a;color:#1c0f05;border:0;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer" onclick="location.replace(location.pathname+'?v='+Date.now())">지금 업데이트</button></div>
-<script>(function(){var B='e560c393dd38';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
+<script>(function(){var B='3d9255a6c150';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
 if(first&&!sessionStorage.getItem('upd_'+m[1])){sessionStorage.setItem('upd_'+m[1],'1');location.replace(location.pathname+'?v='+m[1]);return}document.getElementById('verBar').hidden=false}catch(e){}}
 setTimeout(function(){chk(true)},300);setInterval(function(){chk(false)},180000)})();</script>
 </body>
