@@ -9144,6 +9144,8 @@ if(t==='mdec'){if(IX.asked['m'+from]!==d.mid)return;delete IX.asked['m'+from];lo
 if(t==='macc'){if(IX.asked['m'+from]!==d.mid)return;delete IX.asked['m'+from];const c=marCost();if(marOk()||S.gold<c){ixSend(from,'mcx',{});log('결혼을 진행할 수 없어서 취소했어요.','#ff5d6c');return}S.gold-=c;S.mar={u:from,nk,at:Date.now()};marCelebrate(nk);return}
 if(t==='muid'){const M=marOk();if(M&&M.u!==from&&Array.isArray(d.old)&&d.old.includes(M.u)){M.u=from;NET.presSig='';NET.rankSig='';save();log(`💍 <b>${esc(M.nk)}</b>님이 기기를 옮겨서 부부 정보를 새로 연결했어요.`,'#ff8ad8');render()}return}
 if(t==='mcx'||t==='mdiv'){const M=marOk();if(M&&M.u===from)marDivorce(t==='mcx'?'결혼이 취소되었어요.':`💔 <b>${esc(nk)}</b>님이 이혼했어요. 이제 미혼이에요.`);return}
+if(t==='abc'){abGot(from,d);return}
+if(t==='abN'){const PP=IX.party;if(PP&&PP.pid===d.pid&&PP.leader===from&&d.d===kstDay()){S.abN=abRec()+1;try{abUI()}catch(e){}dirty=1}return}
 if(t==='iq'){const eq=SLOT_ORDER.map(k=>S.equip[k]).filter(Boolean);ixSend(from,'ia',{eq,cb:cbPack(),lk:lkOf(),sx:sxOf(),lv:S.lv,j:S.job,cp:cpOf(ST),best:S.bestEnh,boss:S.bossKills,nk:S.nick,mar:marOk()?{nk:S.mar.nk,at:S.mar.at}:null});return}
 if(t==='ia'){const I=IX.info;if(I&&I.u===from){Object.assign(I,{wait:false,lk:lkClean(d.lk),sx:d.sx&&typeof d.sx==='object'?d.sx:null,eq:(Array.isArray(d.eq)?d.eq:[]).map(ixShowItem).filter(Boolean).slice(0,6),cb:cbClean(d.cb),lv:d.lv|0,j:d.j,cp:+d.cp||0,best:d.best|0,boss:d.boss|0,mar:d.mar&&typeof d.mar==='object'&&validNick(d.mar.nk)?{nk:d.mar.nk,at:+d.mar.at||0}:null});ixRender()}return}
 if(t==='pinv'&&d.wb&&WB&&WB.id===d.wb&&!WB.noAP&&!IX.party&&!IX.req&&!IX.trade&&!NET.banned&&validNick(S.nick)){ixSend(from,'pacc',{pid:d.pid});return}
@@ -9230,6 +9232,8 @@ if(x==='tcx'){ixSend(T.u,'tcx',{tid:T.tid});return tradeEnd('교환을 취소했
 });
 /* ---------- 업데이트 소식 ---------- */
 const PATCH=[
+{id:'p20261206q',d:'12월 6일',t:'👹 파티 자동소환 횟수 공유',items:['👥 파티 중에는 누가 보스를 자동소환하든 <b>파티원 모두의 자동소환 횟수가 같이 1회 줄어요</b>. (골드는 소환한 사람만 내요)']},
+{id:'p20261206q',d:'12월 6일',t:'👹 파티 보스 자동소환',items:['👑 파티 중에는 <b>파티장만</b> 보스 자동소환을 켤 수 있어요.','➖ 파티장이 자동소환하면 <b>파티원 모두의 오늘 횟수가 같이 줄어요</b>. (소환 골드는 파티장만 내요)']},
 {id:'p20261206p',d:'12월 6일',t:'🛠️ 보스 자동소환 수정',items:['🛠️ 다른 친구와 같은 사냥터에 있을 때 <b>보스 자동소환이 안 되던 문제</b>를 고쳤어요.','💬 마을·월드 보스 전투 중처럼 소환할 수 없는 곳에서는 <b>대기 중</b>이라고 알려 줘요.']},
 {id:'p20261206o',d:'12월 6일',t:'👹 보스 자동소환',items:['👹 <b>보스 자동소환</b> 버튼이 생겼어요! 켜 두면 사냥터에 보스가 없을 때 자동으로 불러요.','📅 하루 <b>100회</b>까지 (매일 0시 초기화) · 소환 비용(골드)은 그대로 · 골드가 부족하거나 횟수를 다 쓰면 자동으로 꺼져요.']},
 {id:'p20261206n',d:'12월 6일',t:'✨ 광장 가꾸기는 주간으로',items:['✨ 별빛 광장 경험치·드랍률 버프가 <b>매주 월요일 0시에 초기화</b>돼요. 매주 모두 함께 다시 가꿔요!','📈 최대치가 <b>+8% → +10%</b>로 올라갔어요.']},
@@ -9721,15 +9725,20 @@ const AB_MAX=100;let abT=3;
 const abRec=()=>{const d=kstDay();if(S.abD!==d){S.abD=d;S.abN=0}return S.abN|0};
 const abLeft=()=>Math.max(0,AB_MAX-abRec());
 function abUI(){const b=document.getElementById('abBtn');if(!b)return;const on=!!S.ab,t=on?`👹 자동소환 ON ${abLeft()}`:'👹 자동소환 OFF';if(b.textContent!==t)b.textContent=t;b.classList.toggle('on',on)}
-function abToggle(){abWhyL='';abWhyT=0;if(!S.ab&&abLeft()<=0)return log(`오늘 보스 자동소환 ${AB_MAX}회를 다 썼어요. 내일 0시에 다시 채워져요.`,'#ff5d6c');S.ab=!S.ab;abT=1;log(S.ab?`👹 <b>보스 자동소환 ON</b> · 사냥터에서 보스가 없으면 자동으로 불러요 (오늘 남은 횟수 <b>${abLeft()}회</b> · 소환 비용은 그대로 골드)`:'👹 보스 자동소환 OFF','#ff8a3d');abUI();save()}
-let abWhyL='',abWhyT=0;
+const abPty=()=>!!(IX.party&&!IX.party.wb&&IX.party.members&&IX.party.members.length>1);
+function abToggle(){abWhyL='';abWhyT=0;if(!S.ab&&abPty()&&!isLeader())return log('👹 파티 중에는 <b>파티장만</b> 보스 자동소환을 켤 수 있어요. 파티장이 소환하면 파티원 모두의 횟수가 같이 줄어요.','#ff8a3d');if(!S.ab&&abLeft()<=0)return log(`오늘 보스 자동소환 ${AB_MAX}회를 다 썼어요. 내일 0시에 다시 채워져요.`,'#ff5d6c');S.ab=!S.ab;abT=1;log(S.ab?`👹 <b>보스 자동소환 ON</b> · 사냥터에서 보스가 없으면 자동으로 불러요 (오늘 남은 횟수 <b>${abLeft()}회</b> · 소환 비용은 그대로 골드)`:'👹 보스 자동소환 OFF','#ff8a3d');abUI();save()}
+let abWhyL='',abWhyT=0,abGotT=0;
+// 파티: 누가 자동소환하든 파티원 모두의 횟수가 같이 줄어요
+function abShare(){const PP=IX.party;if(!PP||PP.wb)return;for(const m of PP.members)if(m.u&&m.u!==NET.uid)ixSend(m.u,'abc',{d:kstDay()})}
+function abGot(from,d){if(!inParty(from)||!d||d.d!==kstDay())return;const n=performance.now();if(n-abGotT<1500)return;abGotT=n;S.abN=Math.min(AB_MAX,abRec()+1);abUI();if(S.ab&&abLeft()<=0){S.ab=false;abUI();log(`👹 파티 자동소환으로 오늘 ${AB_MAX}회를 다 써서 자동소환이 꺼졌어요.`,'#ff8a3d')}dirty=1}
 function abWhy(){return S.town?'마을에서는 소환하지 않아요':S.raid?'레이드 중':WB?'월드 보스 전투 중':DUEL?'대결 중':TOWER?'무한의 탑 도전 중':TRIAL?'스킬 체험 중':P.dead>0?'쓰러진 상태':boss?'':''}
 function abTick(dt){if(!S.ab)return;abT-=dt;if(abT>0)return;abT=1.5;
+if(abPty()&&!isLeader()){S.ab=false;abUI();log('👹 파티에 들어가서 보스 자동소환이 꺼졌어요. 파티 중에는 파티장만 켤 수 있어요.','#ff8a3d');save();return}
 if(abLeft()<=0){S.ab=false;abUI();log(`👹 오늘 보스 자동소환 ${AB_MAX}회를 다 써서 자동소환이 꺼졌어요.`,'#ff8a3d');save();return}
 const why=abWhy();if(why){abWhyT+=1.5;if(abWhyT>=3&&abWhyL!==why){abWhyL=why;log(`👹 자동소환 대기 중 · ${why}. 사냥터로 가면 다시 불러요.`,'#9aa1c4')}return}abWhyT=0;abWhyL='';
 if(boss)return;
 const cost=bossCost();if(S.gold<cost){S.ab=false;abUI();log(`👹 골드가 부족해서 보스 자동소환이 꺼졌어요. (필요 ${fmt(cost)} G)`,'#ff5d6c');save();return}
-const host=isHost();summonBoss();if(boss||!host){S.abN=abRec()+1;abT=host?3:6;abUI();if(abLeft()===0)log(`👹 오늘 보스 자동소환을 모두 사용했어요.`,'#ff8a3d')}}
+const host=isHost();summonBoss();if(boss||!host){S.abN=abRec()+1;abT=host?3:6;abUI();if(abPty()&&isLeader()){for(const m of IX.party.members)if(m.u&&m.u!==NET.uid)ixSend(m.u,'abN',{pid:IX.party.pid,d:kstDay()})}abShare();if(abLeft()===0)log(`👹 오늘 보스 자동소환을 모두 사용했어요.`,'#ff8a3d')}}
 /* ---------- 대련장 (PvP) ---------- */
 var DUEL=null;const DUEL_TIME=90,DUEL_BASE=.03;
 const pvpRec=()=>{if(!S.pvp||typeof S.pvp!=='object')S.pvp={w:0,l:0,d:0};return S.pvp};
@@ -10155,7 +10164,7 @@ addEventListener('pagehide',()=>{save();cloudSave(true)});addEventListener('befo
 }
 </script>
 <div id="verBar" hidden style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;background:#1c2140;border:1px solid #ffcf4a;color:#fff;border-radius:12px;padding:10px 14px;font:14px 'Noto Sans KR',sans-serif;box-shadow:0 8px 30px #0008">새 버전이 나왔어요. <button type="button" style="margin-left:8px;background:#ffcf4a;color:#1c0f05;border:0;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer" onclick="location.replace(location.pathname+'?v='+Date.now())">지금 업데이트</button></div>
-<script>(function(){var B='182ae980c848';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
+<script>(function(){var B='607ba8cb9ba6';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
 if(first&&!sessionStorage.getItem('upd_'+m[1])){sessionStorage.setItem('upd_'+m[1],'1');location.replace(location.pathname+'?v='+m[1]);return}document.getElementById('verBar').hidden=false}catch(e){}}
 setTimeout(function(){chk(true)},300);setInterval(function(){chk(false)},180000)})();</script>
 </body>
