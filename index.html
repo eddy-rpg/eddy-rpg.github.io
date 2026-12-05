@@ -512,7 +512,7 @@ if(slot==='weapon')b.atk=8*g*m;else if(slot==='gloves'){b.atk=3*g*m;b.crit=1.2*m
 for(const k in b)b[k]=k==='crit'?Math.round(b[k]*10)/10:Math.max(1,Math.round(b[k]));return{t,b}}
 /* GOD: 신의 무구 */
 const GOD_LV=1650,GOD_C='#ff5ab4',GSH_CAP=100,GCORE_PITY=1500;
-const GSH_COST=[100,150,200,250,300],GG_NEED=[400,700,1000,1400,1800],GES_RIT=20,GES_COST=[10,15,20,25,30],GES_AWK=40,GCO_COST=[1,1,1,2,2],GCO_AWK=15;
+const GSH_COST=[100,150,200,250,300],GG_NEED=[400,700,1000,1400,1800],GES_RIT=20,GES_COST=[10,15,20,25,30],GES_AWK=40,GCO_COST=[1,1,1,2,2],GCO_AWK=15,GCO_RIT=3;
 const GOD_MAP=MAPS.findIndex(M=>M&&M.god);
 const godB=it=>!!(it&&it.gs!=null);
 const godGold=n=>Math.round(6*TP(2.7,MAPS.length-1)*300*(n+1)/1e8)*1e8;
@@ -529,7 +529,7 @@ for(const sl of SLOT_ORDER){const it=S.equip[sl];if(!godB(it)||it.ga||(it.gs|0)>
 const gcGive=()=>{S.gpity=0;S.gcore=(S.gcore|0)+1;sfx('job');flash=.3;text(m.x,mobY(m)-m.h-150,'🔮 신의 핵!',GOD_C,22,1.8);log(`<b style="color:${GOD_C}">🔮 신의 핵</b>을 얻었어요! 봉인을 다 푼 신의 무구를 각성시킬 수 있어요.`,GOD_C)};
 if(m.boss){gshAdd(12,m);S.gpity=(S.gpity|0)+30;if(rnd()<.05||S.gpity>=GCORE_PITY)gcGive()}
 else{if(rnd()<.12*DR)gshAdd(1,m);S.gpity=(S.gpity|0)+1;if(rnd()<.0008||S.gpity>=GCORE_PITY)gcGive()}}
-function godNext(it){if(!it||!it.grow)return null;if(!godB(it))return{k:'rit',es:GES_RIT,g:godGold(0)};if(it.ga)return null;const s=it.gs|0;if(s<5)return{k:'up',sh:GSH_COST[s],core:GCO_COST[s],es:GES_COST[s],g:godGold(s+1),gg:GG_NEED[s]};return{k:'awk',core:GCO_AWK,es:GES_AWK,g:godGold(7)}}
+function godNext(it){if(!it||!it.grow)return null;if(!godB(it))return{k:'rit',core:GCO_RIT,es:GES_RIT,g:godGold(0)};if(it.ga)return null;const s=it.gs|0;if(s<5)return{k:'up',sh:GSH_COST[s],core:GCO_COST[s],es:GES_COST[s],g:godGold(s+1),gg:GG_NEED[s]};return{k:'awk',core:GCO_AWK,es:GES_AWK,g:godGold(7)}}
 let godArm='';
 function godDo(id){const it=growAll().find(x=>x.id===id);if(!it)return;const c=godNext(it);if(!c)return;
 if(S.lv<GOD_LV)return log(`Lv.${GOD_LV}부터 할 수 있어요.`,'#ff5d6c');
@@ -9239,6 +9239,7 @@ if(x==='tcx'){ixSend(T.u,'tcx',{tid:T.tid});return tradeEnd('교환을 취소했
 /* ---------- 업데이트 소식 ---------- */
 const PATCH=[
 {id:'p20261206q',d:'12월 6일',t:'👹 파티 자동소환 횟수 공유',items:['👥 파티 중에는 누가 보스를 자동소환하든 <b>파티원 모두의 자동소환 횟수가 같이 1회 줄어요</b>. (골드는 소환한 사람만 내요)']},
+{id:'p20261206z',d:'12월 6일',t:'🔮 봉인 의식에도 신의 핵',items:['🔮 신의 무구 <b>봉인 의식</b>에 신의 핵 <b>3개</b>가 들어가요.','🔱 한 부위를 각성까지 하려면 신의 핵이 총 <b>25개</b> 필요해요. (의식 3 · 해제 7 · 각성 15)']},
 {id:'p20261206y',d:'12월 6일',t:'🔮 신의 핵 사용처 추가',items:['🔮 신의 무구 <b>봉인 해제에도 신의 핵</b>이 들어가요. ★1·★2·★3 각 1개 · ★4·★5 각 2개','✨ <b>각성</b>에는 신의 핵 <b>15개</b>가 들어가요. (기존 1개)','🔱 한 부위를 각성까지 하려면 신의 핵이 총 <b>22개</b> 필요해요.']},
 {id:'p20261206x',d:'12월 6일',t:'⚡ 관통 최대 2,500포인트',items:['⚡ 관통은 <b>최대 2,500포인트</b>까지 찍을 수 있어요. 100포인트당 <b>방어 무시 1.2%</b> (최대 30%) · <b>보스 피해 +0.6%</b> (최대 +15%)','🔁 2,500포인트보다 많이 찍었다면 넘친 포인트는 자동으로 돌려받아요.']},
 {id:'p20261206w',d:'12월 6일',t:'🔁 관통 스탯 초기화',items:['🔁 관통 수치가 바뀌어서, 이전 버전에서 <b>관통을 미리 찍은 친구는 스탯 포인트를 전부 초기화</b>해서 돌려드렸어요. [장비] 탭에서 다시 찍어 주세요!']},
@@ -10178,7 +10179,7 @@ addEventListener('pagehide',()=>{save();cloudSave(true)});addEventListener('befo
 }
 </script>
 <div id="verBar" hidden style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;background:#1c2140;border:1px solid #ffcf4a;color:#fff;border-radius:12px;padding:10px 14px;font:14px 'Noto Sans KR',sans-serif;box-shadow:0 8px 30px #0008">새 버전이 나왔어요. <button type="button" style="margin-left:8px;background:#ffcf4a;color:#1c0f05;border:0;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer" onclick="location.replace(location.pathname+'?v='+Date.now())">지금 업데이트</button></div>
-<script>(function(){var B='3e09d89fa447';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
+<script>(function(){var B='02446d8bb6c7';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
 if(first&&!sessionStorage.getItem('upd_'+m[1])){sessionStorage.setItem('upd_'+m[1],'1');location.replace(location.pathname+'?v='+m[1]);return}document.getElementById('verBar').hidden=false}catch(e){}}
 setTimeout(function(){chk(true)},300);setInterval(function(){chk(false)},180000)})();</script>
 </body>
