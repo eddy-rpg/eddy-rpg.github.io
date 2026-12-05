@@ -721,7 +721,8 @@ function save(){if(KICKED)return;try{const j=JSON.stringify(trSaveObj(TOWER?Obje
 function dropJob(){if(S.job==='none'||!JOBS[S.job])return rnd()<.8?'none':JOB_ORDER[Math.floor(rnd()*JOB_ORDER.length)];if(rnd()<.7)return S.job;const o=JOB_ORDER.filter(j=>j!==S.job);return o[Math.floor(rnd()*o.length)]}
 function makeItem(tier,slot,rar,wj){
 slot=slot||SLOT_ORDER[Math.floor(rnd()*6)];
-const m=RAR[rar].m*(0.9+rnd()*0.2),g=TP(2.2,tier),b={};
+// 영웅·전설 드랍 장비는 같은 등급의 성장 장비(영원의 유물)보다 조금 낮게 (최대 97%)
+const m=RAR[rar].m*(rar>=3?0.85+rnd()*0.12:0.9+rnd()*0.2),g=TP(2.2,tier),b={};
 if(slot==='weapon')b.atk=8*g*m;
 else if(slot==='gloves'){b.atk=3*g*m;b.crit=1.2*m}
 else if(slot==='helmet'){b.def=3*g*m;b.hp=15*g*m}
@@ -9075,6 +9076,7 @@ if(x==='tcx'){ixSend(T.u,'tcx',{tid:T.tid});return tradeEnd('교환을 취소했
 });
 /* ---------- 업데이트 소식 ---------- */
 const PATCH=[
+{id:'p20261205zu',d:'12월 5일',t:'⚖️ 드랍 장비 · 성장 장비 능력치 정리',items:['⚖️ 사냥 · 상자 · 제작으로 얻는 <b>영웅 · 전설 장비</b>의 능력치 범위를 조정했어요. 이제 같은 등급의 <b>성장 장비(영원의 유물)</b>보다 항상 조금 낮아요. (이전엔 운이 좋으면 더 높게 나오기도 했어요)','순서: 드랍 영웅 &lt; 성장 영웅 &lt; 드랍 전설 &lt; 성장 전설 &lt; <b>성장 유물</b> &lt; 🔱 신의 무구(봉인을 풀수록 더 강해짐) — 성장 장비를 키우는 게 가장 강해지는 길이에요!','이미 가지고 있는 장비의 능력치는 그대로예요.']},
 {id:'p20261205zt',d:'12월 5일',t:'🌍 월드 보스 알림 오류 추가 수정',items:['🌍 이미 쓰러진 월드 보스의 「출현!」 알림이 접속할 때 또 뜨던 문제를 한 번 더 고쳤어요. 접속 직후 서버 연결이 늦어도 <b>두 번 확인</b>하고, 살아 있을 때만 알려요.']},
 {id:'p20261205zs',d:'12월 5일',t:'🔱 신의 무구 재료 사냥터 확대',items:['💠 <b>신의 파편</b>과 🔮 <b>신의 핵</b>이 이제 종언의 성채뿐 아니라 <b>Lv.1650 이상 모든 사냥터</b>(종언의 성채 · 천둥 산맥 · 거울 세계 · 세계수 꼭대기 · 창세의 대장간 · 신들의 전장 · 별을 삼킨 바다 · 창조의 끝)에서 나와요.','🔱 신의 무구 <b>봉인 게이지</b>도 같은 사냥터 어디서든 차요. 한 곳에 사람이 몰리지 않게 흩어져서 사냥해요! (하루 파편 100개 제한 · 핵 40번째 확정은 그대로)']},
 {id:'p20261205zr',d:'12월 5일',t:'🌍 월드 보스 알림 오류 수정',items:['🌍 월드 보스가 이미 쓰러졌는데 <b>새로고침하거나 접속하면 「월드 보스 출현!」 알림이 다시 뜨던 문제</b>를 고쳤어요. 이제 접속하면 먼저 쓰러졌는지 확인하고, 살아 있을 때만 알려요.']},
@@ -9956,7 +9958,7 @@ addEventListener('pagehide',()=>{save();cloudSave(true)});addEventListener('befo
 }
 </script>
 <div id="verBar" hidden style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;background:#1c2140;border:1px solid #ffcf4a;color:#fff;border-radius:12px;padding:10px 14px;font:14px 'Noto Sans KR',sans-serif;box-shadow:0 8px 30px #0008">새 버전이 나왔어요. <button type="button" style="margin-left:8px;background:#ffcf4a;color:#1c0f05;border:0;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer" onclick="location.replace(location.pathname+'?v='+Date.now())">지금 업데이트</button></div>
-<script>(function(){var B='0b41b047878e';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
+<script>(function(){var B='53ef3a1394f3';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
 if(first&&!sessionStorage.getItem('upd_'+m[1])){sessionStorage.setItem('upd_'+m[1],'1');location.replace(location.pathname+'?v='+m[1]);return}document.getElementById('verBar').hidden=false}catch(e){}}
 setTimeout(function(){chk(true)},300);setInterval(function(){chk(false)},180000)})();</script>
 </body>
