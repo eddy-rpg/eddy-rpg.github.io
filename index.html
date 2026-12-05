@@ -814,20 +814,21 @@ const spRoom=k=>k==='spL'?lukNeed():SP_MAXPT[k]?Math.max(0,SP_MAXPT[k]-(S[k]|0))
 const spTotal=()=>Math.max(0,((S.lv|0)-1)*SP_PER+(S.spBonus|0));
 const spUsed=()=>SPS.reduce((a,[k])=>a+Math.max(0,S[k]|0),0);
 const spFree=()=>Math.max(0,spTotal()-spUsed());
-function stats(){relicSync();ttlAuto();
+let CPX=null;
+function stats(){relicSync();ttlAuto();const X=CPX||{};
 const o={atk:10+S.lv*3,def:S.lv,hp:100+S.lv*25,crit:5,mp:50+S.lv*5};
-for(const s of SLOT_ORDER){const it=S.equip[s];if(!it)continue;const v=itemStat(it);for(const k in v)o[k]+=v[k]}
-{const mm=Math.max(0,S.spM|0);o.mp=(o.mp+mm*2)*(1+mm*.0005);const a=Math.max(0,S.spS|0),l=Math.max(0,S.spL|0);o.atk=(o.atk+a*.5)*(1+a*.0003);o.crit+=l*.005;
+if(!X.equip)for(const s of SLOT_ORDER){const it=S.equip[s];if(!it)continue;const v=itemStat(it,X.enh?0:undefined);for(const k in v)o[k]+=v[k]}
+if(!X.sp){const mm=Math.max(0,S.spM|0);o.mp=(o.mp+mm*2)*(1+mm*.0005);const a=Math.max(0,S.spS|0),l=Math.max(0,S.spL|0);o.atk=(o.atk+a*.5)*(1+a*.0003);o.crit+=l*.005;
 const xa=clamp(+S.xAtk||0,-90,1e5),xd=clamp(+S.xDef||0,-90,1e5),xh=clamp(+S.xHp||0,-90,1e5);o.atk*=1+xa/100;o.def*=1+xd/100;o.hp*=1+xh/100;o.crit+=clamp(+S.xCrit||0,-50,80)}
-{const dx=rdexPct();if(dx){o.atk*=1+dx/100;o.hp*=1+dx/100}}
-try{o.atk*=1+mealEf('atk')/100;o.hp*=1+mealEf('hp')/100;o.crit+=mealEf('crit')}catch(e){}
-{let P0;try{P0=potSum()}catch(e){P0={atk:0,crit:0,boss:0,cdmg:0,hp:0,def:0}}o.atk*=1+P0.atk/100;o.hp*=1+P0.hp/100;o.def*=1+P0.def/100;o.crit+=P0.crit;o.boss=P0.boss;o.cdmg=P0.cdmg}
-try{const G0=godSum();o.atk*=1+G0.atk/100;o.hp*=1+G0.hp/100;o.def*=1+G0.def/100;o.crit+=G0.crit;o.boss+=G0.boss;o.cdmg+=G0.cdmg;o.gstrike=G0.strike;o.gguard=G0.guard}catch(e){}
-try{o.atk*=1+titleEf('atk')/100;o.hp*=1+titleEf('hp')/100;o.def*=1+titleEf('def')/100;o.crit+=titleEf('crit')}catch(e){}
-{const sc=setCounts();for(const id in sc){const n=sc[id],p=setPct(id==='grow'?myRaidIdx():RAIDS.findIndex(R=>R.id===id))/100;if(n>=2){o.atk*=1+p;o.hp*=1+p}if(n>=4){o.crit+=5;o.def*=1+p*1.5}if(n>=6){o.atk*=1+p*1.5;o.hp*=1+p*1.5}}}
-const md=job().mod;o.atk*=md.atk||1;o.def*=md.def||1;o.hp*=md.hp||1;o.mp*=md.mp||1;o.crit+=md.crit||0;
-const ad=S.job!=='none'&&JADV[S.jobLv|0];if(ad){o.atk*=ad.atk;o.hp*=ad.hp;o.def*=ad.def;o.crit+=ad.crit}
-const pt=S.pet&&petOf(S.pet);if(pt){const b=petBonus(pt);for(const k in b){if(k==='critP')o.crit+=b[k];else if(k==='crit')o.crit+=b[k]*.4;else o[k]*=1+b[k]/100}petOpOk(pt);for(const q of pt.op){const v=+q[1]||0;if(q[0]==='crit')o.crit+=v;else if(q[0]==='atk'||q[0]==='def'||q[0]==='hp'||q[0]==='mp')o[q[0]]*=1+v/100}}
+if(!X.rdex){const dx=rdexPct();if(dx){o.atk*=1+dx/100;o.hp*=1+dx/100}}
+if(!X.meal)try{o.atk*=1+mealEf('atk')/100;o.hp*=1+mealEf('hp')/100;o.crit+=mealEf('crit')}catch(e){}
+{let P0;try{P0=X.pot?{atk:0,crit:0,boss:0,cdmg:0,hp:0,def:0}:potSum()}catch(e){P0={atk:0,crit:0,boss:0,cdmg:0,hp:0,def:0}}o.atk*=1+P0.atk/100;o.hp*=1+P0.hp/100;o.def*=1+P0.def/100;o.crit+=P0.crit;o.boss=P0.boss;o.cdmg=P0.cdmg}
+if(!X.god)try{const G0=godSum();o.atk*=1+G0.atk/100;o.hp*=1+G0.hp/100;o.def*=1+G0.def/100;o.crit+=G0.crit;o.boss+=G0.boss;o.cdmg+=G0.cdmg;o.gstrike=G0.strike;o.gguard=G0.guard}catch(e){}
+if(!X.title)try{o.atk*=1+titleEf('atk')/100;o.hp*=1+titleEf('hp')/100;o.def*=1+titleEf('def')/100;o.crit+=titleEf('crit')}catch(e){}
+if(!X.set){const sc=setCounts();for(const id in sc){const n=sc[id],p=setPct(id==='grow'?myRaidIdx():RAIDS.findIndex(R=>R.id===id))/100;if(n>=2){o.atk*=1+p;o.hp*=1+p}if(n>=4){o.crit+=5;o.def*=1+p*1.5}if(n>=6){o.atk*=1+p*1.5;o.hp*=1+p*1.5}}}
+const md=X.job?{}:job().mod;o.atk*=md.atk||1;o.def*=md.def||1;o.hp*=md.hp||1;o.mp*=md.mp||1;o.crit+=md.crit||0;
+const ad=!X.job&&S.job!=='none'&&JADV[S.jobLv|0];if(ad){o.atk*=ad.atk;o.hp*=ad.hp;o.def*=ad.def;o.crit+=ad.crit}
+const pt=!X.pet&&S.pet&&petOf(S.pet);if(pt){const b=petBonus(pt);for(const k in b){if(k==='critP')o.crit+=b[k];else if(k==='crit')o.crit+=b[k]*.4;else o[k]*=1+b[k]/100}petOpOk(pt);for(const q of pt.op){const v=+q[1]||0;if(q[0]==='crit')o.crit+=v;else if(q[0]==='atk'||q[0]==='def'||q[0]==='hp'||q[0]==='mp')o[q[0]]*=1+v/100}}
 {const sy=raidSync();if(sy){o.atk*=sy.a;o.hp*=sy.h;o.def*=sy.d}}o.critRaw=o.crit;o.crit=Math.min(o.crit,CRIT_CAP);return o;
 }
 const cpOf=s=>{const v=Math.floor((+s.atk||0)*8+(+s.def||0)*5+(+s.hp||0)*0.8+(+s.mp||0)*0.4+(+s.crit||0)*(+s.atk||0)*0.1);return Number.isFinite(v)&&v>0?v:0};
@@ -1086,6 +1087,7 @@ const sel=CLOUD.sel&&CLOUD.saves.find(x=>x.id===CLOUD.sel);if(sel&&CLOUD.draft)r
 const q=CLOUD.search.trim(),rows=CLOUD.saves.filter(r=>r&&r.data&&(!q||String(r.nick||'').includes(q)));
 const n=CLOUD.notice&&CLOUD.notice.on?String(CLOUD.notice.text||''):'';
 return`<div class="sec">운영 · 마스터 도구</div>
+<div class="card" style="margin-bottom:12px;border-color:#ffcf4a66"><div class="nm">⚖️ 밸런스 점검</div><div class="st" style="margin:2px 0 6px">장비 서열 · 재료 사용처 · 레벨별 몬스터 강함을 한 번에 확인해요. 패치 전후로 눌러 보세요. (운영자만 보여요)</div><button class="btn sm primary" data-a="admBal">⚖️ 밸런스 점검 실행</button></div>
 <div class="card" style="margin-bottom:12px"><div class="nm">전체 공지</div><div class="st" style="margin:2px 0 6px">${n?'현재 공지: '+esc(n):'게시 중인 공지가 없어요.'}</div>
 <textarea id="admNotice" class="txt" maxlength="200" rows="2" placeholder="모든 플레이어 화면에 띄울 공지 (200자)"></textarea>
 <div class="acts"><button class="btn sm primary" data-a="admNotice">공지 보내기</button>${n?'<button class="btn sm" data-a="admNoticeOff">공지 내리기</button>':''}</div></div>
@@ -8197,7 +8199,7 @@ function cosBagTab(){try{cosNorm()}catch(e){}const L=S.cosInv||[];
 if(!L.length)return'<div class="empty">아직 치장 아이템이 없어요. 마을 왼쪽 발판 위의 <b style="color:#ff8ad8">꾸밈사 루루</b>에게서 살 수 있어요! ✨</div>';
 return`<div class="sec" style="margin-top:0">치장 ${L.length}/${COS_MAX} ${Object.keys(cosKeys()).length?'<button class="btn sm" data-a="cosUnAll" style="margin-left:8px">👕 모두 벗기</button>':''}</div>`+L.map(c=>{const sl=COS_SLOTS.find(x=>x[0]===c.slot)||COS_SLOTS[0],on=S.cos&&S.cos[c.slot]&&S.cos[c.slot].id===c.id;return`<div class="item" style="${on?'border-color:'+(c.c||'#ff8ad8'):''}"><div class="ico" style="font-size:20px;border-color:${c.c||'#ff8ad8'}">${c.ic||sl[2]}</div><div class="grow"><div class="nm"><span style="color:${c.dy||c.c||'#ff8ad8'}">${esc(c.n||'치장')}</span> <span class="lab">${sl[1]}</span>${c.dy?' <span class="lab" style="color:'+c.dy+'">🎨 염색됨</span>':''}${on?' <span class="lab" style="color:#5fe08a">착용 중</span>':''}</div>${c.d?`<div class="st">${esc(c.d)}</div>`:''}<div class="acts">${on?`<button class="btn sm" data-a="cosUn" data-s="${c.slot}">해제</button>`:`<button class="btn sm primary" data-a="cosEq" data-id="${c.id}">착용</button>`}</div></div></div>`}).join('')}
 function equipTab(){
-return `<div class="sec" style="display:flex;align-items:center;justify-content:space-between;gap:8px">착용 장비<button class="btn sm primary" data-a="gearGuide" style="font-size:13px;padding:4px 10px">📈 장비 성장 가이드</button></div><div class="grid2">${SLOT_ORDER.map(s=>{const it=S.equip[s];return`<div class="card"${it?` style="border-color:${RAR[it.rar].c}77;background:linear-gradient(135deg,${RAR[it.rar].c}14,transparent 60%),var(--panel)"`:''}><div class="slot">${icoHTML(it)}<div><div class="lab">${SLOTS[s].l}${rarTag(it)}</div><div class="nm">${it?iname(it):'<span style="color:#667">비어 있음</span>'}</div>${it?`<div class="st">${statLine(itemStat(it))}</div>`:''}</div></div>${it?`<div class="acts"><button class="btn sm" data-a="toEnh" data-id="${it.id}">강화</button><button class="btn sm" data-a="unequip" data-s="${s}">해제</button></div>`:''}</div>`}).join('')}</div>
+return `<div class="sec" style="display:flex;align-items:center;justify-content:space-between;gap:8px">착용 장비<span style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end"><button class="btn sm" data-a="cpOpen" style="font-size:13px;padding:4px 10px;border-color:#ffcf4a;color:#ffcf4a">📊 전투력 분석</button><button class="btn sm primary" data-a="gearGuide" style="font-size:13px;padding:4px 10px">📈 장비 성장 가이드</button></span></div><div class="grid2">${SLOT_ORDER.map(s=>{const it=S.equip[s];return`<div class="card"${it?` style="border-color:${RAR[it.rar].c}77;background:linear-gradient(135deg,${RAR[it.rar].c}14,transparent 60%),var(--panel)"`:''}><div class="slot">${icoHTML(it)}<div><div class="lab">${SLOTS[s].l}${rarTag(it)}</div><div class="nm">${it?iname(it):'<span style="color:#667">비어 있음</span>'}</div>${it?`<div class="st">${statLine(itemStat(it))}</div>`:''}</div></div>${it?`<div class="acts"><button class="btn sm" data-a="toEnh" data-id="${it.id}">강화</button><button class="btn sm" data-a="unequip" data-s="${s}">해제</button></div>`:''}</div>`}).join('')}</div>
 ${sfH(statSection,'eq:stat')}${sfH(setSection,'eq:set')}${sfH(cosSection,'eq:cos')}${sfH(marSection,'eq:mar')}${sfH(titleSection,'eq:ttl')}
 <div class="sec" style="margin-top:14px">능력치</div><table class="sumtbl"><tr><td>공격력</td><td>${fmt(ST.atk)}</td></tr><tr><td>방어력</td><td>${fmt(ST.def)}</td></tr><tr><td>최대 HP</td><td>${fmt(ST.hp)}</td></tr><tr><td>최대 MP</td><td>${fmt(ST.mp)}</td></tr><tr><td>치명타 확률</td><td>${ST.crit.toFixed(1)}%</td></tr><tr><td>경험치</td><td>${fmt(S.exp)} / ${fmt(expNeed(S.lv))}</td></tr></table>`;
 }
@@ -8225,6 +8227,41 @@ return`<div class="sec" style="margin-top:0">기타 아이템</div>`+bagRow('◆
 `<div class="sec">재료</div>`+(ms.length?ms.map(([n,i])=>bagRow('✦',MAT_C[i],`<span style="color:${MAT_C[i]}">${n}</span>`,mats()[i],matDesc(i),matUpBtn(i))).join(''):'<div class="empty">아직 모은 재료가 없어요. 사냥하면 가끔 떨어져요.</div>')}
 let petLast=null,petArm='';
 function petCard(p,acts){const R=PET_R[p.r],Sp=PET_SP[p.sp];return`<div class="item" style="${S.pet===p.id?'border-color:'+R.c:''}"><div class="ico" style="border-color:${R.c};color:${Sp.c};font-size:20px;${p.r>=3?'box-shadow:0 0 10px '+R.c:''}">${['●','▲','◆','✦'][Sp.e]}</div><div class="grow"><div class="nm"><span style="color:${R.c}">[${R.n}]</span> ${petEv(p)?'<b style="color:#ffe066">'+PET_EVS[petEv(p)]+'</b> ':''}${petName(p)}${p.en?` <b style="color:#ffcf4a">+${p.en}</b>`:''}${S.pet===p.id?' <span class="lab" style="color:#5fe08a">함께하는 중</span>':''}</div><div class="st">${petTxt(p)}</div><div class="st">✨ ${petOpTxt(p)}</div>${acts?`<div class="acts">${acts}</div>`:''}</div></div>`}
+// 📊 전투력 분석: 각 요소를 뺐을 때 전투력이 얼마나 줄어드는지로 기여도를 보여 줘요
+const CPB=[['lv','⭐','레벨 기본','#c3c7d6'],['equip','🗡️','장비 기본 능력치','#ffcf4a'],['enh','🔨','강화','#ff8a3d'],['sp','💪','스탯 포인트','#e8e2d0'],['job','🎓','직업 · 전직','#9fe6ff'],['set','🧩','세트 효과','#5aa9ff'],['pot','🔮','잠재 옵션','#c77dff'],['god','🔱','신의 무구','#ff5ab4'],['title','🏷️','칭호','#7be08a'],['pet','🐾','펫','#ffb35a'],['rdex','📖','레이드 도감','#a8c46a'],['meal','🍱','요리','#ff6a8a']];
+function cpBreak(){let full=0;try{full=cpOf(stats())}catch(e){}const out=[];
+for(const[k,ic,n,c] of CPB.slice(1)){CPX={[k]:1};let v=full;try{v=cpOf(stats())}catch(e){}CPX=null;const drop=full>0?Math.max(0,1-v/full):0,w=v>0&&full>v?Math.log(full/v):drop>0?5:0;if(w>0||k==='pot'||k==='enh')out.push({k,ic,n,c,drop,w})}
+CPX=null;try{ST=stats()}catch(e){}const W=out.reduce((a,x)=>a+x.w,0)||1;out.forEach(x=>x.sh=x.w/W);return{full,L:out.sort((a,b)=>b.w-a.w)}}
+function cpHints(){const H=[],eq=SLOT_ORDER.map(s=>S.equip[s]).filter(Boolean);
+const np=eq.filter(it=>!Array.isArray(it.pot)).length,lowp=eq.filter(it=>Array.isArray(it.pot)&&(it.pg|0)<2).length;if(np)H.push(`🔮 잠재 옵션을 안 연 장비가 <b>${np}개</b> 있어요. 대장장이 무쇠 → [잠재 옵션]`);else if(lowp)H.push(`🔮 잠재 등급이 레어·에픽인 장비가 <b>${lowp}개</b> 있어요. 재설정해서 등급을 올려 보세요.`);
+if(eq.length<6)H.push(`🗡️ 비어 있는 장비 칸이 <b>${6-eq.length}개</b> 있어요.`);
+const ae=eq.length?eq.reduce((a,it)=>a+(it.enh|0),0)/eq.length:0;if(eq.length&&ae<15)H.push(`🔨 장비 평균 강화가 <b>+${ae.toFixed(1)}</b>예요. +15까지는 비교적 안전하게 올릴 수 있어요.`);
+const gr=eq.filter(it=>it.grow).length;if(S.lv>=100&&gr<6)H.push(`🧩 성장 장비(영원의 유물)가 <b>${gr}/6</b>부위예요. 레이드에서 모아 세트 효과를 받아요.`);
+if(S.lv>=GOD_LV&&!eq.some(it=>godB(it)))H.push('🔱 Lv.1650부터 성장 장비로 <b>신의 무구</b>를 만들 수 있어요. 대장장이 → [신의 무구]');
+if(!S.title)H.push('🏷️ 칭호를 달면 능력치가 올라요. [장비] 탭에서 달아요.');
+if(!S.pet)H.push('🐾 펫이 없어요. 펫 조련사 모모에게 가 보세요.');
+if(S.job==='none'&&S.lv>=JOB_LV)H.push('🎓 아직 전직을 안 했어요. [전직] 탭에서 직업을 골라요.');
+return H.slice(0,4)}
+function cpOpen(){const{full,L}=cpBreak(),mx=Math.max(.0001,...L.map(x=>x.sh)),H=cpHints();
+showModal(`<h3 style="margin:0 0 4px;text-align:center">📊 내 전투력 분석</h3><div style="text-align:center;font-size:26px;color:#ffcf4a;font-family:Jua,sans-serif">${fmt(full)}</div><div class="st" style="text-align:center;margin-bottom:8px"><b>%</b>는 전투력에서 각 항목이 차지하는 비중이고, 오른쪽은 그 항목을 빼면 전투력이 얼마나 줄어드는지예요. 막대가 길수록 많이 기여해요.</div>
+<div style="text-align:left">${L.map(x=>`<div style="margin:6px 0"><div class="st" style="display:flex;justify-content:space-between;color:var(--ink)"><span>${x.ic} ${x.n}</span><span><b style="color:${x.c}">${x.w?Math.round(x.sh*100)+'%':'없음'}</b> <span class="lab">${x.w?'빼면 전투력 -'+Math.round(x.drop*100)+'%':'아직 없어요'}</span></span></div><div style="height:10px;border-radius:6px;background:#ffffff14;overflow:hidden"><div style="height:100%;width:${Math.max(x.w?2:0,x.sh/mx*100)}%;background:${x.c};border-radius:6px"></div></div></div>`).join('')}</div>
+${H.length?`<div class="card" style="margin-top:10px;text-align:left;border-color:#ffcf4a66"><div class="nm" style="color:#ffcf4a">💡 다음에 키우면 좋은 것</div>${H.map(h=>`<div class="st" style="margin-top:4px;color:var(--ink)">• ${h}</div>`).join('')}</div>`:''}`,{ok:'닫기'})}
+// ⚖️ 운영자 전용 밸런스 점검
+function admBalance(){if(!CLOUD.owner)return;const ok=b=>b?'<b style="color:#7be08a">✅</b>':'<b style="color:#ff5d6c">⚠️</b>',f=x=>fmt(Math.round(x)),wa=(lv,gr,gs,ga)=>growBase('weapon',lv,gr,gs,ga).b.atk,dropMax=(t,r)=>8*TP(2.2,t)*RAR[r].m*.97;let warn=0;
+// 1) 장비 서열
+const LV=[100,500,1000,1650,2000,2400,MAX_LV];let g1='';for(const lv of LV){const t=growTier(lv),v=[dropMax(t,3),wa(lv,3),dropMax(t,4),wa(lv,4),wa(lv,5),wa(lv,5,0),wa(lv,5,5),wa(lv,5,5,1)],good=v.every((x,i)=>!i||x>=v[i-1]);if(!good)warn++;g1+=`<tr><td>${ok(good)} Lv.${lv}</td>${v.map(x=>`<td>${f(x)}</td>`).join('')}</tr>`}
+// 2) 재료
+const mc=[];if(MAT_C.length<MATS.length)mc.push('재료 색 부족');MATS.forEach((n,i)=>{if(!MAPS[i])mc.push(n+': 사냥터 없음')});if(MAPS.length>MATS.length)mc.push('재료 이름 없는 사냥터 '+(MAPS.length-MATS.length)+'곳');
+try{if(mainList(MATS.length-1).length<MATS.length)mc.push('잠재·부적에 고를 수 없는 재료 있음')}catch(e){mc.push('재료 선택 목록 오류')}if(typeof matUp!=='function')mc.push('재료 합성 없음');if(mc.length)warn++;
+// 3) 레벨별 몬스터 vs 기준 플레이어 (성장 전설 +15 무기 기준 공격력으로 몇 번 때려야 하는지)
+const z0=S.zone;S.zone=0;let g3='',pv=null;try{MAPS.forEach((M,t)=>{const lv=Math.max(1,M.req),pa=10+lv*3+wa(lv,4)*enhMult(15),n=mobStats0(t,0,false),b=mobStats0(t,0,true),hn=n.hp/pa,hb=b.hp/pa,jump=pv?hn/pv:1,good=jump<3&&jump>.33;if(!good)warn++;pv=hn;g3+=`<tr><td>${ok(good)} ${esc(M.name)}</td><td>${M.req}</td><td>${hn.toFixed(1)}</td><td>${hb.toFixed(0)}</td><td>${f(n.atk)}</td></tr>`})}finally{S.zone=z0}
+const th='style="padding:2px 4px;font-size:11px;color:var(--muted);text-align:right"',tb='style="width:100%;border-collapse:collapse;font-size:11px;text-align:right"';
+showModal(`<h3 style="margin:0 0 4px;text-align:center">⚖️ 밸런스 점검 ${warn?`<span style="color:#ff5d6c">· 확인 필요 ${warn}건</span>`:'<span style="color:#7be08a">· 문제 없음</span>'}</h3>
+<div style="text-align:left;max-height:60vh;overflow:auto">
+<div class="nm" style="margin-top:6px">1. 장비 서열 (무기 공격력, 왼쪽→오른쪽으로 커져야 정상)</div><table ${tb}><tr><td ${th}></td><td ${th}>드랍영웅</td><td ${th}>성장영웅</td><td ${th}>드랍전설</td><td ${th}>성장전설</td><td ${th}>유물</td><td ${th}>봉인0</td><td ${th}>봉인5</td><td ${th}>각성</td></tr>${g1}</table>
+<div class="nm" style="margin-top:10px">2. 재료 사용처</div><div class="st">${mc.length?mc.map(x=>'⚠️ '+esc(x)).join('<br>'):`✅ 재료 ${MATS.length}종 모두 사냥터·색 있음 · 잠재/부적에 모두 선택 가능 · 합성 가능`}</div>
+<div class="nm" style="margin-top:10px">3. 사냥터별 몬스터 강함 (기준: 그 레벨의 성장 전설 +15 무기)</div><div class="st">일반 몬스터·보스를 몇 번 때려야 잡는지예요. 앞 사냥터보다 3배 넘게 튀면 ⚠️</div><table ${tb}><tr><td ${th} style="text-align:left">사냥터</td><td ${th}>Lv</td><td ${th}>일반(방)</td><td ${th}>보스(방)</td><td ${th}>몬스터 공격</td></tr>${g3}</table>
+</div>`,{ok:'닫기'})}
 let MD_OK=null;function showModal(h,o){let md=document.getElementById('msgModal');if(!md){md=document.createElement('div');md.id='msgModal';md.className='modal';document.body.appendChild(md);md.addEventListener('click',e=>{const ok=e.target.closest('[data-mok]');if(e.target===md||e.target.closest('[data-mc]')||ok){md.hidden=true;const f=MD_OK;MD_OK=null;if(ok&&f)f()}})}
 MD_OK=o&&o.onOk||null;md.innerHTML=`<div class="mbox" style="max-width:420px">${h}<div style="display:flex;gap:8px;justify-content:center;margin-top:14px">${o&&o.onOk?`<button class="btn" data-mc="1">${o.cancel||'취소'}</button><button class="btn primary" data-mok="1">${o.ok||'확인'}</button>`:'<button class="btn primary" data-mc="1">확인</button>'}</div></div>`;md.hidden=false}
 const RN_END='2026-12-25',RN_NEED=200,rnOn=()=>kstDay()<=RN_END;
@@ -8781,6 +8818,8 @@ if(a==='guideGo'){guideResume();return}
 if(a==='guideRe'){S.gds=[];guideStart(0);return}
 if(a==='guideNew'){guideResume();return}
 if(a==='nbOpen'){openNewbie();return}
+if(a==='cpOpen'){cpOpen();return}
+if(a==='admBal'){if(CLOUD.owner)admBalance();return}
 if(a==='matUp'){matUp(+b.dataset.k|0,+b.dataset.n||1);return}
 if(a==='nbBoxOpen'){nbOpenBox(+b.dataset.k|0);return}
 if(a==='touchMode'){const nx={auto:'on',on:'off',off:'auto'}[touchPref()]||'auto';try{localStorage.setItem('rpg_touch',nx)}catch(e){}TOUCH=nx==='on'?true:nx==='off'?false:touchAuto();document.body.classList.toggle('tch',TOUCH);try{window.__lay&&window.__lay()}catch(e){}log('화면 터치 버튼: '+(nx==='on'?'항상 켜기':nx==='off'?'끄기':'자동'),'#9aa1c4');render();return}
@@ -9076,6 +9115,7 @@ if(x==='tcx'){ixSend(T.u,'tcx',{tid:T.tid});return tradeEnd('교환을 취소했
 });
 /* ---------- 업데이트 소식 ---------- */
 const PATCH=[
+{id:'p20261205zv',d:'12월 5일',t:'📊 내 전투력 분석',items:['📊 [장비] 탭 <b>착용 장비</b> 옆에 <b>[📊 전투력 분석]</b> 버튼이 생겼어요. 장비 · 강화 · 직업 · 세트 · 잠재 옵션 · 신의 무구 · 칭호 · 펫 등이 내 전투력에서 <b>얼마나 차지하는지</b> 막대로 보여 줘요.','💡 아래에 <b>다음에 키우면 좋은 것</b>(잠재 안 연 장비, 빈 장비 칸, 칭호 · 펫 등)도 알려 줘요.']},
 {id:'p20261205zu',d:'12월 5일',t:'⚖️ 드랍 장비 · 성장 장비 능력치 정리',items:['⚖️ 사냥 · 상자 · 제작으로 얻는 <b>영웅 · 전설 장비</b>의 능력치 범위를 조정했어요. 이제 같은 등급의 <b>성장 장비(영원의 유물)</b>보다 항상 조금 낮아요. (이전엔 운이 좋으면 더 높게 나오기도 했어요)','순서: 드랍 영웅 &lt; 성장 영웅 &lt; 드랍 전설 &lt; 성장 전설 &lt; <b>성장 유물</b> &lt; 🔱 신의 무구(봉인을 풀수록 더 강해짐) — 성장 장비를 키우는 게 가장 강해지는 길이에요!','이미 가지고 있는 장비의 능력치는 그대로예요.']},
 {id:'p20261205zt',d:'12월 5일',t:'🌍 월드 보스 알림 오류 추가 수정',items:['🌍 이미 쓰러진 월드 보스의 「출현!」 알림이 접속할 때 또 뜨던 문제를 한 번 더 고쳤어요. 접속 직후 서버 연결이 늦어도 <b>두 번 확인</b>하고, 살아 있을 때만 알려요.']},
 {id:'p20261205zs',d:'12월 5일',t:'🔱 신의 무구 재료 사냥터 확대',items:['💠 <b>신의 파편</b>과 🔮 <b>신의 핵</b>이 이제 종언의 성채뿐 아니라 <b>Lv.1650 이상 모든 사냥터</b>(종언의 성채 · 천둥 산맥 · 거울 세계 · 세계수 꼭대기 · 창세의 대장간 · 신들의 전장 · 별을 삼킨 바다 · 창조의 끝)에서 나와요.','🔱 신의 무구 <b>봉인 게이지</b>도 같은 사냥터 어디서든 차요. 한 곳에 사람이 몰리지 않게 흩어져서 사냥해요! (하루 파편 100개 제한 · 핵 40번째 확정은 그대로)']},
@@ -9958,7 +9998,7 @@ addEventListener('pagehide',()=>{save();cloudSave(true)});addEventListener('befo
 }
 </script>
 <div id="verBar" hidden style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;background:#1c2140;border:1px solid #ffcf4a;color:#fff;border-radius:12px;padding:10px 14px;font:14px 'Noto Sans KR',sans-serif;box-shadow:0 8px 30px #0008">새 버전이 나왔어요. <button type="button" style="margin-left:8px;background:#ffcf4a;color:#1c0f05;border:0;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer" onclick="location.replace(location.pathname+'?v='+Date.now())">지금 업데이트</button></div>
-<script>(function(){var B='53ef3a1394f3';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
+<script>(function(){var B='509c6b321f7c';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
 if(first&&!sessionStorage.getItem('upd_'+m[1])){sessionStorage.setItem('upd_'+m[1],'1');location.replace(location.pathname+'?v='+m[1]);return}document.getElementById('verBar').hidden=false}catch(e){}}
 setTimeout(function(){chk(true)},300);setInterval(function(){chk(false)},180000)})();</script>
 </body>
