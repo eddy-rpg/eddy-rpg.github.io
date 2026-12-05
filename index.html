@@ -934,7 +934,7 @@ function dedupe(ps){const m=new Map();for(const p of ps){if(!p.by){m.set(p.peer,
 function dupKick(){if(KICKED)return;KICKED=true;auto&&toggleAuto('sys');IX.trade=null;IX.req=null;try{ixRender()}catch(e){}
 NET.unsubs.forEach(f=>{try{f()}catch(e){}});NET.unsubs=[];try{NET.mapRoom&&NET.mapRoom.leave().catch(()=>{})}catch(e){}NET.mapRoom=null;NET.mapPeers=[];NET.remotes={};
 try{NET.room&&NET.room.leave&&NET.room.leave().catch(()=>{})}catch(e){}NET.room=null;document.getElementById('dupModal').hidden=false}
-function lobbyPresence(){if(!NET.room||KICKED)return;const p={map:S.town?-1:S.raid?-2:DUEL?-3:WB?-4:S.map,z:S.town?0:(S.zone|0),lv:S.lv,j:TRIAL?TRIAL.oj:S.job,jl:(TRIAL?TRIAL.ojl:S.jobLv)|0,cp:cpOf(ST),nk:S.nick,st:TAB_ST,pq:lpPq()};const sig=JSON.stringify(p);if(sig===NET.lpSig)return;NET.lpSig=sig;NET.room.presence(p).catch(()=>{})}
+function lobbyPresence(){if(!NET.room||KICKED)return;const p={map:S.town?-1:S.raid?-2:DUEL?-3:WB?-4:S.map,z:S.town?0:(S.zone|0),lv:S.lv,j:TRIAL?TRIAL.oj:S.job,jl:(TRIAL?TRIAL.ojl:S.jobLv)|0,cp:cpOf(ST),nk:S.nick,st:TAB_ST,pq:lpPq(),pl:IX.party&&IX.party.wb&&WB&&IX.party.wb===WB.id&&isLeader()?IX.party.members.length:0};const sig=JSON.stringify(p);if(sig===NET.lpSig)return;NET.lpSig=sig;NET.room.presence(p).catch(()=>{})}
 function setupLobby(){
 const r=NET.room;
 r.onPeers(ch=>{if(KICKED)return;if(NET.uid&&ch.peers.some(p=>!p.sameTab&&p.by===NET.uid&&(+(p.presence&&p.presence.st)||0)>TAB_ST)){dupKick();return}const vw=ch.peers.filter(p=>p.kind==='viewer');NET.lobbyPeers=vw.filter(p=>p.sameTab).concat(dedupe(vw.filter(p=>!p.sameTab&&p.by!==NET.uid)));learnNicks(NET.lobbyPeers);const me=ch.peers.find(p=>p.sameTab);if(me){NET.myPeer=me.peer;NET.myTag=me.peer.slice(-5)}resolveNames(NET.lobbyPeers.map(p=>p.by)).then(()=>{if(tab==='party'||tab==='map')dirty=1})},()=>{});
@@ -3568,7 +3568,7 @@ if(fx.length>260)fx.splice(0,fx.length-260)}
 var PTY_SIG='',PTY_DONE=false,PTY_AT=0;
 function ptySave(){try{const P0=IX.party,j=P0?JSON.stringify({pid:P0.pid,leader:P0.leader,members:P0.members}):'';localStorage.setItem('rpg_party',JSON.stringify({p:j,t:Date.now(),nick:S.nick}));if(j!==PTY_SIG){PTY_SIG=j;S.pty=j;save()}if(j&&(!S.ptyT||Date.now()-S.ptyT>60000))S.ptyT=Date.now();}catch(e){}}
 function ptyRestore(){if(PTY_DONE||!NET.room||!NET.uid||!validNick(S.nick))return;PTY_DONE=true;PTY_AT=Date.now();if(IX.party)return;let j='';try{const a=JSON.parse(localStorage.getItem('rpg_party')||'null');if(a&&a.nick===S.nick&&Date.now()-a.t<21600000)j=a.p}catch(e){}if(!j&&S.pty&&Date.now()-(+S.ptyT||+S.savedAt||0)<21600000)j=S.pty;if(!j)return;
-try{const d=JSON.parse(j);if(!d||typeof d.pid!=='string'||!Array.isArray(d.members)||!d.members.some(m=>m&&m.u===NET.uid)||d.members.length<2)return;const mem=d.members.filter(m=>m&&typeof m.u==='string').slice(0,4).map(m=>({u:m.u,nk:validNick(m.nk)?m.nk:ixNick(m.u)}));IX.party={pid:d.pid,leader:typeof d.leader==='string'?d.leader:NET.uid,members:mem};const now=Date.now();for(const m of mem)IX.seen[m.u]=now;PTY_SIG=j;
+try{const d=JSON.parse(j);if(!d||typeof d.pid!=='string'||!Array.isArray(d.members)||!d.members.some(m=>m&&m.u===NET.uid)||d.members.length<2)return;const mem=d.members.filter(m=>m&&typeof m.u==='string').slice(0,60).map(m=>({u:m.u,nk:validNick(m.nk)?m.nk:ixNick(m.u)}));IX.party={pid:d.pid,leader:typeof d.leader==='string'?d.leader:NET.uid,members:mem};const now=Date.now();for(const m of mem)IX.seen[m.u]=now;PTY_SIG=j;
 if(isLeader())partyPush();else{ixSend(IX.party.leader,'pchk',{pid:d.pid});IX.pchk={pid:d.pid,t:Date.now(),n:1}}log('🤝 이전 파티를 다시 이었어요.','#5fe08a');render()}catch(e){}}
 setInterval(()=>{try{if(S.xcB&&!(S.xcB.t>0))S.xcB=null;else if(S.xcB&&!document.hidden){S.xcB.t-=1;if(S.xcB.t<=0){S.xcB=null;log('🎟️ 경험치 쿠폰 시간이 끝났어요.','#9aa1c4')}}}catch(e){}try{if(S.meal&&!S.meal.p&&S.job!=='cook'){S.meal=null;ST=stats()}ptyRestore();{const Q=IX.pchk,P0=IX.party;if(Q&&P0&&P0.pid===Q.pid&&!isLeader()&&Q.n<10&&Date.now()-Q.t>12000){Q.t=Date.now();Q.n++;ixSend(P0.leader,'pchk',{pid:Q.pid})}else if(Q&&(!P0||P0.pid!==Q.pid))IX.pchk=null}if(PTY_DONE){ptySave();if(S.meal&&S.meal.p&&(!IX.party||IX.party.pid!==S.meal.p)&&Date.now()<(+S.meal.until||0)){const R=MEALS[S.meal.k];S.meal=null;ST=stats();log(`파티를 떠나서 나눠 받은 ${R?R.ic+' '+R.n:'요리'} 효과가 사라졌어요.`,'#cfd4e6');save()}}}catch(e){}},1000);
 /* ---------- 요리사 · 요리 ---------- */
@@ -8338,8 +8338,8 @@ let rankSort='cp';
 function partyTab(){
 if(!NET.room)return`<div class="sec">함께 플레이</div><div class="card"><div class="nm">지금은 혼자 플레이 중이에요</div><div class="st" style="margin-top:6px">서버에 연결하는 중이에요. 잠시 기다리거나 새로고침해 주세요.</div></div>`;
 const ps=[...NET.lobbyPeers].sort((a,b)=>(b.sameTab?1:0)-(a.sameTab?1:0));
-const PP=IX.party,ptxt=PP?`<div class="sec">내 파티 (${PP.members.length}/4)${isLeader()?' · 파티장':''}</div><div class="card" style="margin-bottom:12px">${PP.members.map(m=>{const lp=m.u===NET.uid?null:ixLobby(m.u),pr=lp&&lp.presence||{},mi=Number.isInteger(pr.map)&&MAPS[pr.map]?pr.map:null;return`<div class="mapc" style="margin:4px 0"><div class="st">${m.u===PP.leader?'👑 ':'★ '}<b style="color:var(--ink)">${esc(m.u===NET.uid?S.nick+' (나)':m.nk)}</b>${m.u===NET.uid?'':' · '+(lp?(pr.map===-1?TOWN.name:pr.map===-2?'레이드 중':pr.map===-3?'대련 중':pr.map===-4?'월드 보스':mi!=null?MAPS[mi].name:'이동 중'):'연결 확인 중')}</div>${isLeader()&&m.u!==NET.uid?`<div class="acts" style="margin:0;flex:none"><button class="btn sm" data-a="pGive" data-u="${esc(m.u)}">양도</button><button class="btn sm danger" data-a="pKick" data-u="${esc(m.u)}">추방</button></div>`:''}</div>`}).join('')}<div class="st" style="margin-top:6px">같은 사냥터에 있는 파티원 1명마다 경험치 +10%</div><div class="acts"><button class="btn sm danger" data-a="partyLeave">${isLeader()?'파티 해산':'파티 나가기'}</button></div></div>`:`<div class="card" style="margin-bottom:12px"><div class="nm">파티 · 교환</div><div class="st" style="margin-top:4px">같은 곳에 있는 다른 캐릭터를 <b>클릭</b>하면 정보 보기 · 교환 신청 · 파티 초대를 할 수 있어요.</div></div>`;
-const canInv=(!PP||isLeader())&&(!PP||PP.members.length<4),cand=canInv?ps.filter(p=>!p.sameTab&&p.by&&!inParty(p.by)&&validNick((p.presence||{}).nk)):[];
+const PP=IX.party,ptxt=PP?`<div class="sec">${PP.wb?'🌍 월드 보스 파티':'내 파티'} (${PP.members.length}${PP.wb?'명':'/4'})${isLeader()?' · 파티장':''}</div><div class="card" style="margin-bottom:12px">${PP.members.map(m=>{const lp=m.u===NET.uid?null:ixLobby(m.u),pr=lp&&lp.presence||{},mi=Number.isInteger(pr.map)&&MAPS[pr.map]?pr.map:null;return`<div class="mapc" style="margin:4px 0"><div class="st">${m.u===PP.leader?'👑 ':'★ '}<b style="color:var(--ink)">${esc(m.u===NET.uid?S.nick+' (나)':m.nk)}</b>${m.u===NET.uid?'':' · '+(lp?(pr.map===-1?TOWN.name:pr.map===-2?'레이드 중':pr.map===-3?'대련 중':pr.map===-4?'월드 보스':mi!=null?MAPS[mi].name:'이동 중'):'연결 확인 중')}</div>${isLeader()&&m.u!==NET.uid?`<div class="acts" style="margin:0;flex:none"><button class="btn sm" data-a="pGive" data-u="${esc(m.u)}">양도</button><button class="btn sm danger" data-a="pKick" data-u="${esc(m.u)}">추방</button></div>`:''}</div>`}).join('')}<div class="st" style="margin-top:6px">같은 사냥터에 있는 파티원 1명마다 경험치 +10%</div><div class="acts"><button class="btn sm danger" data-a="partyLeave">${isLeader()?'파티 해산':'파티 나가기'}</button></div></div>`:`<div class="card" style="margin-bottom:12px"><div class="nm">파티 · 교환</div><div class="st" style="margin-top:4px">같은 곳에 있는 다른 캐릭터를 <b>클릭</b>하면 정보 보기 · 교환 신청 · 파티 초대를 할 수 있어요.</div></div>`;
+const canInv=(!PP||isLeader())&&(!PP||PP.wb||PP.members.length<4),cand=canInv?ps.filter(p=>!p.sameTab&&p.by&&!inParty(p.by)&&validNick((p.presence||{}).nk)):[];
 const invTxt=canInv?`<div class="sec">${PP?'파티원 추가':'파티 만들기'}</div><div class="card" style="margin-bottom:12px">${cand.length?cand.map(p=>{const pr=p.presence||{},J=JOBS[pr.j]&&Object.hasOwn(JOBS,pr.j)?JOBS[pr.j]:JOBS.none;return`<div class="mapc" style="margin:4px 0"><div class="st"><b style="color:var(--ink)">${esc(pr.nk)}</b> · Lv.${pr.lv|0} <span style="color:${J.color}">${J.n}</span></div><button class="btn sm" data-a="pInv" data-u="${esc(p.by)}" data-n="${esc(pr.nk)}" style="flex:none">초대</button></div>`}).join(''):'<div class="st">초대할 수 있는 접속자가 없어요.</div>'}</div>`:'';
 return ptxt+invTxt+`<div class="sec">지금 접속 중 (${ps.length}명)</div>${ps.map(p=>{const pr=p.presence||{},J=JOBS[pr.j]&&Object.hasOwn(JOBS,pr.j)?JOBS[pr.j]:JOBS.none,inTown=pr.map===-1,mi=Number.isInteger(pr.map)&&MAPS[pr.map]?pr.map:null,same=inTown?S.town:(mi!=null&&!S.town&&mi===S.map),can=!same&&(inTown||mi!=null);
 return`<div class="item"><div class="ico" style="border-color:${J.color};color:${J.color}">${J.n[0]}</div><div class="grow"><div class="nm">${esc(p.sameTab?(S.nick||NET.me||'나')+' (나)':(validNick(pr.nk)?pr.nk:nameOf(p.by)))}</div><div class="st">Lv.${pr.lv|0} ${p.sameTab?job().n:jobNameOf(pr.j,pr.jl)} · 전투력 ${fmt(+pr.cp||0)} · ${inTown?TOWN.name:mi!=null?MAPS[mi].name:'이동 중'}${same&&!p.sameTab?' <b style="color:#5fe08a">· 같은 곳</b>':''}</div>${can&&!p.sameTab?`<div class="acts">${inTown?'<button class="btn sm" data-a="town">마을로 가기</button>':`<button class="btn sm" data-a="go" data-id="${mi}">이 사냥터로 가기</button>`}</div>`:''}</div></div>`}).join('')}
@@ -8634,7 +8634,7 @@ const ixLobby=u=>NET.lobbyPeers.find(p=>p.by===u&&!p.sameTab);
 function ixSend(to,t,d){if(!NET.room||!to)return Promise.resolve();return NET.room.emit('ix',Object.assign({to,t},d||{})).catch(()=>{})}
 const inParty=u=>!!(IX.party&&IX.party.members.some(m=>m.u===u));
 const isLeader=()=>!!(IX.party&&IX.party.leader===NET.uid);
-function partyMul(){if(!IX.party)return 1;const here=new Set(NET.mapPeers.map(p=>p.by));const n=IX.party.members.filter(m=>m.u!==NET.uid&&here.has(m.u)).length;return 1+.1*n}
+function partyMul(){if(!IX.party)return 1;const here=new Set(NET.mapPeers.map(p=>p.by));const n=Math.min(3,IX.party.members.filter(m=>m.u!==NET.uid&&here.has(m.u)).length);return 1+.1*n}
 function ixCan(){if(!NET.room||!NET.uid)return'서버에 연결된 뒤에 할 수 있어요.';if(NET.banned)return'이용이 제한된 상태예요.';if(!validNick(S.nick))return'먼저 닉네임을 정해 주세요.';return''}
 function ixOpen(){ixModal.hidden=false;ixRender()}
 function ixPrevDraw(){const I=IX.info,el=document.getElementById('ixPrev');if(!I||!I.lk||!el||ixModal.hidden)return;const g=el.getContext('2d'),W=el.width,H=el.height,T=performance.now()/1000;g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,W,H);
@@ -8694,11 +8694,13 @@ for(const it of got){S.nextId=Math.max(+S.nextId||1,1);it.id=S.nextId++;S.inv.pu
 ST=stats();save();CLOUD.last=0;cloudSave(true);sfx('coin');
 tradeEnd(`<b style="color:#5fe08a">${esc(T.nk)}</b>님과 교환을 마쳤어요. (아이템 ${got.length}개 · ${fmt(T.th.gold)} G 받음)`,'#5fe08a')}
 // --- 파티
-function partyPush(){const P0=IX.party;if(!P0||!isLeader())return;for(const m of P0.members)if(m.u!==NET.uid)ixSend(m.u,'pupd',{pid:P0.pid,leader:P0.leader,members:P0.members})}
+function partyPush(){const P0=IX.party;if(!P0||!isLeader())return;for(const m of P0.members)if(m.u!==NET.uid)ixSend(m.u,'pupd',{pid:P0.pid,leader:P0.leader,members:P0.members,wb:P0.wb||0})}
+// 월드 보스에 들어가면 이전 파티에서 나와요 (파티장이면 남은 사람에게 파티장을 넘겨요)
+function wbDropParty(id){const P0=IX.party;if(!P0||(P0.wb&&P0.wb===id))return;if(isLeader()){const rest=P0.members.filter(m=>m.u!==NET.uid);if(rest.length>=2){const nl=rest[0].u;for(const m of rest)ixSend(m.u,'pupd',{pid:P0.pid,leader:nl,members:rest,wb:P0.wb||0})}else for(const m of rest)ixSend(m.u,'pdis',{pid:P0.pid})}else ixSend(P0.leader,'plv',{pid:P0.pid});IX.party=null;NET.lpSig='';log('🌍 월드 보스 전장에 들어와서 이전 파티에서 나왔어요. 전장에 들어온 사람끼리 자동으로 파티가 맺어져요.','#9aa1c4')}
 function partyLeave(){const P0=IX.party;if(!P0)return;if(WB)WB.noAP=1;if(isLeader()){for(const m of P0.members)if(m.u!==NET.uid)ixSend(m.u,'pdis',{pid:P0.pid});log('파티를 해산했어요.','#9aa1c4')}else{ixSend(P0.leader,'plv',{pid:P0.pid});log('파티에서 나왔어요.','#9aa1c4')}IX.party=null;render()}
 function partyInvite(u,nk){const err=ixCan();if(err)return log(err,'#ff5d6c');if(inParty(u))return;
 if(!IX.party)IX.party={pid:NET.uid.slice(0,6)+Date.now().toString(36),leader:NET.uid,members:[{u:NET.uid,nk:S.nick}]};
-if(!isLeader())return log('파티장만 초대할 수 있어요.','#ff5d6c');if(IX.party.members.length>=4)return log('파티 인원이 가득 찼어요 (최대 4명).','#ff5d6c');
+if(!isLeader())return log('파티장만 초대할 수 있어요.','#ff5d6c');if(!IX.party.wb&&IX.party.members.length>=4)return log('파티 인원이 가득 찼어요 (최대 4명).','#ff5d6c');
 ixSend(u,'pinv',{pid:IX.party.pid});log(`<b>${esc(nk)}</b>님을 파티에 초대했어요.`,'#9aa1c4');render()}
 function partyKick(u){const P0=IX.party;if(!P0||!isLeader()||u===NET.uid||!inParty(u))return;const m=P0.members.find(x=>x.u===u);P0.members=P0.members.filter(x=>x.u!==u);
 ixSend(u,'pupd',{pid:P0.pid,leader:NET.uid,members:P0.members});log(`<b>${esc(m?m.nk:'')}</b>님을 파티에서 내보냈어요.`,'#9aa1c4');if(P0.members.length<2){for(const x of P0.members)if(x.u!==NET.uid)ixSend(x.u,'pdis',{pid:P0.pid});IX.party=null;log('파티원이 없어 파티가 해산되었어요.','#9aa1c4')}else partyPush();render()}
@@ -8714,7 +8716,7 @@ if(t==='mcx'||t==='mdiv'){const M=marOk();if(M&&M.u===from)marDivorce(t==='mcx'?
 if(t==='iq'){const eq=SLOT_ORDER.map(k=>S.equip[k]).filter(Boolean);ixSend(from,'ia',{eq,lk:lkOf(),sx:sxOf(),lv:S.lv,j:S.job,cp:cpOf(ST),best:S.bestEnh,boss:S.bossKills,nk:S.nick,mar:marOk()?{nk:S.mar.nk,at:S.mar.at}:null});return}
 if(t==='ia'){const I=IX.info;if(I&&I.u===from){Object.assign(I,{wait:false,lk:lkClean(d.lk),sx:d.sx&&typeof d.sx==='object'?d.sx:null,eq:(Array.isArray(d.eq)?d.eq:[]).map(ixCleanItem).filter(Boolean).slice(0,6),lv:d.lv|0,j:d.j,cp:+d.cp||0,best:d.best|0,boss:d.boss|0,mar:d.mar&&typeof d.mar==='object'&&validNick(d.mar.nk)?{nk:d.mar.nk,at:+d.mar.at||0}:null});ixRender()}return}
 if(t==='pinv'&&d.wb&&WB&&WB.id===d.wb&&!WB.noAP&&!IX.party&&!IX.req&&!IX.trade&&!NET.banned&&validNick(S.nick)){ixSend(from,'pacc',{pid:d.pid});return}
-if(t==='pjreq'){const P0=IX.party;if(!WB||WB.id!==d.wb||!P0||!isLeader()||inParty(from)||P0.members.length>=4)return;P0.members.push({u:from,nk});P0.ap=0;NET.lpSig='';partyPush();log(`🌍 <b style="color:#5fe08a">${esc(nk)}</b>님이 월드 보스 자동 파티에 들어왔어요.`,'#5fe08a');render();return}
+if(t==='pjreq'){const P0=IX.party;if(!WB||WB.id!==d.wb||!P0||!isLeader()||inParty(from)||(!P0.wb&&P0.members.length>=4))return;P0.members.push({u:from,nk});P0.ap=0;NET.lpSig='';partyPush();log(`🌍 <b style="color:#5fe08a">${esc(nk)}</b>님이 월드 보스 자동 파티에 들어왔어요.`,'#5fe08a');render();return}
 if(t==='tinv'||t==='pinv'){const k=t==='tinv'?'trade':'party';
 if(k==='trade'&&!S.town){ixSend(from,'tdec',{tid:d.tid,why:'town'});return}
 if(NET.banned||!validNick(S.nick)||IX.req||IX.trade||(k==='party'&&IX.party)){ixSend(from,t==='tinv'?'tdec':'pdec',{tid:d.tid,pid:d.pid,why:'busy'});return}
@@ -8725,10 +8727,10 @@ if(t==='toff'){const T=IX.trade;if(!T||T.u!==from||T.tid!==d.tid)return;T.seen=D
 const items=(Array.isArray(d.items)?d.items:[]).slice(0,8);const h=offHash(items,Math.max(0,d.gold|0));if(h!==T.th.h){T.my.ok=false;T.th.h=h}
 T.th.items=items;T.th.gold=Math.max(0,d.gold|0);T.th.lock=!!d.lock;T.th.ok=!!d.ok;T.th.pair=d.pair;if(!T.th.lock&&T.my.ok){T.my.ok=false;tradeSync()}ixRender();tradeCheck();return}
 if(t==='tcx'){const T=IX.trade;if(T&&T.u===from&&T.tid===d.tid)tradeEnd(`<b>${esc(nk)}</b>님이 교환을 취소했어요.`);return}
-if(t==='pacc'){const P0=IX.party;if(!P0||!isLeader()||P0.pid!==d.pid||inParty(from))return;if(P0.members.length>=4){ixSend(from,'pdis',{pid:d.pid});log('파티 인원이 가득 찼어요 (최대 4명).','#ff5d6c');return}
+if(t==='pacc'){const P0=IX.party;if(!P0||!isLeader()||P0.pid!==d.pid||inParty(from))return;if(!P0.wb&&P0.members.length>=4){ixSend(from,'pdis',{pid:d.pid});log('파티 인원이 가득 찼어요 (최대 4명).','#ff5d6c');return}
 P0.members.push({u:from,nk});P0.ap=0;partyPush();log(`<b style="color:#5fe08a">${esc(nk)}</b>님이 파티에 들어왔어요.`,'#5fe08a');render();return}
-if(t==='pupd'){if(!Array.isArray(d.members))return;if(IX.party&&IX.party.pid===d.pid&&IX.party.leader!==from)return;const mem=d.members.filter(m=>m&&typeof m.u==='string').slice(0,4).map(m=>({u:m.u,nk:validNick(m.nk)?m.nk:ixNick(m.u)}));
-if(mem.some(m=>m.u===NET.uid)){const fresh=!IX.party||IX.party.pid!==d.pid,ld=mem.some(m=>m.u===d.leader)?d.leader:from,was=IX.party&&IX.party.leader;IX.party={pid:String(d.pid),leader:ld,members:mem};IX.seen[ld]=Date.now();IX.pchk=null;
+if(t==='pupd'){if(!Array.isArray(d.members))return;if(IX.party&&IX.party.pid===d.pid&&IX.party.leader!==from)return;const mem=d.members.filter(m=>m&&typeof m.u==='string').slice(0,60).map(m=>({u:m.u,nk:validNick(m.nk)?m.nk:ixNick(m.u)}));
+if(mem.some(m=>m.u===NET.uid)){const fresh=!IX.party||IX.party.pid!==d.pid,ld=mem.some(m=>m.u===d.leader)?d.leader:from,was=IX.party&&IX.party.leader;IX.party={pid:String(d.pid),leader:ld,members:mem,wb:d.wb||0};IX.seen[ld]=Date.now();IX.pchk=null;
 if(!fresh&&was!==ld){const lm=mem.find(m=>m.u===ld);log(ld===NET.uid?'<b style="color:#ffcf4a">내가 파티장이 되었어요.</b> 파티원 관리는 [함께] 탭에서 할 수 있어요.':`<b style="color:#ffcf4a">${esc(lm?lm.nk:'')}</b>님이 파티장이 되었어요.`,'#9aa1c4')}if(fresh)log(`<b style="color:#5fe08a">${esc(nk)}</b>님의 파티에 들어갔어요. 같은 곳에서 사냥하면 경험치 보너스를 받아요.`,'#5fe08a')}
 else if(IX.party&&IX.party.pid===d.pid){IX.party=null;log('파티에서 제외되었어요.','#9aa1c4')}render();return}
 if(t==='meal'){mealGot(from,nk,d.k);return}
@@ -8739,14 +8741,16 @@ if(t==='pdis'){if(IX.party&&IX.party.pid===d.pid&&IX.party.leader===from){IX.par
 // --- 월드 보스 자동 파티
 var WBP_T=0;function lpPq(){try{return IX.party?(isLeader()?IX.party.members.length:9):0}catch(e){return 0}}
 function wbAutoParty(now){const P0=IX.party;if(P0&&P0.ap&&P0.members.length<2&&isLeader()&&(!WB||now-P0.ap>20000)){IX.party=null;NET.lpSig='';WBP_T=now;render();return}
+if(WB&&!WB.noAP&&P0&&P0.wb===WB.id&&isLeader()&&!IX.req&&!IX.trade&&now-WBP_T>=4000){const me=P0.members.length,big=dedupe(NET.lobbyPeers).filter(p=>!p.sameTab&&p.by&&p.by!==NET.uid&&p.presence&&p.presence.map===-4&&(+p.presence.pl|0)>0&&!inParty(p.by)).find(p=>{const q=+p.presence.pl|0;return q>me||(q===me&&p.by<NET.uid)});
+if(big){WBP_T=now;for(const m of P0.members)if(m.u!==NET.uid)ixSend(m.u,'pdis',{pid:P0.pid});IX.party=null;NET.lpSig='';ixSend(big.by,'pjreq',{wb:WB.id});log('🌍 월드 보스 참가자 파티를 하나로 합치고 있어요.','#9aa1c4');render();return}}
 if(!WB||WB.noAP||IX.party||IX.req||IX.trade||ixCan()||now-WBP_T<4000)return;
 const ps=dedupe(NET.lobbyPeers).filter(p=>!p.sameTab&&p.by&&p.by!==NET.uid&&p.presence&&p.presence.map===-4&&validNick(p.presence.nk));if(!ps.length)return;
-const ld=ps.filter(p=>{const q=+p.presence.pq|0;return q>=1&&q<4}).sort((a,b)=>(b.presence.pq|0)-(a.presence.pq|0))[0];
+const ld=ps.filter(p=>(+p.presence.pl|0)>=1).sort((a,b)=>(b.presence.pl|0)-(a.presence.pl|0)||(a.by<b.by?-1:1))[0];
 if(ld){WBP_T=now;ixSend(ld.by,'pjreq',{wb:WB.id});return}
-const solo=ps.filter(p=>!(+p.presence.pq|0));if(!solo.length)return;
+const solo=ps.filter(p=>!(+p.presence.pq|0)&&!(+p.presence.pl|0));if(!solo.length)return;
 if(solo.some(p=>p.by<NET.uid))return;
-WBP_T=now;IX.party={pid:NET.uid.slice(0,6)+Date.now().toString(36),leader:NET.uid,members:[{u:NET.uid,nk:S.nick}],ap:now};NET.lpSig='';
-for(const p of solo.slice(0,3))ixSend(p.by,'pinv',{pid:IX.party.pid,wb:WB.id});render()}
+WBP_T=now;IX.party={pid:NET.uid.slice(0,6)+Date.now().toString(36),leader:NET.uid,members:[{u:NET.uid,nk:S.nick}],ap:now,wb:WB.id};NET.lpSig='';
+for(const p of solo.slice(0,40))ixSend(p.by,'pinv',{pid:IX.party.pid,wb:WB.id});render()}
 // --- 1초마다 점검
 function ixTick(){const now=Date.now();try{wbAutoParty(now)}catch(e){}
 if(IX.req){if(now>IX.req.until){const Q=IX.req;IX.req=null;ixSend(Q.u,Q.k==='duel'?'ddec':Q.k==='marry'?'mdec':Q.k==='trade'?'tdec':'pdec',{tid:Q.tid,pid:Q.pid,mid:Q.mid,did:Q.did});ixRender()}else ixRender()}
@@ -8784,6 +8788,7 @@ if(x==='tcx'){ixSend(T.u,'tcx',{tid:T.tid});return tradeEnd('교환을 취소했
 });
 /* ---------- 업데이트 소식 ---------- */
 const PATCH=[
+{id:'p20261205v',d:'12월 5일',t:'🌍 월드 보스 파티 개편',items:['🌍 월드 보스 전장에 들어가면 <b>이전 파티에서 자동으로 나오고</b>, 전장에 들어온 사람끼리 <b>하나의 파티</b>로 묶여요. (파티장이었다면 남은 사람에게 파티장이 넘어가요)','👥 월드 보스 파티는 <b>인원 제한이 없어요.</b> 따로 만들어진 파티가 있으면 큰 파티 쪽으로 자동으로 합쳐져요.','✨ 파티 경험치 보너스는 지금처럼 최대 +30%예요.']},
 {id:'p20261205u',d:'12월 5일',t:'🖤 새 직업 타락천사',items:['🖤 성직자와 반대되는 새 직업 <b>타락천사</b>가 생겼어요. 검은 날개와 깨진 후광을 지닌 채 <b>흑월낫</b>으로 싸워요. (새로 전직하거나 직업 변경권으로 바꿀 수 있어요)','🩸 <b>흡혈</b>: 때릴 때마다 HP가 조금씩 회복돼요. 저주받은 적을 때리면 2배로 회복해요.','🕸️ <b>저주</b>: 적에게 저주를 걸면 받는 피해가 <b>30%</b> 늘어나요. 같은 사냥터에 있는 <b>파티원의 공격에도 적용</b>돼요. 저주받은 적은 발밑에 붉은 문양이 생겨요.','스킬: 흑월 베기 · 검은 깃털 · 타락의 저주 / 피의 낫 · 타락의 날개 · 흑월 · 타천의 창 / 피의 연회 · 타락의 창 · 검은 깃털비 · 실낙원 / 11차 <b>검은 태양 강림</b> · 12차 <b>타락한 심판</b>','🎯 마을의 <b>수련 교관 바람</b>에게서 바로 체험해 볼 수 있어요.']},
 {id:'p20261205t',d:'12월 5일',t:'🎯 스킬 체험장 NPC',items:['🎯 바람 마을 왼쪽 위 발판에 <b>수련 교관 바람</b>이 생겼어요.','원하는 <b>직업</b>과 <b>전직 단계(1~12차)</b>를 골라 체험장에 들어가면 그 직업의 모든 스킬을 직접 써 볼 수 있어요. 내 장비 · 능력치 그대로예요.','체험장에서는 맞아도 다치지 않고 MP가 무한이에요. 허수아비를 때린 <b>초당 피해(DPS)</b>가 화면에 표시돼서 직업끼리 비교해 볼 수 있어요. (재사용 대기시간 짧게 옵션도 있어요)','경험치 · 골드 · 아이템은 얻을 수 없고, 왼쪽 포탈이나 [마을로]로 나오면 원래 직업으로 돌아와요.']},
 {id:'p20261205s',d:'12월 5일',t:'🎁 성장 선물상자 · 🚀 따라잡기 경험치',items:['🎁 <b>성장 선물상자</b>: Lv.60 · 100 · 200 · 500 · 1000을 달성하면 레벨에 맞는 선물상자가 [가방] → [소비]에 들어와요.','Lv.60 골드(2차 전직 비용) · 강화석 · 물약 / Lv.100 영원의 유물 무기 · 유물 정수 · 레이드 입장권 / Lv.200 골드 · 강화석 · 파괴 방지 주문서 · 펫 강화석 / Lv.500 영원의 유물 1개 · 유물 정수 · 펫 강화석 / Lv.1000 골드 · 유물 정수 · 강화석 · 파괴 방지 주문서 · 레이드 입장권','(이미 지난 레벨의 상자는 지급되지 않고, 다음 단계부터 받아요)','🚀 <b>따라잡기 부스터 강화</b>: Lv.1000 이하인데 최고 레벨 친구보다 많이 뒤처져 있으면 경험치를 더 받아요. 최고 레벨의 <b>절반 이하(또는 500레벨 이상 차이) +100%</b> · <b>80% 이하(또는 평균 레벨 미만) +50%</b>.']},
@@ -9505,7 +9510,7 @@ function wbPtsLoad(id){try{const o=JSON.parse(localStorage.getItem(WB_PK)||'null
 async function wbJoin(){const a=wbActive();if(!a)return log(`지금은 월드 보스가 없어요. 다음 출현: ${wbNext()} (매시 정각 · ${WB_WIN}분 동안)`,'#9aa1c4');if(WB)return;if(S.raid||DUEL)return log('레이드·대련 중에는 참가할 수 없어요.','#ff5d6c');if(S.lv<30)return log('월드 보스는 Lv.30부터 참가할 수 있어요.','#ff5d6c');
 try{const sn=await NET.db.doc('xfer/wb'+a.id).get();if(sn.exists){WB_KILLED=a.id;return log(`이번 월드 보스 <b>${a.def.n}</b>은(는) 이미 쓰러졌어요! 다음 출현: ${wbNext()}`,'#9aa1c4')}}catch(e){}
 if(npcOpen)closeNpc();if(IX.trade){ixSend(IX.trade.u,'tcx',{tid:IX.trade.tid});tradeEnd('월드 보스에 참가해서 교환이 취소되었어요.','#ff5d6c')}
-WB_MAP=WB_MAP_F();WB={id:a.id,def:Object.assign({},a.def),pm:S.map,pz:S.zone|0,pts:0,done:0,cd:3.5,chk:0,peak:wbW(S.lv)};WB.pts=wbPtsLoad(a.id);SUMS=[];ailClear();S.raid=null;S.town=false;S.map=growTier(S.lv);S.zone=0;setPlats();SND.step=0;mobs=[];projs=[];eatk=[];boss=null;queue=[];NET.remotes={};joinMap();
+try{wbDropParty(a.id)}catch(e){}WB_MAP=WB_MAP_F();WB={id:a.id,def:Object.assign({},a.def),pm:S.map,pz:S.zone|0,pts:0,done:0,cd:3.5,chk:0,peak:wbW(S.lv)};WB.pts=wbPtsLoad(a.id);SUMS=[];ailClear();S.raid=null;S.town=false;S.map=growTier(S.lv);S.zone=0;setPlats();SND.step=0;mobs=[];projs=[];eatk=[];boss=null;queue=[];NET.remotes={};joinMap();
 P.x=130;P.dir=1;P.y=GROUND;P.vy=0;P.plat=0;P.hp=ST.hp;P.mp=ST.mp;P.inv=3;flash=.4;shake=.3;sfx('boss');
 log(`🌍 <b style="color:#ff8a3d">월드 보스 전장</b>에 들어왔어요! <b>${a.def.n}</b>을(를) 모두 함께 쓰러뜨려요. 레벨에 맞게 데미지가 계산되고, 쓰러져도 경험치를 잃지 않아요.`);dirty=1}
 function wbLeave(){if(!WB)return;S.map=WB.pm;S.zone=WB.pz;WB=null;WB_MAP=null}
@@ -9637,7 +9642,7 @@ addEventListener('pagehide',()=>{save();cloudSave(true)});addEventListener('befo
 }
 </script>
 <div id="verBar" hidden style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;background:#1c2140;border:1px solid #ffcf4a;color:#fff;border-radius:12px;padding:10px 14px;font:14px 'Noto Sans KR',sans-serif;box-shadow:0 8px 30px #0008">새 버전이 나왔어요. <button type="button" style="margin-left:8px;background:#ffcf4a;color:#1c0f05;border:0;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer" onclick="location.replace(location.pathname+'?v='+Date.now())">지금 업데이트</button></div>
-<script>(function(){var B='84831caf6ab6';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
+<script>(function(){var B='c0f52ad4efa3';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
 if(first&&!sessionStorage.getItem('upd_'+m[1])){sessionStorage.setItem('upd_'+m[1],'1');location.replace(location.pathname+'?v='+m[1]);return}document.getElementById('verBar').hidden=false}catch(e){}}
 setTimeout(function(){chk(true)},300);setInterval(function(){chk(false)},180000)})();</script>
 </body>
