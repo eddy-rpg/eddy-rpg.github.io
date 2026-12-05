@@ -9178,6 +9178,7 @@ if(x==='tcx'){ixSend(T.u,'tcx',{tid:T.tid});return tradeEnd('교환을 취소했
 });
 /* ---------- 업데이트 소식 ---------- */
 const PATCH=[
+{id:'p20261206g',d:'12월 6일',t:'👤 그림자 보스 안정화',items:['👤 랭킹을 아직 불러오지 못해도 <b>월드 보스는 항상 그림자</b>로 나와요. 최근에 본 상위 10위 친구 기록으로 그림자를 만들어요.']},
 {id:'p20261206f',d:'12월 6일',t:'👤 월드 보스는 언제나 그림자',items:['👤 이제 <b>매시 정각 월드 보스가 전부 그림자 보스</b>예요! 랭킹 전투력 <b>10위 안의 친구들 중 한 명</b>이 매번 랜덤으로 그림자가 되어 나타나요.']},
 {id:'p20261206e',d:'12월 6일',t:'🗼 무한의 탑 전용 NPC',items:['🗼 <b>무한의 탑</b>은 이제 레이드 카론이 아니라, <b>바람 마을 오른쪽 발판 위</b>의 전용 NPC <b style="color:#9fe6ff">탑지기 세레스</b>에게서 들어가요.']},
 {id:'p20261206d',d:'12월 6일',t:'👤 그림자 월드 보스',items:['👤 매일 <b>12시 · 18시 · 21시</b> 월드 보스는 <b>랭킹 상위 친구의 그림자</b>가 나와요! 그 친구의 직업 · 장비 · 치장을 그대로 닮은 거대한 검은 그림자에 붉은 눈이에요.','그림자는 그 친구 <b>직업의 궁극기 이름</b>으로 공격하고, 말풍선으로 도발해요.','그림자 주인이 참가하면 <b>자기 그림자에게 주는 데미지 +20%</b> · 처치 보상 ×1.5 · 칭호 「그림자 주인」','그림자 월드 보스를 5번 쓰러뜨리면 칭호 「그림자 사냥꾼」']},
@@ -9926,10 +9927,13 @@ const WB_LIST=[{n:'대지의 거신 가이아',type:'golem',c:'#8a6a3a',lk:'atla
 {n:'머리 셋 괴수 키메라',type:'dragon',c:'#5fe08a',lk:'hydra'},{n:'강철 거신 메카노스',type:'golem',c:'#9aa1c4',lk:'robot'},{n:'지옥의 군주 바알',type:'golem',c:'#e8344a',lk:'demon'},{n:'영겁의 시계 크로노스',type:'golem',c:'#ffe07a',lk:'clockface'}];
 const kstNow=()=>new Date(Date.now()+9*3600e3);
 // 👤 그림자 월드 보스: 정해진 시간엔 랭킹 상위 친구의 그림자가 나와요
-const SH_PCT=35,SH_C='#b04aff';let SH_CACHE={};
+const SH_C='#b04aff';let SH_CACHE={};
 const shHash=t=>{let h=7;for(const ch of String(t))h=(h*31+ch.charCodeAt(0))>>>0;return h};
-function shPick(id){if(SH_CACHE[id])return SH_CACHE[id];const L=(NET.rank||[]).filter(r=>r&&r.id&&r.lk&&validNick(r.nick)&&!rankHidden(r)&&JOBS[r.job]).sort((a,b)=>(+b.cp||0)-(+a.cp||0)).slice(0,10).sort((a,b)=>a.id<b.id?-1:1);if(!L.length)return null;const r=L[shHash(id)%L.length];
-const J=JOBS[r.job];const d={n:'👤 어둠의 '+r.nick,type:'golem',c:J.color,lk:'shadow',sh:{u:r.id,nk:r.nick,j:r.job,lk:r.lk,jl:r.jl|0}};SH_CACHE[id]=d;return d}
+function shPick(id){if(SH_CACHE[id])return SH_CACHE[id];let L=(NET.rank||[]).filter(r=>r&&r.id&&r.lk&&validNick(r.nick)&&!rankHidden(r)&&JOBS[r.job]).sort((a,b)=>(+b.cp||0)-(+a.cp||0)).slice(0,10).sort((a,b)=>a.id<b.id?-1:1).map(r=>({id:r.id,nick:r.nick,job:r.job,lk:r.lk,jl:r.jl|0}));let live=!!L.length;
+if(live){try{localStorage.setItem('shTop',JSON.stringify(L))}catch(e){}}else{try{L=(JSON.parse(localStorage.getItem('shTop')||'[]')||[]).filter(r=>r&&r.id&&r.lk&&JOBS[r.job])}catch(e){L=[]}}
+if(!L.length&&S&&JOBS[S.job]){try{L=[{id:NET.uid||'me',nick:S.nick||'용사',job:S.job,lk:lkOf(),jl:S.jobLv|0}]}catch(e){}}
+if(!L.length)return null;const r=L[shHash(id)%L.length];
+const J=JOBS[r.job];const d={n:'👤 어둠의 '+r.nick,type:'golem',c:J.color,lk:'shadow',sh:{u:r.id,nk:r.nick,j:r.job,lk:r.lk,jl:r.jl|0}};if(live)SH_CACHE[id]=d;return d}
 function wbActive(){const d=kstNow(),h=d.getUTCHours(),m=d.getUTCMinutes();if(m>=WB_WIN)return null;const id=d.toISOString().slice(0,10).replace(/-/g,'')+String(h).padStart(2,'0');let def=WB_LIST[(+id.slice(6,8)*24+h)%WB_LIST.length];{const sd=shPick(id);if(sd)def=sd}return{id,h,left:(WB_WIN-m)*60-d.getUTCSeconds(),def}}
 function wbNext(){const d=kstNow(),h=d.getUTCHours(),nh=h+1;return(nh%24)+':00'}
 const wbGear=()=>{const e=SLOT_ORDER.map(k=>S.equip[k]).filter(Boolean);return 1+(e.reduce((a,it)=>a+(it.enh|0),0)/6)*.03};
@@ -10076,7 +10080,7 @@ addEventListener('pagehide',()=>{save();cloudSave(true)});addEventListener('befo
 }
 </script>
 <div id="verBar" hidden style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;background:#1c2140;border:1px solid #ffcf4a;color:#fff;border-radius:12px;padding:10px 14px;font:14px 'Noto Sans KR',sans-serif;box-shadow:0 8px 30px #0008">새 버전이 나왔어요. <button type="button" style="margin-left:8px;background:#ffcf4a;color:#1c0f05;border:0;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer" onclick="location.replace(location.pathname+'?v='+Date.now())">지금 업데이트</button></div>
-<script>(function(){var B='9f1f8b300d9c';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
+<script>(function(){var B='83353330e0c3';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
 if(first&&!sessionStorage.getItem('upd_'+m[1])){sessionStorage.setItem('upd_'+m[1],'1');location.replace(location.pathname+'?v='+m[1]);return}document.getElementById('verBar').hidden=false}catch(e){}}
 setTimeout(function(){chk(true)},300);setInterval(function(){chk(false)},180000)})();</script>
 </body>
