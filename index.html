@@ -287,7 +287,7 @@ uid:async()=>{const u=await ready;return u?u.uid:null}};
 <button data-k="s12" id="tS12" hidden>12차</button><button data-k="s11" id="tS11" hidden>11차</button><button data-k="s10" id="tS10" hidden>10차</button><button data-k="s9" id="tS9" hidden>9차</button><button data-k="s8" id="tS8" hidden>8차</button><button data-k="s7" id="tS7" hidden>7차</button><button data-k="s6" id="tS6" hidden>5차</button><button data-k="s5" id="tS5" hidden>4차</button><button data-k="s4" id="tS4" hidden>3차</button><button data-k="s3" id="tS3" hidden>2차</button><button data-k="s2" id="tS2">스킬2</button><button data-k="s1" id="tS1">스킬1</button><button data-k="jump" id="tJump">점프</button><button data-k="attack" id="tAtk">공격</button>
 </div>
 <div class="bar">
-<button class="btn" id="autoBtn">자동 사냥 OFF</button><button class="btn" id="abBtn" title="보스 자동소환 (하루 100회)" style="border-color:#ff8a3d;color:#ff8a3d;white-space:nowrap;padding-left:2px;padding-right:2px;font-size:.84em;letter-spacing:-.3px">👹 자동소환 OFF</button><button class="btn" id="ptyBtn" style="border-color:#7be08a;color:#7be08a">🤝 파티</button><button class="btn on" id="sndBtn">소리 켜짐</button><button class="btn" id="mkBtn" style="border-color:#c8a0ff;color:#c8a0ff">🏪 거래소</button><button class="btn" id="todoBtn" style="border-color:#ff8ad8;color:#ff8ad8">📝 할 일</button><button class="btn" id="evBoardBtn" style="border-color:#ffb347;color:#ffb347">📅 이벤트 일정</button><button class="btn" id="attBtn" style="border-color:#5fe08a;color:#5fe08a">✅ 출석 체크</button><button class="btn" id="patchBtn" style="border-color:#9fe6ff;color:#9fe6ff">📜 업데이트 소식</button><button class="btn" id="cdBtn" hidden style="border-color:#ffcf4a;color:#ffcf4a">⏱️ 스킬 초기화</button>
+<button class="btn" id="autoBtn">자동 사냥 OFF</button><button class="btn" id="abBtn" title="보스 자동소환 (평일 하루 100회 · 주말 200회)" style="border-color:#ff8a3d;color:#ff8a3d;white-space:nowrap;padding-left:2px;padding-right:2px;font-size:.84em;letter-spacing:-.3px">👹 자동소환 OFF</button><button class="btn" id="ptyBtn" style="border-color:#7be08a;color:#7be08a">🤝 파티</button><button class="btn on" id="sndBtn">소리 켜짐</button><button class="btn" id="mkBtn" style="border-color:#c8a0ff;color:#c8a0ff">🏪 거래소</button><button class="btn" id="todoBtn" style="border-color:#ff8ad8;color:#ff8ad8">📝 할 일</button><button class="btn" id="evBoardBtn" style="border-color:#ffb347;color:#ffb347">📅 이벤트 일정</button><button class="btn" id="attBtn" style="border-color:#5fe08a;color:#5fe08a">✅ 출석 체크</button><button class="btn" id="patchBtn" style="border-color:#9fe6ff;color:#9fe6ff">📜 업데이트 소식</button><button class="btn" id="cdBtn" hidden style="border-color:#ffcf4a;color:#ffcf4a">⏱️ 스킬 초기화</button>
 <span class="keys"><kbd>←</kbd><kbd>→</kbd> 이동 · <kbd>Space</kbd> 점프 · <kbd>↓</kbd>+<kbd>Space</kbd> 내려가기 · <kbd>Z</kbd> 공격 · <kbd>T</kbd> 감정 표현 · <kbd>X</kbd> 스킬 1 · <kbd>C</kbd> 스킬 2 · <kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><kbd>F</kbd> 상위 전직 스킬 · <kbd>G</kbd><kbd>H</kbd><kbd>J</kbd><kbd>K</kbd> 7~10차 스킬 · <kbd>L</kbd><kbd>V</kbd> 11·12차 스킬 · <kbd>1</kbd><kbd>2</kbd> 물약 · <kbd>4</kbd> 상태이상 해제 · <kbd>E</kbd> 대화·포털 · <kbd>Q</kbd> 자동 · <kbd>B</kbd> 보스 소환 · <kbd>W</kbd> 월드 보스 · <kbd>M</kbd> 소리</span>
 </div>
 <div id="log"></div>
@@ -8505,7 +8505,7 @@ try{const qa=questAlert();if(qa==='!'||(qa==='?'&&epicReady()))add('ep','📖','
 try{const R=dlvRec(),d=R.L.filter(x=>x.done).length;add('dlv','📦','납품 퀘스트',d>=R.L.length?'오늘 모두 납품':`${d}/${R.L.length} 납품 · 남은 ${R.L.length-d}회`,d<R.L.length,'quest','#ffcf4a')}catch(e){}
 try{if(S.lv>=RAIDS[0].min){const l=raidLeft();add('raid','⚔️','레이드',l?`오늘 남은 입장 ${l}회 · 별빛 광장 레이드 카론`:'오늘 입장 모두 사용',l>0,'',`#ff6a3d`)}if(S.rCard)add('rc','🎁','레이드 보상 카드','<b style="color:#ffcf4a">받지 않은 보상이 있어요</b> · 레이드 카론',1,'','#ffcf4a')}catch(e){}
 try{const D=dnRec(),n=(+D.e||0)+(+D.d||0);add('dev','✨','광장 기부',n?`이번 주 ${fmt(n)}포인트 기부함`:'이번 주 아직 참여 안 했어요 · 별빛 광장 광장지기 한별',!n,'','#ffe08a')}catch(e){}
-try{const l=abLeft();add('ab','👹','보스 자동소환',l?`오늘 남은 ${l}/${AB_MAX}회${S.ab?' · 켜져 있어요':''}`:'오늘 횟수 모두 사용',0,'','#ff8a3d')}catch(e){}
+try{const l=abLeft();add('ab','👹','보스 자동소환',l?`오늘 남은 ${l}/${abMax()}회${S.ab?' · 켜져 있어요':''}`:'오늘 횟수 모두 사용',0,'','#ff8a3d')}catch(e){}
 return L}
 const todoN=()=>{try{return todoItems().filter(x=>x.todo).length}catch(e){return 0}};
 function todoHTML(){const L=todoItems(),A=L.filter(x=>x.todo),B=L.filter(x=>!x.todo),d=kstNow();
@@ -9427,6 +9427,7 @@ if(x==='tcx'){ixSend(T.u,'tcx',{tid:T.tid});return tradeEnd('교환을 취소했
 });
 /* ---------- 업데이트 소식 ---------- */
 const PATCH=[
+{id:'p20261207d',d:'12월 6일',t:'👹 주말엔 보스 자동소환 200회',items:['👹 보스 자동소환 횟수가 <b>평일 하루 100회 · 주말(토·일) 하루 200회</b>로 바뀌었어요. (한국 시간 기준, 매일 0시에 다시 채워져요)']},
 {id:'p20261207c',d:'12월 6일',t:'⚖️ 하드 · 헬 레이드 조정',items:['🟠 하드 — 보스 체력 ×2.2 → <b>×1.8</b> · 보스 공격 노말의 1.6배 → <b>1.4배</b> · 패턴 피해 ×1.25 → <b>×1.15</b> · 한 방 피해 상한 30% → <b>28%</b> · 목숨 6개 → <b>8개</b>','🔴 헬 — 보스 체력 ×2.8 → <b>×2.2</b> · 보스 공격 노말의 1.7배 → <b>1.6배</b> · 패턴 피해 ×1.35 → <b>×1.25</b> · 한 방 피해 상한 33% → <b>30%</b> · 보상 ×4 → <b>×3</b> · 목숨 6개 · 제한 시간 20분은 그대로']},
 {id:'p20261207b',d:'12월 6일',t:'🔴 헬 레이드 다시 조정',items:['헬이 <b>하드보다 살짝 어려운</b> 정도로 바뀌었어요 — 보스 체력 ×5 → <b>×2.8</b> · 보스 공격 노말의 1.8배 → <b>1.7배</b> · 패턴 피해 ×1.5 → <b>×1.35</b>','⚡ 패턴이 조금 덜 몰아쳐요 — 연속 패턴이 하드처럼 <b>가끔 한 번 더</b> · 패턴 간격도 조금 여유 있게','❤️ 목숨 5개 → <b>6개</b> · 한 방 피해 상한 최대 HP의 40% → <b>33%</b> · 제한 시간 20분 · 보상 ×4는 그대로','🐞 <b>레이드 보스 체력이 갑자기 다시 차던 문제</b>를 고쳤어요 — 파티원 중 한 명이 잠깐 화면을 끄거나 끊겼다 돌아와도, 보스가 잠깐 사라졌다 다시 나와도 깎아 둔 체력이 그대로 유지돼요','🐞 <b>목숨을 다 잃고 다시 입장하면 같은 보스 싸움에 새 목숨으로 끼어들던 문제</b>를 고쳤어요 — 이제 입장할 때마다 새 레이드가 시작돼요','🐞 레이드 보스의 <b>부하 소환</b>이 끝없이 쌓여서 자동 사냥이 부하만 때리고 보스를 못 때리던 문제를 고쳤어요 — 부하는 최대 4마리 · 체력도 훨씬 약해졌어요']},
 {id:'p20261207a',d:'12월 6일',t:'⚔️ 헬 레이드 완화 · 파티 레이드는 파티장이 신청',items:['🔴 헬 난이도가 쉬워졌어요 — 보스 체력 ×8 → <b>×5</b> · 보스 공격 <b>노말의 1.8배</b>(전보다 약해짐) · 목숨 3개 → <b>5개</b> · 제한 시간 15분 → <b>20분</b>','👑 파티 중에는 <b>파티장만</b> 레이드를 신청할 수 있어요 · 파티장이 입장하면 파티원도 같은 보스 · 같은 난이도로 함께 이동해요','🐞 파티원이 <b>파티장을 따라 레이드에 들어가지 못하던 문제</b>를 고쳤어요. 초대를 놓쳐도 파티장이 레이드에 있는 동안 마을에 있으면 자동으로 따라 들어가요 · 파티장에게 누가 함께 들어왔는지, 누가 못 들어왔는지(이유 포함) 알려 줘요']},
@@ -9987,20 +9988,20 @@ if(isHost()){spawnMob(true,myTeam());log(`<b style="color:#ff8a3d">${bossDef().n
 else{NET.mapRoom.emit('boss',{tm:myTeam()}).catch(()=>{});log('파티장에게 보스 소환을 요청했어요…');const mp=S.map;setTimeout(()=>{if(!boss&&S.map===mp){S.gold+=cost;log('보스 소환이 전달되지 않아 골드를 돌려받았어요.','#ff5d6c');dirty=1}},3500)}
 dirty=1;render()}
 /* 👹 보스 자동소환: 하루 100회 */
-const AB_MAX=100;let abT=3;
+const abMax=()=>{const d=new Date(Date.now()+9*3600e3).getUTCDay();return d===0||d===6?200:100};/* 주말(토·일, 한국 시간) 200회 · 평일 100회 */let abT=3;
 const abRec=()=>{const d=kstDay();if(S.abD!==d){S.abD=d;S.abN=0}return S.abN|0};
-const abLeft=()=>Math.max(0,AB_MAX-abRec());
-function abUI(){const b=document.getElementById('abBtn');if(!b)return;const on=!!S.ab,n=abLeft(),k=on+'|'+n;if(b.dataset.k===k)return;b.dataset.k=k;b.innerHTML=`👹 자동소환 ${on?'ON':'OFF'}<span style="display:inline-block;margin-left:4px;padding:0 6px;border-radius:9px;font-size:.75em;line-height:1.5;vertical-align:middle;background:${n?'#ff8a3d':'#555c80'};color:#1a1020;font-weight:700">${n}</span>`;b.title=`보스 자동소환 · 오늘 남은 횟수 ${n}/${AB_MAX}회`;b.classList.toggle('on',on)}
+const abLeft=()=>Math.max(0,abMax()-abRec());
+function abUI(){const b=document.getElementById('abBtn');if(!b)return;const on=!!S.ab,n=abLeft(),k=on+'|'+n;if(b.dataset.k===k)return;b.dataset.k=k;b.innerHTML=`👹 자동소환 ${on?'ON':'OFF'}<span style="display:inline-block;margin-left:4px;padding:0 6px;border-radius:9px;font-size:.75em;line-height:1.5;vertical-align:middle;background:${n?'#ff8a3d':'#555c80'};color:#1a1020;font-weight:700">${n}</span>`;b.title=`보스 자동소환 · 오늘 남은 횟수 ${n}/${abMax()}회`;b.classList.toggle('on',on)}
 const abPty=()=>!!(IX.party&&!IX.party.wb&&IX.party.members&&IX.party.members.length>1);
-function abToggle(){abWhyL='';abWhyT=0;if(!S.ab&&abPty()&&!isLeader())return log('👹 파티 중에는 <b>파티장만</b> 보스 자동소환을 켤 수 있어요. 파티장이 소환하면 파티원 모두의 횟수가 같이 줄어요.','#ff8a3d');if(!S.ab&&abLeft()<=0)return log(`오늘 보스 자동소환 ${AB_MAX}회를 다 썼어요. 내일 0시에 다시 채워져요.`,'#ff5d6c');S.ab=!S.ab;abT=1;log(S.ab?`👹 <b>보스 자동소환 ON</b> · 사냥터에서 보스가 없으면 자동으로 불러요 (오늘 남은 횟수 <b>${abLeft()}회</b> · 소환 비용은 그대로 골드)`:'👹 보스 자동소환 OFF','#ff8a3d');abUI();save()}
+function abToggle(){abWhyL='';abWhyT=0;if(!S.ab&&abPty()&&!isLeader())return log('👹 파티 중에는 <b>파티장만</b> 보스 자동소환을 켤 수 있어요. 파티장이 소환하면 파티원 모두의 횟수가 같이 줄어요.','#ff8a3d');if(!S.ab&&abLeft()<=0)return log(`오늘 보스 자동소환 ${abMax()}회를 다 썼어요. 내일 0시에 다시 채워져요.`,'#ff5d6c');S.ab=!S.ab;abT=1;log(S.ab?`👹 <b>보스 자동소환 ON</b> · 사냥터에서 보스가 없으면 자동으로 불러요 (오늘 남은 횟수 <b>${abLeft()}회</b> · 소환 비용은 그대로 골드)`:'👹 보스 자동소환 OFF','#ff8a3d');abUI();save()}
 let abWhyL='',abWhyT=0,abGotT=0;
 // 파티: 누가 자동소환하든 파티원 모두의 횟수가 같이 줄어요
 function abShare(){const PP=IX.party;if(!PP||PP.wb)return;for(const m of PP.members)if(m.u&&m.u!==NET.uid)ixSend(m.u,'abc',{d:kstDay(),rk:String(roomKey())})}
-function abGot(from,d){if(!inParty(from)||!d||d.d!==kstDay())return;if(S.town||d.rk==null||String(d.rk)!==String(roomKey()))return;const n=performance.now();if(n-abGotT<1500)return;abGotT=n;S.abN=Math.min(AB_MAX,abRec()+1);abUI();if(S.ab&&abLeft()<=0){S.ab=false;abUI();log(`👹 파티 자동소환으로 오늘 ${AB_MAX}회를 다 써서 자동소환이 꺼졌어요.`,'#ff8a3d')}dirty=1}
+function abGot(from,d){if(!inParty(from)||!d||d.d!==kstDay())return;if(S.town||d.rk==null||String(d.rk)!==String(roomKey()))return;const n=performance.now();if(n-abGotT<1500)return;abGotT=n;S.abN=Math.min(abMax(),abRec()+1);abUI();if(S.ab&&abLeft()<=0){S.ab=false;abUI();log(`👹 파티 자동소환으로 오늘 ${abMax()}회를 다 써서 자동소환이 꺼졌어요.`,'#ff8a3d')}dirty=1}
 function abWhy(){return S.town?'마을에서는 소환하지 않아요':S.raid?'레이드 중':WB?'월드 보스 전투 중':DUEL?'대결 중':TOWER?'무한의 탑 도전 중':TRIAL?'스킬 체험 중':P.dead>0?'쓰러진 상태':boss?'':''}
 function abTick(dt){if(!S.ab)return;abT-=dt;if(abT>0)return;abT=1.5;
 if(abPty()&&!isLeader()){S.ab=false;abUI();log('👹 파티에 들어가서 보스 자동소환이 꺼졌어요. 파티 중에는 파티장만 켤 수 있어요.','#ff8a3d');save();return}
-if(abLeft()<=0){S.ab=false;abUI();log(`👹 오늘 보스 자동소환 ${AB_MAX}회를 다 써서 자동소환이 꺼졌어요.`,'#ff8a3d');save();return}
+if(abLeft()<=0){S.ab=false;abUI();log(`👹 오늘 보스 자동소환 ${abMax()}회를 다 써서 자동소환이 꺼졌어요.`,'#ff8a3d');save();return}
 const why=abWhy();if(why){abWhyT+=1.5;if(abWhyT>=3&&abWhyL!==why){abWhyL=why;log(`👹 자동소환 대기 중 · ${why}. 사냥터로 가면 다시 불러요.`,'#9aa1c4')}return}abWhyT=0;abWhyL='';
 if(boss)return;
 const cost=bossCost();if(S.gold<cost){S.ab=false;abUI();log(`👹 골드가 부족해서 보스 자동소환이 꺼졌어요. (필요 ${fmt(cost)} G)`,'#ff5d6c');save();return}
@@ -10430,7 +10431,7 @@ addEventListener('pagehide',()=>{save();cloudSave(true)});addEventListener('befo
 }
 </script>
 <div id="verBar" hidden style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;background:#1c2140;border:1px solid #ffcf4a;color:#fff;border-radius:12px;padding:10px 14px;font:14px 'Noto Sans KR',sans-serif;box-shadow:0 8px 30px #0008">새 버전이 나왔어요. <button type="button" style="margin-left:8px;background:#ffcf4a;color:#1c0f05;border:0;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer" onclick="location.replace(location.pathname+'?v='+Date.now())">지금 업데이트</button></div>
-<script>(function(){var B='4ec825bf73b2';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
+<script>(function(){var B='2c18954e5a5a';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
 if(first&&!sessionStorage.getItem('upd_'+m[1])){sessionStorage.setItem('upd_'+m[1],'1');location.replace(location.pathname+'?v='+m[1]);return}document.getElementById('verBar').hidden=false}catch(e){}}
 setTimeout(function(){chk(true)},300);setInterval(function(){chk(false)},180000)})();</script>
 </body>
