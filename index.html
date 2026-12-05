@@ -595,8 +595,8 @@ function relicSync(){const rm=rmat();
 for(const k in rm){if(k==='ess')continue;const R=raidOf(k);if(R){rm.ess=(rm.ess|0)+(rm[k]|0);rdex()[k]=1}delete rm[k]}
 const all=[...Object.values(S.equip),...(S.inv||[])].filter(Boolean);
 for(const it of all)if(it.set&&!it.grow&&raidOf(it.set)){rdex()[it.set]=1;it.grow=1;it.set='grow';it.rar=5;delete it.epic;GROW_SIG=''}
-for(const it of all)if(it.grow&&!(it.gr>=3)){it.gr=5;it.gx=0}const sig=S.lv+'|'+S.job+'|'+all.length;if(sig===GROW_SIG)return;GROW_SIG=sig;
-for(const it of all)if(it.grow){if(it.gs!=null)it.gr=6;const g=growBase(it.slot,S.lv,it.gr,it.gs,it.ga,it.rv?1+RK_P*clamp(it.rk|0,0,RK_MAX):0,it.gt);it.tier=g.t;it.base=g.b;it.rar=it.gr;it.set='grow';if(it.slot==='weapon')it.wj=S.job&&JOBS[S.job]?S.job:'none';it.name=(it.gs!=null?(it.ga?(it.rv?'환생한 신의 ':'각성한 신의 '):'봉인된 신의 '):GROW_SET+'의 ')+SLOTS[it.slot].n}}
+for(const it of all)if(it.grow&&!(it.gr>=3)){it.gr=5;it.gx=0}const sig=wearLv()+'|'+S.job+'|'+all.length;if(sig===GROW_SIG)return;GROW_SIG=sig;
+for(const it of all)if(it.grow){if(it.gs!=null)it.gr=6;const g=growBase(it.slot,wearLv(),it.gr,it.gs,it.ga,it.rv?1+RK_P*clamp(it.rk|0,0,RK_MAX):0,it.gt);it.tier=g.t;it.base=g.b;it.rar=it.gr;it.set='grow';if(it.slot==='weapon')it.wj=S.job&&JOBS[S.job]?S.job:'none';it.name=(it.gs!=null?(it.ga?(it.rv?'환생한 신의 ':'각성한 신의 '):'봉인된 신의 '):GROW_SET+'의 ')+SLOTS[it.slot].n}}
 let feedMax=2,feedArm=null;
 const growAll=()=>[...SLOT_ORDER.map(k=>S.equip[k]),...(S.inv||[])].filter(it=>it&&it.grow);
 const feedPt=(rel,it)=>it.tier>=rel.tier?GR_PT[it.rar]:it.tier===rel.tier-1?GR_PT[it.rar]/2:0;
@@ -608,7 +608,7 @@ const used=new Set();let n=0,up=0;for(const it of C){if(rel.gr>=5)break;rel.gx=(
 if(rel.gr>=5)rel.gx=0;S.inv=S.inv.filter(it=>!used.has(it.id));GROW_SIG='';relicSync();ST=stats();
 sfx(up?'enhOk':'coin');if(up){fx.push({k:'enh',t:1,c:RAR[rel.gr].c})}
 log(`✨ ${esc(nm(rel))}에 장비 ${n}개를 먹였어요.`+(up?` <b style="color:${RAR[rel.gr].c}">${RAR[rel.gr].n} 등급으로 성장!</b>`:` (${fmt(rel.gx)}/${GR_NEED[rel.gr]||0})`),'#ffcf4a');save();renderNpc();render();dirty=1}
-function growMake(slot){const g=growBase(slot,S.lv,3),it={id:S.nextId++,slot,tier:g.t,rar:3,gr:3,gx:0,base:g.b,enh:0,grow:1,set:'grow',name:GROW_SET+'의 '+SLOTS[slot].n};if(slot==='weapon')it.wj=S.job&&JOBS[S.job]?S.job:'none';return it}
+function growMake(slot){const g=growBase(slot,wearLv(),3),it={id:S.nextId++,slot,tier:g.t,rar:3,gr:3,gx:0,base:g.b,enh:0,grow:1,set:'grow',name:GROW_SET+'의 '+SLOTS[slot].n};if(slot==='weapon')it.wj=S.job&&JOBS[S.job]?S.job:'none';return it}
 function setLines(ri){const p=setPct(ri);return[[2,`공격력 +${p}% · 최대 HP +${p}%`],[4,`치명타 +5% · 방어력 +${Math.round(p*1.5)}%`],[6,`공격력 +${Math.round(p*1.5)}% · 최대 HP +${Math.round(p*1.5)}% 추가`]]}
 const TOWN={mobs:[{n:'약탈자 고블린',type:'beast',c:'#7a8a3a'},{n:'해골 침략병',type:'skeleton',c:'#d8d0c0'},{n:'그림자 늑대',type:'beast',c:'#4a3a6a'}],name:'바람 마을',sky:['#f4a86e','#ffe6c4'],top:'#8bc56a',dirt:'#8a6a4a',deco:'town',dc:'#c98a5a',amb:'#fff3c8'};
 const NPCS=[{id:'shop',x:300,name:'상인 나래',c:'#5fe08a',line:'어서 와요! 사냥에 필요한 건 여기 다 있어요.'},{id:'smith',x:620,name:'대장장이 무쇠',c:'#ff8a3d',line:'장비를 맡겨 보게. 두드려서 더 단단하게 만들어 주지!'},{id:'quest',x:780,name:'장로 하람',c:'#ffcf4a',line:'오, 젊은 모험가여! 마을에 큰일이 났다네…'},{id:'warp',x:455,name:'이동술사 루나',c:'#c77dff',line:'어디로 모실까요? 원하는 사냥터로 바로 보내 드릴게요!'},{id:'event',tz:1,x:560,name:'피자촌장',c:'#ffb347',line:'허허, 반갑네! 마을의 즐거운 이벤트 소식은 이 피자촌장에게 물어보게나!'},{id:'pet',tz:1,x:340,name:'펫 조련사 모모',c:'#ff8ad8',line:'귀여운 친구를 찾고 있나요? 뽑기로 함께할 펫을 만나 보세요!'},{id:'gear',x:150,name:'장비상인 다온',c:'#5aa9ff',line:'좋은 장비 들어왔어요! 안 쓰는 장비는 제가 사 드릴게요.'},{id:'raid',tz:1,x:140,name:'레이드 카론',c:'#ff6a3d',line:'강한 자만이 레이드에 도전할 수 있지. 준비됐나, 모험가?'}];
@@ -723,7 +723,7 @@ const matDesc=i=>{const M=MAPS[i];if(!M)return'';return`${i>=19?'<b style="color
 const mats=()=>{if(!S.mats||typeof S.mats!=='object')S.mats={};return S.mats};
 const wjTag=it=>it.slot!=='weapon'?'':it.grow?'<span class="lab" style="color:#ff8a5a">모든 직업</span>':wjOf(it)==='none'?'<span class="lab">초보자용</span>':`<span class="lab" style="color:${JOBS[wjOf(it)].color}">${JOBS[wjOf(it)].n} 전용</span>`;
 const itemReq=it=>it&&it.grow?1:MAPS[it.tier]?MAPS[it.tier].req:1;
-const wearLv=()=>(S.reb|0)>0?MAX_LV:S.lv;
+function wearLv(){return(S.reb|0)>0?MAX_LV:S.lv}
 const canWear=it=>(it.grow||it.slot!=='weapon'||wjOf(it)===(S.job||'none'))&&wearLv()>=itemReq(it);
 const rnd=Math.random,clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const fmt=n=>{n=Math.floor(n);if(n>=1e20)return(n/1e20).toFixed(2)+'해';if(n>=1e16)return(n/1e16).toFixed(2)+'경';if(n>=1e12)return(n/1e12).toFixed(2)+'조';if(n>=1e8)return(n/1e8).toFixed(2)+'억';if(n>=1e5)return Math.floor(n/1e4).toLocaleString('ko-KR')+'만';return n.toLocaleString('ko-KR')};
@@ -757,6 +757,10 @@ const it={id:S.nextId++,slot,tier,rar,base:b,enh:0,name:TIERS[tier]+' '+SLOTS[sl
 const enhMult=e=>1+e*0.1+Math.max(0,e-10)*0.12+Math.max(0,e-15)*0.2+Math.max(0,e-20)*0.2;
 function itemStat(it,e){e=e==null?it.enh:e;const m=enhMult(e),o={};for(const k in it.base)o[k]=k==='crit'?it.base[k]*(1+(m-1)*0.3):it.base[k]*m;return o}
 const itemCP=(it,e)=>{const s=itemStat(it,e);return(s.atk||0)*8+(s.def||0)*5+(s.hp||0)*0.8+(s.crit||0)*20};
+/* 성장 장비(유물·신의 무구)는 레벨에 맞춰 자라니, 아직 못 끼는 높은 레벨 장비와는 그 레벨까지 자란 모습으로 비교 */
+function eqCPAt(eq,lv){if(!eq)return 0;if(!eq.grow||(S.reb|0)>0||lv<=S.lv)return itemCP(eq);try{const g=growBase(eq.slot,lv,eq.gr,eq.gs,eq.ga,eq.rv?1+RK_P*clamp(eq.rk|0,0,RK_MAX):0,eq.gt);return itemCP(Object.assign({},eq,{base:g.b,tier:g.t}))}catch(e){return itemCP(eq)}}
+const cmpOf=it=>{const eq=S.equip[it.slot],L=itemReq(it),gw=!!(eq&&eq.grow&&!((S.reb|0)>0)&&L>S.lv);return{d:Math.round(itemCP(it)-eqCPAt(eq,Math.max(S.lv,L))),gw,L}};
+const cmpHTML=it=>{const c=cmpOf(it);return`<div class="${c.d>=0?'up':'down'}">${c.d>=0?'▲':'▼'} 착용 장비 대비 ${fmt(Math.abs(c.d))}${c.gw?` <span class="lab" style="color:#9aa8c8">(Lv.${c.L}까지 자란 ${SLOTS[it.slot].l} 기준)</span>`:''}</div>`};
 function statLine(s){const p=[];if(s.atk)p.push('공격 '+fmt(s.atk));if(s.def)p.push('방어 '+fmt(s.def));if(s.hp)p.push('체력 '+fmt(s.hp));if(s.crit)p.push('치명 '+s.crit.toFixed(1)+'%');return p.join(' · ')}
 const iname=it=>`${it.lk?'<span title="잠긴 장비">🔒</span>':''}<span style="color:${RAR[it.rar].c}">${it.enh?'+'+it.enh+' ':''}${esc(nm(it))}</span>${it.slot==='weapon'?' '+wjTag(it):''}`;
 const rarTag=it=>it?`<span class="rtag" style="color:${RAR[it.rar].c};border-color:${RAR[it.rar].c}88;background:${RAR[it.rar].c}1a">${RAR[it.rar].n}</span>`:'';
@@ -871,7 +875,7 @@ function rbWhy(f){if(rebN()<1)return'환생한 사람만 들어갈 수 있어요
 function rbEnter(f){f=clamp(f|0,1,REB_MAX);const why=rbWhy(f);if(why)return log(why,'#ff5d6c');const t=growTier(S.lv);changeMap(t,0,null,f);sfx('job');flash=.35;log(`<b style="color:${REB_C}">⭐ 환생의 차원 ${f}층</b>에 들어왔어요! 몬스터가 강한 대신 경험치 <b>×${rbMul(f).exp.toFixed(1)}</b> · <b>${RBC_N}</b>이 나와요. (지금 레벨에 맞는 차원이에요)`,REB_C)}
 function rbKill(m){if(!rbOn())return;const f=rbF();let n=0;if(m.boss)n=rnd()<.5+.05*f?1+Math.floor(f/4):0;else if(rnd()<.008+.0012*f)n=1;if(!n)return;S.rbc=(S.rbc|0)+n;text(m.x,mobY(m)-m.h-124,`💠 ${RBC_N} +${n}`,REB_C,15,1.3);if(m.boss)log(`💠 <b style="color:${REB_C}">${RBC_N} ×${n}</b> 획득!`,REB_C)}
 const rbGold=()=>Math.round(300*TP(1.8,growTier(S.lv)));
-function rbMake(slot){const n=rebN(),g=growBase(slot,S.lv,5),b={};for(const k in g.b)b[k]=k==='crit'?Math.round(g.b[k]*(1+RB_GB*n)*10)/10:Math.max(1,Math.round(g.b[k]*(1+RB_GB*n)));const it={id:S.nextId++,slot,tier:g.t,rar:5,base:b,enh:0,rbg:n,name:'환생의 '+SLOTS[slot].n};if(slot==='weapon')it.wj=S.job&&JOBS[S.job]?S.job:'none';return it}
+function rbMake(slot){const n=rebN(),g=growBase(slot,wearLv(),5),b={};for(const k in g.b)b[k]=k==='crit'?Math.round(g.b[k]*(1+RB_GB*n)*10)/10:Math.max(1,Math.round(g.b[k]*(1+RB_GB*n)));const it={id:S.nextId++,slot,tier:g.t,rar:5,base:b,enh:0,rbg:n,name:'환생의 '+SLOTS[slot].n};if(slot==='weapon')it.wj=S.job&&JOBS[S.job]?S.job:'none';return it}
 function rbCraft(slot){if(!SLOTS[slot])return;if(rebN()<1)return log('환생한 사람만 만들 수 있어요.','#ff5d6c');const g=rbGold();if((S.rbc|0)<RB_GC)return log(`${RBC_N}이 부족해요. (${S.rbc|0}/${RB_GC})`,'#ff5d6c');if(S.gold<g)return log('골드가 부족해요.','#ff5d6c');
 if(rbArm!==slot){rbArm=slot;render();clearTimeout(rbArmT);rbArmT=setTimeout(()=>{rbArm=null;render()},3000);return}rbArm=null;
 S.rbc-=RB_GC;S.gold-=g;const it=rbMake(slot);S.inv.push(it);sfx('enhOk');fx.push({k:'enh',t:1,c:REB_C});log(`제작 완료: <b style="color:${REB_C}">[유물] ⭐${esc(nm(it))}</b> · 능력치 +${Math.round(it.rbg*RB_GB*100)}% · 착용 시 경험치 +${RB_GX}% (가방에서 장착하세요)`,REB_C);ST=stats();save();render();dirty=1}
@@ -8529,7 +8533,7 @@ return`<div class="sec" style="margin-top:0">펫 ${L.length}/${PET_MAX} <span cl
 const LK_MSG=v=>`🔒 잠긴 장비는 ${v}할 수 없어요. 가방에서 잠금을 먼저 풀어 주세요.`;
 const BG_O=[['cp','전투력순'],['rar','등급순'],['enh','강화순'],['lv','레벨순'],['new','최신순']];let bagLim=60;
 function bgCfg(){let G=S.bgo;if(!G||typeof G!=='object')G=S.bgo={o:'cp',r:-1,s:'',lk:0,up:0};if(!BG_O.some(x=>x[0]===G.o))G.o='cp';G.r=clamp(G.r==null?-1:+G.r|0,-1,RAR.length-1);if(G.s&&!SLOTS[G.s])G.s='';return G}
-const bgUp=it=>{const eq=S.equip[it.slot];return itemCP(it)>(eq?itemCP(eq):0)};
+const bgUp=it=>cmpOf(it).d>0;
 function bgList(){const G=bgCfg(),cp=new Map(S.inv.map(it=>[it.id,itemCP(it)]));let L=S.inv.filter(it=>(G.r<0||it.rar===G.r)&&(!G.s||it.slot===G.s)&&(!G.lk||it.lk)&&(!G.up||bgUp(it)));
 const k={cp:(a,b)=>cp.get(b.id)-cp.get(a.id),rar:(a,b)=>b.rar-a.rar||cp.get(b.id)-cp.get(a.id),enh:(a,b)=>(b.enh|0)-(a.enh|0)||cp.get(b.id)-cp.get(a.id),lv:(a,b)=>itemReq(b)-itemReq(a)||cp.get(b.id)-cp.get(a.id),new:(a,b)=>b.id-a.id}[G.o];return L.sort(k)}
 function bgBar(G,n){const tg=(a,on,t)=>`<button class="btn sm" data-a="${a}" style="${on?'border-color:#ffcf4a;color:#ffcf4a;background:#ffcf4a1f;font-weight:700':''}">${on?'✔ ':''}${t}</button>`;
@@ -8543,7 +8547,7 @@ if(bagSub==='mk')return tabs+mkTab();if(bagSub==='rc')return tabs+rcTab()+rcPetT
 const G=bgCfg(),all=bgList(),items=all.slice(0,bagLim),nLk=S.inv.filter(x=>x.lk).length;
 return tabs+`<div class="sec" style="margin:0 0 6px">가방 ${S.inv.length}/${BAG}${nLk?` <span class="lab" style="color:#ffcf4a">🔒 잠금 ${nLk}개</span>`:''}</div>${rselUI('disSel','disEnh','bulkDis','분해',it=>disVal(it).stones,'강화석')}
 <div class="mapc" style="margin:0 0 8px"><div class="st">♻️ 자동 분해 · 주우면 바로 강화석으로</div><select data-a="autoDis">${['끄기','일반만','고급까지','희귀까지'].map((t,i)=>`<option value="${i}" ${autoDisLv()===i?'selected':''}>${t}</option>`).join('')}</select>${autoDisLv()?'<div class="st" style="color:#ff8a3d;margin-top:4px">⚠️ 자동 분해된 일반·고급 장비는 ♻️ 복구 목록에 남지 않아요 (희귀만 복구 가능)</div>':''}</div>
-${bgBar(G,all.length)}${items.length?items.map(it=>{const eq=S.equip[it.slot],diff=Math.round(itemCP(it)-(eq?itemCP(eq):0));return`<div class="item">${icoHTML(it)}<div class="grow"><div class="nm">${iname(it)}${rarTag(it)} <span class="lab">${RAR[it.rar].n} ${SLOTS[it.slot].l}</span> <span class="lab" style="color:${wearLv()>=itemReq(it)?'var(--muted)':'var(--bad)'}">Lv.${itemReq(it)}+</span></div><div class="st">${statLine(itemStat(it))}</div><div class="${diff>=0?'up':'down'}">${diff>=0?'▲':'▼'} 착용 장비 대비 ${fmt(Math.abs(diff))}</div><div class="acts"><button class="btn sm" data-a="equip" data-id="${it.id}" ${canWear(it)?'':'style="opacity:.5"'}>${canWear(it)?'장착':'장착 불가'}</button><button class="btn sm" data-a="toEnh" data-id="${it.id}">강화</button><button class="btn sm" data-a="lock" data-id="${it.id}" style="${it.lk?'border-color:#ffcf4a;color:#ffcf4a;background:#ffcf4a1f':''}">${it.lk?'🔒 잠김':'🔓 잠그기'}</button>${it.lk?'':`<button class="btn sm danger" data-a="dis" data-id="${it.id}">분해 (+${disVal(it).stones})</button>`}</div></div></div>`}).join('')+(all.length>items.length?`<button class="btn" style="width:100%;margin-top:6px" data-a="bgMore">▼ 더 보기 (${items.length}/${all.length})</button>`:''):`<div class="empty">${S.inv.length?'조건에 맞는 장비가 없어요. 필터를 바꿔 보세요.':'가방이 비어 있어요. 몬스터를 사냥하면 장비가 떨어집니다.'}</div>`}`;
+${bgBar(G,all.length)}${items.length?items.map(it=>{return`<div class="item">${icoHTML(it)}<div class="grow"><div class="nm">${iname(it)}${rarTag(it)} <span class="lab">${RAR[it.rar].n} ${SLOTS[it.slot].l}</span> <span class="lab" style="color:${wearLv()>=itemReq(it)?'var(--muted)':'var(--bad)'}">Lv.${itemReq(it)}+</span></div><div class="st">${statLine(itemStat(it))}</div>${cmpHTML(it)}<div class="acts"><button class="btn sm" data-a="equip" data-id="${it.id}" ${canWear(it)?'':'style="opacity:.5"'}>${canWear(it)?'장착':'장착 불가'}</button><button class="btn sm" data-a="toEnh" data-id="${it.id}">강화</button><button class="btn sm" data-a="lock" data-id="${it.id}" style="${it.lk?'border-color:#ffcf4a;color:#ffcf4a;background:#ffcf4a1f':''}">${it.lk?'🔒 잠김':'🔓 잠그기'}</button>${it.lk?'':`<button class="btn sm danger" data-a="dis" data-id="${it.id}">분해 (+${disVal(it).stones})</button>`}</div></div></div>`}).join('')+(all.length>items.length?`<button class="btn" style="width:100%;margin-top:6px" data-a="bgMore">▼ 더 보기 (${items.length}/${all.length})</button>`:''):`<div class="empty">${S.inv.length?'조건에 맞는 장비가 없어요. 필터를 바꿔 보세요.':'가방이 비어 있어요. 몬스터를 사냥하면 장비가 떨어집니다.'}</div>`}`;
 }
 function enhCost(it){return{gold:Math.floor(15*Math.pow(it.enh+1,1.6)*TP(2.2,it.tier)*(1+it.rar*.25)),stones:1+Math.floor(it.enh/4)+it.tier}}
 function enhTab(){
@@ -9339,6 +9343,8 @@ if(x==='tcx'){ixSend(T.u,'tcx',{tid:T.tid});return tradeEnd('교환을 취소했
 });
 /* ---------- 업데이트 소식 ---------- */
 const PATCH=[
+{id:'p20261206zq',d:'12월 6일',t:'♻️ 환생 후 유물 · 신의 무구 성능 유지',items:['♻️ 환생해서 Lv.1이 되면 <b>유물 · 신의 무구 · 환생의 장비가 Lv.1 크기로 줄어들던 문제</b>를 고쳤어요. 이제 환생한 모험가의 성장 장비는 <b>Lv.2500 기준 성능 그대로</b> 유지돼요. (환생 안내처럼 장비는 그대로!)','💍 그래서 환생 후에도 <b>유물이 전설보다 항상 강해요</b>. 예전에 모아 둔 높은 레벨 전설보다 유물을 계속 맞추는 게 좋아요.']},
+{id:'p20261206zp',d:'12월 6일',t:'🔍 장비 비교 표시 수정',items:['💍 유물 · 신의 무구를 끼고 있을 때, <b>아직 착용할 수 없는 높은 레벨 장비</b>가 「착용 장비 대비 ▲」로 크게 좋아 보이던 문제를 고쳤어요. 유물은 레벨에 맞춰 자라니까, 이제 <b>그 장비를 낄 수 있는 레벨까지 자란 유물</b>과 비교해서 보여줘요. (가방 · 거래소 · ▲ 착용보다 좋은 것만 필터 모두 적용)']},
 {id:'p20261206zo',d:'12월 6일',t:'🐞 환생 후 장비 착용 오류 수정',items:['♻️ 환생해서 레벨이 낮아지면 <b>가방에 있던 높은 레벨 장비를 착용할 수 없던 문제</b>를 고쳤어요. 이제 <b>환생한 모험가는 레벨 제한 없이</b> 모든 장비를 착용할 수 있어요. (이미 Lv.2500을 달성했으니까요!)']},
 {id:'p20261206zn',d:'12월 6일',t:'🎒 가방 편의 개편 · 📝 할 일 알림판',items:['🔒 <b>장비 잠금</b>이 생겼어요! 가방에서 <b>🔓 잠그기</b>를 누르면 그 장비는 <b>분해 · 판매 · 일괄 분해/판매 · 교환 · 거래소 등록 · 계승 재료 · 유물 먹이</b>에서 모두 빠져요. 아끼는 장비를 실수로 날릴 걱정 끝!','🔎 가방에 <b>정렬 · 필터</b>가 생겼어요. <b>전투력 · 등급 · 강화 · 레벨 · 최신순</b>으로 정렬하고, <b>등급 · 부위 · 🔒 잠긴 것만 · ▲ 착용보다 좋은 것만</b>으로 골라 볼 수 있어요. (60개씩 보여 주고 <b>더 보기</b>로 이어서 봐요)','📝 게임 화면 아래에 <b>할 일</b> 버튼이 생겼어요! 출석 · 퀘스트 · 오늘의 도전 · 주간 퀘스트 · 납품 · 레이드 · 광장 기부 · 월드 보스처럼 <b>오늘 아직 안 한 것</b>을 한눈에 보여 주고, 빨간 숫자로 남은 개수를 알려줘요. <b>바로가기</b>로 바로 이동할 수 있어요.']},
 {id:'p20261206zm',d:'12월 6일',t:'📊 전투력 분석을 배율로',items:['📊 전투력 분석이 <b>배율</b>로 바뀌었어요! 장비 기본 능력치는 <b>바탕</b>, 나머지는 각 항목이 전투력을 <b>몇 배</b>로 올려 주는지 보여줘요. (예: 강화 ×4.3 · 잠재 ×1.15)','👀 친구 정보의 전투력 분석도 배율로 보이고, 내 배율과 비교할 수 있어요.']},
@@ -10167,7 +10173,7 @@ const seller=x=>`<div class="st">판매자 <b>${esc(validNick(x.nk)?x.nk:'모험
 return head+`<div class="mapc" style="margin:0 0 8px;gap:6px"><select data-a="mkSlot">${[['all','전체'],['pet','🐾 펫']].concat(SLOT_ORDER.map(s=>[s,SLOTS[s].l])).map(([k,l])=>`<option value="${k}" ${mkSlot===k?'selected':''}>${l}</option>`).join('')}</select><select data-a="mkSort">${[['new','최신순'],['low','낮은 가격'],['high','높은 가격'],['rar','높은 등급']].map(([k,l])=>`<option value="${k}" ${mkSort===k?'selected':''}>${l}</option>`).join('')}</select><button class="btn sm" data-a="mkLoad">↻ 새로고침</button></div>
 ${MK.state==='loading'&&!MK.list.length?'<div class="empty">불러오는 중…</div>':MK.state==='err'?'<div class="empty">거래소를 불러오지 못했어요. 새로고침해 보세요.</div>':!L.length?'<div class="empty">올라온 물건이 없어요.</div>':L.map(x=>{
 if(x.pt){const p=x.pt;return`<div class="item">${mkIco(x)}<div class="grow"><div class="nm">🐾 ${mkName(x)}</div><div class="st">${petTxt(p)}</div><div class="st">✨ ${petOpTxt(p)}</div>${seller(x)}</div>${buyBtn(x)}</div>`}
-const eq=S.equip[x.it.slot],diff=Math.round(itemCP(x.it)-(eq?itemCP(eq):0));return`<div class="item">${icoHTML(x.it)}<div class="grow"><div class="nm">${iname(x.it)}${rarTag(x.it)} <span class="lab" style="color:${wearLv()>=itemReq(x.it)?'var(--muted)':'var(--bad)'}">Lv.${itemReq(x.it)}+</span></div><div class="st">${statLine(itemStat(x.it))}</div><div class="${diff>=0?'up':'down'}">${diff>=0?'▲':'▼'} 착용 장비 대비 ${fmt(Math.abs(diff))}</div>${seller(x)}</div>${buyBtn(x)}</div>`}).join('')}`}
+return`<div class="item">${icoHTML(x.it)}<div class="grow"><div class="nm">${iname(x.it)}${rarTag(x.it)} <span class="lab" style="color:${wearLv()>=itemReq(x.it)?'var(--muted)':'var(--bad)'}">Lv.${itemReq(x.it)}+</span></div><div class="st">${statLine(itemStat(x.it))}</div>${cmpHTML(x.it)}${seller(x)}</div>${buyBtn(x)}</div>`}).join('')}`}
 /* ---------- 월드 보스 ---------- */
 var WB=null,WB_HS=null;let WB_SEEN='',WB_KILLED='',WB_CHKT=0,WB_ALIVE='',WB_CHQ='',WB_TOK=0;const WB_HP=500000,WB_WIN=15,WB_PER=270000;const wbW=lv=>clamp((+lv||1)/1100,.3,1);const wbMaxHp=()=>Math.round(WB_PER*Math.max(.3,(WB&&+WB.peak)||1));
 const WB_LIST=[{n:'대지의 거신 가이아',type:'golem',c:'#8a6a3a',lk:'atlas'},{n:'하늘을 삼킨 용 아르카',type:'dragon',c:'#5ad8ff',lk:'serpent'},{n:'불꽃 태양신 라',type:'wisp',c:'#ffb03a',lk:'sun'},{n:'심연의 눈 아자젤',type:'wisp',c:'#8a4aff',lk:'eye'},
@@ -10327,7 +10333,7 @@ addEventListener('pagehide',()=>{save();cloudSave(true)});addEventListener('befo
 }
 </script>
 <div id="verBar" hidden style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;background:#1c2140;border:1px solid #ffcf4a;color:#fff;border-radius:12px;padding:10px 14px;font:14px 'Noto Sans KR',sans-serif;box-shadow:0 8px 30px #0008">새 버전이 나왔어요. <button type="button" style="margin-left:8px;background:#ffcf4a;color:#1c0f05;border:0;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer" onclick="location.replace(location.pathname+'?v='+Date.now())">지금 업데이트</button></div>
-<script>(function(){var B='8af990d717f7';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
+<script>(function(){var B='022ec1e93af0';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
 if(first&&!sessionStorage.getItem('upd_'+m[1])){sessionStorage.setItem('upd_'+m[1],'1');location.replace(location.pathname+'?v='+m[1]);return}document.getElementById('verBar').hidden=false}catch(e){}}
 setTimeout(function(){chk(true)},300);setInterval(function(){chk(false)},180000)})();</script>
 </body>
