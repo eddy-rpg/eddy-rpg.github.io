@@ -9236,6 +9236,7 @@ if(x==='tcx'){ixSend(T.u,'tcx',{tid:T.tid});return tradeEnd('교환을 취소했
 /* ---------- 업데이트 소식 ---------- */
 const PATCH=[
 {id:'p20261206q',d:'12월 6일',t:'👹 파티 자동소환 횟수 공유',items:['👥 파티 중에는 누가 보스를 자동소환하든 <b>파티원 모두의 자동소환 횟수가 같이 1회 줄어요</b>. (골드는 소환한 사람만 내요)']},
+{id:'p20261206t',d:'12월 6일',t:'👹 자동소환 횟수는 같은 사냥터만',items:['👥 파티장이 자동소환할 때 <b>같은 사냥터에 있는 파티원만</b> 횟수가 같이 줄어요. 다른 곳에 있는 파티원은 줄지 않아요.']},
 {id:'p20261206s',d:'12월 6일',t:'⚡ 새 스탯 「관통」',items:['⚡ 새 스탯 <b>관통</b>이 생겼어요! [장비] 탭 → 스탯 포인트에서 찍을 수 있어요.','🛡️ 100포인트당 <b>몬스터 방어력 무시 1.5%</b> (최대 30%) · <b>보스 피해 +0.25%</b> (최대 5%) · 최대 2,000포인트','🔁 스탯 초기화나 환생으로 다시 배분할 수 있어요. 높은 사냥터·보스를 잡을 때 특히 좋아요!']},
 {id:'p20261206r',d:'12월 6일',t:'🤝 개인 보스도 파티와 함께',items:['🤝 혼자 소환한 보스를 잡는 중에 <b>파티를 맺으면 새 파티원도 그 보스를 때리고 보상을 받을 수 있어요!</b>','🛠️ 파티 자동소환 때 파티원 횟수가 <b>2번씩 줄던 문제</b>를 고쳤어요.','👹 자동소환 버튼에 <b>꺼져 있을 때도 오늘 남은 횟수</b>가 보여요.']},
 {id:'p20261206q2',d:'12월 6일',t:'👹 파티 보스 자동소환',items:['👑 파티 중에는 <b>파티장만</b> 보스 자동소환을 켤 수 있어요.','➖ 파티장이 자동소환하면 <b>파티원 모두의 오늘 횟수가 같이 줄어요</b>. (소환 골드는 파티장만 내요)']},
@@ -9734,8 +9735,8 @@ const abPty=()=>!!(IX.party&&!IX.party.wb&&IX.party.members&&IX.party.members.le
 function abToggle(){abWhyL='';abWhyT=0;if(!S.ab&&abPty()&&!isLeader())return log('👹 파티 중에는 <b>파티장만</b> 보스 자동소환을 켤 수 있어요. 파티장이 소환하면 파티원 모두의 횟수가 같이 줄어요.','#ff8a3d');if(!S.ab&&abLeft()<=0)return log(`오늘 보스 자동소환 ${AB_MAX}회를 다 썼어요. 내일 0시에 다시 채워져요.`,'#ff5d6c');S.ab=!S.ab;abT=1;log(S.ab?`👹 <b>보스 자동소환 ON</b> · 사냥터에서 보스가 없으면 자동으로 불러요 (오늘 남은 횟수 <b>${abLeft()}회</b> · 소환 비용은 그대로 골드)`:'👹 보스 자동소환 OFF','#ff8a3d');abUI();save()}
 let abWhyL='',abWhyT=0,abGotT=0;
 // 파티: 누가 자동소환하든 파티원 모두의 횟수가 같이 줄어요
-function abShare(){const PP=IX.party;if(!PP||PP.wb)return;for(const m of PP.members)if(m.u&&m.u!==NET.uid)ixSend(m.u,'abc',{d:kstDay()})}
-function abGot(from,d){if(!inParty(from)||!d||d.d!==kstDay())return;const n=performance.now();if(n-abGotT<1500)return;abGotT=n;S.abN=Math.min(AB_MAX,abRec()+1);abUI();if(S.ab&&abLeft()<=0){S.ab=false;abUI();log(`👹 파티 자동소환으로 오늘 ${AB_MAX}회를 다 써서 자동소환이 꺼졌어요.`,'#ff8a3d')}dirty=1}
+function abShare(){const PP=IX.party;if(!PP||PP.wb)return;for(const m of PP.members)if(m.u&&m.u!==NET.uid)ixSend(m.u,'abc',{d:kstDay(),rk:String(roomKey())})}
+function abGot(from,d){if(!inParty(from)||!d||d.d!==kstDay())return;if(S.town||d.rk==null||String(d.rk)!==String(roomKey()))return;const n=performance.now();if(n-abGotT<1500)return;abGotT=n;S.abN=Math.min(AB_MAX,abRec()+1);abUI();if(S.ab&&abLeft()<=0){S.ab=false;abUI();log(`👹 파티 자동소환으로 오늘 ${AB_MAX}회를 다 써서 자동소환이 꺼졌어요.`,'#ff8a3d')}dirty=1}
 function abWhy(){return S.town?'마을에서는 소환하지 않아요':S.raid?'레이드 중':WB?'월드 보스 전투 중':DUEL?'대결 중':TOWER?'무한의 탑 도전 중':TRIAL?'스킬 체험 중':P.dead>0?'쓰러진 상태':boss?'':''}
 function abTick(dt){if(!S.ab)return;abT-=dt;if(abT>0)return;abT=1.5;
 if(abPty()&&!isLeader()){S.ab=false;abUI();log('👹 파티에 들어가서 보스 자동소환이 꺼졌어요. 파티 중에는 파티장만 켤 수 있어요.','#ff8a3d');save();return}
@@ -10169,7 +10170,7 @@ addEventListener('pagehide',()=>{save();cloudSave(true)});addEventListener('befo
 }
 </script>
 <div id="verBar" hidden style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;background:#1c2140;border:1px solid #ffcf4a;color:#fff;border-radius:12px;padding:10px 14px;font:14px 'Noto Sans KR',sans-serif;box-shadow:0 8px 30px #0008">새 버전이 나왔어요. <button type="button" style="margin-left:8px;background:#ffcf4a;color:#1c0f05;border:0;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer" onclick="location.replace(location.pathname+'?v='+Date.now())">지금 업데이트</button></div>
-<script>(function(){var B='0ff392641d4a';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
+<script>(function(){var B='fc6dd2874bb5';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
 if(first&&!sessionStorage.getItem('upd_'+m[1])){sessionStorage.setItem('upd_'+m[1],'1');location.replace(location.pathname+'?v='+m[1]);return}document.getElementById('verBar').hidden=false}catch(e){}}
 setTimeout(function(){chk(true)},300);setInterval(function(){chk(false)},180000)})();</script>
 </body>
