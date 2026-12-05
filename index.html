@@ -4368,7 +4368,8 @@ ctx.restore();}
 ctx.font='12px '+FONT;ctx.textAlign='center';const tw=ctx.measureText(n.name).width+12,ly=n.id==='quest'&&!TOUCH?y-112:y+4;if(!(n.id==='quest'&&!TOUCH&&nearNpc()===n)){const lx=Math.max(x,tw/2+3);ctx.fillStyle='rgba(12,14,30,.72)';rr(lx-tw/2,ly,tw,16,4);ctx.fill();ctx.fillStyle=n.c;ctx.fillText(n.name,lx,ly+12)}
 if(nearNpc()===n&&npcOpen!==n.id){const by=y-104+Math.sin(t*4)*3;ctx.fillStyle='rgba(255,255,255,.95)';rr(x-38,by,76,22,8);ctx.fill();ctx.fillStyle='#1c2139';ctx.font='13px '+JUA;ctx.fillText(TOUCH?'대화 버튼':'E  대화하기',x,by+16)}
 }
-function drawWorld(){try{funDraw()}catch(e){}
+var TAGQ=null,TAGQC=null;
+function drawWorld(){TAGQ=[];TAGQC=ctx;try{funDraw()}catch(e){}
 if(S.town){if(curTz())drawPlaza();npcsHere().forEach(drawNPC);drawRudolph()}
 for(const q of portalsHere())drawPortal(q.x,q.label);
 const pt=nearPortal();if(pt&&P.dead<=0){ctx.fillStyle='rgba(255,255,255,.95)';const x=pt.x;rr(x-40,GROUND-140,80,22,8);ctx.fill();ctx.fillStyle='#1c2139';ctx.font='13px '+JUA;ctx.textAlign='center';ctx.fillText(TOUCH?'포탈 버튼':'E  이동',x,GROUND-124)}
@@ -7833,9 +7834,9 @@ const TPw=6.2832,wb=c.mv?Math.floor(((((c.walk||0)%TPw)+TPw)%TPw)/TPw*4)%2:Math.
 pxDraw(pxSpriteC(kw,()=>{PXW=true;try{Object.defineProperty(ctx,'shadowBlur',{set(){},get(){return 0},configurable:true});drawWpnV(c,J,cs,wp,wc,swq,glow,FRP)}finally{PXW=false}}))}}
 else drawWpnV(c,J,cs,wp,wc,sw,glow,FRP);
 ctx.restore();}
-const tag=c.tag,NT=cs.ntag&&COSDB[cs.ntag]&&COSDB[cs.ntag].tg;ctx.font='12px '+FONT;ctx.textAlign='center';const tw=ctx.measureText(tag).width+12;if(tag){ctx.fillStyle=c.me?'rgba(0,0,0,.6)':'rgba(30,20,60,.7)';rr(x-tw/2,y+4,tw,16,4);ctx.fill();ctx.fillStyle=J==='none'?'#fff':JB.color;ctx.fillText(tag,x,y+16)}if(NT&&!c.emo){ctx.save();ctx.font='bold 12px '+FONT;const lb=NT.e+' '+NT.t,pw=ctx.measureText(lb).width+16,px=Math.round(x-pw/2),py=Math.round(y-120+Math.sin(T*2.4)*1.5);ctx.fillStyle='rgba(0,0,0,.3)';rr(px+1,py+2,pw,18,9);ctx.fill();ctx.fillStyle=NT.b;rr(px,py,pw,18,9);ctx.fill();ctx.beginPath();ctx.moveTo(x-4,py+17);ctx.lineTo(x,py+22);ctx.lineTo(x+4,py+17);ctx.fill();ctx.strokeStyle='rgba(255,255,255,.6)';ctx.lineWidth=1;rr(px+.5,py+.5,pw-1,17,8.5);ctx.stroke();ctx.fillStyle='#ffffff';ctx.fillText(lb,x,py+13.5);ctx.restore()}
+const _tg=()=>{const tag=c.tag,NT=cs.ntag&&COSDB[cs.ntag]&&COSDB[cs.ntag].tg;ctx.font='12px '+FONT;ctx.textAlign='center';const tw=ctx.measureText(tag).width+12;if(tag){ctx.fillStyle=c.me?'rgba(0,0,0,.6)':'rgba(30,20,60,.7)';rr(x-tw/2,y+4,tw,16,4);ctx.fill();ctx.fillStyle=J==='none'?'#fff':JB.color;ctx.fillText(tag,x,y+16)}if(NT&&!c.emo){ctx.save();ctx.font='bold 12px '+FONT;const lb=NT.e+' '+NT.t,pw=ctx.measureText(lb).width+16,px=Math.round(x-pw/2),py=Math.round(y-120+Math.sin(T*2.4)*1.5);ctx.fillStyle='rgba(0,0,0,.3)';rr(px+1,py+2,pw,18,9);ctx.fill();ctx.fillStyle=NT.b;rr(px,py,pw,18,9);ctx.fill();ctx.beginPath();ctx.moveTo(x-4,py+17);ctx.lineTo(x,py+22);ctx.lineTo(x+4,py+17);ctx.fill();ctx.strokeStyle='rgba(255,255,255,.6)';ctx.lineWidth=1;rr(px+.5,py+.5,pw-1,17,8.5);ctx.stroke();ctx.fillStyle='#ffffff';ctx.fillText(lb,x,py+13.5);ctx.restore()}
 if(c.tt&&TITLES[c.tt]){const T=TITLES[c.tt],tl='「'+T.n+'」';ctx.font='11px '+FONT;const w2=ctx.measureText(tl).width+10;ctx.fillStyle='rgba(20,14,40,.65)';rr(x-w2/2,y+22,w2,14,4);ctx.fill();ctx.fillStyle=T.c;ctx.fillText(tl,x,y+33)}
-if(!c.me&&c.hp!=null){ctx.fillStyle='rgba(0,0,0,.6)';ctx.fillRect(x-20,y+22,40,5);ctx.fillStyle='#ef4458';ctx.fillRect(x-19,y+23,38*clamp(c.hp/100,0,1),3)}
+if(!c.me&&c.hp!=null){const hy=y+(c.tt&&TITLES[c.tt]?39:23);ctx.fillStyle='rgba(0,0,0,.6)';ctx.fillRect(x-20,hy,40,5);ctx.fillStyle='#ef4458';ctx.fillRect(x-19,hy+1,38*clamp(c.hp/100,0,1),3)}};if(TAGQ&&ctx===TAGQC)TAGQ.push(_tg);else _tg();
 }
 const rarOf=sl=>S.equip[sl]?S.equip[sl].rar:-1;
 function localChar(){const nw=performance.now(),tt0=S.title&&TITLES[S.title]&&ttlOwn()[S.title]?S.title:0,mv0=P.onG&&Math.abs(P.vx)>1;if(mv0||P.swing>0||!P.onG||P.dead>0||P.dashT>0||P.lastAct==null)P.lastAct=nw;return{tt:rkTt(NET.uid)||tt0,front:nw-P.lastAct>1200,cs:cosView(),x:P.x,y:P.y,dir:P.dir,job:S.job,walk:P.walk,mv:P.onG&&Math.abs(P.vx)>1,swing:P.swing,dead:P.dead>0,blink:P.inv>0&&!(P.dashT>0)&&Math.floor(P.inv*14)%2===1,w:S.equip.weapon?[S.equip.weapon.rar,S.equip.weapon.enh]:null,a:rarOf('armor'),h:rarOf('helmet'),g:rarOf('gloves'),s:rarOf('shoes'),tag:rkCrown(NET.uid)+(marOk()?'💍':'')+(S.nick||NET.me||job().n),cf:S.cos&&S.cos.face&&S.cos.face.k||0,me:true,peer:NET.myPeer,emo:!!(P.emo&&P.dead<=0)}}
@@ -8003,6 +8004,7 @@ const sk=[['Z',jsk('z').a,'z'],['X',jsk('x').a,'x'],['C',jsk('c')?jsk('c').a:'??
 if(!TOUCH)sk.forEach((s,i)=>{const B=34,G=37,x=W-10-sk.length*G+i*G,y=H-17-B;ctx.fillStyle='rgba(12,14,30,.62)';rr(x,y,B,B,7);ctx.fill();ctx.strokeStyle='rgba(74,81,128,.85)';ctx.lineWidth=1.2;ctx.stroke();ctx.textAlign='center';
 const locked=s[2]==='c'&&!jsk('c');ctx.fillStyle=locked?'#666':'#fff';{let f=12;ctx.font=f+'px '+JUA;while(f>9&&ctx.measureText(s[1]).width>B-4){f--;ctx.font=f+'px '+JUA}}ctx.fillText(s[1],x+B/2,y+18);ctx.font='9px '+FONT;ctx.fillStyle='#aab';ctx.fillText(s[2]==='hp'?(S.hpPot+(S.hpPot2|0))+'개':s[2]==='mp'?(S.mpPot+(S.mpPot2|0))+'개':s[2]==='ts'?'무료':locked?'전직':s[0],x+B/2,y+30);
 if(cd[s[2]]>0){ctx.fillStyle='rgba(0,0,0,.6)';const p=Math.min(1,cd[s[2]]/(s[2]==='hp'||s[2]==='mp'?POT_CD:jsk(s[2]).cd));ctx.fillRect(x,y+B*(1-p),B,B*p);if(cd[s[2]]>.05&&s[2]!=='z'){ctx.font='13px '+JUA;ctx.lineWidth=3;ctx.strokeStyle='rgba(0,0,0,.85)';const t=cd[s[2]]>=1?String(Math.ceil(cd[s[2]])):cd[s[2]].toFixed(1);ctx.strokeText(t,x+B/2,y+21);ctx.fillStyle='#ffcf4a';ctx.fillText(t,x+B/2,y+21)}}});
+if(TAGQ){const q=TAGQ;TAGQ=null;for(const f of q)try{f()}catch(e){}}
 if(S.job==='none'&&S.lv>=JOB_LV&&Math.floor(performance.now()/500)%2){ctx.textAlign='left';ctx.fillStyle='rgba(255,207,74,.95)';{const jy=auto&&boss?146:116;rr(12,jy,150,24,8);ctx.fill();ctx.fillStyle='#1c0f05';ctx.font='14px '+JUA;ctx.fillText('전직 가능! [전직] 탭',22,jy+17)}}
 if(auto){const bx=boss?12:292,by=boss?116:14;ctx.textAlign='left';ctx.fillStyle='rgba(255,138,61,.9)';rr(bx,by,92,24,8);ctx.fill();ctx.fillStyle='#1c0f05';ctx.font='14px '+JUA;ctx.fillText('자동 사냥 중',bx+10,by+17)}
 const party=Object.values(NET.remotes).filter(R=>R.p).slice(0,5);
@@ -8890,6 +8892,7 @@ if(x==='tcx'){ixSend(T.u,'tcx',{tid:T.tid});return tradeEnd('교환을 취소했
 });
 /* ---------- 업데이트 소식 ---------- */
 const PATCH=[
+{id:'p20261205zc',d:'12월 5일',t:'❤️ HP 바 위치 정리',items:['❤️ 다른 캐릭터의 HP 바가 칭호를 가리지 않도록 칭호 아래로 옮겼어요.','🔤 닉네임 · 칭호 · HP 바가 스킬 칸보다 위에 그려져서 화면 아래쪽에서도 잘 보여요.']},
 {id:'p20261205zb',d:'12월 5일',t:'⌨️ 스킬 칸 크기 줄이기',items:['⌨️ PC 화면 아래의 스킬 칸을 작고 조금 더 투명하게 바꿨어요. 이제 캐릭터 닉네임이 가려지지 않아요.','🏷️ 칭호 이름표를 조금 더 위로 올려서 큰 모자 · 후광과 겹치지 않게 했어요. 감정 표현을 쓰는 동안에는 잠깐 숨어요.']},
 {id:'p20261205za',d:'12월 5일',t:'🏷️ 칭호 이름표 위치 변경',items:['🏷️ 칭호 이름표가 이제 <b>캐릭터 머리 위</b>에 둥실둥실 떠 있어요.']},
 {id:'p20261205z',d:'12월 5일',t:'🔱 신의 무구 비용 고정',items:['🔱 신의 무구 골드 비용이 <b>레벨과 상관없이 같은 금액</b>으로 바뀌었어요. (봉인 의식 약 45조부터 · 단계가 오를수록 증가)','레벨이 낮을 때 미리 올려 두면 싸지던 문제를 막았어요.']},
@@ -9750,7 +9753,7 @@ addEventListener('pagehide',()=>{save();cloudSave(true)});addEventListener('befo
 }
 </script>
 <div id="verBar" hidden style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;background:#1c2140;border:1px solid #ffcf4a;color:#fff;border-radius:12px;padding:10px 14px;font:14px 'Noto Sans KR',sans-serif;box-shadow:0 8px 30px #0008">새 버전이 나왔어요. <button type="button" style="margin-left:8px;background:#ffcf4a;color:#1c0f05;border:0;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer" onclick="location.replace(location.pathname+'?v='+Date.now())">지금 업데이트</button></div>
-<script>(function(){var B='8da3a5cce688';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
+<script>(function(){var B='607cddb0c23f';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
 if(first&&!sessionStorage.getItem('upd_'+m[1])){sessionStorage.setItem('upd_'+m[1],'1');location.replace(location.pathname+'?v='+m[1]);return}document.getElementById('verBar').hidden=false}catch(e){}}
 setTimeout(function(){chk(true)},300);setInterval(function(){chk(false)},180000)})();</script>
 </body>
