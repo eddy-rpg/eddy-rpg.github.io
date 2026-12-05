@@ -3953,7 +3953,7 @@ if(P.dead<=0&&!locked(m)&&Math.abs(P.x-m.x)<m.w/2+12&&P.y>my-m.h&&P.y-50<my)hurt
 }
 mobs=mobs.filter(m=>!m.dying||m.dying>0);
 const alive=mobs.filter(m=>!m.boss).length;spawnT-=dt;
-const crowd=others().length;if(!S.town&&!S.raid&&!DUEL&&!WB&&!TOWER&&!TRIAL&&host&&alive<Math.min(27,9+4*crowd)&&spawnT<=0){spawnMob(false);if(crowd>=2&&alive<4+2*crowd)spawnMob(false);spawnT=Math.max(.35,1.1/(1+.45*crowd))}
+const crowd=others().length;if(!S.town&&!S.raid&&!DUEL&&!WB&&!TOWER&&!TRIAL&&host&&alive<Math.min(34,15+5*crowd)&&spawnT<=0){const cap=Math.min(34,15+5*crowd);spawnMob(false);if(alive<cap*.6)spawnMob(false);if(crowd>=2&&alive<6+2*crowd)spawnMob(false);spawnT=Math.max(.3,.8/(1+.45*crowd))}
 if(npcOpen){const n=NPCS.find(q=>q.id===npcOpen);if(!S.town||!n||(n.tz|0)!==curTz()||Math.abs(P.x-n.x)>130||(P.onG&&P.plat!==(n.plat|0))||P.dead>0)closeNpc()}
 netTick(dt);
 // 효과
@@ -8696,7 +8696,7 @@ return`<div class="rk ${me?'me':''}"><div class="n" style="${i<3?'color:'+['#ffc
 const errBox=(e,w)=>{loopErr(e,w);return'<div class="note" style="color:#ff8a96;border-color:#ff5d6c">⚠️ 이 부분을 그리다 오류가 났어요. 운영자에게 이 화면을 보여 주세요.<br><small style="color:#c8ccdd">'+esc(String(e&&e.message||e)).slice(0,160)+'</small></div>'};
 const sfH=(f,w)=>{try{return f()}catch(e){return errBox(e,w)}};
 function render(){try{renderTop()}catch(e){loopErr(e,'top')}try{renderNpc()}catch(e){loopErr(e,'npc')}if(lastRes&&npcOpen==='smith')setTimeout(()=>{if(lastRes)lastRes.fresh=false},0);const f={quest:questTab,admin:adminTab,party:partyTab,rank:rankTab,job:jobTab,equip:equipTab,bag:bagTab,map:mapTab,info:infoTab}[tab]||equipTab;const sc=panel.scrollTop;panel.innerHTML=sfH(f,'tab:'+tab);panel.scrollTop=sc;dirty=0}
-function changeMap(i,z,side){duelLeave();wbLeave();twLeave();SUMS=[];if(IX.trade){ixSend(IX.trade.u,'tcx',{tid:IX.trade.tid});tradeEnd('마을을 떠나서 교환이 취소되었어요.','#ff5d6c')}S.raid=null;S.map=i;S.zone=clamp(z|0,0,zonesOf(i)-1);S.town=false;setPlats();closeNpc();SND.step=0;mobs=[];projs=[];eatk=[];NET.remotes={};joinMap(i);boss=null;queue=[];P.x=side==='R'?W-130:130;P.dir=side==='R'?-1:1;P.y=GROUND;P.vy=0;P.plat=0;spawnT=0;for(let k=0;k<6;k++)spawnMob(false);log(`<b>${areaName(i,S.zone)}</b>(으)로 이동했습니다.`+(S.lv<areaReq(i,S.zone)?` <span style="color:#ff5d6c">권장 Lv.${areaReq(i,S.zone)} · 몬스터가 강해요!</span>`:''));save();dirty=1}
+function changeMap(i,z,side){duelLeave();wbLeave();twLeave();SUMS=[];if(IX.trade){ixSend(IX.trade.u,'tcx',{tid:IX.trade.tid});tradeEnd('마을을 떠나서 교환이 취소되었어요.','#ff5d6c')}S.raid=null;S.map=i;S.zone=clamp(z|0,0,zonesOf(i)-1);S.town=false;setPlats();closeNpc();SND.step=0;mobs=[];projs=[];eatk=[];NET.remotes={};joinMap(i);boss=null;queue=[];P.x=side==='R'?W-130:130;P.dir=side==='R'?-1:1;P.y=GROUND;P.vy=0;P.plat=0;spawnT=0;for(let k=0;k<10;k++)spawnMob(false);log(`<b>${areaName(i,S.zone)}</b>(으)로 이동했습니다.`+(S.lv<areaReq(i,S.zone)?` <span style="color:#ff5d6c">권장 Lv.${areaReq(i,S.zone)} · 몬스터가 강해요!</span>`:''));save();dirty=1}
 function goTown(silent){duelLeave();wbLeave();twLeave();trLeave();SUMS=[];ailClear();S.raid=null;S.town=true;S.tz=0;setPlats();closeNpc();SND.step=0;mobs=[];projs=[];eatk=[];boss=null;queue=[];NET.remotes={};P.x=silent?470:PORTAL_TOWN-60;P.y=GROUND;P.vy=0;P.plat=0;joinMap();
 if(!silent)log('<b>바람 마을</b>에 도착했습니다. 몬스터가 없고 HP·MP가 빠르게 회복돼요. 상인과 대장장이에게 E로 말을 걸어 보세요.');save();dirty=1}
 let npcOpen=null;
@@ -9140,6 +9140,7 @@ if(x==='tcx'){ixSend(T.u,'tcx',{tid:T.tid});return tradeEnd('교환을 취소했
 });
 /* ---------- 업데이트 소식 ---------- */
 const PATCH=[
+{id:'p20261206a',d:'12월 6일',t:'👾 사냥터 몬스터 수 증가',items:['👾 모든 사냥터에 <b>일반 몬스터가 더 많이</b> 나와요. 혼자일 때 최대 9마리 → <b>15마리</b>, 같은 사냥터에 사람이 있으면 1명마다 +5마리 (최대 34마리)예요.','몬스터가 다시 나오는 속도도 빨라졌고, 사냥터에 처음 들어가면 10마리가 바로 나와 있어요.']},
 {id:'p20261205zz',d:'12월 5일',t:'🔮 신의 핵 드랍률 고정',items:['🔮 <b>신의 핵</b>은 드랍률 이벤트(주말 ×2 등)의 영향을 받지 않아요. 일반 몬스터 0.08% · 보스 5% · 1,500마리마다 확정으로 늘 똑같아요.']},
 {id:'p20261205zy',d:'12월 5일',t:'🔮 신의 핵 · 일반 몬스터에서도',items:['🔮 <b>신의 핵</b>이 이제 보스를 소환하지 않아도 Lv.1650 이상 사냥터의 <b>일반 몬스터</b>에서 확률(0.08%)로 나와요. 보스는 그대로 5%예요.','확정 획득도 <b>사냥 1,500마리마다</b>로 바뀌었어요 (보스 1마리 = 30마리로 계산). 지금까지 잡은 보스 수는 그대로 이어서 계산돼요 (보스 1마리 → 30마리).']},
 {id:'p20261205zx',d:'12월 5일',t:'🔢 숫자로 대량 사고팔기',items:['🔢 대장장이 무쇠의 <b>강화석 거래</b>와 펫 조련사 모모의 <b>펫 강화석</b>에 <b>개수를 직접 입력</b>해서 사고파는 칸이 생겼어요. [살 수 있는 만큼] · [가진 만큼] 버튼으로 한 번에 채울 수도 있어요.','💗 펫 강화석도 이제 <b>팔 수 있어요</b> (산 값의 20%).']},
@@ -10012,7 +10013,7 @@ if(!MAPS[S.map])S.map=0;if((S.zone|0)>=zonesOf(S.map))S.zone=0;
 document.getElementById('patchOk').addEventListener('click',closePatch);
 if(typeof S.guide==='number'&&S.guide>=0&&!S.guideDone)setTimeout(()=>guideStart(Math.min(S.guide,GSTEPS().length-1)),1200);
 if(S.seenPatch!==PATCH[0].id){if(S.lv<=1&&S.kills===0){S.seenPatch=PATCH[0].id}else{let tries=0;const tp=()=>{if(KICKED||S.seenPatch===PATCH[0].id)return;const busy=!nickModal.hidden||!!npcOpen||(typeof FISH!=='undefined'&&FISH)||[...document.querySelectorAll('.modal')].some(m=>!m.hidden&&m.id!=='patchModal');if(!busy){showPatch();return}if(++tries<120)setTimeout(tp,1000)};setTimeout(tp,1500)}}
-try{nbCheck()}catch(e){}setPlats();ST=stats();P.hp=ST.hp;P.mp=ST.mp;if(S.town)P.x=470;else for(let k=0;k<6;k++)spawnMob(false);resumeApply();
+try{nbCheck()}catch(e){}setPlats();ST=stats();P.hp=ST.hp;P.mp=ST.mp;if(S.town)P.x=470;else for(let k=0;k<10;k++)spawnMob(false);resumeApply();
 log('강화의 길에 오신 걸 환영합니다! 몬스터를 사냥해 보세요.');updTouch();updSnd();if(!validNick(S.nick))openNick();
 render();
 let last=performance.now(),uiT=0,saveT=0;
@@ -10027,7 +10028,7 @@ addEventListener('pagehide',()=>{save();cloudSave(true)});addEventListener('befo
 }
 </script>
 <div id="verBar" hidden style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;background:#1c2140;border:1px solid #ffcf4a;color:#fff;border-radius:12px;padding:10px 14px;font:14px 'Noto Sans KR',sans-serif;box-shadow:0 8px 30px #0008">새 버전이 나왔어요. <button type="button" style="margin-left:8px;background:#ffcf4a;color:#1c0f05;border:0;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer" onclick="location.replace(location.pathname+'?v='+Date.now())">지금 업데이트</button></div>
-<script>(function(){var B='704ecceb5ae6';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
+<script>(function(){var B='e560c393dd38';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
 if(first&&!sessionStorage.getItem('upd_'+m[1])){sessionStorage.setItem('upd_'+m[1],'1');location.replace(location.pathname+'?v='+m[1]);return}document.getElementById('verBar').hidden=false}catch(e){}}
 setTimeout(function(){chk(true)},300);setInterval(function(){chk(false)},180000)})();</script>
 </body>
