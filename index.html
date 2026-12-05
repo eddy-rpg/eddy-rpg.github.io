@@ -840,7 +840,7 @@ const spUsed=()=>SPS.reduce((a,[k])=>a+Math.max(0,S[k]|0),0);
 const spFree=()=>Math.max(0,spTotal()-spUsed());
 let CPX=null;
 // ♻️ 환생: Lv.2500에서 Lv.1로 · 횟수만큼 영구 능력치 +5% · 경험치 +30% (최대 10회)
-const REB_MAX=10,REB_ST=5,REB_EXP=30,REB_C='#9ff5ff';
+const HI_LV=1650,HI_EXP=2.3,REB_MAX=10,REB_ST=5,REB_EXP=30,REB_C='#9ff5ff';
 const rebN=()=>clamp(S.reb|0,0,REB_MAX),rebTag=n=>n>0?'⭐'+(n>1?n:''):'';
 /* RBZ: 환생의 차원 · 환생한 사람만 들어가는 사냥터 (환생 횟수만큼 층이 열려요) */
 const RBC_N='환생의 결정',RB_GC=40,RB_GB=.01,RB_GX=5,RB_EV=80;
@@ -1621,7 +1621,7 @@ try{if(curMap().dokk&&!m.boss&&rnd()<.03){GOLDB=performance.now()+30000;text(m.x
 dirty=1;
 }
 function gainExp(n){
-if(S.lv<NEWBIE_LV&&S.newbie)n*=1.3;n*=1+rebN()*REB_EXP/100;n*=1+rbExpB()/100;S.exp+=n;let up=false;
+if(S.lv<NEWBIE_LV&&S.newbie)n*=1.3;n*=1+rebN()*REB_EXP/100;if(S.lv>=HI_LV)n*=HI_EXP;n*=1+rbExpB()/100;S.exp+=n;let up=false;
 if(S.lv>=MAX_LV){S.exp=0;if(!S.rebHint&&rebN()<REB_MAX){S.rebHint=1;log(`<b style="color:${REB_C}">♻️ Lv.${MAX_LV} 달성! [전직] 탭에서 환생할 수 있어요.</b>`,REB_C)}return}
 while(S.lv<MAX_LV&&S.exp>=expNeed(S.lv)){S.exp-=expNeed(S.lv);S.lv++;if(S.job!=='none'&&[400,450,490,499].includes(S.lv))setTimeout(()=>{try{log(`⚠️ <b>Lv.${JOB_LOCK}부터는 골드로 직업을 바꿀 수 없어요!</b> ${JOB_LOCK-S.lv}레벨 남았어요. 직업을 바꿀 생각이면 지금 바꿔 두세요.`,'#ff8a3d')}catch(e){}},500);{const m=tk500();if(m)setTimeout(()=>{try{log('<b style="color:#ffcf4a">'+m+'</b>','#ffcf4a');save()}catch(e){}},300)}if(S.lv>=MAX_LV){S.exp=0;log('<b style="color:#ffcf4a">🎉 만렙 Lv.'+MAX_LV+' 달성! 축하합니다!</b>')}up=true;const nm=MAPS.find(M=>M.req===S.lv);if(nm)log(`이제 <b style="color:#ffcf4a">${nm.name}</b> 권장 레벨이 되었어요!`)}
 if(up){try{nbCheck()}catch(e){}sfx('levelup');ST=stats();P.hp=ST.hp;P.mp=ST.mp;fx.push({k:'lv',t:1.6});text(P.x,P.y-90,'LEVEL UP!','#ffcf4a',30,1.6);log(`<b style="color:#ffcf4a">레벨 업! Lv.${S.lv}</b> · 스탯 포인트 <b>${fmt(spFree())}</b>점 사용 가능 ([장비] 탭)`);pushRank(true);cloudSave(true);if(S.lv===JOB_LV&&S.job==='none')log('<b style="color:#ffcf4a">전직할 수 있습니다! 오른쪽 [전직] 탭을 열어 보세요.</b>');dirty=1;save()}
@@ -9256,6 +9256,7 @@ if(x==='tcx'){ixSend(T.u,'tcx',{tid:T.tid});return tradeEnd('교환을 취소했
 });
 /* ---------- 업데이트 소식 ---------- */
 const PATCH=[
+{id:'p20261206zh',d:'12월 6일',t:'📈 고레벨 경험치 상향',items:['📈 <b>Lv.1650부터</b> 얻는 경험치가 <b>×2.3</b>배가 돼요! 만렙(Lv.2500)과 환생까지 훨씬 빨라져요.']},
 {id:'p20261206zg',d:'12월 6일',t:'🎒 가방 확장',items:['🎒 가방 장비 칸이 <b>200칸 → 500칸</b>으로 늘어났어요!']},
 {id:'p20261206zf',d:'12월 6일',t:'🛠️ 점검 및 정리',items:['🛠️ 전체 점검을 했어요. 업데이트 소식의 <b>순서가 뒤섞여 있던 것</b>을 바로잡았어요.','✅ 신의 무구 · 환생 · 보스 자동소환 · 파티 · 관통 스탯 · 광장 버프 · 월드 보스가 모두 정상으로 동작하는 걸 확인했어요.']},
 {id:'p20261206ze',d:'12월 6일',t:'🔨 전설 장비 분해로 신의 핵',items:['🔨 <b>Lv.1650 이상 사냥터의 전설 장비</b>를 분해하면 <b>20% 확률로 신의 핵 1개</b>! (장비마다 한 번만 · 일괄 분해도 돼요)']},
@@ -10204,7 +10205,7 @@ addEventListener('pagehide',()=>{save();cloudSave(true)});addEventListener('befo
 }
 </script>
 <div id="verBar" hidden style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;background:#1c2140;border:1px solid #ffcf4a;color:#fff;border-radius:12px;padding:10px 14px;font:14px 'Noto Sans KR',sans-serif;box-shadow:0 8px 30px #0008">새 버전이 나왔어요. <button type="button" style="margin-left:8px;background:#ffcf4a;color:#1c0f05;border:0;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer" onclick="location.replace(location.pathname+'?v='+Date.now())">지금 업데이트</button></div>
-<script>(function(){var B='c367508ccb04';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
+<script>(function(){var B='8dc3d92b601c';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
 if(first&&!sessionStorage.getItem('upd_'+m[1])){sessionStorage.setItem('upd_'+m[1],'1');location.replace(location.pathname+'?v='+m[1]);return}document.getElementById('verBar').hidden=false}catch(e){}}
 setTimeout(function(){chk(true)},300);setInterval(function(){chk(false)},180000)})();</script>
 </body>
