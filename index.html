@@ -762,7 +762,7 @@ function allItems(){return[...SLOT_ORDER.map(s=>S.equip[s]).filter(Boolean),...S
 function findItem(id){return allItems().find(i=>i.id===id)}
 function removeItem(id){for(const s of SLOT_ORDER)if(S.equip[s]&&S.equip[s].id===id){S.equip[s]=null;return}S.inv=S.inv.filter(i=>i.id!==id)}
 function isEquipped(id){return SLOT_ORDER.some(s=>S.equip[s]&&S.equip[s].id===id)}
-const BAG=200;function autoDisLv(){return S.autoDis===true?1:clamp(S.autoDis|0,0,3)}
+const BAG=500;function autoDisLv(){return S.autoDis===true?1:clamp(S.autoDis|0,0,3)}
 const RC_MAX=60;function rcList(){const d=kstDay();if(!S.rc||typeof S.rc!=='object'||S.rc.d!==d)S.rc={d,l:[]};if(!Array.isArray(S.rc.l))S.rc.l=S.rc.l&&typeof S.rc.l==='object'?Object.values(S.rc.l):[];return S.rc.l}
 function rcAdd(it,k,g,st){try{const L=rcList();L.unshift({it:JSON.parse(JSON.stringify(it)),k,g:g|0,st:st|0,at:Date.now()});if(L.length>RC_MAX)L.length=RC_MAX}catch(e){}}
 function rcRestore(i){const L=rcList(),r=L[i];if(!r)return;if(S.inv.length>=BAG)return log('가방이 가득 찼어요.','#ff5d6c');if(S.gold<r.g)return log(`복구하려면 받은 골드 ${fmt(r.g)} G를 돌려줘야 해요. 골드가 부족해요.`,'#ff5d6c');if(S.stones<r.st)return log(`복구하려면 받은 강화석 ${fmt(r.st)}개를 돌려줘야 해요. 강화석이 부족해요.`,'#ff5d6c');
@@ -9256,6 +9256,7 @@ if(x==='tcx'){ixSend(T.u,'tcx',{tid:T.tid});return tradeEnd('교환을 취소했
 });
 /* ---------- 업데이트 소식 ---------- */
 const PATCH=[
+{id:'p20261206zg',d:'12월 6일',t:'🎒 가방 확장',items:['🎒 가방 장비 칸이 <b>200칸 → 500칸</b>으로 늘어났어요!']},
 {id:'p20261206zf',d:'12월 6일',t:'🛠️ 점검 및 정리',items:['🛠️ 전체 점검을 했어요. 업데이트 소식의 <b>순서가 뒤섞여 있던 것</b>을 바로잡았어요.','✅ 신의 무구 · 환생 · 보스 자동소환 · 파티 · 관통 스탯 · 광장 버프 · 월드 보스가 모두 정상으로 동작하는 걸 확인했어요.']},
 {id:'p20261206ze',d:'12월 6일',t:'🔨 전설 장비 분해로 신의 핵',items:['🔨 <b>Lv.1650 이상 사냥터의 전설 장비</b>를 분해하면 <b>20% 확률로 신의 핵 1개</b>! (장비마다 한 번만 · 일괄 분해도 돼요)']},
 {id:'p20261206zd',d:'12월 6일',t:'🔮 신의 핵 드랍률 원래대로',items:['🔮 신의 핵 드랍률을 <b>원래대로</b> 되돌렸어요. 일반 몬스터 <b>0.08%</b> · 보스 <b>5%</b> · <b>1,500마리</b>마다 확정 (보스는 30마리로 계산)','🌍 대신 <b>월드 보스</b>를 잡으면 <b>30% 확률로 신의 핵 1개</b>를 받아요! (Lv.1650 이상)']},
@@ -10203,7 +10204,7 @@ addEventListener('pagehide',()=>{save();cloudSave(true)});addEventListener('befo
 }
 </script>
 <div id="verBar" hidden style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;background:#1c2140;border:1px solid #ffcf4a;color:#fff;border-radius:12px;padding:10px 14px;font:14px 'Noto Sans KR',sans-serif;box-shadow:0 8px 30px #0008">새 버전이 나왔어요. <button type="button" style="margin-left:8px;background:#ffcf4a;color:#1c0f05;border:0;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer" onclick="location.replace(location.pathname+'?v='+Date.now())">지금 업데이트</button></div>
-<script>(function(){var B='14bbea08f27e';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
+<script>(function(){var B='c367508ccb04';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
 if(first&&!sessionStorage.getItem('upd_'+m[1])){sessionStorage.setItem('upd_'+m[1],'1');location.replace(location.pathname+'?v='+m[1]);return}document.getElementById('verBar').hidden=false}catch(e){}}
 setTimeout(function(){chk(true)},300);setInterval(function(){chk(false)},180000)})();</script>
 </body>
