@@ -600,11 +600,11 @@ const TOWN2={name:'별빛 광장',sky:['#7a5ac8','#ffc8e0'],top:'#7ac0a0',dirt:'
 const curTz=()=>S.town?(S.tz|0):0;const npcsHere=()=>NPCS.filter(n=>(n.tz|0)===curTz());const townName=()=>curTz()?TOWN2.name:TOWN.name;
 const XMAS=(()=>{const d=new Date(Date.now()+9*3600e3),m=d.getUTCMonth(),dd=d.getUTCDate();return m===11||(m===10&&dd>=30)||(m===0&&dd<=10)})();
 const TOWN_X=Object.assign({},TOWN,{sky:['#1b2550','#8fa6d8'],top:'#f4f8ff',dirt:'#7a6a5c',dc:'#e8f0ff',amb:'#ffffff',xmas:true});const TOWN2_X=Object.assign({},TOWN2,{sky:['#2a1450','#b88ad8'],top:'#f8f0ff',dirt:'#6a5a7a',dc:'#f0e4ff',amb:'#ffe8ff',xmas:true});
-const curMap=()=>TRIAL&&TR_MAP&&!S.town?TR_MAP:TOWER&&TW_MAP&&!S.town?TW_MAP:WB&&WB_MAP&&!S.town?WB_MAP:S.town?(curTz()?(XMAS?TOWN2_X:TOWN2):(XMAS?TOWN_X:TOWN)):(S.zone|0)===3&&MAPS[S.map].dg?dgMap(S.map):(S.zone|0)===2&&MAPS[S.map].alt?altMap(S.map):MAPS[S.map];
+const curMap=()=>TRIAL&&TR_MAP&&!S.town?TR_MAP:TOWER&&TW_MAP&&!S.town?TW_MAP:WB&&WB_MAP&&!S.town?WB_MAP:rbOn()?rbMap():S.town?(curTz()?(XMAS?TOWN2_X:TOWN2):(XMAS?TOWN_X:TOWN)):(S.zone|0)===3&&MAPS[S.map].dg?dgMap(S.map):(S.zone|0)===2&&MAPS[S.map].alt?altMap(S.map):MAPS[S.map];
 if(XMAS)NPCS.push({id:'cos',tz:1,x:222,plat:1,name:'꾸밈사 루루',c:'#ff8ad8',line:'어머, 손님! 오늘은 어떤 모습으로 변신해 볼까요? 💄'},{id:'xmas',tz:1,x:480,plat:3,name:'보룸요정 하늘',c:'#9fe0ff',line:'흥, 크리스마스라고 다들 들떠 있군… 뭐, 선물 하나쯤은 줄 수도 있지.'});
 const npcY=n=>n.plat&&S.town&&TOWN_PLATS[n.plat]?TOWN_PLATS[n.plat].y:GROUND;
-const curName=()=>TRIAL&&!S.town?'🎯 스킬 체험장':S.town?townName():curRaid()?'레이드 · '+curRaid().n:areaName(S.map,S.zone|0);
-const roomKey=()=>TRIAL&&!S.town?'tr-'+String(NET.uid||'solo').toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,24):TOWER&&!S.town?'tw-'+String(NET.uid||'solo').toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,24):DUEL?'duel-'+String(DUEL.id).toLowerCase().replace(/[^a-z0-9]/g,''):WB?'wb-'+WB.id:S.town?(curTz()?'town2':'town'):S.raid?'raid-'+S.raid.room:(S.zone|0)?S.map+'-z'+(S.zone|0):S.map;
+const curName=()=>TRIAL&&!S.town?'🎯 스킬 체험장':S.town?townName():curRaid()?'레이드 · '+curRaid().n:rbOn()?'⭐ 환생의 차원 '+rbF()+'층':areaName(S.map,S.zone|0);
+const roomKey=()=>TRIAL&&!S.town?'tr-'+String(NET.uid||'solo').toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,24):TOWER&&!S.town?'tw-'+String(NET.uid||'solo').toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,24):DUEL?'duel-'+String(DUEL.id).toLowerCase().replace(/[^a-z0-9]/g,''):WB?'wb-'+WB.id:S.town?(curTz()?'town2':'town'):S.raid?'raid-'+S.raid.room:rbOn()?'rb'+rbF()+'-'+S.map:(S.zone|0)?S.map+'-z'+(S.zone|0):S.map;
 const SIZE={slime:[46,34],beast:[52,40],wisp:[38,38],golem:[54,62],skeleton:[38,60],dragon:[78,56]};
 const G0={x:0,y:GROUND,w:W};
 const LAYOUTS=[
@@ -697,7 +697,7 @@ for(const j in JN2)if(JN[j])JN[j].push(...JN2[j]);
 JADV.push({lv:1900,cost:5e12,atk:8.4,hp:4.2,def:3.7,crit:33},{lv:2300,cost:5e13,atk:10,hp:4.8,def:4.1,crit:36});
 const jsk=k=>ADV_NEED[k]?(S.job!=='none'&&ADV_SK[S.job]&&(S.jobLv|0)>=ADV_NEED[k]?ADV_SK[S.job][k]:null):job().sk[k];
 const wjOf=it=>it&&it.wj&&JOBS[it.wj]&&Object.hasOwn(JOBS,it.wj)?it.wj:'none';
-const nm=it=>it.grow?(it.gs!=null?(it.ga?'각성한 신의 ':'봉인된 신의 '):GROW_SET+'의 ')+(it.slot==='weapon'?JOBS[wjOf(it)].wn:SLOTS[it.slot].n):it.set&&raidOf(it.set)?raidOf(it.set).set+'의 '+(it.slot==='weapon'?JOBS[wjOf(it)].wn:SLOTS[it.slot].n):it.epic&&it.slot==='weapon'?(it.epic===2?'새벽의 ':'바람의 ')+JOBS[wjOf(it)].wn:it.slot==='weapon'?(it.craft?'장인의 ':'')+TIERS[it.tier]+' '+JOBS[wjOf(it)].wn:it.name;
+const nm=it=>it.rbg?'환생의 '+(it.slot==='weapon'?JOBS[wjOf(it)].wn:SLOTS[it.slot].n):it.grow?(it.gs!=null?(it.ga?'각성한 신의 ':'봉인된 신의 '):GROW_SET+'의 ')+(it.slot==='weapon'?JOBS[wjOf(it)].wn:SLOTS[it.slot].n):it.set&&raidOf(it.set)?raidOf(it.set).set+'의 '+(it.slot==='weapon'?JOBS[wjOf(it)].wn:SLOTS[it.slot].n):it.epic&&it.slot==='weapon'?(it.epic===2?'새벽의 ':'바람의 ')+JOBS[wjOf(it)].wn:it.slot==='weapon'?(it.craft?'장인의 ':'')+TIERS[it.tier]+' '+JOBS[wjOf(it)].wn:it.name;
 const MATS=['젤리 방울','이끼 나무껍질','빛나는 수정','낡은 뼈조각','용암석','용의 비늘','서리 결정','황금 깃털','심연의 진주','혼돈의 파편','독 이끼','태양석','유령 돛천','톱니 부품','거인의 뼈','별 조각','시간의 모래','종말의 불씨','신의 눈물','혼원의 결정','태초의 흙','영겁의 깃털','초월의 별','무한의 핵','악몽의 정수','봉인의 사슬','뇌운 결정','거울 조각','세계수 잎','창세의 쇳물','전쟁의 깃털','별바다 진주','창조의 파편'];
 const MAT_C=['#7be08a','#a8c46a','#9fe6ff','#e8e2d0','#ff8a3d','#c08aff','#dff4ff','#ffd35a','#3fffd0','#ff4a7a','#b8ff5a','#ffd07a','#9ab8ff','#8ad8f0','#e0a07a','#e0b0ff','#ffe8a0','#ff6a3a','#fff4c0','#5ad8e8','#c8a060','#c8f0ff','#ffe8ff','#e8e8ff','#ff3a4a','#ffe08a','#9ae8ff','#e8f0ff','#8af08a','#ff8a2a','#ffcf8a','#c8a0ff','#ffffff'];
 const matWhere=i=>MAPS[i]?`<span style="color:#9aa8c8;font-size:11px;margin-left:3px">📍${MAPS[i].name}</span>`:'';
@@ -821,6 +821,29 @@ let CPX=null;
 // ♻️ 환생: Lv.2500에서 Lv.1로 · 횟수만큼 영구 능력치 +5% · 경험치 +30% (최대 10회)
 const REB_MAX=10,REB_ST=5,REB_EXP=30,REB_C='#9ff5ff';
 const rebN=()=>clamp(S.reb|0,0,REB_MAX),rebTag=n=>n>0?'⭐'+(n>1?n:''):'';
+/* RBZ: 환생의 차원 · 환생한 사람만 들어가는 사냥터 (환생 횟수만큼 층이 열려요) */
+const RBC_N='환생의 결정',RB_GC=40,RB_GB=.01,RB_GX=5;
+const rbEqN=()=>SLOT_ORDER.filter(k=>S.equip[k]&&S.equip[k].rbg).length;
+const rbF=()=>clamp(S.rbz|0,0,REB_MAX),rbOn=()=>rbF()>0&&!S.town&&!S.raid&&!TOWER&&!WB&&!DUEL&&!TRIAL;
+const rbMul=f=>({hp:1.4+.12*f,atk:1.25+.08*f,def:1.2,exp:2.2+.3*f,gold:1.5+.1*f});
+let RB_MAP=null,RB_MK='';
+function rbMap(){const f=rbF(),k=f+'|'+S.map;if(RB_MK!==k){RB_MK=k;RB_MAP=Object.assign({},MAPS[S.map],{name:`⭐ 환생의 차원 ${f}층`,sky:['#03101c','#1e5a7a'],top:'#8ff0ff',dirt:'#0e2234',deco:'crystals',dc:'#9ff5ff',amb:'#c8fbff'});delete RB_MAP.dg;delete RB_MAP.alt;delete RB_MAP.dark}return RB_MAP}
+function rbWhy(f){if(rebN()<1)return'환생한 사람만 들어갈 수 있어요.';if(f>rebN())return`환생 ${f}회부터 열려요.`;if(S.raid||WB||DUEL||TOWER||TRIAL)return'지금은 들어갈 수 없어요.';if(P.dead>0)return'쓰러진 상태에서는 들어갈 수 없어요.';if(IX.trade)return'교환 중에는 들어갈 수 없어요.';return''}
+function rbEnter(f){f=clamp(f|0,1,REB_MAX);const why=rbWhy(f);if(why)return log(why,'#ff5d6c');const t=growTier(S.lv);changeMap(t,0,null,f);sfx('job');flash=.35;log(`<b style="color:${REB_C}">⭐ 환생의 차원 ${f}층</b>에 들어왔어요! 몬스터가 강한 대신 경험치 <b>×${rbMul(f).exp.toFixed(1)}</b> · <b>${RBC_N}</b>이 나와요. (지금 레벨에 맞는 차원이에요)`,REB_C)}
+function rbKill(m){if(!rbOn())return;const f=rbF();let n=0;if(m.boss)n=3+f;else if(rnd()<.05+.005*f)n=1;if(!n)return;S.rbc=(S.rbc|0)+n;text(m.x,mobY(m)-m.h-124,`💠 ${RBC_N} +${n}`,REB_C,15,1.3);if(m.boss)log(`💠 <b style="color:${REB_C}">${RBC_N} ×${n}</b> 획득!`,REB_C)}
+const rbGold=()=>Math.round(300*TP(1.8,growTier(S.lv)));
+function rbMake(slot){const n=rebN(),g=growBase(slot,S.lv,5),b={};for(const k in g.b)b[k]=k==='crit'?Math.round(g.b[k]*(1+RB_GB*n)*10)/10:Math.max(1,Math.round(g.b[k]*(1+RB_GB*n)));const it={id:S.nextId++,slot,tier:g.t,rar:5,base:b,enh:0,rbg:n,name:'환생의 '+SLOTS[slot].n};if(slot==='weapon')it.wj=S.job&&JOBS[S.job]?S.job:'none';return it}
+function rbCraft(slot){if(!SLOTS[slot])return;if(rebN()<1)return log('환생한 사람만 만들 수 있어요.','#ff5d6c');const g=rbGold();if((S.rbc|0)<RB_GC)return log(`${RBC_N}이 부족해요. (${S.rbc|0}/${RB_GC})`,'#ff5d6c');if(S.gold<g)return log('골드가 부족해요.','#ff5d6c');
+if(rbArm!==slot){rbArm=slot;render();clearTimeout(rbArmT);rbArmT=setTimeout(()=>{rbArm=null;render()},3000);return}rbArm=null;
+S.rbc-=RB_GC;S.gold-=g;const it=rbMake(slot);S.inv.push(it);sfx('enhOk');fx.push({k:'enh',t:1,c:REB_C});log(`제작 완료: <b style="color:${REB_C}">[유물] ⭐${esc(nm(it))}</b> · 능력치 +${Math.round(it.rbg*RB_GB*100)}% · 착용 시 경험치 +${RB_GX}% (가방에서 장착하세요)`,REB_C);ST=stats();save();render();dirty=1}
+let rbArm=null,rbArmT=0;
+function rbCard(){const n=rebN(),f0=rbF();const fl=Array.from({length:REB_MAX},(_,i)=>i+1).map(f=>{const ok=f<=n,cur=rbOn()&&f0===f;return`<button class="btn ${cur?'primary':''}" style="padding:6px 0;font-size:13px" data-a="rbGo" data-id="${f}" ${ok&&!cur&&!rbWhy(f)?'':'disabled'}>${ok?(cur?'📍':'')+f+'층':'🔒'+f}</button>`}).join('');
+const g=rbGold(),canC=n>=1&&(S.rbc|0)>=RB_GC&&S.gold>=g;
+return`<div class="card" style="margin-bottom:10px;border-color:${REB_C}77;background:linear-gradient(135deg,#9ff5ff12,transparent)"><div class="nm" style="color:${REB_C}">⭐ 환생의 차원 <span class="lab" style="color:${REB_C}">환생한 사람만 입장</span></div>
+<div class="st" style="margin:4px 0 6px;line-height:1.6">${n?`환생 <b>${n}회</b> · <b>1~${n}층</b>까지 들어갈 수 있어요.`:'<b>환생 1회</b>부터 들어갈 수 있어요. ([전직] 탭 → 환생)'} 몬스터는 <b>지금 내 레벨 사냥터</b>보다 강하지만 경험치가 <b>×2.5~5.2</b>예요.<br>여기서만 <b style="color:${REB_C}">💠 ${RBC_N}</b>이 나와요 (보유 <b>${fmt(S.rbc|0)}</b>개 · 보스는 확정으로 <b>3+층수</b>개).</div>
+<div style="display:grid;grid-template-columns:repeat(5,1fr);gap:5px">${fl}</div>
+${n?`<div class="sec" style="margin-top:10px">⭐ 환생의 장비 제작 <span class="lab">교환·판매 불가</span></div><div class="st" style="margin-bottom:6px">💠 ${RBC_N} <b>${RB_GC}개</b> + <b>${fmt(g)} G</b> · 지금 레벨에 맞는 <b style="color:${RAR[5].c}">유물</b> 등급 장비 · 환생 1회마다 능력치 <b>+${RB_GB*100}%</b> (지금 +${Math.round(n*RB_GB*100)}%) · 착용한 부위마다 <b>경험치 +${RB_GX}%</b> (지금 +${rbEqN()*RB_GX}%) · 레벨이 오르면 다시 만들어 더 강하게!</div>
+<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:5px">${SLOT_ORDER.map(sl=>`<button class="btn ${rbArm===sl?'primary':''}" style="padding:6px 0;font-size:13px" data-a="rbCraft" data-sl="${sl}" ${canC?'':'disabled'}>${rbArm===sl?'한 번 더!':(sl==='weapon'?JOBS[S.job]?JOBS[S.job].wn:SLOTS[sl].n:SLOTS[sl].n)}</button>`).join('')}</div>`:''}</div>`}
 TITLES.shown={n:'그림자 주인',c:'#b04aff',ef:{atk:4,hp:4},how:'내 그림자 월드 보스 처치에 참여'};TITLES.shhunt={n:'그림자 사냥꾼',c:'#b04aff',ef:{atk:3,crit:1},how:'그림자 월드 보스 5회 처치'};
 TITLES.reb1={n:'환생자',c:REB_C,ef:{atk:3,hp:3},how:'첫 환생'};TITLES.reb5={n:'윤회의 전설',c:REB_C,ef:{atk:6,hp:6},how:'환생 5회'};TITLES.reb10={n:'영겁의 윤회자',c:REB_C,ef:{atk:10,hp:10},how:'환생 10회'};
 function rebCard(){const n=rebN();const ok=S.lv>=MAX_LV&&n<REB_MAX;return`<div class="card" style="margin-bottom:12px;border-color:${REB_C}77;background:linear-gradient(135deg,#9ff5ff14,transparent)"><div class="nm" style="color:${REB_C}">♻️ 환생 ${n?`<span class="lab" style="color:${REB_C}">${rebTag(n)} ${n}회 환생</span>`:''}</div>
@@ -1065,7 +1088,7 @@ CLOUD.sig=JSON.stringify(S);CLOUD.last=now}catch(e){if(e&&e.code==='invalid_argu
 function adoptSave(data,msg){
 data=fixArr(data);S=Object.assign(defState(),data);S.equip=Object.assign(defState().equip,data.equip||{});if(!Array.isArray(S.inv))S.inv=[];if(!MAPS[S.map])S.map=0;if((S.zone|0)>=zonesOf(S.map))S.zone=0;if(S.raid){S.raid=null;S.town=true}migrateWj();spMigrate();if(S.townScroll===undefined)S.townScroll=3;(S.pets||[]).forEach(petOpOk);applyGrants().forEach(t=>setTimeout(()=>log('<b style="color:#ffcf4a">'+t+'</b>','#ffcf4a'),800));
 ST=stats();P.hp=ST.hp;P.mp=ST.mp;P.dead=0;lastRes=null;selId=null;NET.rankSig='';
-if(S.town)goTown(true);else changeMap(S.map,S.zone|0);
+if(S.town)goTown(true);else changeMap(S.map,S.zone|0,null,S.rbz|0);
 if(validNick(S.nick))nickModal.hidden=true;else openNick();
 if(S.autoOn&&!S.town&&!auto&&validNick(S.nick)){try{resumeAutoGo(2500)}catch(e){}}
 lastSaved='';save();updTouch();updSnd();applyVol();if(msg)log(`<b style="color:#ffcf4a">${esc(msg)}</b>`);dirty=1;
@@ -1270,7 +1293,7 @@ dirty=1;
 }
 function mobStats(t,k,b){if(S.raid&&!S.town&&!WB){const Rd=S.raid,DF=RDIFF[rdfOf(Rd)],RR=curRaid()||{},n=clamp(Rd.ps|0,1,4),cp=Math.max(1000,+Rd.cp||cpOf(ST)),ea=cp/19,mh=cp*.1,base=raidBossStats(myRaidIdx());
 if(b)return{hp:Math.round(ea*2200*1.1*DF.hp*(1+.8*(n-1))*(RR.hm||1)),atk:Math.round(mh*DF.hpa*1.5*1.1*(RR.am||1)),def:Math.round(ea*.12),exp:base.exp,gold:base.gold};
-return{hp:Math.round(ea*40*1.1*DF.hp),atk:Math.round(mh*DF.hpa*.5*1.1*(RR.am||1)),def:Math.round(ea*.06),exp:Math.round(base.exp/60),gold:Math.round(base.gold/60)}}return mobStats0(t,k,b)}
+return{hp:Math.round(ea*40*1.1*DF.hp),atk:Math.round(mh*DF.hpa*.5*1.1*(RR.am||1)),def:Math.round(ea*.06),exp:Math.round(base.exp/60),gold:Math.round(base.gold/60)}}const r0=mobStats0(t,k,b);if(rbOn()){const R=rbMul(rbF());r0.hp=Math.round(r0.hp*R.hp);r0.atk=Math.round(r0.atk*R.atk);r0.def=Math.round(r0.def*R.def);r0.exp=Math.round(r0.exp*R.exp);r0.gold=Math.round(r0.gold*R.gold)}return r0}
 // 모든 장비 잠재 옵션 추가에 맞춰 몬스터·보스 강화 (초반 사냥터는 덜 강해져요)
 const PBUF=t=>Math.min(1,t/12);
 function mobStats0(t,k,b){const z=S.town||S.raid?0:(S.zone|0),zh=[1,1.7,2.4,3.2][z]||1,za=[1,1.3,1.6,1.95][z]||1,zr=[1,1.5,2,3][z]||1,pb=PBUF(t),ph=1+pb*(b?.18:.1),pa=1+pb*.1;return{hp:Math.round(40*TP(3,t)*(1+k*.35)*(b?28:1)*zh*ph),atk:Math.round(34*TP(1.8,t)*(t?1:.75)*(1+k*.25)*(b?1.8:1)*za*pa),def:Math.round(2*TP(2.4,t)*(b?2:1)*za),exp:Math.round((MEXP[t]||10)*(1+k*.3)*(b?35:1)*zr),gold:Math.round(6*TP(2.7,t)*(1+k*.3)*(b?40:1)*zr)}}
@@ -1554,12 +1577,12 @@ if(rnd()<.04*DR){S.hpPot++;text(m.x,mobY(m)-m.h-74,'HP 물약','#ff8a96',14,1.1)
 if(rnd()<.003*DR){S.protect++;log('파괴 방지 주문서 획득!','#ffcf4a')}
 if(rnd()<.05)rnDrop(m,1);
 }
-try{godKill(m)}catch(e){}
+try{godKill(m)}catch(e){}try{rbKill(m)}catch(e){}
 try{if(curMap().dokk&&!m.boss&&rnd()<.03){GOLDB=performance.now()+30000;text(m.x,mobY(m)-m.h-130,'🪄 금 나와라 뚝딱!','#ffcf4a',20,1.6);log('🪄 <b style="color:#ffcf4a">도깨비 방망이</b>! 30초 동안 골드 2배!','#ffcf4a');sfx('job')}}catch(e){}
 dirty=1;
 }
 function gainExp(n){
-if(S.lv<NEWBIE_LV&&S.newbie)n*=1.3;n*=1+rebN()*REB_EXP/100;S.exp+=n;let up=false;
+if(S.lv<NEWBIE_LV&&S.newbie)n*=1.3;n*=1+rebN()*REB_EXP/100;n*=1+rbEqN()*RB_GX/100;S.exp+=n;let up=false;
 if(S.lv>=MAX_LV){S.exp=0;if(!S.rebHint&&rebN()<REB_MAX){S.rebHint=1;log(`<b style="color:${REB_C}">♻️ Lv.${MAX_LV} 달성! [전직] 탭에서 환생할 수 있어요.</b>`,REB_C)}return}
 while(S.lv<MAX_LV&&S.exp>=expNeed(S.lv)){S.exp-=expNeed(S.lv);S.lv++;if(S.job!=='none'&&[400,450,490,499].includes(S.lv))setTimeout(()=>{try{log(`⚠️ <b>Lv.${JOB_LOCK}부터는 골드로 직업을 바꿀 수 없어요!</b> ${JOB_LOCK-S.lv}레벨 남았어요. 직업을 바꿀 생각이면 지금 바꿔 두세요.`,'#ff8a3d')}catch(e){}},500);{const m=tk500();if(m)setTimeout(()=>{try{log('<b style="color:#ffcf4a">'+m+'</b>','#ffcf4a');save()}catch(e){}},300)}if(S.lv>=MAX_LV){S.exp=0;log('<b style="color:#ffcf4a">🎉 만렙 Lv.'+MAX_LV+' 달성! 축하합니다!</b>')}up=true;const nm=MAPS.find(M=>M.req===S.lv);if(nm)log(`이제 <b style="color:#ffcf4a">${nm.name}</b> 권장 레벨이 되었어요!`)}
 if(up){try{nbCheck()}catch(e){}sfx('levelup');ST=stats();P.hp=ST.hp;P.mp=ST.mp;fx.push({k:'lv',t:1.6});text(P.x,P.y-90,'LEVEL UP!','#ffcf4a',30,1.6);log(`<b style="color:#ffcf4a">레벨 업! Lv.${S.lv}</b> · 스탯 포인트 <b>${fmt(spFree())}</b>점 사용 가능 ([장비] 탭)`);pushRank(true);cloudSave(true);if(S.lv===JOB_LV&&S.job==='none')log('<b style="color:#ffcf4a">전직할 수 있습니다! 오른쪽 [전직] 탭을 열어 보세요.</b>');dirty=1;save()}
@@ -8397,7 +8420,7 @@ else{const h=Q.have();if(h<=0)return log(`팔 ${Q.n}이 없어요.`,'#ff5d6c');i
 save();render();renderNpc()}
 const RSEL_DEF=[1,1,0,0,0,0];let bulkArm='';
 function rsel(k,n){n=n||RAR.length;if(!Array.isArray(S[k])||S[k].length!==n)S[k]=Array.from({length:n},(_,i)=>RSEL_DEF[i]|0);return S[k]}
-const bulkPick=(k,ek)=>S.inv.filter(it=>rsel(k)[it.rar]&&(S[ek]||!(it.enh>0))&&!it.epic&&!godB(it));
+const bulkPick=(k,ek)=>S.inv.filter(it=>rsel(k)[it.rar]&&(S[ek]||!(it.enh>0))&&!it.epic&&!godB(it)&&!it.rbg);
 function rselUI(k,ek,act,verb,val,unit){const sel=rsel(k),L=bulkPick(k,ek),v=L.reduce((a,it)=>a+val(it),0),armed=bulkArm===act;
 return`<div class="mapc" style="display:block;margin-bottom:10px"><div class="st" style="margin-bottom:6px">${verb}할 등급을 골라요 (여러 개 선택 가능)</div><div class="acts" style="margin:0;flex-wrap:wrap">${RAR.map((R,i)=>{if(i>=6)return'';const n=S.inv.filter(it=>it.rar===i).length;return`<button class="btn sm" data-a="rsel" data-k="${k}" data-i="${i}" style="color:${R.c};${sel[i]?`border-color:${R.c};background:${R.c}26;font-weight:700`:'opacity:.75'}">${sel[i]?'✔ ':''}${R.n} ${n}</button>`}).join('')}</div>
 <div class="acts" style="margin:6px 0 0;align-items:center"><button class="btn sm" data-a="rselEnh" data-k="${ek}" style="${S[ek]?'border-color:#ff8a3d;color:#ff8a3d':''}">${S[ek]?'✔ ':''}강화된 장비도 포함</button><span class="st">${S[ek]?'<b style="color:#ff8a3d">+1 이상 강화된 장비도 '+verb+'돼요!</b>':'+1 이상 강화된 장비는 빼고 해요'} · 이벤트 무기는 제외</span></div>
@@ -8518,7 +8541,7 @@ const who=(i,z)=>{const ps=mapPeople(i,z),me=here(i,z),n=ps.length+(me?1:0);retu
 const row=(name,i,z,sub)=>{const w=who(i,z),me=here(i,z),under=i>=0&&S.lv<areaReq(i,z);return`<div class="mapc" style="padding:6px 0;border-top:1px solid rgba(255,255,255,.06)"><div style="flex:1"><div class="nm" style="font-size:14px;color:${me?'var(--gold)':under?'#8a8fb0':'var(--ink)'}">${me?'📍 ':''}${name}${sub?` <span class="lab">${sub}</span>`:''}</div>${w.n?`<div class="st">${w.html}</div>`:''}</div><div style="text-align:right"><b style="color:${w.n?'#5fe08a':'var(--muted)'};white-space:nowrap">${w.n}명</b>${i>=0&&!me&&mapPeople(i,z).length?`<br><button class="btn ${mapGoArm===i+'-'+z?'primary':''}" style="margin-top:4px;padding:4px 8px;font-size:12px;white-space:nowrap" data-a="mapGo" data-id="${i}" data-z="${z}" ${mapGoWhy()?'disabled':''}>${mapGoArm===i+'-'+z?'한 번 더!':'🏃 이동 · '+fmt(warpFee(i,z))+' G'}</button>`:''}</div></div>`};
 const total=dedupe(NET.lobbyPeers).filter(p=>p.presence&&validNick(p.presence.nk)&&p.by!==NET.uid).length+1;
 const wa0=wbActive(),wa=wa0&&WB_KILLED!==wa0.id?wa0:null;
-return`<div class="card" style="margin-bottom:10px;border-color:${wa?'#ff8a3d':'var(--line)'}"><div class="nm" style="color:#ff8a3d">🌍 월드 보스 ${wa?'· 출현 중!':''}</div><div class="st">${wa?`<b>${wa.def.n}</b> · 남은 시간 ${Math.ceil(wa.left/60)}분 · 접속한 모두가 함께 싸워요`:`${wa0?'<b style="color:#5fe08a">이번 보스는 격파 완료!</b> · ':''}매시 정각에 ${WB_WIN}분 동안 나타나요 · 다음 출현 <b>${wbNext()}</b>`}</div>${wa?`<button class="btn primary" data-a="wbJoin" style="width:100%;margin-top:8px" ${WB?'disabled':''}>${WB?'참가 중':'⚔️ 참가하기 (W)'}</button>`:''}</div>${(()=>{const sp=new Map();for(const q of dedupe(NET.lobbyPeers)){const pr=q.presence;if(!pr||q.by===NET.uid||!validNick(pr.nk)||!(pr.map>=0)||!MAPS[pr.map])continue;const k=pr.map+'-'+(pr.z|0);if(!sp.has(k))sp.set(k,{i:pr.map,z:pr.z|0});}const L=[...sp.values()].filter(o=>o.z<zonesOf(o.i)&&!here(o.i,o.z)).sort((a,b)=>b.i-a.i||b.z-a.z);if(!L.length)return'';return`<div class="sec">👥 친구 바로가기 <span class="lab">친구가 있는 사냥터로 바로 이동</span></div><div class="card" style="margin-bottom:10px;border-color:#5fe08a55">${L.slice(0,8).map(o=>row(areaName(o.i,o.z),o.i,o.z,'Lv.'+areaReq(o.i,o.z)+'+')).join('')}</div>`})()}<div class="sec">접속 현황 <span class="lab">전체 ${total}명</span></div><div class="card" style="margin-bottom:10px">${row(TOWN.name,-1,0,'마을')}${MAPS.map((M,i)=>row(M.name,i,0,'Lv.'+areaReq(i,0)+'+')+row(M.name+' · 깊은 곳',i,1,'Lv.'+areaReq(i,1)+'+')+(M.alt?row('🆕 '+M.alt.name,i,2,'Lv.'+areaReq(i,2)+'+'):'')+(M.dg?row('⚔️ '+M.dg.name,i,3,'던전 · Lv.'+areaReq(i,3)+'+'):'')).join('')}</div>
+return`<div class="card" style="margin-bottom:10px;border-color:${wa?'#ff8a3d':'var(--line)'}"><div class="nm" style="color:#ff8a3d">🌍 월드 보스 ${wa?'· 출현 중!':''}</div><div class="st">${wa?`<b>${wa.def.n}</b> · 남은 시간 ${Math.ceil(wa.left/60)}분 · 접속한 모두가 함께 싸워요`:`${wa0?'<b style="color:#5fe08a">이번 보스는 격파 완료!</b> · ':''}매시 정각에 ${WB_WIN}분 동안 나타나요 · 다음 출현 <b>${wbNext()}</b>`}</div>${wa?`<button class="btn primary" data-a="wbJoin" style="width:100%;margin-top:8px" ${WB?'disabled':''}>${WB?'참가 중':'⚔️ 참가하기 (W)'}</button>`:''}</div>${(()=>{const sp=new Map();for(const q of dedupe(NET.lobbyPeers)){const pr=q.presence;if(!pr||q.by===NET.uid||!validNick(pr.nk)||!(pr.map>=0)||!MAPS[pr.map])continue;const k=pr.map+'-'+(pr.z|0);if(!sp.has(k))sp.set(k,{i:pr.map,z:pr.z|0});}const L=[...sp.values()].filter(o=>o.z<zonesOf(o.i)&&!here(o.i,o.z)).sort((a,b)=>b.i-a.i||b.z-a.z);if(!L.length)return'';return`<div class="sec">👥 친구 바로가기 <span class="lab">친구가 있는 사냥터로 바로 이동</span></div><div class="card" style="margin-bottom:10px;border-color:#5fe08a55">${L.slice(0,8).map(o=>row(areaName(o.i,o.z),o.i,o.z,'Lv.'+areaReq(o.i,o.z)+'+')).join('')}</div>`})()}${rbCard()}<div class="sec">접속 현황 <span class="lab">전체 ${total}명</span></div><div class="card" style="margin-bottom:10px">${row(TOWN.name,-1,0,'마을')}${MAPS.map((M,i)=>row(M.name,i,0,'Lv.'+areaReq(i,0)+'+')+row(M.name+' · 깊은 곳',i,1,'Lv.'+areaReq(i,1)+'+')+(M.alt?row('🆕 '+M.alt.name,i,2,'Lv.'+areaReq(i,2)+'+'):'')+(M.dg?row('⚔️ '+M.dg.name,i,3,'던전 · Lv.'+areaReq(i,3)+'+'):'')).join('')}</div>
 <div class="note">친구가 있는 사냥터는 <b>🏃 이동</b> 버튼으로 바로 갈 수 있어요 (이동술사 루나와 같은 요금). 그 밖의 이동은 마을의 이동술사 루나나 사냥터 양쪽 끝 포탈을 이용해 주세요.${mapGoWhy()?` <span style="color:#ff8a3d">지금은 ${mapGoWhy()}</span>`:''}</div>
 ${S.raid||WB||DUEL?'':S.town?'<div class="note">보스는 사냥터에서 소환할 수 있어요.</div>':`<div class="card" style="margin-top:12px"><div class="nm">보스 소환 — ${bossDef().n}</div><div class="st">처치 시 희귀 이상 장비 2개, 강화석 대량, 파괴 방지 주문서(35%) · 소환한 사람과 파티만 공격·보상 가능</div><button class="btn primary" style="width:100%;margin-top:8px" data-a="boss" ${boss||S.gold<bossCost()?'disabled':''}>${boss?'보스 전투 중':'소환하기 · '+fmt(bossCost())+' G'}</button></div>`}`}
 let jobArm=null;
@@ -8733,7 +8756,7 @@ return`<div class="rk ${me?'me':''}"><div class="n" style="${i<3?'color:'+['#ffc
 const errBox=(e,w)=>{loopErr(e,w);return'<div class="note" style="color:#ff8a96;border-color:#ff5d6c">⚠️ 이 부분을 그리다 오류가 났어요. 운영자에게 이 화면을 보여 주세요.<br><small style="color:#c8ccdd">'+esc(String(e&&e.message||e)).slice(0,160)+'</small></div>'};
 const sfH=(f,w)=>{try{return f()}catch(e){return errBox(e,w)}};
 function render(){try{renderTop()}catch(e){loopErr(e,'top')}try{renderNpc()}catch(e){loopErr(e,'npc')}if(lastRes&&npcOpen==='smith')setTimeout(()=>{if(lastRes)lastRes.fresh=false},0);const f={quest:questTab,admin:adminTab,party:partyTab,rank:rankTab,job:jobTab,equip:equipTab,bag:bagTab,map:mapTab,info:infoTab}[tab]||equipTab;const sc=panel.scrollTop;panel.innerHTML=sfH(f,'tab:'+tab);panel.scrollTop=sc;dirty=0}
-function changeMap(i,z,side){duelLeave();wbLeave();twLeave();SUMS=[];if(IX.trade){ixSend(IX.trade.u,'tcx',{tid:IX.trade.tid});tradeEnd('마을을 떠나서 교환이 취소되었어요.','#ff5d6c')}S.raid=null;S.map=i;S.zone=clamp(z|0,0,zonesOf(i)-1);S.town=false;setPlats();closeNpc();SND.step=0;mobs=[];projs=[];eatk=[];NET.remotes={};joinMap(i);boss=null;queue=[];P.x=side==='R'?W-130:130;P.dir=side==='R'?-1:1;P.y=GROUND;P.vy=0;P.plat=0;spawnT=0;for(let k=0;k<10;k++)spawnMob(false);log(`<b>${areaName(i,S.zone)}</b>(으)로 이동했습니다.`+(S.lv<areaReq(i,S.zone)?` <span style="color:#ff5d6c">권장 Lv.${areaReq(i,S.zone)} · 몬스터가 강해요!</span>`:''));save();dirty=1}
+function changeMap(i,z,side,rb){duelLeave();wbLeave();twLeave();SUMS=[];S.rbz=rb&&rebN()>=rb?rb|0:0;if(IX.trade){ixSend(IX.trade.u,'tcx',{tid:IX.trade.tid});tradeEnd('마을을 떠나서 교환이 취소되었어요.','#ff5d6c')}S.raid=null;S.map=i;S.zone=clamp(z|0,0,zonesOf(i)-1);S.town=false;setPlats();closeNpc();SND.step=0;mobs=[];projs=[];eatk=[];NET.remotes={};joinMap(i);boss=null;queue=[];P.x=side==='R'?W-130:130;P.dir=side==='R'?-1:1;P.y=GROUND;P.vy=0;P.plat=0;spawnT=0;for(let k=0;k<10;k++)spawnMob(false);if(!S.rbz)log(`<b>${areaName(i,S.zone)}</b>(으)로 이동했습니다.`+(S.lv<areaReq(i,S.zone)?` <span style="color:#ff5d6c">권장 Lv.${areaReq(i,S.zone)} · 몬스터가 강해요!</span>`:''));save();dirty=1}
 function goTown(silent){duelLeave();wbLeave();twLeave();trLeave();SUMS=[];ailClear();S.raid=null;S.town=true;S.tz=0;setPlats();closeNpc();SND.step=0;mobs=[];projs=[];eatk=[];boss=null;queue=[];NET.remotes={};P.x=silent?470:PORTAL_TOWN-60;P.y=GROUND;P.vy=0;P.plat=0;joinMap();
 if(!silent)log('<b>바람 마을</b>에 도착했습니다. 몬스터가 없고 HP·MP가 빠르게 회복돼요. 상인과 대장장이에게 E로 말을 걸어 보세요.');save();dirty=1}
 let npcOpen=null;
@@ -8948,6 +8971,8 @@ if(a==='mkSell'){const v=(document.getElementById('mkPrice')||{}).value;mkSell(+
 if(a==='mkBuy'){if(b.disabled)return;b.disabled=true;mkBuy(b.dataset.id);return}
 if(a==='mkCancel'){mkCancel(b.dataset.id);return}
 if(a==='rsort'){rankSort=b.dataset.id;render();return}
+if(a==='rbGo'){rbEnter(id);render();return}
+if(a==='rbCraft'){rbCraft(b.dataset.sl);return}
 if(a==='mapGo'){if(!MAPS[id])return;const z=clamp(+b.dataset.z|0,0,zonesOf(id)-1),why=mapGoWhy();if(why)return log(why,'#ff5d6c');if(!mapPeople(id,z).length)return log('그곳에 있던 친구가 자리를 옮겼어요.','#9aa1c4');const f=warpFee(id,z);if(S.gold<f)return log('골드가 부족해요.','#ff5d6c');
 if(mapGoArm!==id+'-'+z){mapGoArm=id+'-'+z;render();clearTimeout(mapGoT);mapGoT=setTimeout(()=>{mapGoArm=null;render()},3000);return}mapGoArm=null;S.gold-=f;sfx('job');flash=.3;changeMap(id,z);log(`🏃 친구가 있는 <b>${areaName(id,z)}</b>(으)로 바로 이동했어요. (-${fmt(f)} G)`,'#5fe08a');render();return}
 if(a==='go'){if(!MAPS[id])return;changeMap(id,+b.dataset.z===1)}
@@ -9028,7 +9053,7 @@ const nk=validNick(R.p.nk)?R.p.nk:ixNick(R.by);IX.menu={u:R.by,nk,lv:R.p.lv|0,j:
 // --- 표시용
 const ixItemName=(it,jobId)=>it.slot==='weapon'?TIERS[it.tier]+' '+JOBS[wjOf(it)].wn+' ('+(wjOf(it)==='none'?'초보자용':JOBS[wjOf(it)].n+' 전용')+')':String(it.name||SLOTS[it.slot].n);
 function ixItemRow(it,jobId,btn){const R0=RAR[it.rar]||RAR[0];return`<div class="item" style="margin:5px 0;text-align:left">${icoHTML(it)}<div class="grow"><div class="nm"><span style="color:${R0.c}">${esc(ixItemName(it,jobId))}</span> <b>+${it.enh|0}</b></div><div class="st">${R0.n} · ${SLOTS[it.slot].l}${potShort(it)}</div></div>${btn||''}</div>`}
-function ixCleanItem(it){if(!it||typeof it!=='object'||!okItem(it)||godB(it))return null;const o=JSON.parse(JSON.stringify(it));o.enh=clamp(o.enh|0,0,MAX_ENH);o.tier=clamp(o.tier|0,0,TIERS.length-1);o.rar=clamp(o.rar|0,0,RAR.length-1);
+function ixCleanItem(it){if(!it||typeof it!=='object'||!okItem(it)||godB(it)||it.rbg)return null;const o=JSON.parse(JSON.stringify(it));o.enh=clamp(o.enh|0,0,MAX_ENH);o.tier=clamp(o.tier|0,0,TIERS.length-1);o.rar=clamp(o.rar|0,0,RAR.length-1);
 if(!o.base||typeof o.base!=='object')o.base={};for(const k in o.base){const v=+o.base[k];if(!isFinite(v))delete o.base[k];else o.base[k]=clamp(v,0,1e9)}if(o.name!=null)o.name=String(o.name).slice(0,20);if(o.pot!=null){o.pg=clamp(o.pg|0,0,3);o.pot=Array.isArray(o.pot)?o.pot.filter(x=>x&&POT_K[x.k]).slice(0,3).map(x=>({k:x.k,v:clamp(+x.v||0,0,POT_K[x.k].v[3])})):null;if(!o.pot||!o.pot.length||o.slot!=='weapon'){delete o.pot;delete o.pg}}return o}
 function ixRender(){
 let h='';const T=IX.trade,Q=IX.req;
@@ -9047,7 +9072,7 @@ ixBox.innerHTML=h;ixModal.hidden=!h;
 }
 function tradeHTML(T){
 const mine=T.my.ids.map(id=>S.inv.find(i=>i.id===id)).filter(Boolean);
-const pool=S.inv.filter(i=>!T.my.ids.includes(i.id)&&!godB(i));
+const pool=S.inv.filter(i=>!T.my.ids.includes(i.id)&&!godB(i)&&!i.rbg);
 const both=T.my.lock&&T.th.lock;
 const st=T.my.ok?'상대가 교환을 누르기를 기다리는 중…':both?'양쪽 모두 잠갔어요. 내용을 확인하고 [교환하기]를 누르세요.':T.my.lock?'상대가 잠그기를 기다리는 중…':'올릴 물건과 골드를 정한 뒤 [잠그기]를 누르세요.';
 return`<h2>교환 · ${esc(T.nk)}</h2><div class="trade">
@@ -9181,6 +9206,7 @@ if(x==='tcx'){ixSend(T.u,'tcx',{tid:T.tid});return tradeEnd('교환을 취소했
 });
 /* ---------- 업데이트 소식 ---------- */
 const PATCH=[
+{id:'p20261206i',d:'12월 6일',t:'⭐ 환생의 차원',items:['⭐ <b>환생한 사람만 들어가는 사냥터</b> 「환생의 차원」이 열렸어요! [지도] 탭 맨 위에서 들어가요. 환생 횟수만큼 <b>1~10층</b>이 열려요.','⚔️ 몬스터는 지금 내 레벨 사냥터보다 강하지만 <b>경험치 ×2.5~5.2</b>! 환생 후 다시 키우기가 훨씬 빨라요.','💠 여기서만 <b>환생의 결정</b>이 나와요. 보스를 잡으면 확정으로 여러 개!','🛡️ 환생의 결정으로 <b>환생의 장비</b>(유물 등급)를 만들 수 있어요. 환생 1회마다 능력치 +1% · 착용 부위마다 경험치 +5% · 교환·판매 불가']},
 {id:'p20261206h',d:'12월 6일',t:'🏃 친구 곁으로 바로 이동',items:['🗺️ [지도] 탭에서 친구가 있는 사냥터 옆에 <b>🏃 이동</b> 버튼이 생겼어요. 두 번 누르면 이동술사 루나와 같은 요금으로 바로 그곳으로 가요!']},
 {id:'p20261206g',d:'12월 6일',t:'👤 그림자 보스 안정화',items:['👤 랭킹을 아직 불러오지 못해도 <b>월드 보스는 항상 그림자</b>로 나와요. 최근에 본 상위 10위 친구 기록으로 그림자를 만들어요.']},
 {id:'p20261206f',d:'12월 6일',t:'👤 월드 보스는 언제나 그림자',items:['👤 이제 <b>매시 정각 월드 보스가 전부 그림자 보스</b>예요! 랭킹 전투력 <b>10위 안의 친구들 중 한 명</b>이 매번 랜덤으로 그림자가 되어 나타나요.']},
@@ -9883,7 +9909,7 @@ try{await NET.db.doc('xfer/'+k).set(Object.assign({from:NET.uid,exp,pr,nk:S.nick
 catch(e){NET.db.doc('xfer/'+k).delete().catch(()=>{});delete mkMine()[k];return false}}
 const mkKey=()=>'mk'+Date.now().toString(36)+Math.floor(rnd()*1296).toString(36);
 function mkPre(pr){if(!mkOn()){log('거래소에 연결되지 않았어요.','#ff5d6c');return 0}pr=Math.floor(+pr||0);if(!(pr>=1&&pr<=1e13)){log('가격을 1 G 이상으로 정해 주세요.','#ff5d6c');return 0}if(Object.keys(mkMine()).length>=MK_MAX){log(`한 번에 ${MK_MAX}개까지 등록할 수 있어요.`,'#ff5d6c');return 0}return pr}
-async function mkSell(id,pr){pr=mkPre(pr);if(!pr)return;const it=S.inv.find(i=>i.id===id);if(!it||isEquipped(id))return log('가방에 있는 장비만 등록할 수 있어요.','#ff5d6c');if(godB(it))return log('신의 무구는 거래소에 올릴 수 없어요.','#ff5d6c');
+async function mkSell(id,pr){pr=mkPre(pr);if(!pr)return;const it=S.inv.find(i=>i.id===id);if(!it||isEquipped(id))return log('가방에 있는 장비만 등록할 수 있어요.','#ff5d6c');if(it.rbg)return log('환생의 장비는 판매할 수 없어요.','#ff5d6c');if(godB(it))return log('신의 무구는 거래소에 올릴 수 없어요.','#ff5d6c');
 const cl=ixCleanItem(it);if(!cl)return;const k=mkKey();S.inv=S.inv.filter(i=>i.id!==id);MK.sel=null;
 if(!await mkPost(k,it,cl,pr,'eq')){S.inv.push(it);save();render();return log('등록하지 못했어요. 잠시 후 다시 시도해 주세요.','#ff5d6c')}
 sfx('coin');log(`🏪 <b>${iname(it)}</b>을(를) <b style="color:#ffcf4a">${fmt(pr)} G</b>에 거래소에 올렸어요. (${MK_DAYS}일 동안)`,'#9fe6ff');cloudSave(true);mkLoad()}
@@ -10084,7 +10110,7 @@ addEventListener('pagehide',()=>{save();cloudSave(true)});addEventListener('befo
 }
 </script>
 <div id="verBar" hidden style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;background:#1c2140;border:1px solid #ffcf4a;color:#fff;border-radius:12px;padding:10px 14px;font:14px 'Noto Sans KR',sans-serif;box-shadow:0 8px 30px #0008">새 버전이 나왔어요. <button type="button" style="margin-left:8px;background:#ffcf4a;color:#1c0f05;border:0;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer" onclick="location.replace(location.pathname+'?v='+Date.now())">지금 업데이트</button></div>
-<script>(function(){var B='ebf2009556c2';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
+<script>(function(){var B='9c9032d8b079';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
 if(first&&!sessionStorage.getItem('upd_'+m[1])){sessionStorage.setItem('upd_'+m[1],'1');location.replace(location.pathname+'?v='+m[1]);return}document.getElementById('verBar').hidden=false}catch(e){}}
 setTimeout(function(){chk(true)},300);setInterval(function(){chk(false)},180000)})();</script>
 </body>
