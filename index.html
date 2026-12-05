@@ -698,7 +698,7 @@ const nm=it=>it.grow?(it.gs!=null?(it.ga?'각성한 신의 ':'봉인된 신의 '
 const MATS=['젤리 방울','이끼 나무껍질','빛나는 수정','낡은 뼈조각','용암석','용의 비늘','서리 결정','황금 깃털','심연의 진주','혼돈의 파편','독 이끼','태양석','유령 돛천','톱니 부품','거인의 뼈','별 조각','시간의 모래','종말의 불씨','신의 눈물','혼원의 결정','태초의 흙','영겁의 깃털','초월의 별','무한의 핵','악몽의 정수','봉인의 사슬','뇌운 결정','거울 조각','세계수 잎','창세의 쇳물','전쟁의 깃털','별바다 진주','창조의 파편'];
 const MAT_C=['#7be08a','#a8c46a','#9fe6ff','#e8e2d0','#ff8a3d','#c08aff','#dff4ff','#ffd35a','#3fffd0','#ff4a7a','#b8ff5a','#ffd07a','#9ab8ff','#8ad8f0','#e0a07a','#e0b0ff','#ffe8a0','#ff6a3a','#fff4c0','#5ad8e8','#c8a060','#c8f0ff','#ffe8ff','#e8e8ff','#ff3a4a','#ffe08a','#9ae8ff','#e8f0ff','#8af08a','#ff8a2a','#ffcf8a','#c8a0ff','#ffffff'];
 const matWhere=i=>MAPS[i]?`<span style="color:#9aa8c8;font-size:11px;margin-left:3px">📍${MAPS[i].name}</span>`:'';
-const matDesc=i=>{const M=MAPS[i];if(!M)return'';return`${i>=19?'<b style="color:#ffcf4a">★ 최상위 재료</b> · ':''}📍 <b>${M.name}</b> (Lv.${M.req}+) 사냥터에서 얻어요.<br>· 일반 몬스터: 22% 확률로 1~2개<br>· 보스: <b>${5+i*2}개 확정</b><br>· 가장 높은 사냥터가 ${M.name}이면 낚시·일일 퀘스트 보상으로도 나와요.<br>쓰임: 장비 제작 · 잠재능력 · 강화 부적 · 광장 기부`};
+const matDesc=i=>{const M=MAPS[i];if(!M)return'';return`${i>=19?'<b style="color:#ffcf4a">★ 최상위 재료</b> · ':''}📍 <b>${M.name}</b> (Lv.${M.req}+) 사냥터에서 얻어요.<br>· 일반 몬스터: 22% 확률로 1~2개<br>· 보스: <b>${5+i*2}개 확정</b><br>· 가장 높은 사냥터가 ${M.name}이면 낚시·일일 퀘스트 보상으로도 나와요.<br>쓰임: 장비 제작 · 잠재능력 · 강화 부적 · 광장 기부 · 🔁 윗단계 재료 합성<br><span style="opacity:.8">더 높은 사냥터에 가도 잠재능력·강화 부적에 <b>아래 단계 재료</b>로 계속 쓰여요.</span>`};
 const mats=()=>{if(!S.mats||typeof S.mats!=='object')S.mats={};return S.mats};
 const wjTag=it=>it.slot!=='weapon'?'':it.grow?'<span class="lab" style="color:#ff8a5a">모든 직업</span>':wjOf(it)==='none'?'<span class="lab">초보자용</span>':`<span class="lab" style="color:${JOBS[wjOf(it)].color}">${JOBS[wjOf(it)].n} 전용</span>`;
 const itemReq=it=>it&&it.grow?1:MAPS[it.tier]?MAPS[it.tier].req:1;
@@ -3493,19 +3493,25 @@ function potSum(){const o={atk:0,crit:0,boss:0,cdmg:0,hp:0,def:0};const w=S.equi
 const potLine=x=>`${POT_K[x.k].n} +${x.v}${POT_K[x.k].u}`;
 const potShort=it=>it&&Array.isArray(it.pot)&&it.pot.length?` · <span style="color:${POT_G[it.pg|0].c}">[${POT_G[it.pg|0].n}] ${it.pot.map(potLine).join(', ')}</span>`:'';
 function potLines(g){const ks=Object.keys(POT_K),out=[];for(let i=0;i<3;i++){const k=ks[Math.floor(rnd()*ks.length)],mx=POT_K[k].v[g];out.push({k,v:Math.max(1,Math.round(mx*(.6+.4*rnd())))})}return out}
-const potCost=it=>{const g=it.pg|0;return{stones:Math.round((20+it.tier*4)*(1+g*.6)),mat:4+g*4,t:it.tier}};
+// 여러 재료 비용 {티어:개수} — 아래 단계 재료도 함께 써요
+function mAdd(m,t,n){if(t<0||!MATS[t]||!(n>0))return m;m[t]=(m[t]|0)+n;return m}
+function mHas(m,k){k=k||1;for(const t in m)if((mats()[t]|0)<m[t]*k)return false;return true}
+function mPay(m,k){k=k||1;let n=0;for(const t in m){mats()[t]-=m[t]*k;n+=m[t]*k}return n}
+function mTxt(m,k){k=k||1;return Object.keys(m).map(Number).sort((a,b)=>b-a).map(t=>{const h=mats()[t]|0,v=m[t]*k;return`<span style="color:${MAT_C[t]}">${MATS[t]}</span> <b style="color:${h>=v?'#7be08a':'#ff5d6c'}">${fmt(v)}</b><span class="lab">/${fmt(h)}</span>`}).join(' · ')}
+const POT_OFF=[3,6,9,12];
+const potCost=it=>{const g=it.pg|0,t=it.tier,m={};mAdd(m,t,Math.max(2,Math.round((4+g*4)/2)));for(let i=0;i<=g;i++)mAdd(m,t-POT_OFF[i],2+g);return{stones:Math.round((20+it.tier*4)*(1+g*.6)),m,t}};
 let potSel=null,potArm=false;
 function potTab(){const ws=allItems().filter(x=>x.slot==='weapon').sort((a,b)=>(isEquipped(b.id)?1:0)-(isEquipped(a.id)?1:0)||b.tier-a.tier);if(!ws.length)return'<div class="empty">무기가 있어야 잠재 옵션을 열 수 있어요.</div>';
-let it=findItem(potSel);if(!it||it.slot!=='weapon'){it=ws[0];potSel=it.id}const c=potCost(it),has=(mats()[c.t]|0),G=POT_G[it.pg|0],can=S.stones>=c.stones&&has>=c.mat;
+let it=findItem(potSel);if(!it||it.slot!=='weapon'){it=ws[0];potSel=it.id}const c=potCost(it),G=POT_G[it.pg|0],can=S.stones>=c.stones&&mHas(c.m);
 const opts=ws.map(x=>`<option value="${x.id}" ${x.id===it.id?'selected':''}>${isEquipped(x.id)?'[착용] ':''}${x.enh?'+'+x.enh+' ':''}${esc(nm(x))}${x.pot?' · '+POT_G[x.pg|0].n:''}</option>`).join('');
 return`<select data-a="potSelS" aria-label="잠재 옵션 무기">${opts}</select><div class="anvil" style="margin-top:10px"><div class="big">${iname(it)}</div>
 ${it.pot?`<div class="card" style="margin-top:8px;border-color:${G.c};text-align:left"><div class="nm" style="color:${G.c}">🔮 잠재 옵션 · ${G.n}</div>${it.pot.map(x=>`<div class="st" style="color:var(--ink);font-size:14px">• ${potLine(x)}</div>`).join('')}</div>`:'<div class="st" style="margin-top:8px">아직 잠재 옵션이 없어요. 처음 한 번은 <b>개방</b>해야 해요.</div>'}
-<div class="st" style="margin-top:8px">비용: 강화석 <b style="color:#9fe6ff">${fmt(c.stones)}</b>개 · <span style="color:${MAT_C[c.t]}">${MATS[c.t]}</span> <b>${c.mat}</b>개 (보유 ${fmt(has)})${matWhere(c.t)}</div>
+<div class="st" style="margin-top:8px;line-height:1.7">비용: 강화석 <b style="color:${S.stones>=c.stones?'#9fe6ff':'#ff5d6c'}">${fmt(c.stones)}</b>개 · ${mTxt(c.m)}${matWhere(c.t)}<br><span class="lab">등급이 오를수록 아래 단계 사냥터 재료도 함께 들어가요</span></div>
 <button class="btn ${potArm?'danger':'primary'}" style="width:100%;margin-top:8px" data-a="potRoll" ${can?'':'disabled'}>${!can?'재료가 부족해요':it.pot?(potArm?'한 번 더 누르면 지금 옵션이 사라지고 새로 바뀌어요':'🔮 옵션 재설정'):'🔮 잠재 옵션 개방'}</button></div>
 ${apUI(it)}<div class="note">🔮 <b>무기</b>에 잠재 옵션 3줄이 붙어요 (공격력% · 치명타 · 보스 피해% · 치명타 피해% · 최대 HP% · 방어력%). 재설정할 때마다 옵션이 새로 바뀌고, 낮은 확률로 <b>등급이 올라가요</b> (레어 → 에픽 6% · 에픽 → 유니크 2.5% · 유니크 → 레전드리 0.8%). 등급이 높을수록 옵션 수치가 크고 비용도 늘어요. 착용 중인 무기의 옵션만 적용돼요.</div>`}
-function potRoll(){const it=findItem(potSel);if(!it||it.slot!=='weapon')return;const c=potCost(it);if(S.stones<c.stones||(mats()[c.t]|0)<c.mat)return;
+function potRoll(){const it=findItem(potSel);if(!it||it.slot!=='weapon')return;const c=potCost(it);if(S.stones<c.stones||!mHas(c.m))return;
 if(it.pot&&!potArm){potArm=true;renderNpc();setTimeout(()=>{if(potArm){potArm=false;renderNpc()}},3000);return}potArm=false;
-S.stones-=c.stones;mats()[c.t]-=c.mat;let g=it.pg|0,up=false;if(it.pot&&g<3&&rnd()<POT_UP[g]){g++;up=true}it.pg=g;it.pot=potLines(g);ST=stats();
+S.stones-=c.stones;mPay(c.m);let g=it.pg|0,up=false;if(it.pot&&g<3&&rnd()<POT_UP[g]){g++;up=true}it.pg=g;it.pot=potLines(g);ST=stats();
 sfx(up?'job':'enhOk');sparks(P.x,P.y-30,POT_G[g].c,up?40:18);if(up){flash=.3;log(`🔮 <b style="color:${POT_G[g].c}">잠재 옵션 등급 상승! ${POT_G[g].n}</b> · ${it.pot.map(potLine).join(', ')}`,POT_G[g].c)}else log(`🔮 잠재 옵션: <span style="color:${POT_G[g].c}">[${POT_G[g].n}]</span> ${it.pot.map(potLine).join(', ')}`,'#c8a8ff');save();render();renderNpc()}
 // 자동 잠재 재설정 (원하는 옵션 저격)
 const AP={on:false,id:null,cnt:0,st:0,mt:0,T:null,msg:'',arm:false};
@@ -3541,24 +3547,26 @@ const it=findItem(AP.id);if(!it||it.slot!=='weapon')return apEnd('무기가 사�
 if(potSel!==AP.id)return apEnd('다른 무기를 골라서 멈췄어요.');
 if(apMet(it))return apEnd(`🎉 목표 달성! [${POT_G[it.pg|0].n}] ${it.pot.map(potLine).join(', ')}`);
 if(AP.cnt>=c0.max)return apEnd(`${fmt(c0.max)}회를 다 돌려서 멈췄어요.`);
-const c=potCost(it);if(S.stones<c.stones||(mats()[c.t]|0)<c.mat)return apEnd('재료가 모자라서 멈췄어요.');
-S.stones-=c.stones;mats()[c.t]-=c.mat;AP.cnt++;AP.st+=c.stones;AP.mt+=c.mat;let g=it.pg|0,up=false;if(it.pot&&g<3&&rnd()<POT_UP[g]){g++;up=true}it.pg=g;it.pot=potLines(g);ST=stats();
+const c=potCost(it);if(S.stones<c.stones||!mHas(c.m))return apEnd('재료가 모자라서 멈췄어요.');
+S.stones-=c.stones;AP.mt+=mPay(c.m);AP.cnt++;AP.st+=c.stones;let g=it.pg|0,up=false;if(it.pot&&g<3&&rnd()<POT_UP[g]){g++;up=true}it.pg=g;it.pot=potLines(g);ST=stats();
 sfx(up?'job':'enhOk');if(up){flash=.3;sparks(P.x,P.y-30,POT_G[g].c,40);log(`🔮 <b style="color:${POT_G[g].c}">잠재 옵션 등급 상승! ${POT_G[g].n}</b> · ${it.pot.map(potLine).join(', ')}`,POT_G[g].c)}
 if(AP.cnt%20===0)save();renderNpc();AP.T=setTimeout(apTick,up?600:150)}
 // 강화 부적
 const CHM=[{k:'a5',n:'행운 부적 (작은)',ic:'🍀',add:3,m:2,mt:3},{k:'a10',n:'행운 부적 (보통)',ic:'🍀',add:5,m:5,mt:6},{k:'a15',n:'행운 부적 (큰)',ic:'🌟',add:7,m:12,mt:10},{k:'a20',n:'행운 부적 (최상급)',ic:'🌟',add:10,m:25,mt:15},{k:'kp',n:'수호 부적 (하락 방지)',ic:'🛡️',m:4,mt:5},{k:'hf',n:'안정 부적 (파괴 확률 절반)',ic:'💠',m:6,mt:8}];
 const chmRec=()=>{if(!S.chm||typeof S.chm!=='object')S.chm={};return S.chm};
-const chmB=()=>10+maxTier()*3;const chmCost=C=>({st:C.m*chmB(),mt:C.mt,t:maxTier()});
+const chmB=()=>10+maxTier()*3;
+const CHM_M={a5:[[0,2],[1,3]],a10:[[0,3],[2,3],[4,3]],a15:[[0,5],[3,4],[6,4],[9,4]],a20:[[0,8],[4,5],[8,5],[12,5]],kp:[[10,6],[14,6]],hf:[[16,8],[20,8]]};
+const chmCost=C=>{const T=maxTier(),m={};for(const[o,n] of CHM_M[C.k]||[[0,C.mt]]){const t=T-o;if(t>=0)mAdd(m,t,n);else mAdd(m,0,n)}return{st:C.m*chmB(),m,t:T}};
 let chmSel=0,chmKeep=false,chmHalf=false;const chmAdd=(e,k)=>{const C=CHM.find(x=>x.k==='a'+(k==null?chmSel:k));return C?Math.round(C.add*(e>=20?.3:1)*10)/10:0};
 function chmOn(k,it,e){const R0=chmRec();if(k==='a')return chmSel>0&&(R0['a'+chmSel]|0)>0&&enhRate(e)<100-desRate(it,e);if(k==='kp')return chmKeep&&e>=10&&e<20&&(R0.kp|0)>0;if(k==='hf')return chmHalf&&desRate(it,e)>0&&(R0.hf|0)>0;return false}
 function chmUse(it,e){const R0=chmRec(),o={add:0,keep:false,half:false};if(chmOn('a',it,e)){o.add=chmAdd(e);R0['a'+chmSel]--}if(chmOn('kp',it,e)){R0.kp--;o.keep=true}if(chmOn('hf',it,e)){R0.hf--;o.half=true}if(chmSel&&(R0['a'+chmSel]|0)<=0)chmSel=0;return o}
 function chmUI(it,e){const R0=chmRec(),n=k=>R0[k]|0,tot=CHM.reduce((a,C)=>a+n(C.k),0);if(!tot)return`<div class="st" style="margin-top:6px;opacity:.75">🍀 [강화 부적] 탭에서 부적을 만들면 성공률을 올릴 수 있어요.</div>`;
 return`<div class="card" style="margin-top:8px;text-align:left"><div class="nm">🍀 강화 부적</div><select data-a="chmSelS" style="margin-top:4px"><option value="0">행운 부적 안 씀</option>${[5,10,15,20].filter(a=>n('a'+a)>0).map(a=>`<option value="${a}" ${chmSel===a?'selected':''}>성공률 +${chmAdd(selId&&findItem(selId)?findItem(selId).enh:0,a)}% (${n('a'+a)}개)</option>`).join('')}</select>
 ${e>=10&&n('kp')?`<label class="chk"><input type="checkbox" data-a="chmKeep" ${chmKeep?'checked':''}> 🛡️ 수호 부적 · 실패해도 단계 유지 (${n('kp')}개)</label>`:''}${desRate(it,e)>0&&n('hf')?`<label class="chk"><input type="checkbox" data-a="chmHalf" ${chmHalf?'checked':''}> 💠 안정 부적 · 파괴 확률 절반 (${n('hf')}개)</label>`:''}<div class="st">부적은 강화를 시도할 때 1개씩 사용돼요.</div></div>`}
-function chmTab(){const R0=chmRec(),t=maxTier();return`<div class="sec" style="margin-top:0">🍀 강화 부적 만들기</div><div class="st" style="margin-bottom:6px">재료: 강화석 + <span style="color:${MAT_C[t]}">${MATS[t]}</span> (보유 ${fmt(mats()[t]|0)})${matWhere(t)} · 강화석 ${fmt(S.stones)}개 보유</div>
-${CHM.map(C=>{const c=chmCost(C),can=S.stones>=c.st&&(mats()[t]|0)>=c.mt,can10=S.stones>=c.st*10&&(mats()[t]|0)>=c.mt*10;return`<div class="item"><div class="ico" style="font-size:20px">${C.ic}</div><div class="grow"><div class="nm">${C.n} <span class="lab">보유 ${R0[C.k]|0}개</span></div><div class="st">강화석 <b style="color:#9fe6ff">${fmt(c.st)}</b> · ${MATS[t]} <b>${c.mt}</b></div></div><button class="btn sm primary" data-a="chmMake" data-k="${C.k}" data-n="1" ${can?'':'disabled'}>1개</button><button class="btn sm" data-a="chmMake" data-k="${C.k}" data-n="10" ${can10?'':'disabled'}>10개</button></div>`}).join('')}
+function chmTab(){const R0=chmRec(),t=maxTier();return`<div class="sec" style="margin-top:0">🍀 강화 부적 만들기</div><div class="st" style="margin-bottom:6px">재료: 강화석 + 최상위 사냥터와 <b>아래 단계 사냥터 재료</b> · 강화석 ${fmt(S.stones)}개 보유${matWhere(t)}</div>
+${CHM.map(C=>{const c=chmCost(C),can=S.stones>=c.st&&mHas(c.m),can10=S.stones>=c.st*10&&mHas(c.m,10);return`<div class="item"><div class="ico" style="font-size:20px">${C.ic}</div><div class="grow"><div class="nm">${C.n} <span class="lab">보유 ${R0[C.k]|0}개</span></div><div class="st" style="line-height:1.6">강화석 <b style="color:${S.stones>=c.st?'#9fe6ff':'#ff5d6c'}">${fmt(c.st)}</b> · ${mTxt(c.m)}</div></div><button class="btn sm primary" data-a="chmMake" data-k="${C.k}" data-n="1" ${can?'':'disabled'}>1개</button><button class="btn sm" data-a="chmMake" data-k="${C.k}" data-n="10" ${can10?'':'disabled'}>10개</button></div>`}).join('')}
 <div class="note">🍀 행운 부적은 성공률을 올려 주고, <b>올리는 확률이 클수록 강화석이 훨씬 많이</b> 들어요. 🛡️ 수호 부적은 +10 이상에서 실패해도 단계가 내려가지 않아요. 💠 안정 부적은 파괴 확률을 절반으로 줄여요. [장비 강화]에서 골라 쓰세요.</div>`}
-function chmMake(k,n){const C=CHM.find(x=>x.k===k);if(!C)return;n=clamp(n|0,1,10);const c=chmCost(C);if(S.stones<c.st*n||(mats()[c.t]|0)<c.mt*n)return;S.stones-=c.st*n;mats()[c.t]-=c.mt*n;chmRec()[k]=(chmRec()[k]|0)+n;sfx('enhOk');log(`${C.ic} <b>${C.n}</b> ${n}개를 만들었어요.`,'#7be08a');save();renderNpc()}
+function chmMake(k,n){const C=CHM.find(x=>x.k===k);if(!C)return;n=clamp(n|0,1,10);const c=chmCost(C);if(S.stones<c.st*n||!mHas(c.m,n))return;S.stones-=c.st*n;mPay(c.m,n);chmRec()[k]=(chmRec()[k]|0)+n;sfx('enhOk');log(`${C.ic} <b>${C.n}</b> ${n}개를 만들었어요.`,'#7be08a');save();renderNpc()}
 // 광장 기부
 const TDEV={own:{},t:0,c:null},DEV_TH=[0,10000,40000,100000,200000,350000,550000,800000,1100000],DEV_MAX=8;
 const dnRec=()=>{if(!S.dn||typeof S.dn!=='object')S.dn={e:0,d:0};return S.dn};
@@ -8189,11 +8197,16 @@ Object.keys(XC).map(k=>{const X=XC[k],b=S.xcB&&S.xcB.t>0?S.xcB:null;return (S[k]
 bagRow('🛡','#ffcf4a','파괴 방지 주문서 (만능)',S.protect,'강화 단계 상관없이 파괴를 막아 줘요. 사냥·보스·퀘스트로 얻어요.','')+
 bagRow('🛡','#c3c7d6','파괴 방지 주문서 (18강용)',S.prot18,'+18 강화까지만 파괴를 막아 줘요. 상인 나래에게서 살 수 있어요. 강화할 때 만능보다 먼저 쓰여요.','')+
 `<div class="note">소비 아이템은 상인 나래에게서 살 수 있어요. 물약은 사냥터에서만 쓸 수 있어요.</div>`}
+// 재료 합성: 아래 단계 재료 6개 → 바로 윗단계 1개 (갈 수 있는 사냥터 재료까지만)
+const MAT_UP=6,matUpG=t=>Math.max(100,Math.round(craftCost(t+1).gold/20/100)*100);
+function matUpBtn(i){if(i+1>maxTier()||!MATS[i+1])return'';const h=mats()[i]|0,mx=Math.floor(h/MAT_UP),g=matUpG(i);const b=(n,l)=>`<button class="btn sm" data-a="matUp" data-k="${i}" data-n="${n}" ${mx>=Math.min(n,1)&&mx>0&&S.gold>=g*Math.min(n,mx)?'':'disabled'}>${l}</button>`;
+return`<span class="st" style="align-self:center">🔁 ${MAT_UP}개 → <span style="color:${MAT_C[i+1]}">${MATS[i+1]}</span> 1개 · ${fmt(g)} G</span>${b(1,'1번')}${b(10,'10번')}${b(1e9,'전부'+(mx?' ('+fmt(mx)+')':''))}`}
+function matUp(i,n){if(!MATS[i]||!MATS[i+1]||i+1>maxTier())return;const g=matUpG(i);n=Math.min(n,Math.floor((mats()[i]|0)/MAT_UP),Math.floor(S.gold/g));if(n<=0)return;mats()[i]-=n*MAT_UP;mats()[i+1]=(mats()[i+1]|0)+n;S.gold-=n*g;sfx('enhOk');log(`🔁 ${MATS[i]} ${fmt(n*MAT_UP)}개 → <span style="color:${MAT_C[i+1]}">${MATS[i+1]}</span> ${fmt(n)}개 합성 (${fmt(n*g)} G)`,'#9fe6ff');save();render()}
 function bagEtcTab(){const ms=MATS.map((n,i)=>[n,i]).filter(([n,i])=>(mats()[i]|0)>0);
 return`<div class="sec" style="margin-top:0">기타 아이템</div>`+bagRow('◆','#c0d0ff','강화석',S.stones,'장비 강화에 쓰는 돌이에요. 대장장이에게서 사고팔 수 있어요.','')+
 ((S.rn|0)>0&&!S.rnDone?bagRow('🔴','#ff4d5e','반짝이는 코',S.rn,`루돌프가 잃어버린 코 조각이에요. ${RN_NEED}개를 모아 피자촌장에게 가져가요. (12월 25일까지)`,''):'')+((S.jobTicket|0)>0?bagRow('🎫','#ffcf4a','직업 변경권',S.jobTicket,'골드 없이 직업을 1번 바꿀 수 있어요. [전직] 탭에서 직업을 바꾸면 자동으로 사용돼요. Lv.'+JOB_LOCK+' 이상도 변경권으로는 바꿀 수 있어요. (교환 불가)',''):'')+bagRow('💗','#ff8ad8','펫 강화석',S.petStone,'펫 강화에 쓰는 돌이에요. 펫 조련사 모모에게서 사거나 사냥으로 모아요.','')+
 (((S.gsh|0)||(S.gcore|0))?`<div class="sec">신의 무구 재료</div>`+bagRow('💠',GOD_C,`<span style="color:${GOD_C}">신의 파편</span>`,S.gsh,`종언의 성채에서 얻어요 (하루 ${GSH_CAP}개까지). 신의 무구 봉인 해제에 써요. (교환 불가)`,'')+bagRow('🔮',GOD_C,`<span style="color:${GOD_C}">신의 핵</span>`,S.gcore,`종언의 성채 보스에게서 얻어요. 신의 무구 각성에 써요. (교환 불가)`,''):'')+((rmat().ess|0)?`<div class="sec">레이드 재료</div>`+bagRow('✦',ESS_C,`<span style="color:${ESS_C}">${ESS}</span>`,rmat().ess,`레이드 보상이에요. 레이드 카론에게 ${RAID_CRAFT}개를 가져가면 영원의 유물을 만들 수 있어요.`,''):'')+
-`<div class="sec">재료</div>`+(ms.length?ms.map(([n,i])=>bagRow('✦',MAT_C[i],`<span style="color:${MAT_C[i]}">${n}</span>`,mats()[i],matDesc(i),'')).join(''):'<div class="empty">아직 모은 재료가 없어요. 사냥하면 가끔 떨어져요.</div>')}
+`<div class="sec">재료</div>`+(ms.length?ms.map(([n,i])=>bagRow('✦',MAT_C[i],`<span style="color:${MAT_C[i]}">${n}</span>`,mats()[i],matDesc(i),matUpBtn(i))).join(''):'<div class="empty">아직 모은 재료가 없어요. 사냥하면 가끔 떨어져요.</div>')}
 let petLast=null,petArm='';
 function petCard(p,acts){const R=PET_R[p.r],Sp=PET_SP[p.sp];return`<div class="item" style="${S.pet===p.id?'border-color:'+R.c:''}"><div class="ico" style="border-color:${R.c};color:${Sp.c};font-size:20px;${p.r>=3?'box-shadow:0 0 10px '+R.c:''}">${['●','▲','◆','✦'][Sp.e]}</div><div class="grow"><div class="nm"><span style="color:${R.c}">[${R.n}]</span> ${petEv(p)?'<b style="color:#ffe066">'+PET_EVS[petEv(p)]+'</b> ':''}${petName(p)}${p.en?` <b style="color:#ffcf4a">+${p.en}</b>`:''}${S.pet===p.id?' <span class="lab" style="color:#5fe08a">함께하는 중</span>':''}</div><div class="st">${petTxt(p)}</div><div class="st">✨ ${petOpTxt(p)}</div>${acts?`<div class="acts">${acts}</div>`:''}</div></div>`}
 let MD_OK=null;function showModal(h,o){let md=document.getElementById('msgModal');if(!md){md=document.createElement('div');md.id='msgModal';md.className='modal';document.body.appendChild(md);md.addEventListener('click',e=>{const ok=e.target.closest('[data-mok]');if(e.target===md||e.target.closest('[data-mc]')||ok){md.hidden=true;const f=MD_OK;MD_OK=null;if(ok&&f)f()}})}
@@ -8752,6 +8765,7 @@ if(a==='guideGo'){guideResume();return}
 if(a==='guideRe'){S.gds=[];guideStart(0);return}
 if(a==='guideNew'){guideResume();return}
 if(a==='nbOpen'){openNewbie();return}
+if(a==='matUp'){matUp(+b.dataset.k|0,+b.dataset.n||1);return}
 if(a==='nbBoxOpen'){nbOpenBox(+b.dataset.k|0);return}
 if(a==='touchMode'){const nx={auto:'on',on:'off',off:'auto'}[touchPref()]||'auto';try{localStorage.setItem('rpg_touch',nx)}catch(e){}TOUCH=nx==='on'?true:nx==='off'?false:touchAuto();document.body.classList.toggle('tch',TOUCH);try{window.__lay&&window.__lay()}catch(e){}log('화면 터치 버튼: '+(nx==='on'?'항상 켜기':nx==='off'?'끄기':'자동'),'#9aa1c4');render();return}
 if(a==='xferOpen'){xferOpenIn();return}
@@ -9046,6 +9060,7 @@ if(x==='tcx'){ixSend(T.u,'tcx',{tid:T.tid});return tradeEnd('교환을 취소했
 });
 /* ---------- 업데이트 소식 ---------- */
 const PATCH=[
+{id:'p20261205zl',d:'12월 5일',t:'🔁 재료 쓰임 개편 · 재료 합성',items:['🔮 <b>잠재 옵션</b>에 무기 재료만 들던 것을 바꿨어요. 무기 재료는 <b>절반 정도로 줄고</b>, 대신 <b>아래 단계 사냥터 재료</b>(악몽의 정수 · 봉인의 사슬 등)가 함께 들어가요. 등급이 높을수록 재료 종류가 늘어요.','🍀 <b>강화 부적</b>도 최상위 재료와 함께 아래 단계 재료를 섞어 써요. 🛡️ 수호 · 💠 안정 부적은 한참 아래 단계 재료를 주로 써요.','🔁 새 기능 <b>재료 합성</b>: 가방 → 기타에서 재료 <b>6개를 바로 윗단계 재료 1개</b>로 바꿀 수 있어요 (골드 조금 · 내가 갈 수 있는 사냥터 재료까지). 이제 남는 재료가 없어요!','비용 화면에 재료마다 <b>필요 / 보유</b>가 표시되고, 모자라면 빨간색으로 보여요.']},
 {id:'p20261205zk',d:'12월 5일',t:'🪐 새 직업: 중력술사',items:['🪐 새 직업 <b>중력술사</b>가 나왔어요! 떠다니는 <b>중력구</b>로 싸우는 마법 직업이에요. 스킬로 주변 적을 <b>한곳에 끌어모으고</b>, 블랙홀을 열어 한꺼번에 짓눌러요.','🌀 <b>중력장</b>: 스킬에 맞은 적은 발밑에 보라색 고리가 생기고, 내 공격에 받는 피해가 20% 늘어요.','🕳️ 7~12차 스킬: 위성 궤도 · 중력파 · 유성우 · <b>사건의 지평선</b> · <b>은하 소용돌이</b> · <b>빅뱅</b>','🎫 새 직업 출시 기념으로 모든 모험가에게 <b>직업 변경권 2장</b>을 드려요!']},
 {id:'p20261205zj',d:'12월 5일',t:'🧭 따라하며 배우기 통합',items:['🧭 [정보] 탭의 <b>따라하며 배우기</b>와 <b>새 기능만 따라하기</b>를 하나로 합쳤어요. 이미 해 본 단계는 건너뛰고 <b>안 해 본 것만</b> 이어서 알려 줘요. 새 기능이 생기면 그 단계만 새로 나와요.','🎓 <b>전직 알아보기</b> · <b>🤝 파티 버튼</b> 단계가 추가됐어요.','🎁 끝까지 마치면 <b>졸업 선물</b>(골드 5만 · HP/MP 물약 30개씩 · 강화석 50 · 파괴 방지권 2)을 한 번 받아요.']},
 {id:'p20261205zi',d:'12월 5일',t:'🤝 파티 버튼',items:['🤝 게임 화면 아래 [자동 사냥] 옆에 <b>[🤝 파티]</b> 버튼이 생겼어요. 누르면 파티 관리 · 초대 · 가입 신청을 하는 [함께] 탭이 바로 열려요. 파티 중이면 인원수도 보여요.']},
@@ -9916,7 +9931,7 @@ addEventListener('pagehide',()=>{save();cloudSave(true)});addEventListener('befo
 }
 </script>
 <div id="verBar" hidden style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;background:#1c2140;border:1px solid #ffcf4a;color:#fff;border-radius:12px;padding:10px 14px;font:14px 'Noto Sans KR',sans-serif;box-shadow:0 8px 30px #0008">새 버전이 나왔어요. <button type="button" style="margin-left:8px;background:#ffcf4a;color:#1c0f05;border:0;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer" onclick="location.replace(location.pathname+'?v='+Date.now())">지금 업데이트</button></div>
-<script>(function(){var B='d84d544b259c';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
+<script>(function(){var B='745f7228a8c5';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
 if(first&&!sessionStorage.getItem('upd_'+m[1])){sessionStorage.setItem('upd_'+m[1],'1');location.replace(location.pathname+'?v='+m[1]);return}document.getElementById('verBar').hidden=false}catch(e){}}
 setTimeout(function(){chk(true)},300);setInterval(function(){chk(false)},180000)})();</script>
 </body>
