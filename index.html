@@ -1490,7 +1490,7 @@ function gainExp(n){
 if(S.lv<NEWBIE_LV&&S.newbie)n*=1.3;S.exp+=n;let up=false;
 if(S.lv>=MAX_LV){S.exp=0;return}
 while(S.lv<MAX_LV&&S.exp>=expNeed(S.lv)){S.exp-=expNeed(S.lv);S.lv++;if(S.job!=='none'&&[400,450,490,499].includes(S.lv))setTimeout(()=>{try{log(`⚠️ <b>Lv.${JOB_LOCK}부터는 골드로 직업을 바꿀 수 없어요!</b> ${JOB_LOCK-S.lv}레벨 남았어요. 직업을 바꿀 생각이면 지금 바꿔 두세요.`,'#ff8a3d')}catch(e){}},500);{const m=tk500();if(m)setTimeout(()=>{try{log('<b style="color:#ffcf4a">'+m+'</b>','#ffcf4a');save()}catch(e){}},300)}if(S.lv>=MAX_LV){S.exp=0;log('<b style="color:#ffcf4a">🎉 만렙 Lv.'+MAX_LV+' 달성! 축하합니다!</b>')}up=true;const nm=MAPS.find(M=>M.req===S.lv);if(nm)log(`이제 <b style="color:#ffcf4a">${nm.name}</b> 권장 레벨이 되었어요!`)}
-if(up){sfx('levelup');ST=stats();P.hp=ST.hp;P.mp=ST.mp;fx.push({k:'lv',t:1.6});text(P.x,P.y-90,'LEVEL UP!','#ffcf4a',30,1.6);log(`<b style="color:#ffcf4a">레벨 업! Lv.${S.lv}</b> · 스탯 포인트 <b>${fmt(spFree())}</b>점 사용 가능 ([장비] 탭)`);pushRank(true);cloudSave(true);if(S.lv===JOB_LV&&S.job==='none')log('<b style="color:#ffcf4a">전직할 수 있습니다! 오른쪽 [전직] 탭을 열어 보세요.</b>');dirty=1;save()}
+if(up){try{nbCheck()}catch(e){}sfx('levelup');ST=stats();P.hp=ST.hp;P.mp=ST.mp;fx.push({k:'lv',t:1.6});text(P.x,P.y-90,'LEVEL UP!','#ffcf4a',30,1.6);log(`<b style="color:#ffcf4a">레벨 업! Lv.${S.lv}</b> · 스탯 포인트 <b>${fmt(spFree())}</b>점 사용 가능 ([장비] 탭)`);pushRank(true);cloudSave(true);if(S.lv===JOB_LV&&S.job==='none')log('<b style="color:#ffcf4a">전직할 수 있습니다! 오른쪽 [전직] 탭을 열어 보세요.</b>');dirty=1;save()}
 }
 /* ---------- 몬스터 스킬 ---------- */
 let eatk=[];
@@ -3257,7 +3257,7 @@ return I;
 }
 /* ---------- 따라잡기 · 오프라인 · 핫타임 ---------- */
 const CATCH_LV=1000,OFF_LV=800,OFF_MAX=12,OFF_KPH=100;
-function catchMul(){try{if(S.lv>=CATCH_LV||!NET.rank||!NET.rank.length)return 1;const L=NET.rank.filter(r=>!rankHidden(r)&&(+r.lv|0)>0).map(r=>+r.lv|0);if(L.length<3)return 1;const top=Math.max(...L),avg=L.reduce((a,b)=>a+b,0)/L.length;return top-S.lv>=500?2:S.lv<avg?1.5:1}catch(e){return 1}}
+function catchMul(){try{if(S.lv>CATCH_LV||!NET.rank||!NET.rank.length)return 1;const L=NET.rank.filter(r=>!rankHidden(r)&&(+r.lv|0)>0).map(r=>+r.lv|0);if(L.length<3)return 1;const top=Math.max(...L),avg=L.reduce((a,b)=>a+b,0)/L.length;const r=S.lv/Math.max(1,top);return r<=.5||top-S.lv>=500?2:(r<=.8||S.lv<avg)?1.5:1}catch(e){return 1}}
 const SEEN_K='rpg_seen';let OFF_T0=0,offDone=false;try{OFF_T0=+localStorage.getItem(SEEN_K)||0}catch(e){}const seenSet=()=>{if(!offDone)return;try{localStorage.setItem(SEEN_K,String(Date.now()))}catch(e){}};
 function offlineReward(){if(offDone)return;offDone=true;const t0=OFF_T0;seenSet();if(!t0||KICKED||S.lv>OFF_LV||S.lv<10)return;const h=Math.min(OFF_MAX,(Date.now()-t0)/3600e3);if(h<1/6)return;
 const st=mobStats0?mobStats(growTier(S.lv),0,false):null;if(!st)return;const k=Math.floor(h*OFF_KPH),ex=Math.round(st.exp*k),g=Math.round(st.gold*k);if(ex<=0)return;
@@ -7817,7 +7817,7 @@ ${sfH(statSection,'eq:stat')}${sfH(setSection,'eq:set')}${sfH(cosSection,'eq:cos
 }
 let bagSub='eq';
 function bagRow(ico,c,name,cnt,desc,btn){return`<div class="item"><div class="ico" style="border-color:${c};color:${c};font-size:18px">${ico}</div><div class="grow"><div class="nm">${name} <b style="color:var(--gold)">×${fmt(cnt|0)}</b></div><div class="st">${desc}</div>${btn?`<div class="acts">${btn}</div>`:''}</div></div>`}
-function bagUseTab(){return`<div class="sec" style="margin-top:0">소비 아이템</div>`+(S.nbPack?bagRow('🎁','#ffcf4a','<b style="color:#ffcf4a">뉴비 패키지</b>',1,'새 모험가를 위한 선물 상자예요. 열면 골드 · 물약 · 강화석 · 주문서 · 펫 · 장비 세트가 들어와요!','<button class="btn sm primary" data-a="nbOpen">🎁 열기</button>'):'')+
+function bagUseTab(){return`<div class="sec" style="margin-top:0">소비 아이템</div>`+(Array.isArray(S.nbBox)?S.nbBox.filter(m=>NB_BOX[m]).map(m=>bagRow('🎁','#ffcf4a',`<b style="color:#ffcf4a">${NB_BOX[m].n}</b>`,1,NB_BOX[m].d().join(' · '),`<button class="btn sm primary" data-a="nbBoxOpen" data-k="${m}">🎁 열기</button>`)).join(''):'')+(S.nbPack?bagRow('🎁','#ffcf4a','<b style="color:#ffcf4a">뉴비 패키지</b>',1,'새 모험가를 위한 선물 상자예요. 열면 골드 · 물약 · 강화석 · 주문서 · 펫 · 장비 세트가 들어와요!','<button class="btn sm primary" data-a="nbOpen">🎁 열기</button>'):'')+
 bagRow('❤','#ff8a96','HP 물약',S.hpPot,'HP를 30% 회복해요. (단축키 1)',`<button class="btn sm" data-a="bagUse" data-k="hp" ${S.hpPot>0&&!S.town?'':'disabled'}>사용</button>`)+
 bagRow('❤','#ff5d7a','고급 HP 물약',S.hpPot2|0,'HP를 70% 회복해요. 단축키 1을 누르면 HP가 45% 아래일 때 먼저 써요.',`<button class="btn sm" data-a="bagUse" data-k="hp2" ${(S.hpPot2|0)>0&&!S.town?'':'disabled'}>사용</button>`)+
 bagRow('💧','#7fb2ff','MP 물약',S.mpPot,'MP를 40% 회복해요. (단축키 2)',`<button class="btn sm" data-a="bagUse" data-k="mp" ${S.mpPot>0&&!S.town?'':'disabled'}>사용</button>`)+
@@ -8092,6 +8092,25 @@ document.addEventListener('click',e=>{const t=e.target;if(t.closest&&t.closest('
 document.getElementById('xferGo').addEventListener('click',()=>xferClaim());document.getElementById('xferClose').addEventListener('click',()=>{document.getElementById('xferInModal').hidden=true});
 document.getElementById('xferIn').addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter'){e.preventDefault();xferClaim()}});
 /* ---------- 뉴비 패키지 · 튜토리얼 ---------- */
+/* ---------- 성장 선물상자 · 따라잡기 ---------- */
+const NB_MS=[60,100,200,500,1000];
+const nbGold=k=>Math.round(mobStats0(maxTier(),0,false).gold*k);
+const NB_BOX={
+60:{n:'Lv.60 성장 상자',d:()=>[`💰 ${fmt(Math.max(50000,nbGold(150)))} G (2차 전직 비용)`,'◆ 강화석 200개','❤ HP 물약 100개 · 💧 MP 물약 50개']},
+100:{n:'Lv.100 성장 상자',d:()=>['✦ 영원의 유물 무기 1개',`${ESS} 20개`,'🎟️ 레이드 입장권 2장','◆ 강화석 300개']},
+200:{n:'Lv.200 성장 상자',d:()=>[`💰 ${fmt(nbGold(200))} G`,'◆ 강화석 500개','🛡 파괴 방지 주문서(18강용) 5개','💗 펫 강화석 20개']},
+500:{n:'Lv.500 성장 상자',d:()=>['✦ 영원의 유물 1개 (아직 유물이 아닌 부위)',`${ESS} 40개`,'💗 펫 강화석 40개','◆ 강화석 1,000개']},
+1000:{n:'Lv.1000 성장 상자',d:()=>[`💰 ${fmt(nbGold(500))} G`,`${ESS} 80개`,'◆ 강화석 2,000개','🛡 파괴 방지 주문서(18강용) 10개','🎟️ 레이드 입장권 3장']}};
+function nbCheck(){if(S.nbm==null){S.nbm=S.lv|0;return}let got=[];for(const m of NB_MS)if(m>(S.nbm|0)&&S.lv>=m){if(!Array.isArray(S.nbBox))S.nbBox=[];S.nbBox.push(m);got.push(m)}if(S.lv>(S.nbm|0))S.nbm=S.lv|0;
+if(got.length){sfx('drop');for(const m of got)log(`🎁 <b style="color:#ffcf4a">${NB_BOX[m].n}</b>이(가) 도착했어요! [가방] → [소비]에서 열어 보세요.`,'#ffcf4a');save();dirty=1}}
+function nbOpenBox(m){if(!Array.isArray(S.nbBox))return;const i=S.nbBox.indexOf(m);if(i<0||!NB_BOX[m]||P.dead>0)return;const B=NB_BOX[m],txt=B.d();S.nbBox.splice(i,1);
+const relic=sl=>{if(S.inv.length>=BAG){log('가방이 가득 차서 유물을 넣을 수 없어요. 한 칸 비우고 다시 열어 주세요.','#ff5d6c');return false}S.inv.push(growMake(sl));GROW_SIG='';return true};
+if(m===60){S.gold+=Math.max(50000,nbGold(150));S.stones+=200;S.hpPot+=100;S.mpPot+=50}
+else if(m===100){if(!relic('weapon')){S.nbBox.push(m);return}rmat().ess=(rmat().ess|0)+20;S.raidBonus=(S.raidBonus|0)+2;S.stones+=300}
+else if(m===200){S.gold+=nbGold(200);S.stones+=500;S.prot18=(S.prot18|0)+5;S.petStone=(S.petStone|0)+20}
+else if(m===500){const sl=SLOT_ORDER.find(x=>!(S.equip[x]&&S.equip[x].grow)&&!S.inv.some(it=>it.grow&&it.slot===x))||'ring';if(!relic(sl)){S.nbBox.push(m);return}rmat().ess=(rmat().ess|0)+40;S.petStone=(S.petStone|0)+40;S.stones+=1000}
+else if(m===1000){S.gold+=nbGold(500);rmat().ess=(rmat().ess|0)+80;S.stones+=2000;S.prot18=(S.prot18|0)+10;S.raidBonus=(S.raidBonus|0)+3}
+ST=stats();save();sfx('enhOk');fx.push({k:'enh',t:1.2,c:'#ffcf4a'});sparks(P.x,P.y-40,'#ffcf4a',40);text(P.x,P.y-100,'🎁 '+B.n+'!','#ffcf4a',20,1.6);log(`<b style="color:#ffcf4a">🎁 ${B.n}를 열었어요!</b> ${txt.join(' · ')}`);render();dirty=1}
 const NEWBIE_LV=30;
 const nbList=late=>['💰 30,000 G','❤ HP 물약 50개 · 💧 MP 물약 30개','◆ 강화석 100개 · 🛡 파괴 방지 주문서(18강용) 3개','💗 펫 강화석 10개 · 🐾 [레어] 아기 슬라임 펫',late?`⚔️ 지금 레벨에 맞는 희귀 +3 장비 한 세트 (빈 부위는 착용, 나머지는 가방에)`:'⚔️ 희귀 등급 +3 장비 한 세트 (바로 착용됨)'].concat(S.lv<NEWBIE_LV?[`🚀 Lv.${NEWBIE_LV}까지 경험치 +30% 뉴비 버프`]:[]);
 function giveNewbie(late){if(S.newbie)return;S.newbie=late?2:1;S.nbPack={late:late?1:0};save();sfx('drop');dirty=1;
@@ -8355,6 +8374,7 @@ if(a==='tutOpen'){tutShow(0);return}
 if(a==='guideGo'){guideStart(0);return}
 if(a==='guideNew'){guideStart(Math.max(0,GSTEPS().findIndex(x=>x.nw)));return}
 if(a==='nbOpen'){openNewbie();return}
+if(a==='nbBoxOpen'){nbOpenBox(+b.dataset.k|0);return}
 if(a==='touchMode'){const nx={auto:'on',on:'off',off:'auto'}[touchPref()]||'auto';try{localStorage.setItem('rpg_touch',nx)}catch(e){}TOUCH=nx==='on'?true:nx==='off'?false:touchAuto();document.body.classList.toggle('tch',TOUCH);try{window.__lay&&window.__lay()}catch(e){}log('화면 터치 버튼: '+(nx==='on'?'항상 켜기':nx==='off'?'끄기':'자동'),'#9aa1c4');render();return}
 if(a==='xferOpen'){xferOpenIn();return}
 if(a==='spAdd'){const k=b.dataset.k;if(!SPS.some(x=>x[0]===k))return;const fr=spFree(),mx=SP_MAXPT[k],room=spRoom(k);let want=b.dataset.n==='all'?fr:b.dataset.n==='input'?Math.floor(+((document.getElementById('spIn_'+k)||{}).value)||0):(+b.dataset.n|0);if(b.dataset.n==='input'&&want<=0){log('찍을 포인트 수를 숫자로 입력해 주세요.','#ff8a3d');return}if(b.dataset.n==='input'&&want>Math.min(fr,room))log(`${fmt(want)}포인트는 너무 많아서 가능한 만큼(${fmt(Math.min(fr,room))}포인트)만 찍었어요.`,'#ffcf4a');const n=Math.min(room,fr,want);if(n<=0){if(!room)log(k==='spL'?'치명타가 이미 최대(90%)라 행운을 더 찍어도 효과가 없어요.':k==='spC'?`집중력은 ${fmt(SPC_MAXPT)}포인트(쿨타임 −${SPC_CAP}%)가 최대예요.`:`민첩은 ${fmt(SPA_MAXPT)}포인트(이동속도 +${SPA_CAP}%)가 최대예요.`,'#9aa1c4');return}S[k]=(S[k]|0)+n;ST=stats();sfx('buy');save();render();return}
@@ -8631,6 +8651,7 @@ if(x==='tcx'){ixSend(T.u,'tcx',{tid:T.tid});return tradeEnd('교환을 취소했
 });
 /* ---------- 업데이트 소식 ---------- */
 const PATCH=[
+{id:'p20261205s',d:'12월 5일',t:'🎁 성장 선물상자 · 🚀 따라잡기 경험치',items:['🎁 <b>성장 선물상자</b>: Lv.60 · 100 · 200 · 500 · 1000을 달성하면 레벨에 맞는 선물상자가 [가방] → [소비]에 들어와요.','Lv.60 골드(2차 전직 비용) · 강화석 · 물약 / Lv.100 영원의 유물 무기 · 유물 정수 · 레이드 입장권 / Lv.200 골드 · 강화석 · 파괴 방지 주문서 · 펫 강화석 / Lv.500 영원의 유물 1개 · 유물 정수 · 펫 강화석 / Lv.1000 골드 · 유물 정수 · 강화석 · 파괴 방지 주문서 · 레이드 입장권','(이미 지난 레벨의 상자는 지급되지 않고, 다음 단계부터 받아요)','🚀 <b>따라잡기 부스터 강화</b>: Lv.1000 이하인데 최고 레벨 친구보다 많이 뒤처져 있으면 경험치를 더 받아요. 최고 레벨의 <b>절반 이하(또는 500레벨 이상 차이) +100%</b> · <b>80% 이하(또는 평균 레벨 미만) +50%</b>.']},
 {id:'p20261205r',d:'12월 5일',t:'⚡ 각성 레이드 보스 5종 · 보스 데미지 전투력 기준 · 도감 확률 등록',items:['⚡ 새 레이드 보스 5종 「각성 보스」가 추가됐어요: <b>각성한 뇌신 토르가</b>(🔥 광폭화) · <b>각성한 거울 여왕 미러벨</b>(🛡️ 보호막) · <b>각성한 니드호그</b>(☠️ 독 오라 + 🗡️ 방어 관통) · <b>각성한 펜리르</b>(🔥 광폭화 + 🗡️ 방어 관통) · <b>각성한 창조주의 그림자</b>(💚 재생 + 🛡️ 보호막 + ☠️ 독 오라)','🔥 광폭화: 1분마다 공격력 ×1.5 · 🛡️ 보호막: 12초 안에 못 깨면 보스 체력 10% 회복 · ☠️ 독 오라: 매초 HP가 깎여요 · 🗡️ 방어 관통: 방어 효과 60% 무시 · 💚 재생: 보스 체력이 계속 회복돼요. 자동 사냥이어도 <b>딜 · HP · 방어 · 물약</b>이 중요해요!','💰 각성 보스는 더 세지만 보상이 ×1.4~×2.2배이고, 도감 효과도 1칸당 +1.5~2.5%예요.','💪 레이드 보스 공격력이 <b>입장할 때 전투력(파티면 평균)</b> 기준으로 바뀌었어요. HP · 방어를 키우면 덜 아프고, 공격력에만 몰빵하면 더 아파요.','📖 레이드 도감은 이제 <b>클리어할 때 확률로 등록</b>돼요. 이지 15% · 노말 30% · 하드 50% · 헬 75% (각성 보스는 ×0.6), 실패할 때마다 다음 확률 +10%. 이미 등록한 도감은 그대로예요.']},
 {id:'p20261205q',d:'12월 5일',t:'🎯 차원 레이드 보스 직접 고르기',items:['⚔️ 차원 레이드에서 <b>싸울 보스를 직접 고를 수 있어요.</b> (오늘의 보스 방식은 없어졌어요)','💪 어떤 보스를 골라도 강함은 똑같아요. 내 전투력(파티면 평균 전투력) 기준이에요.','📖 목록에 <b>🆕 도감 미등록</b> / <b>✔ 등록됨</b>이 표시돼요. 안 잡은 보스를 골라 레이드 도감(1칸당 공격력 · 체력 +0.5%)을 채워 보세요.','👥 파티는 모두 <b>같은 보스 · 같은 난이도</b>로 들어가야 한 방에 모여요.']},
 {id:'p20261205p',d:'12월 5일',t:'⚔️ 레이드 통합 「차원 레이드」 · 레이드 무적 보스 수정',items:['⚔️ 레벨 구간별로 나뉘어 있던 레이드가 <b>「차원 레이드」 하나로 합쳐졌어요.</b> 레벨 제한 없이 누구와도 함께 갈 수 있어요.','💪 보스가 <b>내 전투력</b>(파티면 <b>파티 평균 전투력</b>)에 맞춰 강해져요. 파티원이 많을수록 보스 체력도 늘어나요. 레벨 맞춤 능력치 보정은 없어졌어요.','🐉 <b>오늘의 보스</b>가 매일 자정에 바뀌어요. 지금까지의 레이드 보스들이 돌아가며 나오고, 처음 잡으면 레이드 도감에 등록돼요.','🎁 보상(경험치 · 정수 · 보상 카드)은 그대로 <b>내 레벨 기준</b>이에요. 난이도(이지~헬)도 그대로예요.','🔧 레이드 보스가 <b>안 나오거나, 때려도 피가 안 닳는(무적) 문제</b>를 고쳤어요. (새로고침 · 튕김 · 파티 변경 뒤에 생기던 문제) 보스가 사라지면 5초 뒤 다시 나와요.']},
@@ -9466,7 +9487,7 @@ if(!MAPS[S.map])S.map=0;if((S.zone|0)>=zonesOf(S.map))S.zone=0;
 document.getElementById('patchOk').addEventListener('click',closePatch);
 if(typeof S.guide==='number'&&S.guide>=0&&!S.guideDone)setTimeout(()=>guideStart(S.guide),1200);
 if(S.seenPatch!==PATCH[0].id){if(S.lv<=1&&S.kills===0){S.seenPatch=PATCH[0].id}else{let tries=0;const tp=()=>{if(KICKED||S.seenPatch===PATCH[0].id)return;const busy=!nickModal.hidden||!!npcOpen||(typeof FISH!=='undefined'&&FISH)||[...document.querySelectorAll('.modal')].some(m=>!m.hidden&&m.id!=='patchModal');if(!busy){showPatch();return}if(++tries<120)setTimeout(tp,1000)};setTimeout(tp,1500)}}
-setPlats();ST=stats();P.hp=ST.hp;P.mp=ST.mp;if(S.town)P.x=470;else for(let k=0;k<6;k++)spawnMob(false);resumeApply();
+try{nbCheck()}catch(e){}setPlats();ST=stats();P.hp=ST.hp;P.mp=ST.mp;if(S.town)P.x=470;else for(let k=0;k<6;k++)spawnMob(false);resumeApply();
 log('강화의 길에 오신 걸 환영합니다! 몬스터를 사냥해 보세요.');updTouch();updSnd();if(!validNick(S.nick))openNick();
 render();
 let last=performance.now(),uiT=0,saveT=0;
@@ -9481,7 +9502,7 @@ addEventListener('pagehide',()=>{save();cloudSave(true)});addEventListener('befo
 }
 </script>
 <div id="verBar" hidden style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;background:#1c2140;border:1px solid #ffcf4a;color:#fff;border-radius:12px;padding:10px 14px;font:14px 'Noto Sans KR',sans-serif;box-shadow:0 8px 30px #0008">새 버전이 나왔어요. <button type="button" style="margin-left:8px;background:#ffcf4a;color:#1c0f05;border:0;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer" onclick="location.replace(location.pathname+'?v='+Date.now())">지금 업데이트</button></div>
-<script>(function(){var B='ff952c66751b';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
+<script>(function(){var B='4f47387e6304';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
 if(first&&!sessionStorage.getItem('upd_'+m[1])){sessionStorage.setItem('upd_'+m[1],'1');location.replace(location.pathname+'?v='+m[1]);return}document.getElementById('verBar').hidden=false}catch(e){}}
 setTimeout(function(){chk(true)},300);setInterval(function(){chk(false)},180000)})();</script>
 </body>
