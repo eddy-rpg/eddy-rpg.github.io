@@ -507,7 +507,7 @@ const GROW_SET='영원',ESS='유물 정수',ESS_C='#ffb86a';
 const growTier=lv=>{let i=0;MAPS.forEach((M,k)=>{if(M.req<=lv)i=k});return Math.min(TIERS.length-1,i)};
 const GR_NEED={3:60,4:150},GR_PT=[1,2,4,8,16,32];
 const GOD_M=[4.4,4.75,5.1,5.45,5.75,6.0,6.6];
-function growBase(slot,lv,gr,gs,ga,rv){const t=growTier(lv),m=(gs!=null?GOD_M[ga?6:clamp(gs|0,0,5)]:RAR[clamp(gr|0||5,3,5)].m)*1.05*(rv&&ga?rbEvM():1),g=TP(2.2,t),b={};
+function growBase(slot,lv,gr,gs,ga,rv){const t=growTier(lv),m=(gs!=null?GOD_M[ga?6:clamp(gs|0,0,5)]:RAR[clamp(gr|0||5,3,5)].m)*1.05*(rv&&ga?rbEvM()*rv:1),g=TP(2.2,t),b={};
 if(slot==='weapon')b.atk=8*g*m;else if(slot==='gloves'){b.atk=3*g*m;b.crit=1.2*m}else if(slot==='helmet'){b.def=3*g*m;b.hp=15*g*m}else if(slot==='armor'){b.hp=45*g*m;b.def=2*g*m}else if(slot==='shoes'){b.def=2*g*m;b.atk=1.5*g*m}else{b.crit=(2+t*.8)*m;b.atk=2*g*m}
 for(const k in b)b[k]=k==='crit'?Math.round(b[k]*10)/10:Math.max(1,Math.round(b[k]));return{t,b}}
 /* GOD: 신의 무구 */
@@ -578,7 +578,7 @@ for(const k in rm){if(k==='ess')continue;const R=raidOf(k);if(R){rm.ess=(rm.ess|
 const all=[...Object.values(S.equip),...(S.inv||[])].filter(Boolean);
 for(const it of all)if(it.set&&!it.grow&&raidOf(it.set)){rdex()[it.set]=1;it.grow=1;it.set='grow';it.rar=5;delete it.epic;GROW_SIG=''}
 for(const it of all)if(it.grow&&!(it.gr>=3)){it.gr=5;it.gx=0}const sig=S.lv+'|'+S.job+'|'+all.length;if(sig===GROW_SIG)return;GROW_SIG=sig;
-for(const it of all)if(it.grow){if(it.gs!=null)it.gr=6;const g=growBase(it.slot,S.lv,it.gr,it.gs,it.ga,it.rv);it.tier=g.t;it.base=g.b;it.rar=it.gr;it.set='grow';if(it.slot==='weapon')it.wj=S.job&&JOBS[S.job]?S.job:'none';it.name=(it.gs!=null?(it.ga?(it.rv?'환생한 신의 ':'각성한 신의 '):'봉인된 신의 '):GROW_SET+'의 ')+SLOTS[it.slot].n}}
+for(const it of all)if(it.grow){if(it.gs!=null)it.gr=6;const g=growBase(it.slot,S.lv,it.gr,it.gs,it.ga,it.rv?1+RK_P*clamp(it.rk|0,0,RK_MAX):0);it.tier=g.t;it.base=g.b;it.rar=it.gr;it.set='grow';if(it.slot==='weapon')it.wj=S.job&&JOBS[S.job]?S.job:'none';it.name=(it.gs!=null?(it.ga?(it.rv?'환생한 신의 ':'각성한 신의 '):'봉인된 신의 '):GROW_SET+'의 ')+SLOTS[it.slot].n}}
 let feedMax=2,feedArm=null;
 const growAll=()=>[...SLOT_ORDER.map(k=>S.equip[k]),...(S.inv||[])].filter(it=>it&&it.grow);
 const feedPt=(rel,it)=>it.tier>=rel.tier?GR_PT[it.rar]:it.tier===rel.tier-1?GR_PT[it.rar]/2:0;
@@ -825,6 +825,14 @@ const rebN=()=>clamp(S.reb|0,0,REB_MAX),rebTag=n=>n>0?'⭐'+(n>1?n:''):'';
 const RBC_N='환생의 결정',RB_GC=40,RB_GB=.01,RB_GX=5,RB_EV=80;
 const rbEqN=()=>SLOT_ORDER.filter(k=>S.equip[k]&&(S.equip[k].rbg||S.equip[k].rv)).length;
 const rbEvM=()=>1.1+.02*rebN();
+/* 환생 각인 ★1~5: 진화한 장비를 결정으로 더 강하게 (★마다 능력치 +4% · ★5는 경험치 +5% 추가) */
+const RK_MAX=5,RK_P=.04,RK_C=[30,45,60,80,100];
+const rbExpB=()=>SLOT_ORDER.reduce((a,k)=>{const it=S.equip[k];return a+(it&&(it.rbg||it.rv)?RB_GX:0)+(it&&it.rv&&(it.rk|0)>=RK_MAX?RB_GX:0)},0);
+const rkStars=it=>`<span style="color:${REB_C};letter-spacing:1px">${'★'.repeat(it.rk|0)}</span><span style="color:#555c80;letter-spacing:1px">${'☆'.repeat(RK_MAX-(it.rk|0))}</span>`;
+const rkGold=it=>rbEvG()*((it.rk|0)+1);
+function rbRk(id){const it=growAll().find(x=>x.id===id);if(!it||!it.rv)return;const k=it.rk|0;if(k>=RK_MAX)return log('이미 최고 각인(★5)이에요.','#9aa1c4');const c=RK_C[k],g=rkGold(it);if((S.rbc|0)<c)return log(`${RBC_N}이 부족해요. (${S.rbc|0}/${c})`,'#ff5d6c');if(S.gold<g)return log('골드가 부족해요.','#ff5d6c');
+if(rbArm!=='rk'+id){rbArm='rk'+id;render();clearTimeout(rbArmT);rbArmT=setTimeout(()=>{rbArm=null;render()},3000);return}rbArm=null;
+S.rbc-=c;S.gold-=g;it.rk=k+1;GROW_SIG='';try{relicSync()}catch(e){}sfx('enhOk');flash=.3;fx.push({k:'enh',t:1,c:REB_C});sparks(P.x,P.y-40,REB_C,30);log(`🔷 <b style="color:${REB_C}">환생 각인 ★${it.rk}</b> 성공! <b>${esc(nm(it))}</b> 능력치 +${Math.round(it.rk*RK_P*100)}%${it.rk>=RK_MAX?` · <b>★5 달성! 경험치 +${RB_GX}% 추가</b>`:''}`,REB_C);ST=stats();save();render();dirty=1}
 const rbEvG=()=>Math.round(3000*TP(1.8,growTier(S.lv)));
 const rbEvList=()=>growAll().filter(it=>godB(it)&&it.ga&&!it.rv);
 function rbEvolve(id){const it=growAll().find(x=>x.id===id);if(!it||!godB(it)||!it.ga||it.rv)return;if(rebN()<1)return log('환생한 사람만 진화시킬 수 있어요.','#ff5d6c');const g=rbEvG();if((S.rbc|0)<RB_EV)return log(`${RBC_N}이 부족해요. (${S.rbc|0}/${RB_EV})`,'#ff5d6c');if(S.gold<g)return log('골드가 부족해요.','#ff5d6c');
@@ -848,8 +856,8 @@ const g=rbGold(),canC=n>=1&&(S.rbc|0)>=RB_GC&&S.gold>=g;
 return`<div class="card" style="margin-bottom:10px;border-color:${REB_C}77;background:linear-gradient(135deg,#9ff5ff12,transparent)"><div class="nm" style="color:${REB_C}">⭐ 환생의 차원 <span class="lab" style="color:${REB_C}">환생한 사람만 입장</span></div>
 <div class="st" style="margin:4px 0 6px;line-height:1.6">${n?`환생 <b>${n}회</b> · <b>1~${n}층</b>까지 들어갈 수 있어요.`:'<b>환생 1회</b>부터 들어갈 수 있어요. ([전직] 탭 → 환생)'} 몬스터는 <b>지금 내 레벨 사냥터</b>보다 강하지만 경험치가 <b>×2.5~5.2</b>예요.<br>여기서만 <b style="color:${REB_C}">💠 ${RBC_N}</b>이 나와요 (보유 <b>${fmt(S.rbc|0)}</b>개 · 보스는 50% 이상 확률 · 높은 층일수록 잘 나와요).</div>
 <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:5px">${fl}</div>
-${n?`<div class="sec" style="margin-top:10px">✨ 환생의 장비 진화 <span class="lab">각성한 신의 무구 → 환생한 신의 무구</span></div><div class="st" style="margin-bottom:6px">신의 무구 <b>최종 단계(각성)</b>를 💠 ${RBC_N} <b>${RB_EV}개</b> + <b>${fmt(rbEvG())} G</b>로 진화시켜요. 능력치 <b>×${rbEvM().toFixed(2)}</b> (환생 1회마다 +2%p · 최대 ×1.30) · 착용한 부위마다 <b>경험치 +${RB_GX}%</b> (지금 +${rbEqN()*RB_GX}%) · 레벨에 맞춰 계속 성장해요.</div>
-${(()=>{const L=rbEvList();if(!L.length)return`<div class="st" style="color:#9aa1c4">진화시킬 수 있는 <b>각성한 신의 무구</b>가 없어요. (대장장이 무쇠 → [신의 무구]에서 봉인을 다 풀고 각성시켜 주세요)</div>`;return L.map(it=>`<div class="mapc" style="padding:5px 0;border-top:1px solid rgba(255,255,255,.06)"><div style="flex:1">${iname(it)}${isEquipped(it.id)?' <span class="lab" style="color:#7be08a">착용 중</span>':''}</div><button class="btn ${rbArm==='ev'+it.id?'primary':''}" style="padding:4px 10px;font-size:12px;white-space:nowrap" data-a="rbEv" data-id="${it.id}" ${(S.rbc|0)>=RB_EV&&S.gold>=rbEvG()?'':'disabled'}>${rbArm==='ev'+it.id?'한 번 더!':'✨ 진화'}</button></div>`).join('')})()}`:''}</div>`}
+${n?`<div class="sec" style="margin-top:10px">✨ 환생의 장비 진화 <span class="lab">각성한 신의 무구 → 환생한 신의 무구</span></div><div class="st" style="margin-bottom:6px">신의 무구 <b>최종 단계(각성)</b>를 💠 ${RBC_N} <b>${RB_EV}개</b> + <b>${fmt(rbEvG())} G</b>로 진화시켜요. 능력치 <b>×${rbEvM().toFixed(2)}</b> (환생 1회마다 +2%p · 최대 ×1.30) · 착용한 부위마다 <b>경험치 +${RB_GX}%</b> (지금 +${rbExpB()}%) · 레벨에 맞춰 계속 성장해요.</div>
+${(()=>{const L=rbEvList();if(!L.length)return`<div class="st" style="color:#9aa1c4">진화시킬 수 있는 <b>각성한 신의 무구</b>가 없어요. (대장장이 무쇠 → [신의 무구]에서 봉인을 다 풀고 각성시켜 주세요)</div>`;return L.map(it=>`<div class="mapc" style="padding:5px 0;border-top:1px solid rgba(255,255,255,.06)"><div style="flex:1">${iname(it)}${isEquipped(it.id)?' <span class="lab" style="color:#7be08a">착용 중</span>':''}</div><button class="btn ${rbArm==='ev'+it.id?'primary':''}" style="padding:4px 10px;font-size:12px;white-space:nowrap" data-a="rbEv" data-id="${it.id}" ${(S.rbc|0)>=RB_EV&&S.gold>=rbEvG()?'':'disabled'}>${rbArm==='ev'+it.id?'한 번 더!':'✨ 진화'}</button></div>`).join('')})()}${(()=>{const R=growAll().filter(it=>it.rv);if(!R.length)return'';return`<div class="sec" style="margin-top:10px">🔷 환생 각인 <span class="lab">진화한 장비 · ★1~5</span></div><div class="st" style="margin-bottom:4px">★마다 능력치 <b>+${RK_P*100}%</b> · ★5를 찍으면 그 부위 <b>경험치 +${RB_GX}%</b> 추가 · 필요한 결정 ${RK_C.join('→')}개</div>`+R.map(it=>{const k=it.rk|0,mx=k>=RK_MAX,c=RK_C[k],g=rkGold(it);return`<div class="mapc" style="padding:5px 0;border-top:1px solid rgba(255,255,255,.06)"><div style="flex:1">${iname(it)}${isEquipped(it.id)?' <span class="lab" style="color:#7be08a">착용 중</span>':''}<div class="st">${rkStars(it)} ${mx?'<b style="color:'+REB_C+'">최고 각인!</b>':`다음: 💠 ${c}개 + ${fmt(g)} G`}</div></div>${mx?'':`<button class="btn ${rbArm==='rk'+it.id?'primary':''}" style="padding:4px 10px;font-size:12px;white-space:nowrap" data-a="rbRk" data-id="${it.id}" ${(S.rbc|0)>=c&&S.gold>=g?'':'disabled'}>${rbArm==='rk'+it.id?'한 번 더!':'🔷 각인 ★'+(k+1)}</button>`}</div>`}).join('')})()}`:''}</div>`}
 TITLES.shown={n:'그림자 주인',c:'#b04aff',ef:{atk:4,hp:4},how:'내 그림자 월드 보스 처치에 참여'};TITLES.shhunt={n:'그림자 사냥꾼',c:'#b04aff',ef:{atk:3,crit:1},how:'그림자 월드 보스 5회 처치'};
 TITLES.reb1={n:'환생자',c:REB_C,ef:{atk:3,hp:3},how:'첫 환생'};TITLES.reb5={n:'윤회의 전설',c:REB_C,ef:{atk:6,hp:6},how:'환생 5회'};TITLES.reb10={n:'영겁의 윤회자',c:REB_C,ef:{atk:10,hp:10},how:'환생 10회'};
 function rebCard(){const n=rebN();const ok=S.lv>=MAX_LV&&n<REB_MAX;return`<div class="card" style="margin-bottom:12px;border-color:${REB_C}77;background:linear-gradient(135deg,#9ff5ff14,transparent)"><div class="nm" style="color:${REB_C}">♻️ 환생 ${n?`<span class="lab" style="color:${REB_C}">${rebTag(n)} ${n}회 환생</span>`:''}</div>
@@ -1588,7 +1596,7 @@ try{if(curMap().dokk&&!m.boss&&rnd()<.03){GOLDB=performance.now()+30000;text(m.x
 dirty=1;
 }
 function gainExp(n){
-if(S.lv<NEWBIE_LV&&S.newbie)n*=1.3;n*=1+rebN()*REB_EXP/100;n*=1+rbEqN()*RB_GX/100;S.exp+=n;let up=false;
+if(S.lv<NEWBIE_LV&&S.newbie)n*=1.3;n*=1+rebN()*REB_EXP/100;n*=1+rbExpB()/100;S.exp+=n;let up=false;
 if(S.lv>=MAX_LV){S.exp=0;if(!S.rebHint&&rebN()<REB_MAX){S.rebHint=1;log(`<b style="color:${REB_C}">♻️ Lv.${MAX_LV} 달성! [전직] 탭에서 환생할 수 있어요.</b>`,REB_C)}return}
 while(S.lv<MAX_LV&&S.exp>=expNeed(S.lv)){S.exp-=expNeed(S.lv);S.lv++;if(S.job!=='none'&&[400,450,490,499].includes(S.lv))setTimeout(()=>{try{log(`⚠️ <b>Lv.${JOB_LOCK}부터는 골드로 직업을 바꿀 수 없어요!</b> ${JOB_LOCK-S.lv}레벨 남았어요. 직업을 바꿀 생각이면 지금 바꿔 두세요.`,'#ff8a3d')}catch(e){}},500);{const m=tk500();if(m)setTimeout(()=>{try{log('<b style="color:#ffcf4a">'+m+'</b>','#ffcf4a');save()}catch(e){}},300)}if(S.lv>=MAX_LV){S.exp=0;log('<b style="color:#ffcf4a">🎉 만렙 Lv.'+MAX_LV+' 달성! 축하합니다!</b>')}up=true;const nm=MAPS.find(M=>M.req===S.lv);if(nm)log(`이제 <b style="color:#ffcf4a">${nm.name}</b> 권장 레벨이 되었어요!`)}
 if(up){try{nbCheck()}catch(e){}sfx('levelup');ST=stats();P.hp=ST.hp;P.mp=ST.mp;fx.push({k:'lv',t:1.6});text(P.x,P.y-90,'LEVEL UP!','#ffcf4a',30,1.6);log(`<b style="color:#ffcf4a">레벨 업! Lv.${S.lv}</b> · 스탯 포인트 <b>${fmt(spFree())}</b>점 사용 가능 ([장비] 탭)`);pushRank(true);cloudSave(true);if(S.lv===JOB_LV&&S.job==='none')log('<b style="color:#ffcf4a">전직할 수 있습니다! 오른쪽 [전직] 탭을 열어 보세요.</b>');dirty=1;save()}
@@ -8979,6 +8987,7 @@ if(a==='mkCancel'){mkCancel(b.dataset.id);return}
 if(a==='rsort'){rankSort=b.dataset.id;render();return}
 if(a==='rbGo'){rbEnter(id);render();return}
 if(a==='rbEv'){rbEvolve(id);return}
+if(a==='rbRk'){rbRk(id);return}
 if(a==='mapGo'){if(!MAPS[id])return;const z=clamp(+b.dataset.z|0,0,zonesOf(id)-1),why=mapGoWhy();if(why)return log(why,'#ff5d6c');if(!mapPeople(id,z).length)return log('그곳에 있던 친구가 자리를 옮겼어요.','#9aa1c4');const f=warpFee(id,z);if(S.gold<f)return log('골드가 부족해요.','#ff5d6c');
 if(mapGoArm!==id+'-'+z){mapGoArm=id+'-'+z;render();clearTimeout(mapGoT);mapGoT=setTimeout(()=>{mapGoArm=null;render()},3000);return}mapGoArm=null;S.gold-=f;sfx('job');flash=.3;changeMap(id,z);log(`🏃 친구가 있는 <b>${areaName(id,z)}</b>(으)로 바로 이동했어요. (-${fmt(f)} G)`,'#5fe08a');render();return}
 if(a==='go'){if(!MAPS[id])return;changeMap(id,+b.dataset.z===1)}
@@ -9212,6 +9221,7 @@ if(x==='tcx'){ixSend(T.u,'tcx',{tid:T.tid});return tradeEnd('교환을 취소했
 });
 /* ---------- 업데이트 소식 ---------- */
 const PATCH=[
+{id:'p20261206l',d:'12월 6일',t:'🔷 환생 각인',items:['🔷 진화한 「⭐환생한 신의 무구」에 <b>환생 각인 ★1~5</b>를 새길 수 있어요! [지도] 탭 → ⭐ 환생의 차원','📈 ★마다 능력치 <b>+4%</b> (★5면 +20%) · ★5를 찍은 부위는 <b>경험치 +5%</b> 추가','💠 각인에는 환생의 결정이 30→45→60→80→100개 필요해요. 진화는 부위마다 한 번만, 환생할수록 진화 배율은 자동으로 올라가요.']},
 {id:'p20261206k',d:'12월 6일',t:'💠 환생의 결정은 귀하게',items:['💠 <b>환생의 결정</b>이 훨씬 귀해졌어요. 일반 몬스터 약 1~2% · 보스 50~100% 확률 (높은 층일수록 잘 나와요)','✨ 환생의 장비 진화에는 결정 <b>80개</b>가 필요해요. 드랍률 이벤트는 적용되지 않아요.']},
 {id:'p20261206j',d:'12월 6일',t:'✨ 환생의 장비는 진화로',items:['✨ 환생의 장비는 이제 <b>신의 무구 최종 단계(각성)에서 진화</b>시켜 얻어요! [지도] 탭 → ⭐ 환생의 차원 → 💠 환생의 결정 '+RB_EV+'개로 진화','📈 「⭐환생한 신의 무구」 능력치는 각성 대비 <b>×1.12~1.30</b> (환생할수록 더 강해져요) · 레벨에 맞춰 계속 성장 · 착용 부위마다 경험치 +5%','🔁 기존 환생의 장비 직접 제작은 없어졌어요.']},
 {id:'p20261206i',d:'12월 6일',t:'⭐ 환생의 차원',items:['⭐ <b>환생한 사람만 들어가는 사냥터</b> 「환생의 차원」이 열렸어요! [지도] 탭 맨 위에서 들어가요. 환생 횟수만큼 <b>1~10층</b>이 열려요.','⚔️ 몬스터는 지금 내 레벨 사냥터보다 강하지만 <b>경험치 ×2.5~5.2</b>! 환생 후 다시 키우기가 훨씬 빨라요.','💠 여기서만 <b>환생의 결정</b>이 나와요. 아주 귀하지만 높은 층일수록 잘 나와요!','🛡️ 환생의 결정으로 <b>환생의 장비</b>(유물 등급)를 만들 수 있어요. 환생 1회마다 능력치 +1% · 착용 부위마다 경험치 +5% · 교환·판매 불가']},
@@ -10118,7 +10128,7 @@ addEventListener('pagehide',()=>{save();cloudSave(true)});addEventListener('befo
 }
 </script>
 <div id="verBar" hidden style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;background:#1c2140;border:1px solid #ffcf4a;color:#fff;border-radius:12px;padding:10px 14px;font:14px 'Noto Sans KR',sans-serif;box-shadow:0 8px 30px #0008">새 버전이 나왔어요. <button type="button" style="margin-left:8px;background:#ffcf4a;color:#1c0f05;border:0;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer" onclick="location.replace(location.pathname+'?v='+Date.now())">지금 업데이트</button></div>
-<script>(function(){var B='ba07abc45b80';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
+<script>(function(){var B='44a3fecd6025';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
 if(first&&!sessionStorage.getItem('upd_'+m[1])){sessionStorage.setItem('upd_'+m[1],'1');location.replace(location.pathname+'?v='+m[1]);return}document.getElementById('verBar').hidden=false}catch(e){}}
 setTimeout(function(){chk(true)},300);setInterval(function(){chk(false)},180000)})();</script>
 </body>
