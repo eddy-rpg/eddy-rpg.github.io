@@ -9181,7 +9181,7 @@ const o=ctx;ctx=g;try{g.save();g.translate(L.pt?W/2-26:W/2,H-18);g.scale(1.45,1.
 function ixClose(){IX.menu=null;IX.info=null;ixRender()}
 function ixHit(x,y){for(const k in NET.remotes){const R=NET.remotes[k];if(!R.p||R.p.dd||!R.by)continue;if(Math.abs(x-R.x)<28&&y>R.y-72&&y<R.y+22)return R}return null}
 function ixClickChar(R){const err=ixCan();if(err){log(err,'#ff5d6c');return}
-const nk=validNick(R.p.nk)?R.p.nk:ixNick(R.by);IX.menu={u:R.by,nk,lv:R.p.lv|0,j:R.p.j,jl:R.p.jl|0};IX.info=null;auto&&toggleAuto('ix');ixOpen()}
+const nk=validNick(R.p.nk)?R.p.nk:ixNick(R.by);IX.menu={u:R.by,nk,lv:R.p.lv|0,j:R.p.j,jl:R.p.jl|0};IX.info=null;if(auto){IX.resAuto=1;toggleAuto('ix')}ixOpen()}
 // --- 표시용
 const ixItemName=(it,jobId)=>it.grow||it.rbg?nm(it)+(it.grow&&it.slot==='weapon'?' (모든 직업)':''):it.slot==='weapon'?TIERS[it.tier]+' '+JOBS[wjOf(it)].wn+' ('+(wjOf(it)==='none'?'초보자용':JOBS[wjOf(it)].n+' 전용')+')':String(it.name||SLOTS[it.slot].n);
 function ixItemRow(it,jobId,btn){const R0=RAR[it.rar]||RAR[0];return`<div class="item" style="margin:5px 0;text-align:left">${icoHTML(it)}<div class="grow"><div class="nm"><span style="color:${R0.c}">${esc(ixItemName(it,jobId))}</span> <b>+${it.enh|0}</b></div><div class="st">${R0.n} · ${SLOTS[it.slot].l}${potShort(it)}</div></div>${btn||''}</div>`}
@@ -9203,7 +9203,7 @@ else if(IX.menu){const M=IX.menu,J=JOBS[M.j]&&Object.hasOwn(JOBS,M.j)?JOBS[M.j]:
 let pb='';if(pm)pb=isLeader()?'<button class="btn" data-x="give">파티장 넘기기</button><button class="btn danger" data-x="kick">파티에서 내보내기</button>':'';
 else if(!IX.party)pb='<button class="btn" data-x="pinv">파티 초대</button><button class="btn" data-x="pjoin" style="color:#5fe08a">🙋 파티 가입 신청</button>';else if(isLeader())pb='<button class="btn" data-x="pinv">파티 초대</button>';
 h=`<h2>${esc(M.nk)}</h2><p>Lv.${M.lv} <span style="color:${J.color}">${jobNameOf(M.j,M.jl)}</span>${pm?' · <b style="color:#5fe08a">파티원</b>':''}</p><div class="ixbtns"><button class="btn" data-x="info">정보 보기</button>${S.town?'<button class="btn" data-x="tinv">교환 신청</button>':'<button class="btn" disabled>교환은 마을에서만</button>'}${pb}${DUEL||S.raid?'':'<button class="btn" data-x="dinv" style="color:#ff8a3d">⚔️ 대련 신청</button>'}<button class="btn" data-x="close">닫기</button></div>`}
-ixBox.innerHTML=h;ixModal.hidden=!h;
+ixBox.innerHTML=h;ixModal.hidden=!h;if(!h&&IX.resAuto){IX.resAuto=0;if(!auto&&!DUEL&&!IX.trade&&!S.town&&!KICKED&&!FISH)toggleAuto('ixr')}
 }
 function tradeHTML(T){
 const mine=T.my.ids.map(id=>S.inv.find(i=>i.id===id)).filter(Boolean);
@@ -9343,6 +9343,7 @@ if(x==='tcx'){ixSend(T.u,'tcx',{tid:T.tid});return tradeEnd('교환을 취소했
 });
 /* ---------- 업데이트 소식 ---------- */
 const PATCH=[
+{id:'p20261206zr',d:'12월 6일',t:'🤝 파티 신청 후 자동 사냥 유지',items:['🤖 사냥 중에 다른 모험가를 눌러 <b>파티 초대 · 가입 신청 · 정보 보기</b>를 하면 자동 사냥이 꺼진 채로 남던 문제를 고쳤어요. 이제 메뉴를 닫으면 <b>자동 사냥이 다시 켜져요</b>.']},
 {id:'p20261206zq',d:'12월 6일',t:'♻️ 환생 후 유물 · 신의 무구 성능 유지',items:['♻️ 환생해서 Lv.1이 되면 <b>유물 · 신의 무구 · 환생의 장비가 Lv.1 크기로 줄어들던 문제</b>를 고쳤어요. 이제 환생한 모험가의 성장 장비는 <b>Lv.2500 기준 성능 그대로</b> 유지돼요. (환생 안내처럼 장비는 그대로!)','💍 그래서 환생 후에도 <b>유물이 전설보다 항상 강해요</b>. 예전에 모아 둔 높은 레벨 전설보다 유물을 계속 맞추는 게 좋아요.']},
 {id:'p20261206zp',d:'12월 6일',t:'🔍 장비 비교 표시 수정',items:['💍 유물 · 신의 무구를 끼고 있을 때, <b>아직 착용할 수 없는 높은 레벨 장비</b>가 「착용 장비 대비 ▲」로 크게 좋아 보이던 문제를 고쳤어요. 유물은 레벨에 맞춰 자라니까, 이제 <b>그 장비를 낄 수 있는 레벨까지 자란 유물</b>과 비교해서 보여줘요. (가방 · 거래소 · ▲ 착용보다 좋은 것만 필터 모두 적용)']},
 {id:'p20261206zo',d:'12월 6일',t:'🐞 환생 후 장비 착용 오류 수정',items:['♻️ 환생해서 레벨이 낮아지면 <b>가방에 있던 높은 레벨 장비를 착용할 수 없던 문제</b>를 고쳤어요. 이제 <b>환생한 모험가는 레벨 제한 없이</b> 모든 장비를 착용할 수 있어요. (이미 Lv.2500을 달성했으니까요!)']},
@@ -10333,7 +10334,7 @@ addEventListener('pagehide',()=>{save();cloudSave(true)});addEventListener('befo
 }
 </script>
 <div id="verBar" hidden style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;background:#1c2140;border:1px solid #ffcf4a;color:#fff;border-radius:12px;padding:10px 14px;font:14px 'Noto Sans KR',sans-serif;box-shadow:0 8px 30px #0008">새 버전이 나왔어요. <button type="button" style="margin-left:8px;background:#ffcf4a;color:#1c0f05;border:0;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer" onclick="location.replace(location.pathname+'?v='+Date.now())">지금 업데이트</button></div>
-<script>(function(){var B='022ec1e93af0';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
+<script>(function(){var B='6ab642b38e75';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
 if(first&&!sessionStorage.getItem('upd_'+m[1])){sessionStorage.setItem('upd_'+m[1],'1');location.replace(location.pathname+'?v='+m[1]);return}document.getElementById('verBar').hidden=false}catch(e){}}
 setTimeout(function(){chk(true)},300);setInterval(function(){chk(false)},180000)})();</script>
 </body>
