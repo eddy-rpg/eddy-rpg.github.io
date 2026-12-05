@@ -437,8 +437,8 @@ const RAIDS=[
 const RAID_TRD={enr:'🔥 광폭화: 1분마다 공격력 ×1.5 (누적)',shd:'🛡️ 보호막: 40초마다 최대 체력 6%의 보호막 · 12초 안에 못 깨면 체력 10% 회복',psn:'☠️ 독 오라: 매초 내 최대 HP의 1~2.8%가 깎여요 (HP 1에서 멈춰요)',pierce:'🗡️ 방어 관통: 내 방어 효과의 60%를 무시해요',regen:'💚 재생: 매초 최대 체력의 0.2~0.44% 회복'};
 const rdP=()=>{if(!S.rdp||typeof S.rdp!=='object')S.rdp={};return S.rdp};
 const rdexChance=(R,df)=>Math.min(100,Math.round([15,30,50,75][clamp(df|0,0,3)]*(R&&R.nw?.6:1)+10*(rdP()[R&&R.id]|0)));
-const RD_CAP=[.15,.2,.3,.33];/* 레이드 한 방 피해 상한 (최대 HP 대비) */
-const RDIFF=[{n:'이지',c:'#5fe08a',hpa:.03,hp:.5,atk:.6,rw:.6,lives:15,pt:1.4,pa:.8,px:0,rnx:-1,eq:2,d:'체력 ×0.5 · 공격 ×0.6 · 패턴 느리고 약함 · 목숨 15개 · 보상 ×0.6'},{n:'노말',c:'#9fe6ff',hpa:.05,hp:1,atk:1,rw:1,lives:10,pt:1,pa:1,px:0,rnx:0,eq:6,d:'기본 난이도'},{n:'하드',c:'#ff8a3d',hpa:.08,hp:2.2,atk:1.8,rw:2,lives:6,pt:.75,pa:1.25,px:1,rnx:2,eq:14,d:'체력 ×2.2 · 공격 ×1.8 · 패턴 자주 + 연속 패턴 · 패턴 피해 ×1.25 · 목숨 6개 · 보상 ×2'},{n:'헬',c:'#ff2a4a',hpa:.085,hp:2.8,atk:1.7,rw:4,lives:6,tm:20,pt:.65,pa:1.35,px:1,rnx:3,eq:25,d:'체력 ×2.8 · 공격 ×1.7 · 패턴 자주 + 연속 패턴 · 패턴 피해 ×1.35 · 목숨 6개 · 제한 시간 20분 · 보상 ×4'}];
+const RD_CAP=[.15,.2,.28,.3];/* 레이드 한 방 피해 상한 (최대 HP 대비) */
+const RDIFF=[{n:'이지',c:'#5fe08a',hpa:.03,hp:.5,atk:.6,rw:.6,lives:15,pt:1.4,pa:.8,px:0,rnx:-1,eq:2,d:'체력 ×0.5 · 공격 ×0.6 · 패턴 느리고 약함 · 목숨 15개 · 보상 ×0.6'},{n:'노말',c:'#9fe6ff',hpa:.05,hp:1,atk:1,rw:1,lives:10,pt:1,pa:1,px:0,rnx:0,eq:6,d:'기본 난이도'},{n:'하드',c:'#ff8a3d',hpa:.07,hp:1.8,atk:1.4,rw:2,lives:8,pt:.75,pa:1.15,px:1,rnx:2,eq:14,d:'체력 ×1.8 · 공격 ×1.4 · 패턴 자주 + 연속 패턴 · 패턴 피해 ×1.15 · 목숨 8개 · 보상 ×2'},{n:'헬',c:'#ff2a4a',hpa:.08,hp:2.2,atk:1.6,rw:3,lives:6,tm:20,pt:.65,pa:1.25,px:1,rnx:3,eq:25,d:'체력 ×2.2 · 공격 ×1.6 · 패턴 자주 + 연속 패턴 · 패턴 피해 ×1.25 · 목숨 6개 · 제한 시간 20분 · 보상 ×3'}];
 const rdfOf=Rd=>clamp(Rd&&Rd.df!=null?Rd.df|0:1,0,3),rdSel=()=>clamp(S.raidDf==null?1:S.raidDf|0,0,3),rdLives=()=>RDIFF[rdfOf(S.raid)].lives;
 const RAID_LIVES=10,RAID_TIME=15*60,raidTime=Rd=>(RDIFF[rdfOf(Rd)].tm||RAID_TIME/60)*60,RAID_CRAFT=30,RAID_PLATS=[{x:0,y:470,w:960},{x:70,y:352,w:190},{x:700,y:352,w:190},{x:385,y:250,w:190}];
 const raidOf=id=>RAIDS.find(R=>R.id===id)||null;
@@ -9421,6 +9421,7 @@ if(x==='tcx'){ixSend(T.u,'tcx',{tid:T.tid});return tradeEnd('교환을 취소했
 });
 /* ---------- 업데이트 소식 ---------- */
 const PATCH=[
+{id:'p20261207c',d:'12월 6일',t:'⚖️ 하드 · 헬 레이드 조정',items:['🟠 하드 — 보스 체력 ×2.2 → <b>×1.8</b> · 보스 공격 노말의 1.6배 → <b>1.4배</b> · 패턴 피해 ×1.25 → <b>×1.15</b> · 한 방 피해 상한 30% → <b>28%</b> · 목숨 6개 → <b>8개</b>','🔴 헬 — 보스 체력 ×2.8 → <b>×2.2</b> · 보스 공격 노말의 1.7배 → <b>1.6배</b> · 패턴 피해 ×1.35 → <b>×1.25</b> · 한 방 피해 상한 33% → <b>30%</b> · 보상 ×4 → <b>×3</b> · 목숨 6개 · 제한 시간 20분은 그대로']},
 {id:'p20261207b',d:'12월 6일',t:'🔴 헬 레이드 다시 조정',items:['헬이 <b>하드보다 살짝 어려운</b> 정도로 바뀌었어요 — 보스 체력 ×5 → <b>×2.8</b> · 보스 공격 노말의 1.8배 → <b>1.7배</b> · 패턴 피해 ×1.5 → <b>×1.35</b>','⚡ 패턴이 조금 덜 몰아쳐요 — 연속 패턴이 하드처럼 <b>가끔 한 번 더</b> · 패턴 간격도 조금 여유 있게','❤️ 목숨 5개 → <b>6개</b> · 한 방 피해 상한 최대 HP의 40% → <b>33%</b> · 제한 시간 20분 · 보상 ×4는 그대로','🐞 <b>레이드 보스 체력이 갑자기 다시 차던 문제</b>를 고쳤어요 — 파티원 중 한 명이 잠깐 화면을 끄거나 끊겼다 돌아와도, 보스가 잠깐 사라졌다 다시 나와도 깎아 둔 체력이 그대로 유지돼요','🐞 <b>목숨을 다 잃고 다시 입장하면 같은 보스 싸움에 새 목숨으로 끼어들던 문제</b>를 고쳤어요 — 이제 입장할 때마다 새 레이드가 시작돼요','🐞 레이드 보스의 <b>부하 소환</b>이 끝없이 쌓여서 자동 사냥이 부하만 때리고 보스를 못 때리던 문제를 고쳤어요 — 부하는 최대 4마리 · 체력도 훨씬 약해졌어요']},
 {id:'p20261207a',d:'12월 6일',t:'⚔️ 헬 레이드 완화 · 파티 레이드는 파티장이 신청',items:['🔴 헬 난이도가 쉬워졌어요 — 보스 체력 ×8 → <b>×5</b> · 보스 공격 <b>노말의 1.8배</b>(전보다 약해짐) · 목숨 3개 → <b>5개</b> · 제한 시간 15분 → <b>20분</b>','👑 파티 중에는 <b>파티장만</b> 레이드를 신청할 수 있어요 · 파티장이 입장하면 파티원도 같은 보스 · 같은 난이도로 함께 이동해요','🐞 파티원이 <b>파티장을 따라 레이드에 들어가지 못하던 문제</b>를 고쳤어요. 초대를 놓쳐도 파티장이 레이드에 있는 동안 마을에 있으면 자동으로 따라 들어가요 · 파티장에게 누가 함께 들어왔는지, 누가 못 들어왔는지(이유 포함) 알려 줘요']},
 {id:'p20261206zz',d:'12월 6일',t:'⚖️ 레이드 보스 기준 전투력 조정',items:['🐞 <b>파티 레이드 보스가 너무 약하던 문제</b>를 고쳤어요. 파티원 전투력을 제대로 읽지 못해서 <b>몇 명이 가든 보스 체력이 혼자 갈 때와 같았어요</b>. 이제 파티 인원만큼 보스가 강해져요.','⚔️ 레이드 보스의 기준 전투력이 파티원 <b>평균</b>에서 <b>파티원 중 가장 높은 전투력</b>으로 바뀌었어요. 이제 약한 친구를 데려가도 보스 체력 · 방어력이 <b>가장 강한 파티원이 혼자 갈 때보다 낮아지지 않아요</b>.','🛡️ 보스가 나를 때리는 피해는 지금처럼 <b>각자 전투력 기준</b>이라, 약한 친구가 강한 친구 때문에 한 방에 쓰러지지 않아요. (파티 인원 보상 +20~60%는 그대로)']},
@@ -10423,7 +10424,7 @@ addEventListener('pagehide',()=>{save();cloudSave(true)});addEventListener('befo
 }
 </script>
 <div id="verBar" hidden style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;background:#1c2140;border:1px solid #ffcf4a;color:#fff;border-radius:12px;padding:10px 14px;font:14px 'Noto Sans KR',sans-serif;box-shadow:0 8px 30px #0008">새 버전이 나왔어요. <button type="button" style="margin-left:8px;background:#ffcf4a;color:#1c0f05;border:0;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer" onclick="location.replace(location.pathname+'?v='+Date.now())">지금 업데이트</button></div>
-<script>(function(){var B='5d7c27c55887';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
+<script>(function(){var B='7796ad72d4f4';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
 if(first&&!sessionStorage.getItem('upd_'+m[1])){sessionStorage.setItem('upd_'+m[1],'1');location.replace(location.pathname+'?v='+m[1]);return}document.getElementById('verBar').hidden=false}catch(e){}}
 setTimeout(function(){chk(true)},300);setInterval(function(){chk(false)},180000)})();</script>
 </body>
