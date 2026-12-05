@@ -427,7 +427,15 @@ const RAIDS=[
 {id:'r26',n:'균열의 심장부',min:1351,max:1400,set:'니드호그',mat:'균열의 심장',mc:'#c87aff',boss:{n:'세계를 갉는 자 니드호그',type:'dragon',c:'#8a1aff'}},
 {id:'r27',n:'종언의 제단',min:1401,max:1450,set:'라그나',mat:'종언의 재',mc:'#ff7a6a',boss:{n:'종언의 신 라그나로크',type:'skeleton',c:'#ff3a3a'}},
 {id:'r28',n:'무한의 근원',min:1451,max:1500,set:'알파오메가',mat:'근원의 조각',mc:'#ffffff',boss:{n:'시작과 끝 알파오메가',type:'wisp',c:'#f0f0ff'}},
-{id:'r29',n:'악몽의 근원',min:1501,max:2500,set:'나이트메어',mat:'악몽의 파편',mc:'#ff3a4a',it:24,boss:{n:'악몽의 여왕 릴리스',type:'wisp',c:'#c81a3a'}}].map(R=>{let mi=0;MAPS.forEach((M,i)=>{if(M.req<=R.min+25)mi=i});return Object.assign(R,{mi,it:R.it!=null?R.it:Math.min(23,mi+1)})});
+{id:'r29',n:'악몽의 근원',min:1501,max:2500,set:'나이트메어',mat:'악몽의 파편',mc:'#ff3a4a',it:24,boss:{n:'악몽의 여왕 릴리스',type:'wisp',c:'#c81a3a'}},
+{id:'r30',n:'뇌신의 옥좌',min:9999,max:9999,set:'토르가',mat:'뇌신의 뿔',mc:'#5ab0ff',it:24,mi:26,nw:1,tr:['enr'],am:1.2,hm:1.1,rw:1.4,dx:1.5,boss:{n:'각성한 뇌신 토르가',type:'dragon',c:'#4a4a6a',lk:'thorga'}},
+{id:'r31',n:'거울 감옥',min:9999,max:9999,set:'미러벨',mat:'깨진 거울',mc:'#c8e8ff',it:24,mi:27,nw:1,tr:['shd'],am:1.25,hm:1.1,rw:1.5,dx:1.5,boss:{n:'각성한 거울 여왕 미러벨',type:'dragon',c:'#8a9ac8',lk:'mirrorqueen'}},
+{id:'r32',n:'세계수의 뿌리',min:9999,max:9999,set:'니드호그',mat:'독룡의 비늘',mc:'#5ac87a',it:24,mi:28,nw:1,tr:['psn','pierce'],am:1.3,hm:1.15,rw:1.6,dx:1.5,boss:{n:'각성한 니드호그',type:'dragon',c:'#2a4a3a',lk:'nidhogg'}},
+{id:'r33',n:'라그나로크',min:9999,max:9999,set:'펜리르',mat:'끊어진 사슬',mc:'#a8b8d0',it:24,mi:30,nw:1,tr:['enr','pierce'],am:1.45,hm:1.2,rw:1.8,dx:2,boss:{n:'각성한 종말의 늑대 펜리르',type:'dragon',c:'#3a3a50',lk:'fenrir'}},
+{id:'r34',n:'창조의 심연',min:9999,max:9999,set:'창조주',mat:'창조의 불씨',mc:'#e0c8ff',it:24,mi:32,nw:1,tr:['regen','shd','psn'],am:1.6,hm:1.3,rw:2.2,dx:2.5,boss:{n:'각성한 창조주의 그림자',type:'dragon',c:'#2a1a4a',lk:'creator'}}].map(R=>{let mi=0;MAPS.forEach((M,i)=>{if(M.req<=R.min+25)mi=i});return Object.assign(R,{mi:R.mi!=null?R.mi:mi,it:R.it!=null?R.it:Math.min(23,mi+1)})});
+const RAID_TRD={enr:'🔥 광폭화: 1분마다 공격력 ×1.5 (누적)',shd:'🛡️ 보호막: 40초마다 최대 체력 6%의 보호막 · 12초 안에 못 깨면 체력 10% 회복',psn:'☠️ 독 오라: 매초 내 최대 HP의 1~2.8%가 깎여요 (HP 1에서 멈춰요)',pierce:'🗡️ 방어 관통: 내 방어 효과의 60%를 무시해요',regen:'💚 재생: 매초 최대 체력의 0.2~0.44% 회복'};
+const rdP=()=>{if(!S.rdp||typeof S.rdp!=='object')S.rdp={};return S.rdp};
+const rdexChance=(R,df)=>Math.min(100,Math.round([15,30,50,75][clamp(df|0,0,3)]*(R&&R.nw?.6:1)+10*(rdP()[R&&R.id]|0)));
 const RDIFF=[{n:'이지',c:'#5fe08a',hpa:.03,hp:.5,atk:.6,rw:.6,lives:15,pt:1.4,pa:.8,px:0,rnx:-1,eq:2,d:'체력 ×0.5 · 공격 ×0.6 · 패턴 느리고 약함 · 목숨 15개 · 보상 ×0.6'},{n:'노말',c:'#9fe6ff',hpa:.05,hp:1,atk:1,rw:1,lives:10,pt:1,pa:1,px:0,rnx:0,eq:6,d:'기본 난이도'},{n:'하드',c:'#ff8a3d',hpa:.08,hp:2.2,atk:1.8,rw:2,lives:6,pt:.75,pa:1.25,px:1,rnx:2,eq:14,d:'체력 ×2.2 · 공격 ×1.8 · 패턴 자주 + 연속 패턴 · 패턴 피해 ×1.25 · 목숨 6개 · 보상 ×2'},{n:'헬',c:'#ff2a4a',hpa:.11,hp:8,atk:2.8,rw:4,lives:3,pt:.55,pa:1.5,px:2,rnx:4,eq:25,d:'체력 ×8 · 공격 ×2.8 · 패턴 매우 자주 + 2~3연속 패턴 · 패턴 피해 ×1.5 · 목숨 3개 · 보상 ×4'}];
 const rdfOf=Rd=>clamp(Rd&&Rd.df!=null?Rd.df|0:1,0,3),rdSel=()=>clamp(S.raidDf==null?1:S.raidDf|0,0,3),rdLives=()=>RDIFF[rdfOf(S.raid)].lives;
 const RAID_LIVES=10,RAID_TIME=15*60,RAID_CRAFT=30,RAID_PLATS=[{x:0,y:470,w:960},{x:70,y:352,w:190},{x:700,y:352,w:190},{x:385,y:250,w:190}];
@@ -442,7 +450,7 @@ function rbLv(L){let i=0;while(i+1<MAPS.length&&MAPS[i+1].req<=L)i++;const a=mob
 function raidBossStats(ri){const RN=18;ri=clamp(ri|0,0,RAIDS.length-1);const a=mobStats0(9,2,true),b=mobStats0(18,2,true),o={};if(ri<RN){const f=ri/(RN-1);for(const k in a)o[k]=Math.round(a[k]*Math.pow(Math.max(1,b[k])/Math.max(1,a[k]),f));return o}
 const R0=RAIDS[RN-1],R=RAIDS[ri],base=raidBossStats(RN-1),l0=rbLv((R0.min+R0.max)/2),l1=rbLv((R.min+R.max)/2);for(const k in base)o[k]=Math.round(base[k]*Math.max(1,l1[k])/Math.max(1,l0[k]));return o}
 const raidMid=R=>(R.min+R.max)/2;
-const myRaidIdx=()=>{const i=RAIDS.findIndex(R=>S.lv>=R.min&&S.lv<=R.max);return i>=0?i:S.lv>RAIDS[RAIDS.length-1].max?RAIDS.length-1:0};
+const myRaidIdx=()=>{const i=RAIDS.findIndex(R=>!R.nw&&S.lv>=R.min&&S.lv<=R.max);return i>=0?i:S.lv>2500?28:0};
 let RSYNC_C=null;
 function raidSyncOf(R,lv){if(!R||(lv>=R.min&&lv<=R.max))return null;const k=R.id+':'+lv;if(RSYNC_C&&RSYNC_C.k===k)return RSYNC_C.v;const L=Math.max(1,lv),T=rbLv(raidMid(R)),Me=rbLv(L),up=lv<R.min;
 const g=(a,b)=>Math.max(1e-9,a)/Math.max(1e-9,b),q=up?.92:1;const v={a:g(T.hp,Me.hp)*q,h:g(T.atk,Me.atk)*q,d:g(T.atk,Me.atk)*q,up,lv:Math.round(raidMid(R))};RSYNC_C={k,v};return v}
@@ -559,6 +567,7 @@ return h}
 /* GOD-END */
 const rdex=()=>{if(!S.rdex||typeof S.rdex!=='object')S.rdex={};return S.rdex};
 const rdexN=()=>RAIDS.filter(R=>rdex()[R.id]).length;
+const rdexPct=()=>Math.round(RAIDS.reduce((a,R)=>a+(rdex()[R.id]?(R.dx||.5):0),0)*10)/10;
 let GROW_SIG='';
 function relicSync(){const rm=rmat();
 for(const k in rm){if(k==='ess')continue;const R=raidOf(k);if(R){rm.ess=(rm.ess|0)+(rm[k]|0);rdex()[k]=1}delete rm[k]}
@@ -796,7 +805,7 @@ const o={atk:10+S.lv*3,def:S.lv,hp:100+S.lv*25,crit:5,mp:50+S.lv*5};
 for(const s of SLOT_ORDER){const it=S.equip[s];if(!it)continue;const v=itemStat(it);for(const k in v)o[k]+=v[k]}
 {const mm=Math.max(0,S.spM|0);o.mp=(o.mp+mm*2)*(1+mm*.0005);const a=Math.max(0,S.spS|0),l=Math.max(0,S.spL|0);o.atk=(o.atk+a*.5)*(1+a*.0003);o.crit+=l*.005;
 const xa=clamp(+S.xAtk||0,-90,1e5),xd=clamp(+S.xDef||0,-90,1e5),xh=clamp(+S.xHp||0,-90,1e5);o.atk*=1+xa/100;o.def*=1+xd/100;o.hp*=1+xh/100;o.crit+=clamp(+S.xCrit||0,-50,80)}
-{const dx=rdexN();if(dx){o.atk*=1+dx*.005;o.hp*=1+dx*.005}}
+{const dx=rdexPct();if(dx){o.atk*=1+dx/100;o.hp*=1+dx/100}}
 try{o.atk*=1+mealEf('atk')/100;o.hp*=1+mealEf('hp')/100;o.crit+=mealEf('crit')}catch(e){}
 {let P0;try{P0=potSum()}catch(e){P0={atk:0,crit:0,boss:0,cdmg:0,hp:0,def:0}}o.atk*=1+P0.atk/100;o.hp*=1+P0.hp/100;o.def*=1+P0.def/100;o.crit+=P0.crit;o.boss=P0.boss;o.cdmg=P0.cdmg}
 try{const G0=godSum();o.atk*=1+G0.atk/100;o.hp*=1+G0.hp/100;o.def*=1+G0.def/100;o.crit+=G0.crit;o.boss+=G0.boss;o.cdmg+=G0.cdmg;o.gstrike=G0.strike;o.gguard=G0.guard}catch(e){}
@@ -954,14 +963,14 @@ if(typeof id!=='string'||id.length>24||![0,1,2].includes(k)||!Number.isInteger(p
 seen.add(id);let m=mobs.find(q=>q.id===id);if(m&&m.dying)continue;if(NET.killed.has(id))continue;
 if(!m)m=makeMob(!!b,k,pl,clamp(+x,0,W),id);
 if(m.plat!==pl&&!m.jmp&&!m.dying&&plats[m.plat]){mobJump(m,pl,clamp(+x,0,W));m.hp=clamp(+hp||0,0,m.maxhp);continue}if(m.jmp)continue;
-if(m.boss&&S.raid&&isFinite(+e[8])&&+e[8]>0)m.maxhp=+e[8];m.tx=clamp(+x,0,W);m.hp=clamp(+hp||0,0,m.maxhp);m.dir=dir>0?1:-1;m.plat=pl;if(m.boss&&Array.isArray(e[7]))m.team=e[7].filter(u=>typeof u==='string').slice(0,5)}
+if(m.boss&&S.raid&&isFinite(+e[8])&&+e[8]>0)m.maxhp=+e[8];if(m.boss&&S.raid)m.sh=Math.max(0,+e[9]||0);m.tx=clamp(+x,0,W);m.hp=clamp(+hp||0,0,m.maxhp);m.dir=dir>0?1:-1;m.plat=pl;if(m.boss&&Array.isArray(e[7]))m.team=e[7].filter(u=>typeof u==='string').slice(0,5)}
 mobs=mobs.filter(m=>seen.has(m.id)||m.dying||m.pv);boss=mobs.find(m=>m.boss&&!m.dying)||null;
 }
 function onHits(msg){
 if(msg.sameTab)return;const h=msg.data&&msg.data.h;if(!Array.isArray(h))return;const host=isHost();
 for(const e of h.slice(0,60)){if(!Array.isArray(e))continue;const m=mobs.find(q=>q.id===e[0]);if(!m||m.dying)continue;if(m.boss&&msg.by&&!(S.raid&&!S.town)&&!onTeam(m,msg.by))continue;const d=clamp(+e[1]||0,0,1e13);
 if(m.stackT<=0)m.stack=0;m.stackT=.5;text(m.x+(rnd()-.5)*16,mobY(m)-m.h-10-m.stack*22,fmt(d)+(e[2]?'!':''),e[2]?'#ffb0e0':'#c9d4ff',e[2]?22:17,.9);m.stack++;m.hitT=.12;
-if(host){m.hp-=d;m.aggro=8;m.lastBy=msg.by||null;if(msg.by){m.dmgBy=m.dmgBy||{};m.dmgBy[msg.by]=(m.dmgBy[msg.by]||0)+d}if(m.hp<=0)killMob(m)}}
+if(host){let ab=0;if(m.sh>0){ab=Math.min(m.sh,d);m.sh-=ab;if(m.sh<=0){m.sh=0;text(m.x,mobY(m)-m.h-40,'💥 보호막 파괴!','#9fe6ff',20,1.2)}}m.hp-=d-ab;m.aggro=8;m.lastBy=msg.by||null;if(msg.by){m.dmgBy=m.dmgBy||{};m.dmgBy[msg.by]=(m.dmgBy[msg.by]||0)+d}if(m.hp<=0)killMob(m)}}
 }
 function onKill(msg){
 if(msg.sameTab)return;const d=msg.data||{};if(typeof d.id!=='string'||NET.killed.has(d.id)||![0,1,2].includes(d.k))return;NET.killed.add(d.id);
@@ -979,7 +988,7 @@ const r=NET.mapRoom;if(!r)return;
 if(now-NET.lastPres>66){NET.lastPres=now;const c=localChar();const p={x:Math.round(P.x),y:Math.round(P.y),d:P.dir,j:S.job,mv:c.mv?1:0,sw:NET.swingN%1000,dd:P.dead>0?1:0,w:c.w||0,a:c.a,h:c.h,g:c.g,s:c.s,hp:Math.round(P.hp/ST.hp*100),tt:c.tt||0,mr:marOk()?1:0,lv:S.lv,jl:S.jobLv|0,pt:(()=>{const q=S.pet&&petOf(S.pet);return q?[q.sp,q.r,petEv(q)]:0})(),nk:S.nick,st:TAB_ST,sm:sumNet(),cf:S.cos&&S.cos.face&&S.cos.face.k||0,cs:cosNet(),wd:WB?WB.pts:0,bh:boss&&boss.wb?Math.round(boss.hp):-1,wdn:WB&&WB.done===2?WB.id:0,bs:S.job==='bard'&&!S.town?(S.bsong|0)+1:0,dr:S.job==='dknight'&&P.drg>0?1:0};const sig=JSON.stringify(p);if(sig!==NET.presSig){NET.presSig=sig;r.presence(p).catch(()=>{})}}
 if(!online()){NET.hitBuf.length=0;return}
 if(NET.hitBuf.length&&now-NET.lastHit>100){NET.lastHit=now;r.emit('hit',{h:NET.hitBuf.splice(0,60)}).catch(()=>{})}
-if(!S.town&&isHost()&&now-NET.lastSnap>125){NET.lastSnap=now;r.emit('mobs',{rc:S.raid&&S.raid.done?1:0,m:mobs.filter(m=>!m.dying&&!m.pv).slice(0,30).map(m=>m.boss&&m.team?[m.id,m.k,m.plat,Math.round(m.x),Math.round(m.hp),1,m.dir>0?1:-1,m.team,S.raid?Math.round(m.maxhp):0]:[m.id,m.k,m.plat,Math.round(m.x),Math.round(m.hp),m.boss?1:0,m.dir>0?1:-1])}).catch(()=>{})}
+if(!S.town&&isHost()&&now-NET.lastSnap>125){NET.lastSnap=now;r.emit('mobs',{rc:S.raid&&S.raid.done?1:0,m:mobs.filter(m=>!m.dying&&!m.pv).slice(0,30).map(m=>m.boss&&m.team?[m.id,m.k,m.plat,Math.round(m.x),Math.round(m.hp),1,m.dir>0?1:-1,m.team,S.raid?Math.round(m.maxhp):0,Math.round(m.sh||0)]:[m.id,m.k,m.plat,Math.round(m.x),Math.round(m.hp),m.boss?1:0,m.dir>0?1:-1])}).catch(()=>{})}
 for(const p of NET.mapPeers){const pr=p.presence||{};if(!isFinite(pr.x)||!isFinite(pr.y))continue;let R=NET.remotes[p.peer];
 if(!R)R=NET.remotes[p.peer]={x:+pr.x,y:+pr.y,walk:0,swing:0,swN:pr.sw,peer:p.peer};
 const k=Math.min(1,dt*12),nx=R.x+(clamp(+pr.x,0,W)-R.x)*k;R.walk+=Math.abs(nx-R.x)*.05;R.x=nx;R.y+=(clamp(+pr.y,0,H)-R.y)*k;
@@ -1221,9 +1230,9 @@ if(window.__fb){NET.fbState=await window.__fb.state();dirty=1}
 dirty=1;
 }catch(e){}
 }
-function mobStats(t,k,b){if(S.raid&&!S.town&&!WB){const Rd=S.raid,DF=RDIFF[rdfOf(Rd)],n=clamp(Rd.ps|0,1,4),cp=Math.max(1000,+Rd.cp||cpOf(ST)),ea=cp/19,mh=Math.max(100,ST&&ST.hp||100),base=raidBossStats(myRaidIdx());
-if(b)return{hp:Math.round(ea*2200*DF.hp*(1+.8*(n-1))),atk:Math.round(mh*DF.hpa*1.5),def:Math.round(ea*.12),exp:base.exp,gold:base.gold};
-return{hp:Math.round(ea*40*DF.hp),atk:Math.round(mh*DF.hpa*.5),def:Math.round(ea*.06),exp:Math.round(base.exp/60),gold:Math.round(base.gold/60)}}return mobStats0(t,k,b)}
+function mobStats(t,k,b){if(S.raid&&!S.town&&!WB){const Rd=S.raid,DF=RDIFF[rdfOf(Rd)],RR=curRaid()||{},n=clamp(Rd.ps|0,1,4),cp=Math.max(1000,+Rd.cp||cpOf(ST)),ea=cp/19,mh=cp*.1,base=raidBossStats(myRaidIdx());
+if(b)return{hp:Math.round(ea*2200*DF.hp*(1+.8*(n-1))*(RR.hm||1)),atk:Math.round(mh*DF.hpa*1.5*(RR.am||1)),def:Math.round(ea*.12),exp:base.exp,gold:base.gold};
+return{hp:Math.round(ea*40*DF.hp),atk:Math.round(mh*DF.hpa*.5*(RR.am||1)),def:Math.round(ea*.06),exp:Math.round(base.exp/60),gold:Math.round(base.gold/60)}}return mobStats0(t,k,b)}
 function mobStats0(t,k,b){const z=S.town||S.raid?0:(S.zone|0),zh=[1,1.7,2.4,3.2][z]||1,za=[1,1.3,1.6,1.95][z]||1,zr=[1,1.5,2,3][z]||1;return{hp:Math.round(40*TP(3,t)*(1+k*.35)*(b?28:1)*zh),atk:Math.round(34*TP(1.8,t)*(t?1:.75)*(1+k*.25)*(b?1.8:1)*za),def:Math.round(2*TP(2.4,t)*(b?2:1)*za),exp:Math.round((MEXP[t]||10)*(1+k*.3)*(b?35:1)*zr),gold:Math.round(6*TP(2.7,t)*(1+k*.3)*(b?40:1)*zr)}}
 function spawnMob(isBoss,team){
 const M=curMap();let def,k,pi;
@@ -1261,7 +1270,7 @@ function hitMob(m,mult){
 if(m.dying)return;if(locked(m)){if(performance.now()-lockMsgT>2500){lockMsgT=performance.now();text(m.x,mobY(m)-m.h-20,'소환한 사람·파티만 공격할 수 있어요','#ffcf4a',15,1.4)}return}
 if(m.pv){duelHitOut(m,mult);return}
 const JB=JOB_BAL[S.job];if(JB)mult*=m.boss||m.wb?JB[1]:JB[0];if(SUP_J[S.job]&&supSolo())mult*=1.15;const BA=bardAura(),crit=rnd()*100<ST.crit+(P.forceCrit?100:0)+(BA==='crit'?8:0);let d=(BA==='atk'?1.15:1)*ST.atk*mult*(0.85+rnd()*0.3)*(P.buff>0?1.3:1)*(P.bless>0?1.2:1)*(m.curse>0?1.3:1)*(P.drg>0&&S.job==='dknight'?1.3:1);if(S.job==='samurai'&&!m.pv){const was=P.ki|0;P.ki=Math.min(100,(P.ki||0)+(m.boss?1.5:1));if(was<100&&P.ki>=100){text(P.x,P.y-120,'⚔️ 기(氣) 가득! C로 발도 일섬','#ff5d8f',17,1.6);sfx('job')}}if(S.job==='dknight'&&!(P.drg>0)&&!m.pv){const was=P.dg|0;P.dg=Math.min(100,(P.dg||0)+(m.boss?1.2:.8));if(was<100&&P.dg>=100){text(P.x,P.y-120,'🐉 용의 힘 가득! C로 변신','#ff6a4a',17,1.6);sfx('job')}}if(crit)d*=1.8+(ST.cdmg||0)/100;if(m.boss&&!m.wb)d*=1+(ST.boss||0)/100;if(ST.gstrike&&!m.wb&&rnd()<.1){d*=3;text(m.x,mobY(m)-m.h-46,'⚡ 신의 일격','#ffe08a',18,1);sparks(m.x,mobY(m)-m.h/2,'#ffe08a',14)}
-d=Math.max(1,Math.round(d-m.def*0.5));if(m.wb){d=Math.max(1,Math.round(d/Math.max(1,ST.atk)*30*wbGear()));if(WB){WB.pts+=d;if(performance.now()-(WB.svT||0)>1000){WB.svT=performance.now();wbPtsSave()}}}m.hp-=d;sfx(crit?'crit':'hit');m.hitT=.15;m.aggro=8;
+d=Math.max(1,Math.round(d-m.def*0.5));if(m.wb){d=Math.max(1,Math.round(d/Math.max(1,ST.atk)*30*wbGear()));if(WB){WB.pts+=d;if(performance.now()-(WB.svT||0)>1000){WB.svT=performance.now();wbPtsSave()}}}{let ab=0;if(m.sh>0&&!m.wb&&isHost()){ab=Math.min(m.sh,d);m.sh-=ab;if(m.sh<=0){m.sh=0;text(m.x,mobY(m)-m.h-40,'💥 보호막 파괴!','#9fe6ff',20,1.2)}}m.hp-=d-ab}sfx(crit?'crit':'hit');m.hitT=.15;m.aggro=8;
 if(!m.boss&&!NOKB)m.kb=(m.x>P.x?1:-1)*140;
 if(m.stackT<=0)m.stack=0;m.stackT=.5;
 text(m.x+(rnd()-.5)*16,mobY(m)-m.h-10-m.stack*22,fmt(d)+(crit?'!':''),crit?'#ff9a3d':'#fff',crit?26:20,.9);m.stack++;
@@ -1342,18 +1351,27 @@ log(`<b style="color:#ff6a3d">⚔️ 레이드 입장: ${R.n}</b> <b style="colo
 function raidTick(dt){const Rd=S.raid;if(!Rd||S.town)return;const R=curRaid();if(!R)return;
 if(boss&&(boss.dying||!mobs.includes(boss)))boss=mobs.find(m=>m.boss&&!m.dying)||null;
 if(boss&&!Rd.spawned)Rd.spawned=1;
+try{raidTraits(dt)}catch(e){}
 if(!Rd.done&&Rd.spawned&&!boss){Rd.nb=(+Rd.nb||0)+dt;if(Rd.nb>5){Rd.spawned=0;Rd.cd=0;Rd.req=0;Rd.nb=0}}else Rd.nb=0;
 if(!Rd.done&&!Rd.spawned){Rd.cd=(+Rd.cd||0)-dt;if(Rd.cd<=0&&!boss){const ldHere=IX.party&&!isLeader()&&others().some(p=>p.by===IX.party.leader);const mayI=!IX.party||isLeader()||(Rd.cd<-12&&!ldHere);
 if(mayI&&!(Rd.req>0)){if(isHost()){spawnMob(true,myTeam());log(`<b style="color:#ff6a3d">${esc(R.boss.n)}</b>이(가) 깨어났다!`);flash=.35;shake=.5;Rd.spawned=1}else if(NET.mapRoom){NET.mapRoom.emit('boss',{tm:myTeam()}).catch(()=>{});Rd.req=3}}}
 if(Rd.req>0)Rd.req-=dt}
 if(!Rd.done&&(Date.now()-Rd.t0)/1000>RAID_TIME)raidEnd('fail','제한 시간이 지나 레이드에 실패했어요.')}
+function raidTraits(dt){const Rd=S.raid,R=curRaid();if(!Rd||!R||!R.tr||!boss||boss.dying||Rd.done||S.town)return;const T=R.tr,df=rdfOf(Rd);
+if(!(boss.atk0>0))boss.atk0=boss.atk;boss.tt=(boss.tt||0)+dt;
+if(T.includes('enr')){const st=Math.floor(boss.tt/60);if(st!==(boss.enr|0)){boss.enr=st;if(st>0){text(boss.x,mobY(boss)-boss.h-40,'🔥 광폭화 '+st+'단계! 공격력 ×'+Math.pow(1.5,st).toFixed(1),'#ff5d3a',20,1.8);shake=.4}}boss.atk=Math.round(boss.atk0*Math.pow(1.5,boss.enr|0))}
+if(T.includes('psn')&&P.dead<=0){Rd.pT=(Rd.pT||0)+dt;if(Rd.pT>=1){Rd.pT=0;const d=Math.round(ST.hp*(.01+.006*df));if(P.hp>1){P.hp=Math.max(1,P.hp-d);text(P.x,P.y-60,'☠️ -'+fmt(d),'#7be08a',14,.8)}}}
+if(isHost()){
+if(T.includes('regen')){Rd.rgT=(Rd.rgT||0)+dt;if(Rd.rgT>=1){Rd.rgT=0;boss.hp=Math.min(boss.maxhp,boss.hp+Math.round(boss.maxhp*(.002+.0008*df)))}}
+if(T.includes('shd')){boss.shCd=(boss.shCd==null?20:boss.shCd)-dt;if(!(boss.sh>0)&&boss.shCd<=0){boss.sh=Math.round(boss.maxhp*.06);boss.shT=12;boss.shCd=40;text(boss.x,mobY(boss)-boss.h-40,'🛡️ 보호막! 12초 안에 깨세요','#9fe6ff',20,1.8);sfx('boss')}
+if(boss.sh>0){boss.shT-=dt;if(boss.shT<=0){boss.sh=0;boss.hp=Math.min(boss.maxhp,boss.hp+Math.round(boss.maxhp*.1));text(boss.x,mobY(boss)-boss.h-40,'💚 보호막을 못 깼어요 · 보스 체력 10% 회복','#7be08a',18,1.6)}}}}}
 function raidEnd(kind,msg){const R=curRaid();if(S.raid)S.raid=null;log(msg,kind==='fail'?'#ff5d6c':'#9aa1c4');goTown(true);save();dirty=1}
 const RAID_PB=[0,1,1.2,1.4,1.6],raidPartyN=()=>{let n=1;try{const L=others()||[];n+=(Array.isArray(L)?L:Object.values(L)).filter(p=>p&&p.by&&p.by!==NET.uid&&inParty(p.by)).length}catch(e){}return clamp(n,1,4)};
 function raidClear(m){const Rd=S.raid,R0=curRaid();if(!Rd||Rd.done||!R0)return;Rd.done=1;S.kills++;S.bossKills++;S.raidClears=(S.raidClears|0)+1;
-const mi=myRaidIdx(),R=RAIDS[mi];const pn=raidPartyN(),df=rdfOf(Rd),DF=RDIFF[df],pb=RAID_PB[pn];const ex=Math.round(raidBossStats(mi).exp*evMul('exp')*pb*DF.rw);gainExp(ex);const base=Math.round(3*pb*DF.rw);if(!S.rdc||typeof S.rdc!=='object')S.rdc={};S.rdc[df]=(S.rdc[df]|0)+1;if(df===3&&S.rdc[3]>=5)ttlGive('raidhell');rmat().ess=(rmat().ess|0)+base;const nw=!rdex()[R0.id];rdex()[R0.id]=1;
+const mi=myRaidIdx(),R=RAIDS[mi];const pn=raidPartyN(),df=rdfOf(Rd),DF=RDIFF[df],pb=RAID_PB[pn];const RW=R0.rw||1;const ex=Math.round(raidBossStats(mi).exp*evMul('exp')*pb*DF.rw*RW);gainExp(ex);const base=Math.round(3*pb*DF.rw*RW);if(!S.rdc||typeof S.rdc!=='object')S.rdc={};S.rdc[df]=(S.rdc[df]|0)+1;if(df===3&&S.rdc[3]>=5)ttlGive('raidhell');rmat().ess=(rmat().ess|0)+base;let nw=false,dxMiss=0;if(!rdex()[R0.id]){const ch=rdexChance(R0,df);if(rnd()*100<ch){rdex()[R0.id]=1;nw=true;delete rdP()[R0.id]}else{dxMiss=ch;rdP()[R0.id]=(rdP()[R0.id]|0)+1}}
 sfx('drop');shake=.5;flash=.4;sparks(m.x,mobY(m)-m.h/2,'#ff6a3d',50);
-log(`<b style="color:#ffcf4a">🏆 레이드 클리어! ${esc(R0.n)}</b> <b style="color:${DF.c}">[${DF.n}]</b> · 경험치 +${fmt(ex)} · <span style="color:${ESS_C}">${ESS} +${base}</span>`+(pn>1?` · <b style="color:#5ad8ff">👥 ${pn}인 파티 보상 +${Math.round((pb-1)*100)}%</b>`:'')+(nw?` · <b style="color:#5fe08a">📖 레이드 도감 등록! (${rdexN()}/${RAIDS.length})</b>`:''));
-S.rCard={i:mi,pb,df};save();setTimeout(()=>raidCardShow(),900);dirty=1}
+log(`<b style="color:#ffcf4a">🏆 레이드 클리어! ${esc(R0.n)}</b> <b style="color:${DF.c}">[${DF.n}]</b> · 경험치 +${fmt(ex)} · <span style="color:${ESS_C}">${ESS} +${base}</span>`+(pn>1?` · <b style="color:#5ad8ff">👥 ${pn}인 파티 보상 +${Math.round((pb-1)*100)}%</b>`:'')+(nw?` · <b style="color:#5fe08a">📖 레이드 도감 등록! (${rdexN()}/${RAIDS.length} · 공격·체력 +${rdexPct()}%)</b>`:dxMiss?` · <span style="color:#9aa1c4">📖 도감 등록 실패 (${dxMiss}%) → 다음엔 ${rdexChance(R0,df)}%</span>`:''));
+S.rCard={i:mi,pb:pb*RW,df};save();setTimeout(()=>raidCardShow(),900);dirty=1}
 function raidCardRoll(ri,pb,df){const DF=RDIFF[clamp(df==null?1:df|0,0,3)];pb=(pb||1)*DF.rw;const R=RAIDS[ri],r=rnd()*100,bg=raidBossStats(ri).gold;
 if(r<DF.eq)return{t:'eq',slot:SLOT_ORDER[Math.floor(rnd()*6)]};
 if(r<DF.eq+(100-DF.eq)*.4)return{t:'gold',n:Math.round(bg*4*(.8+rnd()*.4)*pb)};
@@ -1383,10 +1401,11 @@ return`${S.rCard?`<div class="card" style="border-color:#ffcf4a;margin-bottom:10
 <div class="st" style="margin-top:4px">👤 <b>혼자 입장 가능</b> · 보스는 <b>내 전투력(파티면 평균 전투력)</b>에 맞춰 강해져요 · 파티원도 각자 카론에게 입장하면 같은 레이드방으로 모여요 · 목숨은 난이도마다 달라요(쓰러지면 보스방에서 부활) · 제한 시간 ${RAID_TIME/60}분</div></div>
 <div class="sec">난이도 <span class="lab">파티원은 모두 같은 난이도로 들어가야 같은 방에 모여요</span></div><div class="acts" style="margin-bottom:6px;flex-wrap:wrap">${RDIFF.map((D,i)=>`<button class="btn sm ${rdSel()===i?'primary':''}" data-a="raidDf" data-k="${i}" style="${rdSel()===i?'':'color:'+D.c+';border-color:'+D.c+'88'}">${D.n}</button>`).join('')}</div><div class="card" style="margin-bottom:10px;border-color:${RDIFF[rdSel()].c}88"><div class="nm" style="color:${RDIFF[rdSel()].c}">[${RDIFF[rdSel()].n}] ${RDIFF[rdSel()].d}</div><div class="st">목숨 ${RDIFF[rdSel()].lives}개 · 경험치·정수·보상 카드 ×${RDIFF[rdSel()].rw} · 유물 장비 카드 ${RDIFF[rdSel()].eq}%${(S.rdc&&S.rdc[3])?` · 헬 클리어 ${S.rdc[3]}회`:''}</div></div>
 <div class="sec">⚔️ 차원 레이드 <span class="lab">레벨 제한 없음 · 보스가 전투력에 맞춰 강해져요 · 👥 2인 +20% · 3인 +40% · 4인 +60% 보상</span></div>${S.lv<100?'<div class="empty">Lv.100부터 레이드에 입장할 수 있어요.</div>':(()=>{if(raidPick==null){const k=RAIDS.findIndex(Q=>!rdex()[Q.id]);raidPick=k>=0?k:0}const ri=clamp(raidPick|0,0,RAIDS.length-1),R=RAIDS[ri],why=raidCanEnter(ri),inP=IX.party&&IX.party.members.length>1,cp=raidCP(),me=cpOf(ST);
-return`<select class="adm" data-a="raidPickS" style="width:100%">${RAIDS.map((Q,k)=>`<option value="${k}" ${k===ri?'selected':''}>${rdex()[Q.id]?'✔':'🆕'} ${esc(Q.boss.n)} · ${esc(Q.n)}</option>`).join('')}</select>
-<div class="card" style="margin:8px 0;border-color:#ff6a3d"><div class="nm"><span style="color:#ff6a3d">보스</span> · <b style="color:${R.boss.c}">${esc(R.boss.n)}</b> <span class="lab">${esc(R.n)}</span>${rdex()[R.id]?' <span class="lab" style="color:#5fe08a">✔ 도감 등록됨</span>':' <span class="lab" style="color:#ffcf4a">🆕 도감 미등록</span>'}</div><div class="st" style="margin-top:4px">🎯 어떤 보스를 골라도 강함은 똑같아요(전투력 기준). 아직 안 잡은 🆕 보스를 골라 도감을 채워 보세요.</div>
+return`<select class="adm" data-a="raidPickS" style="width:100%">${RAIDS.map((Q,k)=>k).sort((a,b)=>(RAIDS[b].nw?1:0)-(RAIDS[a].nw?1:0)||a-b).map(k=>{const Q=RAIDS[k];return`<option value="${k}" ${k===ri?'selected':''}>${rdex()[Q.id]?'✔':'🆕'} ${Q.nw?'⚡ ':''}${esc(Q.boss.n)} · ${esc(Q.n)}</option>`}).join('')}</select>
+<div class="card" style="margin:8px 0;border-color:#ff6a3d"><div class="nm"><span style="color:#ff6a3d">보스</span> · <b style="color:${R.mc||R.boss.c}">${esc(R.boss.n)}</b> <span class="lab">${esc(R.n)}</span>${rdex()[R.id]?' <span class="lab" style="color:#5fe08a">✔ 도감 등록됨</span>':' <span class="lab" style="color:#ffcf4a">🆕 도감 미등록</span>'}</div>${R.nw?`<div class="st" style="margin-top:4px;color:#ffcf4a">⚡ <b>각성 보스</b> · 공격력 ×${R.am} · 체력 ×${R.hm} · 보상 ×${R.rw}</div>${R.tr.map(t=>`<div class="st" style="color:#ffd0a0">${RAID_TRD[t]}</div>`).join('')}`:`<div class="st" style="margin-top:4px">🎯 보스 강함은 전투력 기준이라 어떤 보스든 같아요. 위쪽의 ⚡ 각성 보스는 더 세고 특수 능력이 있지만 보상이 커요.</div>`}
+<div class="st" style="margin-top:4px">📖 ${rdex()[R.id]?'<b style="color:#5fe08a">도감 등록 완료</b>':`클리어하면 <b style="color:#ffcf4a">${rdexChance(R,rdSel())}%</b> 확률로 도감 등록 (실패할 때마다 +10%, 난이도가 높을수록 확률 ↑)`} · 이 보스 도감 효과 공격·체력 <b>+${R.dx||.5}%</b></div>
 <div class="st" style="margin-top:4px">💪 보스 강함 기준: ${inP?`<b>파티 평균 전투력 ${fmt(cp)}</b> (내 전투력 ${fmt(me)}) · 파티원이 많을수록 보스 체력이 늘어요`:`<b>내 전투력 ${fmt(me)}</b>`} · 입장하는 순간의 전투력으로 정해져요.</div>
-<div class="st" style="margin-top:4px">🎁 보상은 <b>내 레벨 기준</b>이에요: 경험치 · <span style="color:${ESS_C}">${ESS}</span> · <b style="color:${RAR[5].c}">영원의 유물</b> 카드${rdex()[R.id]?'':' · <b style="color:#5fe08a">📖 첫 클리어 시 도감 등록</b>'} (도감 ${rdexN()}/${RAIDS.length})</div>
+<div class="st" style="margin-top:4px">🎁 보상은 <b>내 레벨 기준</b>이에요: 경험치 · <span style="color:${ESS_C}">${ESS}</span> · <b style="color:${RAR[5].c}">영원의 유물</b> 카드 ${R.nw?`(×${R.rw})`:''} (도감 ${rdexN()}/${RAIDS.length} · 공격·체력 +${rdexPct()}%)</div>
 ${inP?`<div class="st" style="margin-top:4px">👥 파티원 모두 <b>같은 보스 · 같은 난이도</b>로 카론에게 입장하면 한 방에 모여요.</div>`:''}
 <div class="acts"><button class="btn ${why?'':'primary'}" data-a="raidGo" data-k="${ri}" ${why?'disabled':''}>${why?esc(why):'⚔️ 입장하기'}</button></div></div>`})()}
 <div class="sec">영원의 유물 <span class="lab">레벨 제한 없음 · 모든 직업 공용 · 레벨에 맞춰 성장</span></div>
@@ -1530,7 +1549,7 @@ else{const p=(el-e.w)/(tot-e.w);ctx.globalAlpha=Math.max(0,1-p);ctx.fillStyle=e.
 ctx.restore()}}
 function hurtP(raw,fromX){
 if(P.inv>0||P.dead>0)return false;if(ST.gguard&&rnd()<.15){P.inv=.5;text(P.x,P.y-80,'🛡️ 신의 가호','#ffe08a',16,1);sparks(P.x,P.y-40,'#ffe08a',10);return false}
-const red=Math.min(.7,ST.def/(ST.def+3*raw)),d=Math.max(1,Math.round(raw*(0.9+rnd()*0.2)*(1-red)*(P.bless>0?.85:1)*(P.bone>0?.7:1)));P.hp-=d;P.inv=.8;P.combat=5;sfx('hurt');P.vy=-260;P.onG=false;P.kb=(P.x<fromX?-1:1)*280;
+const red=Math.min(.7,ST.def/(ST.def+3*raw))*(S.raid&&!S.town&&curRaid()&&(curRaid().tr||[]).includes('pierce')?.4:1),d=Math.max(1,Math.round(raw*(0.9+rnd()*0.2)*(1-red)*(P.bless>0?.85:1)*(P.bone>0?.7:1)));P.hp-=d;P.inv=.8;P.combat=5;sfx('hurt');P.vy=-260;P.onG=false;P.kb=(P.x<fromX?-1:1)*280;
 text(P.x,P.y-70,'-'+fmt(d),'#c77dff',20,.9);
 if(P.hp<=0&&S.raid){P.hp=0;P.dead=3;setTimeout(()=>sfx('die'),120);S.raid.lives=Math.max(0,(S.raid.lives|0)-1);log(S.raid.lives>0?`쓰러졌습니다… 남은 목숨 <b>${S.raid.lives}</b>개 · 잠시 후 보스방에서 부활해요.`:'목숨을 모두 잃었어요…','#ff5d6c');save()}
 else if(P.hp<=0&&TOWER&&!S.town){P.hp=0;P.dead=99;setTimeout(()=>sfx('die'),120);twEnd('dead')}
@@ -7758,7 +7777,7 @@ if(party.length){const jb=S.job==='none'&&S.lv>=JOB_LV,ab=auto&&!!boss;let py=ab
 party.forEach((R,i)=>{const c=remoteChar(R),y0=py+22+i*30;ctx.fillStyle=JOBS[c.job].color;ctx.font='12px '+FONT;ctx.fillText(c.tag.slice(0,10)+'  Lv.'+(R.p.lv|0)+' '+JOBS[c.job].n,22,y0+11);bar(22,y0+15,180,9,c.dead?0:c.hp/100,'#ef4458')})}
 if(S.raid&&!S.town){const Rd=S.raid,tl=Math.max(0,RAID_TIME-(Date.now()-Rd.t0)/1000);ctx.textAlign='right';ctx.fillStyle='rgba(40,8,16,.78)';rr(W-232,132,220,46,12);ctx.fill();ctx.font='14px '+JUA;ctx.fillStyle='#ff8a96';ctx.fillText('['+RDIFF[rdfOf(Rd)].n+'] ❤ 남은 목숨 '+(Rd.lives|0)+'/'+rdLives(),W-24,152);ctx.fillStyle=tl<60?'#ff5d6c':'#ffe6a8';ctx.font='13px '+FONT;ctx.fillText(Rd.done?'클리어! [🏠 마을로]로 귀환':'남은 시간 '+Math.floor(tl/60)+':'+String(Math.floor(tl%60)).padStart(2,'0'),W-24,170);
 if(!Rd.done&&!Rd.spawned&&Rd.cd>0){ctx.textAlign='center';ctx.font='44px '+JUA;ctx.fillStyle='#fff';ctx.strokeStyle='rgba(0,0,0,.6)';ctx.lineWidth=6;const tx='레이드 시작까지 '+Math.ceil(Rd.cd);ctx.strokeText(tx,W/2,H/2-40);ctx.fillText(tx,W/2,H/2-40)}}
-if(boss&&!boss.dying){ctx.textAlign='center';ctx.fillStyle='#fff';ctx.font='17px '+JUA;ctx.fillText('BOSS  '+boss.n,W/2,30);if(boss.team&&boss.team.length){const mine=!locked(boss);ctx.font='12px '+FONT;ctx.fillStyle=mine?'#5fe08a':'#ffcf4a';ctx.fillText(S.raid?'레이드 보스'+(boss.team.length>1?' · 파티 '+boss.team.length+'명':''):mine?(boss.team[0]===NET.uid?'내가 소환한 보스':'우리 파티 보스'):(nameOf(boss.team[0])||'다른 사람')+'님의 보스 · 공격·보상 불가',W/2,70)}try{bfxBar(boss)}catch(e){bar(W/2-180,38,360,16,boss.hp/boss.maxhp,'#c2263a',fmt(boss.hp)+' / '+fmt(boss.maxhp))}}
+if(boss&&!boss.dying){ctx.textAlign='center';ctx.fillStyle='#fff';ctx.font='17px '+JUA;ctx.fillText('BOSS  '+boss.n,W/2,30);if(boss.team&&boss.team.length){const mine=!locked(boss);ctx.font='12px '+FONT;ctx.fillStyle=mine?'#5fe08a':'#ffcf4a';ctx.fillText(S.raid?'레이드 보스'+(boss.team.length>1?' · 파티 '+boss.team.length+'명':''):mine?(boss.team[0]===NET.uid?'내가 소환한 보스':'우리 파티 보스'):(nameOf(boss.team[0])||'다른 사람')+'님의 보스 · 공격·보상 불가',W/2,70)}try{bfxBar(boss)}catch(e){bar(W/2-180,38,360,16,boss.hp/boss.maxhp,'#c2263a',fmt(boss.hp)+' / '+fmt(boss.maxhp))}{const RT=S.raid&&curRaid();if(RT&&RT.tr){const tg=[];if(boss.sh>0)tg.push('🛡️ 보호막 '+fmt(boss.sh));if(boss.enr>0)tg.push('🔥 광폭화 '+boss.enr+'단계');if(RT.tr.includes('psn'))tg.push('☠️ 독 오라');if(RT.tr.includes('pierce'))tg.push('🗡️ 방어 관통');if(RT.tr.includes('regen'))tg.push('💚 재생');if(boss.sh>0){ctx.fillStyle='rgba(159,230,255,.55)';ctx.fillRect(W/2-190,38,Math.round(380*Math.min(1,boss.sh/boss.maxhp/.06)),5)}ctx.font='13px '+FONT;ctx.textAlign='center';ctx.lineWidth=4;ctx.strokeStyle='rgba(10,8,20,.85)';ctx.strokeText(tg.join(' · '),W/2,112);ctx.fillStyle='#ffd0a0';ctx.fillText(tg.join(' · '),W/2,112)}}}
 if(tut>0){ctx.globalAlpha=Math.min(1,tut);ctx.fillStyle='rgba(12,14,30,.78)';rr(W/2-230,120,460,86,14);ctx.fill();ctx.textAlign='center';ctx.fillStyle='#ffcf4a';ctx.font='20px '+JUA;ctx.fillText('몬스터를 사냥해 장비를 모으고 강화하세요!',W/2,152);ctx.fillStyle='#dde';ctx.font='14px '+FONT;ctx.fillText((TOUCH?'◀▶ 이동 · 공격 버튼으로 사냥 · 대화(NPC) · 포탈 버튼으로 이동':'←→ 이동 · Space 점프 · Z 공격 · X 스킬 · E 대화/포털 · Q 자동 사냥'),W/2,180);ctx.globalAlpha=1}
 if(P.dead>0){ctx.fillStyle='rgba(0,0,0,.55)';ctx.fillRect(0,0,W,H);ctx.textAlign='center';ctx.fillStyle='#ff5d6c';ctx.font='40px '+JUA;ctx.fillText('쓰러졌습니다',W/2,H/2-10);ctx.fillStyle='#fff';ctx.font='16px '+FONT;ctx.fillText(Math.ceil(P.dead)+(WB?'초 후 전장에서 다시 일어나요 (경험치 손실 없음)':S.raid?'초 후 보스방에서 부활합니다':'초 후 바람 마을에서 부활합니다'),W/2,H/2+24)}
 if(noticeT>0){noticeT-=1/60;ctx.globalAlpha=Math.min(1,noticeT);ctx.font='17px '+JUA;const tw=Math.min(W-80,ctx.measureText(noticeText).width+120);ctx.fillStyle='rgba(58,36,20,.95)';rr(W/2-tw/2,218,tw,40,12);ctx.fill();ctx.strokeStyle='#ff8a3d';ctx.lineWidth=2;ctx.stroke();ctx.textAlign='center';ctx.fillStyle='#ffcf4a';ctx.fillText('공지  ',W/2-tw/2+36,244);ctx.fillStyle='#fff';ctx.fillText(noticeText.length>40?noticeText.slice(0,40)+'…':noticeText,W/2+20,244);ctx.globalAlpha=1}
@@ -8612,6 +8631,7 @@ if(x==='tcx'){ixSend(T.u,'tcx',{tid:T.tid});return tradeEnd('교환을 취소했
 });
 /* ---------- 업데이트 소식 ---------- */
 const PATCH=[
+{id:'p20261205r',d:'12월 5일',t:'⚡ 각성 레이드 보스 5종 · 보스 데미지 전투력 기준 · 도감 확률 등록',items:['⚡ 새 레이드 보스 5종 「각성 보스」가 추가됐어요: <b>각성한 뇌신 토르가</b>(🔥 광폭화) · <b>각성한 거울 여왕 미러벨</b>(🛡️ 보호막) · <b>각성한 니드호그</b>(☠️ 독 오라 + 🗡️ 방어 관통) · <b>각성한 펜리르</b>(🔥 광폭화 + 🗡️ 방어 관통) · <b>각성한 창조주의 그림자</b>(💚 재생 + 🛡️ 보호막 + ☠️ 독 오라)','🔥 광폭화: 1분마다 공격력 ×1.5 · 🛡️ 보호막: 12초 안에 못 깨면 보스 체력 10% 회복 · ☠️ 독 오라: 매초 HP가 깎여요 · 🗡️ 방어 관통: 방어 효과 60% 무시 · 💚 재생: 보스 체력이 계속 회복돼요. 자동 사냥이어도 <b>딜 · HP · 방어 · 물약</b>이 중요해요!','💰 각성 보스는 더 세지만 보상이 ×1.4~×2.2배이고, 도감 효과도 1칸당 +1.5~2.5%예요.','💪 레이드 보스 공격력이 <b>입장할 때 전투력(파티면 평균)</b> 기준으로 바뀌었어요. HP · 방어를 키우면 덜 아프고, 공격력에만 몰빵하면 더 아파요.','📖 레이드 도감은 이제 <b>클리어할 때 확률로 등록</b>돼요. 이지 15% · 노말 30% · 하드 50% · 헬 75% (각성 보스는 ×0.6), 실패할 때마다 다음 확률 +10%. 이미 등록한 도감은 그대로예요.']},
 {id:'p20261205q',d:'12월 5일',t:'🎯 차원 레이드 보스 직접 고르기',items:['⚔️ 차원 레이드에서 <b>싸울 보스를 직접 고를 수 있어요.</b> (오늘의 보스 방식은 없어졌어요)','💪 어떤 보스를 골라도 강함은 똑같아요. 내 전투력(파티면 평균 전투력) 기준이에요.','📖 목록에 <b>🆕 도감 미등록</b> / <b>✔ 등록됨</b>이 표시돼요. 안 잡은 보스를 골라 레이드 도감(1칸당 공격력 · 체력 +0.5%)을 채워 보세요.','👥 파티는 모두 <b>같은 보스 · 같은 난이도</b>로 들어가야 한 방에 모여요.']},
 {id:'p20261205p',d:'12월 5일',t:'⚔️ 레이드 통합 「차원 레이드」 · 레이드 무적 보스 수정',items:['⚔️ 레벨 구간별로 나뉘어 있던 레이드가 <b>「차원 레이드」 하나로 합쳐졌어요.</b> 레벨 제한 없이 누구와도 함께 갈 수 있어요.','💪 보스가 <b>내 전투력</b>(파티면 <b>파티 평균 전투력</b>)에 맞춰 강해져요. 파티원이 많을수록 보스 체력도 늘어나요. 레벨 맞춤 능력치 보정은 없어졌어요.','🐉 <b>오늘의 보스</b>가 매일 자정에 바뀌어요. 지금까지의 레이드 보스들이 돌아가며 나오고, 처음 잡으면 레이드 도감에 등록돼요.','🎁 보상(경험치 · 정수 · 보상 카드)은 그대로 <b>내 레벨 기준</b>이에요. 난이도(이지~헬)도 그대로예요.','🔧 레이드 보스가 <b>안 나오거나, 때려도 피가 안 닳는(무적) 문제</b>를 고쳤어요. (새로고침 · 튕김 · 파티 변경 뒤에 생기던 문제) 보스가 사라지면 5초 뒤 다시 나와요.']},
 {id:'p20261205o',d:'12월 5일',t:'🌟 11차 · 12차 전직 「초월」 · 「신화」',items:['🌟 <b>Lv.1900 11차 전직 「초월」</b> · <b>Lv.2300 12차 전직 「신화」</b>가 열렸어요. 모든 직업에 새 이름이 생겼어요. (예: 전사 초월 투황 → 창세검왕 · 요리사 초월 미식가 → 신들의 셰프)','⚔️ 전직마다 <b>새 궁극기</b>가 하나씩! 11차는 <b>L 키</b>, 12차는 <b>V 키</b> (터치는 맨 아래 넓은 버튼). 7~10차와 겹치지 않는 완전히 새로운 연출이에요: 전사 만검 결계 · 창세일검 / 궁수 연쇄 관통시 · 별자리 화살 / 마법사 비전 탄막 · 초신성 / 도적 그림자 가시 · 차원 절단 / 성직자 심판의 사슬 · 빛의 날개 / 총잡이 데드 레인 · 신살탄 / 소환사 정령 군단 · 별고래 / 사령술사 명계 개문 · 망자의 행렬 / 메카닉 오메가 포격 · 기신의 철권 / 요리사 회전초밥 · 거대 케이크 / 용기사 용안 개방 · 뇌룡 / 무사 뇌광 일섬 · 월하무극 / 음유시인 그랜드 피아노 · 오케스트라','🎬 11·12차 스킬을 쓰면 「11차 초월」 · 「12차 신화」 컷인이 떠요. 11차는 3초, 12차는 4초 무적이에요.','📊 11차: 공격 ×8.4 · 체력 ×4.2 · 방어 ×3.7 · 치명 +33% (5조 G) · 12차: 공격 ×10 · 체력 ×4.8 · 방어 ×4.1 · 치명 +36% (50조 G) · 각성 6 · 7단계로 모든 스킬 재사용 대기시간이 최대 -28%까지 줄어요.','🤖 자동 사냥도 새 스킬을 알아서 써요.','🔧 다른 사람의 직업 이름이 5차 이름까지만 보이던 문제를 고쳤어요.']},
@@ -9461,7 +9481,7 @@ addEventListener('pagehide',()=>{save();cloudSave(true)});addEventListener('befo
 }
 </script>
 <div id="verBar" hidden style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;background:#1c2140;border:1px solid #ffcf4a;color:#fff;border-radius:12px;padding:10px 14px;font:14px 'Noto Sans KR',sans-serif;box-shadow:0 8px 30px #0008">새 버전이 나왔어요. <button type="button" style="margin-left:8px;background:#ffcf4a;color:#1c0f05;border:0;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer" onclick="location.replace(location.pathname+'?v='+Date.now())">지금 업데이트</button></div>
-<script>(function(){var B='71ab5242c985';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
+<script>(function(){var B='ff952c66751b';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
 if(first&&!sessionStorage.getItem('upd_'+m[1])){sessionStorage.setItem('upd_'+m[1],'1');location.replace(location.pathname+'?v='+m[1]);return}document.getElementById('verBar').hidden=false}catch(e){}}
 setTimeout(function(){chk(true)},300);setInterval(function(){chk(false)},180000)})();</script>
 </body>
