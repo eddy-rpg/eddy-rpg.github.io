@@ -9230,6 +9230,7 @@ if(x==='tcx'){ixSend(T.u,'tcx',{tid:T.tid});return tradeEnd('교환을 취소했
 });
 /* ---------- 업데이트 소식 ---------- */
 const PATCH=[
+{id:'p20261206p',d:'12월 6일',t:'🛠️ 보스 자동소환 수정',items:['🛠️ 다른 친구와 같은 사냥터에 있을 때 <b>보스 자동소환이 안 되던 문제</b>를 고쳤어요.','💬 마을·월드 보스 전투 중처럼 소환할 수 없는 곳에서는 <b>대기 중</b>이라고 알려 줘요.']},
 {id:'p20261206o',d:'12월 6일',t:'👹 보스 자동소환',items:['👹 <b>보스 자동소환</b> 버튼이 생겼어요! 켜 두면 사냥터에 보스가 없을 때 자동으로 불러요.','📅 하루 <b>100회</b>까지 (매일 0시 초기화) · 소환 비용(골드)은 그대로 · 골드가 부족하거나 횟수를 다 쓰면 자동으로 꺼져요.']},
 {id:'p20261206n',d:'12월 6일',t:'✨ 광장 가꾸기는 주간으로',items:['✨ 별빛 광장 경험치·드랍률 버프가 <b>매주 월요일 0시에 초기화</b>돼요. 매주 모두 함께 다시 가꿔요!','📈 최대치가 <b>+8% → +10%</b>로 올라갔어요.']},
 {id:'p20261206m',d:'12월 6일',t:'🔍 친구 정보 업그레이드',items:['🔍 랭킹·주변 친구 [정보 보기]에서 <b>모든 장비의 잠재 옵션</b>이 보여요. 신의 무구·환생한 신의 무구도 이제 제대로 보여요.','📊 친구 정보에 <b>전투력 분석</b>이 생겼어요! 친구가 어디서 전투력을 얻는지, 내 비중과 비교해서 볼 수 있어요.']},
@@ -9720,12 +9721,15 @@ const AB_MAX=100;let abT=3;
 const abRec=()=>{const d=kstDay();if(S.abD!==d){S.abD=d;S.abN=0}return S.abN|0};
 const abLeft=()=>Math.max(0,AB_MAX-abRec());
 function abUI(){const b=document.getElementById('abBtn');if(!b)return;const on=!!S.ab,t=on?`👹 자동소환 ON ${abLeft()}`:'👹 자동소환 OFF';if(b.textContent!==t)b.textContent=t;b.classList.toggle('on',on)}
-function abToggle(){if(!S.ab&&abLeft()<=0)return log(`오늘 보스 자동소환 ${AB_MAX}회를 다 썼어요. 내일 0시에 다시 채워져요.`,'#ff5d6c');S.ab=!S.ab;abT=1;log(S.ab?`👹 <b>보스 자동소환 ON</b> · 사냥터에서 보스가 없으면 자동으로 불러요 (오늘 남은 횟수 <b>${abLeft()}회</b> · 소환 비용은 그대로 골드)`:'👹 보스 자동소환 OFF','#ff8a3d');abUI();save()}
+function abToggle(){abWhyL='';abWhyT=0;if(!S.ab&&abLeft()<=0)return log(`오늘 보스 자동소환 ${AB_MAX}회를 다 썼어요. 내일 0시에 다시 채워져요.`,'#ff5d6c');S.ab=!S.ab;abT=1;log(S.ab?`👹 <b>보스 자동소환 ON</b> · 사냥터에서 보스가 없으면 자동으로 불러요 (오늘 남은 횟수 <b>${abLeft()}회</b> · 소환 비용은 그대로 골드)`:'👹 보스 자동소환 OFF','#ff8a3d');abUI();save()}
+let abWhyL='',abWhyT=0;
+function abWhy(){return S.town?'마을에서는 소환하지 않아요':S.raid?'레이드 중':WB?'월드 보스 전투 중':DUEL?'대결 중':TOWER?'무한의 탑 도전 중':TRIAL?'스킬 체험 중':P.dead>0?'쓰러진 상태':boss?'':''}
 function abTick(dt){if(!S.ab)return;abT-=dt;if(abT>0)return;abT=1.5;
 if(abLeft()<=0){S.ab=false;abUI();log(`👹 오늘 보스 자동소환 ${AB_MAX}회를 다 써서 자동소환이 꺼졌어요.`,'#ff8a3d');save();return}
-if(S.town||S.raid||WB||DUEL||TOWER||TRIAL||boss||P.dead>0||!isHost())return;
+const why=abWhy();if(why){abWhyT+=1.5;if(abWhyT>=3&&abWhyL!==why){abWhyL=why;log(`👹 자동소환 대기 중 · ${why}. 사냥터로 가면 다시 불러요.`,'#9aa1c4')}return}abWhyT=0;abWhyL='';
+if(boss)return;
 const cost=bossCost();if(S.gold<cost){S.ab=false;abUI();log(`👹 골드가 부족해서 보스 자동소환이 꺼졌어요. (필요 ${fmt(cost)} G)`,'#ff5d6c');save();return}
-summonBoss();if(boss){S.abN=abRec()+1;abT=3;abUI();if(abLeft()===0)log(`👹 오늘 보스 자동소환을 모두 사용했어요.`,'#ff8a3d')}}
+const host=isHost();summonBoss();if(boss||!host){S.abN=abRec()+1;abT=host?3:6;abUI();if(abLeft()===0)log(`👹 오늘 보스 자동소환을 모두 사용했어요.`,'#ff8a3d')}}
 /* ---------- 대련장 (PvP) ---------- */
 var DUEL=null;const DUEL_TIME=90,DUEL_BASE=.03;
 const pvpRec=()=>{if(!S.pvp||typeof S.pvp!=='object')S.pvp={w:0,l:0,d:0};return S.pvp};
@@ -10151,7 +10155,7 @@ addEventListener('pagehide',()=>{save();cloudSave(true)});addEventListener('befo
 }
 </script>
 <div id="verBar" hidden style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;background:#1c2140;border:1px solid #ffcf4a;color:#fff;border-radius:12px;padding:10px 14px;font:14px 'Noto Sans KR',sans-serif;box-shadow:0 8px 30px #0008">새 버전이 나왔어요. <button type="button" style="margin-left:8px;background:#ffcf4a;color:#1c0f05;border:0;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer" onclick="location.replace(location.pathname+'?v='+Date.now())">지금 업데이트</button></div>
-<script>(function(){var B='762f27e8d215';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
+<script>(function(){var B='182ae980c848';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
 if(first&&!sessionStorage.getItem('upd_'+m[1])){sessionStorage.setItem('upd_'+m[1],'1');location.replace(location.pathname+'?v='+m[1]);return}document.getElementById('verBar').hidden=false}catch(e){}}
 setTimeout(function(){chk(true)},300);setInterval(function(){chk(false)},180000)})();</script>
 </body>
