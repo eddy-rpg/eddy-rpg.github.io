@@ -457,10 +457,12 @@ let RSYNC_C=null;
 function raidSyncOf(R,lv){if(!R||(lv>=R.min&&lv<=R.max))return null;const k=R.id+':'+lv;if(RSYNC_C&&RSYNC_C.k===k)return RSYNC_C.v;const L=Math.max(1,lv),T=rbLv(raidMid(R)),Me=rbLv(L),up=lv<R.min;
 const g=(a,b)=>Math.max(1e-9,a)/Math.max(1e-9,b),q=up?.92:1;const v={a:g(T.hp,Me.hp)*q,h:g(T.atk,Me.atk)*q,d:g(T.atk,Me.atk)*q,up,lv:Math.round(raidMid(R))};RSYNC_C={k,v};return v}
 const raidSync=()=>null;
-function raidPartyLv(){const P0=IX.party;if(!P0||P0.members.length<2)return S.lv;let t=0,n=0;for(const m of P0.members){const lv=m.u===NET.uid?S.lv:((ixLobby(m.u)||{}).lv|0);if(lv>0){t+=lv;n++}}return n?Math.round(t/n):S.lv}
-function raidCP(){const me=cpOf(ST),P0=IX.party;if(!P0||P0.members.length<2)return me;let t=0,n=0;for(const m of P0.members){const c=m.u===NET.uid?me:+((ixLobby(m.u)||{}).cp)||0;if(c>0){t+=c;n++}}return n?Math.round(t/n):me}
+function raidPartyLv(){const P0=IX.party;if(!P0||P0.members.length<2)return S.lv;let t=0,n=0;for(const m of P0.members){const lv=m.u===NET.uid?S.lv:(lpv(m.u,'lv')|0);if(lv>0){t+=lv;n++}}return n?Math.round(t/n):S.lv}
+const lpv=(u,k)=>{try{const p=ixLobby(u),pr=p&&p.presence;return pr?(+pr[k]||0):0}catch(e){return 0}};
+/* 보스 기준 전투력: 파티원 중 최고 (약한 친구를 데려가 보스를 약하게 만드는 것 방지) */
+function raidCP(){const me=cpOf(ST),P0=IX.party;if(!P0||P0.members.length<2)return me;let mx=me;for(const m of P0.members){const c=m.u===NET.uid?me:lpv(m.u,'cp');if(c>mx)mx=c}return Math.round(mx)}
 /* 보스 체력은 파티원 전투력의 「합」 기준 (약한 친구를 데려가도 보스가 약해지지 않게) */
-function raidHC(){const me=cpOf(ST),P0=IX.party;if(!P0||P0.members.length<2)return me;let t=0,n=0;for(const m of P0.members){const c=m.u===NET.uid?me:+((ixLobby(m.u)||{}).cp)||0;if(c>0){t+=c;n++}}return n>=2?Math.round(t*.85):me}
+function raidHC(){const me=cpOf(ST),P0=IX.party;if(!P0||P0.members.length<2)return me;let t=0,n=0;for(const m of P0.members){const c=m.u===NET.uid?me:lpv(m.u,'cp');if(c>0){t+=c;n++}}return n>=2?Math.round(Math.max(t*.85,raidCP())):me}
 const raidToday=()=>{const d=kstDay();let h=7;for(let i=0;i<d.length;i++)h=(h*31+d.charCodeAt(i))>>>0;return h%RAIDS.length};
 const raidRecIdx=()=>{const L=raidPartyLv(),i=RAIDS.findIndex(R=>L>=R.min&&L<=R.max);return i>=0?i:L>RAIDS[RAIDS.length-1].max?RAIDS.length-1:0};
 function setCounts(){const c={};for(const s of SLOT_ORDER){const it=S.equip[s];if(it&&it.set&&(it.grow||raidOf(it.set)))c[it.set]=(c[it.set]|0)+1}return c}
@@ -1531,13 +1533,16 @@ ${L.length?`<div class="st" style="margin-top:6px;color:var(--ink)">📊 이번 
 /* ---------- 레이드 ---------- */
 let raidQuitArm=0,raidArm=null,raidSel=null,raidCardUI=null,raidPick=null;
 function raidCanEnter(ri){const R=RAIDS[ri];if(!R)return'없는 레이드예요.';if(S.lv<100)return'Lv.100부터 레이드에 입장할 수 있어요.';if(raidLeft()<=0)return'오늘 입장 횟수를 모두 썼어요. (매일 자정에 초기화)';if(S.rCard)return'먼저 지난 레이드 보상 카드를 골라 주세요.';if(P.dead>0)return'쓰러진 상태에서는 들어갈 수 없어요.';return''}
-function raidEnter(ri){ri=clamp(ri|0,0,RAIDS.length-1);const why=raidCanEnter(ri);if(why){log(why,'#ff5d6c');return}const R=RAIDS[ri];
+function raidEnter(ri,F){ri=clamp(ri|0,0,RAIDS.length-1);const why=raidCanEnter(ri);if(why){log(why,'#ff5d6c');return why}const R=RAIDS[ri];
 if(S.rDay!==kstDay()){S.rDay=kstDay();S.rUsed=0}if((S.rUsed|0)<RAID_DAY)S.rUsed=(S.rUsed|0)+1;else S.raidBonus=Math.max(0,(S.raidBonus|0)-1);
-const df=rdSel(),DF=RDIFF[df],room=R.id+'d'+df+'-'+String(IX.party?'p'+IX.party.pid:'s'+(NET.uid||'solo')).toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,30);
+const df=F?clamp(F.df|0,0,3):rdSel(),DF=RDIFF[df],room=F&&typeof F.room==='string'?F.room.replace(/[^a-z0-9-]/g,'').slice(0,40):R.id+'d'+df+'-'+String(IX.party?'p'+IX.party.pid:'s'+(NET.uid||'solo')).toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,30);
 if(IX.trade){ixSend(IX.trade.u,'tcx',{tid:IX.trade.tid});tradeEnd('마을을 떠나서 교환이 취소되었어요.','#ff5d6c')}
 closeNpc();S.raid={i:ri,room,df,lives:DF.lives,t0:Date.now(),cd:4,spawned:0,done:0,ps:IX.party?Math.max(1,IX.party.members.length):1,cp:raidCP(),hc:raidHC(),me:cpOf(ST)};S.map=R.mi;S.zone=0;S.town=false;setPlats();SND.step=0;mobs=[];projs=[];eatk=[];NET.remotes={};boss=null;queue=[];
 joinMap();P.x=160;P.dir=1;P.y=GROUND;P.vy=0;P.plat=0;P.hp=ST.hp;P.mp=ST.mp;P.inv=3;flash=.4;shake=.3;sfx('boss');
-log(`<b style="color:#ff6a3d">⚔️ 레이드 입장: ${R.n}</b> <b style="color:${DF.c}">[${DF.n}]</b> · 목숨 ${DF.lives}개 · 제한 시간 ${RAID_TIME/60}분`+' · 파티원도 카론에게 말을 걸어 입장하면 같은 방으로 들어와요.');save();dirty=1}
+log(`<b style="color:#ff6a3d">⚔️ 레이드 입장: ${R.n}</b> <b style="color:${DF.c}">[${DF.n}]</b> · 목숨 ${DF.lives}개 · 제한 시간 ${RAID_TIME/60}분`+(IX.party&&IX.party.members.length>1?(isLeader()?' · 👥 파티원도 함께 입장해요!':' · 파티장과 같은 방이에요.'):''));if(!F&&IX.party&&isLeader()&&IX.party.members.length>1){for(const m of IX.party.members)if(m.u!==NET.uid)ixSend(m.u,'rgo',{pid:IX.party.pid,ri,df,room})}save();dirty=1}
+function raidGroupGot(from,d){const P0=IX.party;if(!P0||P0.pid!==d.pid||P0.leader!==from||!d)return;if(S.raid&&!S.town){if(S.raid.room===d.room)return;return ixSend(from,'rgn',{why:'다른 레이드 중'})}
+const busy=WB?'월드 보스 전투 중':DUEL?'대련 중':TOWER?'무한의 탑 도전 중':TRIAL?'스킬 체험 중':FISH?'낚시 중':IX.trade?'교환 중':KICKED?'접속 끊김':'';if(busy){ixSend(from,'rgn',{why:busy});return log(`👥 파티장이 레이드에 입장했지만 <b>${busy}</b>이라 같이 들어가지 못했어요.`,'#ff8a3d')}
+const ri=clamp(d.ri|0,0,RAIDS.length-1);try{if(npcOpen)closeNpc()}catch(e){}const why=raidEnter(ri,{df:d.df,room:String(d.room||'')});if(why){ixSend(from,'rgn',{why});log(`👥 파티장과 함께 레이드에 들어가지 못했어요: ${why}`,'#ff8a3d')}}
 function raidTick(dt){const Rd=S.raid;if(!Rd||S.town)return;const R=curRaid();if(!R)return;
 if(boss&&(boss.dying||!mobs.includes(boss)))boss=mobs.find(m=>m.boss&&!m.dying)||null;
 if(boss&&!Rd.spawned)Rd.spawned=1;
@@ -9322,6 +9327,8 @@ if(t==='macc'){if(IX.asked['m'+from]!==d.mid)return;delete IX.asked['m'+from];co
 if(t==='muid'){const M=marOk();if(M&&M.u!==from&&Array.isArray(d.old)&&d.old.includes(M.u)){M.u=from;NET.presSig='';NET.rankSig='';save();log(`💍 <b>${esc(M.nk)}</b>님이 기기를 옮겨서 부부 정보를 새로 연결했어요.`,'#ff8ad8');render()}return}
 if(t==='mcx'||t==='mdiv'){const M=marOk();if(M&&M.u===from)marDivorce(t==='mcx'?'결혼이 취소되었어요.':`💔 <b>${esc(nk)}</b>님이 이혼했어요. 이제 미혼이에요.`);return}
 if(t==='abc'){abGot(from,d);return}
+if(t==='rgo'){raidGroupGot(from,d);return}
+if(t==='rgn'){log(`👥 <b>${esc(nk)}</b>님은 함께 입장하지 못했어요. (${esc(String(d.why||'').slice(0,40))})`,'#ff8a3d');return}
 if(t==='chc'){chcGot(from,d);return}
 if(t==='iq'){const eq=SLOT_ORDER.map(k=>S.equip[k]).filter(Boolean);ixSend(from,'ia',{eq,cb:cbPack(),lk:lkOf(),sx:sxOf(),lv:S.lv,j:S.job,cp:cpOf(ST),best:S.bestEnh,boss:S.bossKills,nk:S.nick,mar:marOk()?{nk:S.mar.nk,at:S.mar.at}:null});return}
 if(t==='ia'){const I=IX.info;if(I&&I.u===from){Object.assign(I,{wait:false,lk:lkClean(d.lk),sx:d.sx&&typeof d.sx==='object'?d.sx:null,eq:(Array.isArray(d.eq)?d.eq:[]).map(ixShowItem).filter(Boolean).slice(0,6),cb:cbClean(d.cb),lv:d.lv|0,j:d.j,cp:+d.cp||0,best:d.best|0,boss:d.boss|0,mar:d.mar&&typeof d.mar==='object'&&validNick(d.mar.nk)?{nk:d.mar.nk,at:+d.mar.at||0}:null});ixRender()}return}
@@ -9409,8 +9416,10 @@ if(x==='tcx'){ixSend(T.u,'tcx',{tid:T.tid});return tradeEnd('교환을 취소했
 });
 /* ---------- 업데이트 소식 ---------- */
 const PATCH=[
+{id:'p20261206zz',d:'12월 6일',t:'⚖️ 레이드 보스 기준 전투력 조정',items:['🐞 <b>파티 레이드 보스가 너무 약하던 문제</b>를 고쳤어요. 파티원 전투력을 제대로 읽지 못해서 <b>몇 명이 가든 보스 체력이 혼자 갈 때와 같았어요</b>. 이제 파티 인원만큼 보스가 강해져요.','⚔️ 레이드 보스의 기준 전투력이 파티원 <b>평균</b>에서 <b>파티원 중 가장 높은 전투력</b>으로 바뀌었어요. 이제 약한 친구를 데려가도 보스 체력 · 방어력이 <b>가장 강한 파티원이 혼자 갈 때보다 낮아지지 않아요</b>.','🛡️ 보스가 나를 때리는 피해는 지금처럼 <b>각자 전투력 기준</b>이라, 약한 친구가 강한 친구 때문에 한 방에 쓰러지지 않아요. (파티 인원 보상 +20~60%는 그대로)']},
+{id:'p20261206zy',d:'12월 6일',t:'👥 레이드 파티 함께 입장',items:['⚔️ 이제 <b>파티장</b>이 레이드 카론에게서 입장하면 <b>파티원 모두가 같은 레이드 · 같은 난이도로 자동 입장</b>해요! 파티원이 따로 카론을 찾아갈 필요가 없어요.','📝 파티원의 입장 횟수도 각자 1회씩 줄어요. 입장 횟수가 없거나 월드 보스 · 대련 · 무한의 탑 · 교환 중인 파티원은 들어가지 못하고, 파티장에게 이유가 알림으로 떠요.']},
 {id:'p20261206zx',d:'12월 6일',t:'🐞 레이드 한 방에 쓰러지던 문제 수정',items:['⚔️ 공격력을 많이 올린 모험가일수록 레이드 보스 패턴 한 방에 쓰러지던 문제를 고쳤어요. (보스 공격력이 전투력을 따라가는데, 전투력은 공격력 위주로 올라서 체력보다 훨씬 빨리 커졌어요)','🛡️ 이제 레이드에서 한 번에 받는 피해는 <b>최대 HP의 일정 비율</b>을 넘지 않아요. 이지 15% · 노말 20% · 하드 30% · <b>헬 40%</b>. 헬은 연속 패턴을 다 맞으면 여전히 위험하니 피하는 게 중요해요!']},
-{id:'p20261206zx',d:'12월 6일',t:'⚔️ 레이드 파티 밸런스 조정',items:['🐞 강한 친구와 레이드를 가면 <b>약한 친구가 보스에게 한 방에 쓰러지던 문제</b>를 고쳤어요. 이제 보스에게 맞는 피해는 <b>내 전투력 기준</b>이라 누구와 가도 혼자 갈 때와 비슷하게 맞아요.','⚖️ 보스 체력은 파티원 전투력의 <b>평균</b>이 아니라 <b>합</b>을 기준으로 바뀌었어요. 약한 친구를 많이 데려가서 보스를 약하게 만드는 일이 없어요. (비슷한 전투력끼리 가면 지금과 똑같아요)']},
+{id:'p20261206zx0',d:'12월 6일',t:'⚔️ 레이드 파티 밸런스 조정',items:['🐞 강한 친구와 레이드를 가면 <b>약한 친구가 보스에게 한 방에 쓰러지던 문제</b>를 고쳤어요. 이제 보스에게 맞는 피해는 <b>내 전투력 기준</b>이라 누구와 가도 혼자 갈 때와 비슷하게 맞아요.','⚖️ 보스 체력은 파티원 전투력의 <b>평균</b>이 아니라 <b>합</b>을 기준으로 바뀌었어요. 약한 친구를 많이 데려가서 보스를 약하게 만드는 일이 없어요. (비슷한 전투력끼리 가면 지금과 똑같아요)']},
 {id:'p20261206zw',d:'12월 6일',t:'🐾 펫 잠재 등급 · 초월 · 강화 전승',items:['✨ <b>펫 잠재 등급</b>이 생겼어요! <b style="color:#5aa9ff">레어</b> → <b style="color:#c77dff">에픽</b> → <b style="color:#ffcf4a">유니크</b> → <b style="color:#5fe08a">레전더리</b>. 등급이 오를수록 옵션 수치 최대치가 <b>×1.15 · ×1.35 · ×1.6</b>로 커져요.','🎲 <b>옵션 돌리기</b>를 할 때마다 확률로 등급이 올라요. (에픽 8% · 유니크 3% · 레전더리 0.8%) 운이 없어도 <b>20 · 50 · 120번</b> 안에 확정으로 올라가요! 남은 횟수는 버튼에 표시돼요.','💫 <b>펫 초월</b> · <b>최종 진화 + 강화 +10</b>을 끝낸 펫은 초월 1~5단계에 도전할 수 있어요. 단계마다 능력치 <b>+4%</b> (최대 +20%) · 성공률 70 → 20% · 실패해도 단계는 그대로예요. 재료: 펫 강화석 (전설 기준 750 ~ 4,500개) + <b>유물 정수</b> 20 ~ 80개 + 골드.','🎲 잠재 등급이 높을수록 <b>옵션 돌리기 비용</b>이 커져요. (에픽 ×2 · 유니크 ×3 · 레전더리 ×4)','🔁 <b>펫 강화 전승</b> · [가방] → [펫]에서 <b>같은 등급 펫끼리</b> 강화 단계를 옮길 수 있어요. 재료 펫은 사라지고, 받는 펫이 재료 펫의 강화 단계를 그대로 이어받아요. (진화 · 초월 · 옵션은 그대로)','🏪 거래소에 올린 펫의 <b>진화 단계</b>가 사라지던 문제도 고쳤어요. 이제 진화 · 초월 · 잠재 등급이 그대로 거래돼요.']},
 {id:'p20261206zv',d:'12월 6일',t:'📈 장비 성장 가이드 · 각성 이후',items:['📈 [장비] 탭의 <b>장비 성장 가이드</b>에 <b>각성 이후 단계</b>가 추가됐어요! <b>🌟 초월 → ♻️ 환생 → 💠 환생한 신의 무구 → ⭐ 환생 각인 → 🏛️ +30 강화 도전</b>까지 재료와 효과를 한눈에 볼 수 있어요.']},
 {id:'p20261206zu',d:'12월 6일',t:'🧭 따라하며 배우기 업데이트',items:['🧭 <b>따라하며 배우기</b>에 새 단계 4개가 추가됐어요! <b>📝 오늘 할 일 확인 · 🔒 장비 잠그기 · 🔎 가방 정렬·필터 · 🏛️ 명예의 전당</b>','💡 이미 졸업한 친구도 [정보] 탭 → <b>따라하며 배우기</b>에서 새 단계만 이어서 해 볼 수 있어요.']},
@@ -10407,7 +10416,7 @@ addEventListener('pagehide',()=>{save();cloudSave(true)});addEventListener('befo
 }
 </script>
 <div id="verBar" hidden style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;background:#1c2140;border:1px solid #ffcf4a;color:#fff;border-radius:12px;padding:10px 14px;font:14px 'Noto Sans KR',sans-serif;box-shadow:0 8px 30px #0008">새 버전이 나왔어요. <button type="button" style="margin-left:8px;background:#ffcf4a;color:#1c0f05;border:0;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer" onclick="location.replace(location.pathname+'?v='+Date.now())">지금 업데이트</button></div>
-<script>(function(){var B='3202052dfc71';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
+<script>(function(){var B='2d50b51b4d56';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
 if(first&&!sessionStorage.getItem('upd_'+m[1])){sessionStorage.setItem('upd_'+m[1],'1');location.replace(location.pathname+'?v='+m[1]);return}document.getElementById('verBar').hidden=false}catch(e){}}
 setTimeout(function(){chk(true)},300);setInterval(function(){chk(false)},180000)})();</script>
 </body>
