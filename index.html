@@ -507,7 +507,7 @@ const GROW_SET='영원',ESS='유물 정수',ESS_C='#ffb86a';
 const growTier=lv=>{let i=0;MAPS.forEach((M,k)=>{if(M.req<=lv)i=k});return Math.min(TIERS.length-1,i)};
 const GR_NEED={3:60,4:150},GR_PT=[1,2,4,8,16,32];
 const GOD_M=[4.4,4.75,5.1,5.45,5.75,6.0,6.6];
-function growBase(slot,lv,gr,gs,ga){const t=growTier(lv),m=(gs!=null?GOD_M[ga?6:clamp(gs|0,0,5)]:RAR[clamp(gr|0||5,3,5)].m)*1.05,g=TP(2.2,t),b={};
+function growBase(slot,lv,gr,gs,ga,rv){const t=growTier(lv),m=(gs!=null?GOD_M[ga?6:clamp(gs|0,0,5)]:RAR[clamp(gr|0||5,3,5)].m)*1.05*(rv&&ga?rbEvM():1),g=TP(2.2,t),b={};
 if(slot==='weapon')b.atk=8*g*m;else if(slot==='gloves'){b.atk=3*g*m;b.crit=1.2*m}else if(slot==='helmet'){b.def=3*g*m;b.hp=15*g*m}else if(slot==='armor'){b.hp=45*g*m;b.def=2*g*m}else if(slot==='shoes'){b.def=2*g*m;b.atk=1.5*g*m}else{b.crit=(2+t*.8)*m;b.atk=2*g*m}
 for(const k in b)b[k]=k==='crit'?Math.round(b[k]*10)/10:Math.max(1,Math.round(b[k]));return{t,b}}
 /* GOD: 신의 무구 */
@@ -578,7 +578,7 @@ for(const k in rm){if(k==='ess')continue;const R=raidOf(k);if(R){rm.ess=(rm.ess|
 const all=[...Object.values(S.equip),...(S.inv||[])].filter(Boolean);
 for(const it of all)if(it.set&&!it.grow&&raidOf(it.set)){rdex()[it.set]=1;it.grow=1;it.set='grow';it.rar=5;delete it.epic;GROW_SIG=''}
 for(const it of all)if(it.grow&&!(it.gr>=3)){it.gr=5;it.gx=0}const sig=S.lv+'|'+S.job+'|'+all.length;if(sig===GROW_SIG)return;GROW_SIG=sig;
-for(const it of all)if(it.grow){if(it.gs!=null)it.gr=6;const g=growBase(it.slot,S.lv,it.gr,it.gs,it.ga);it.tier=g.t;it.base=g.b;it.rar=it.gr;it.set='grow';if(it.slot==='weapon')it.wj=S.job&&JOBS[S.job]?S.job:'none';it.name=(it.gs!=null?(it.ga?'각성한 신의 ':'봉인된 신의 '):GROW_SET+'의 ')+SLOTS[it.slot].n}}
+for(const it of all)if(it.grow){if(it.gs!=null)it.gr=6;const g=growBase(it.slot,S.lv,it.gr,it.gs,it.ga,it.rv);it.tier=g.t;it.base=g.b;it.rar=it.gr;it.set='grow';if(it.slot==='weapon')it.wj=S.job&&JOBS[S.job]?S.job:'none';it.name=(it.gs!=null?(it.ga?(it.rv?'환생한 신의 ':'각성한 신의 '):'봉인된 신의 '):GROW_SET+'의 ')+SLOTS[it.slot].n}}
 let feedMax=2,feedArm=null;
 const growAll=()=>[...SLOT_ORDER.map(k=>S.equip[k]),...(S.inv||[])].filter(it=>it&&it.grow);
 const feedPt=(rel,it)=>it.tier>=rel.tier?GR_PT[it.rar]:it.tier===rel.tier-1?GR_PT[it.rar]/2:0;
@@ -697,7 +697,7 @@ for(const j in JN2)if(JN[j])JN[j].push(...JN2[j]);
 JADV.push({lv:1900,cost:5e12,atk:8.4,hp:4.2,def:3.7,crit:33},{lv:2300,cost:5e13,atk:10,hp:4.8,def:4.1,crit:36});
 const jsk=k=>ADV_NEED[k]?(S.job!=='none'&&ADV_SK[S.job]&&(S.jobLv|0)>=ADV_NEED[k]?ADV_SK[S.job][k]:null):job().sk[k];
 const wjOf=it=>it&&it.wj&&JOBS[it.wj]&&Object.hasOwn(JOBS,it.wj)?it.wj:'none';
-const nm=it=>it.rbg?'환생의 '+(it.slot==='weapon'?JOBS[wjOf(it)].wn:SLOTS[it.slot].n):it.grow?(it.gs!=null?(it.ga?'각성한 신의 ':'봉인된 신의 '):GROW_SET+'의 ')+(it.slot==='weapon'?JOBS[wjOf(it)].wn:SLOTS[it.slot].n):it.set&&raidOf(it.set)?raidOf(it.set).set+'의 '+(it.slot==='weapon'?JOBS[wjOf(it)].wn:SLOTS[it.slot].n):it.epic&&it.slot==='weapon'?(it.epic===2?'새벽의 ':'바람의 ')+JOBS[wjOf(it)].wn:it.slot==='weapon'?(it.craft?'장인의 ':'')+TIERS[it.tier]+' '+JOBS[wjOf(it)].wn:it.name;
+const nm=it=>it.rbg?'환생의 '+(it.slot==='weapon'?JOBS[wjOf(it)].wn:SLOTS[it.slot].n):it.grow?(it.gs!=null?(it.ga?(it.rv?'⭐환생한 신의 ':'각성한 신의 '):'봉인된 신의 '):GROW_SET+'의 ')+(it.slot==='weapon'?JOBS[wjOf(it)].wn:SLOTS[it.slot].n):it.set&&raidOf(it.set)?raidOf(it.set).set+'의 '+(it.slot==='weapon'?JOBS[wjOf(it)].wn:SLOTS[it.slot].n):it.epic&&it.slot==='weapon'?(it.epic===2?'새벽의 ':'바람의 ')+JOBS[wjOf(it)].wn:it.slot==='weapon'?(it.craft?'장인의 ':'')+TIERS[it.tier]+' '+JOBS[wjOf(it)].wn:it.name;
 const MATS=['젤리 방울','이끼 나무껍질','빛나는 수정','낡은 뼈조각','용암석','용의 비늘','서리 결정','황금 깃털','심연의 진주','혼돈의 파편','독 이끼','태양석','유령 돛천','톱니 부품','거인의 뼈','별 조각','시간의 모래','종말의 불씨','신의 눈물','혼원의 결정','태초의 흙','영겁의 깃털','초월의 별','무한의 핵','악몽의 정수','봉인의 사슬','뇌운 결정','거울 조각','세계수 잎','창세의 쇳물','전쟁의 깃털','별바다 진주','창조의 파편'];
 const MAT_C=['#7be08a','#a8c46a','#9fe6ff','#e8e2d0','#ff8a3d','#c08aff','#dff4ff','#ffd35a','#3fffd0','#ff4a7a','#b8ff5a','#ffd07a','#9ab8ff','#8ad8f0','#e0a07a','#e0b0ff','#ffe8a0','#ff6a3a','#fff4c0','#5ad8e8','#c8a060','#c8f0ff','#ffe8ff','#e8e8ff','#ff3a4a','#ffe08a','#9ae8ff','#e8f0ff','#8af08a','#ff8a2a','#ffcf8a','#c8a0ff','#ffffff'];
 const matWhere=i=>MAPS[i]?`<span style="color:#9aa8c8;font-size:11px;margin-left:3px">📍${MAPS[i].name}</span>`:'';
@@ -822,8 +822,14 @@ let CPX=null;
 const REB_MAX=10,REB_ST=5,REB_EXP=30,REB_C='#9ff5ff';
 const rebN=()=>clamp(S.reb|0,0,REB_MAX),rebTag=n=>n>0?'⭐'+(n>1?n:''):'';
 /* RBZ: 환생의 차원 · 환생한 사람만 들어가는 사냥터 (환생 횟수만큼 층이 열려요) */
-const RBC_N='환생의 결정',RB_GC=40,RB_GB=.01,RB_GX=5;
-const rbEqN=()=>SLOT_ORDER.filter(k=>S.equip[k]&&S.equip[k].rbg).length;
+const RBC_N='환생의 결정',RB_GC=40,RB_GB=.01,RB_GX=5,RB_EV=60;
+const rbEqN=()=>SLOT_ORDER.filter(k=>S.equip[k]&&(S.equip[k].rbg||S.equip[k].rv)).length;
+const rbEvM=()=>1.1+.02*rebN();
+const rbEvG=()=>Math.round(3000*TP(1.8,growTier(S.lv)));
+const rbEvList=()=>growAll().filter(it=>godB(it)&&it.ga&&!it.rv);
+function rbEvolve(id){const it=growAll().find(x=>x.id===id);if(!it||!godB(it)||!it.ga||it.rv)return;if(rebN()<1)return log('환생한 사람만 진화시킬 수 있어요.','#ff5d6c');const g=rbEvG();if((S.rbc|0)<RB_EV)return log(`${RBC_N}이 부족해요. (${S.rbc|0}/${RB_EV})`,'#ff5d6c');if(S.gold<g)return log('골드가 부족해요.','#ff5d6c');
+if(rbArm!=='ev'+id){rbArm='ev'+id;render();clearTimeout(rbArmT);rbArmT=setTimeout(()=>{rbArm=null;render()},3000);return}rbArm=null;
+S.rbc-=RB_EV;S.gold-=g;it.rv=1;GROW_SIG='';try{relicSync()}catch(e){}sfx('enhOk');flash=.4;fx.push({k:'enh',t:1.2,c:REB_C});sparks(P.x,P.y-40,REB_C,40);log(`✨ <b style="color:${REB_C}">진화 성공!</b> <b>${esc(nm(it))}</b> · 능력치 각성 대비 <b>×${rbEvM().toFixed(2)}</b> (환생할수록 더 강해져요) · 착용 시 경험치 +${RB_GX}%`,REB_C);ST=stats();save();render();dirty=1}
 const rbF=()=>clamp(S.rbz|0,0,REB_MAX),rbOn=()=>rbF()>0&&!S.town&&!S.raid&&!TOWER&&!WB&&!DUEL&&!TRIAL;
 const rbMul=f=>({hp:1.4+.12*f,atk:1.25+.08*f,def:1.2,exp:2.2+.3*f,gold:1.5+.1*f});
 let RB_MAP=null,RB_MK='';
@@ -842,8 +848,8 @@ const g=rbGold(),canC=n>=1&&(S.rbc|0)>=RB_GC&&S.gold>=g;
 return`<div class="card" style="margin-bottom:10px;border-color:${REB_C}77;background:linear-gradient(135deg,#9ff5ff12,transparent)"><div class="nm" style="color:${REB_C}">⭐ 환생의 차원 <span class="lab" style="color:${REB_C}">환생한 사람만 입장</span></div>
 <div class="st" style="margin:4px 0 6px;line-height:1.6">${n?`환생 <b>${n}회</b> · <b>1~${n}층</b>까지 들어갈 수 있어요.`:'<b>환생 1회</b>부터 들어갈 수 있어요. ([전직] 탭 → 환생)'} 몬스터는 <b>지금 내 레벨 사냥터</b>보다 강하지만 경험치가 <b>×2.5~5.2</b>예요.<br>여기서만 <b style="color:${REB_C}">💠 ${RBC_N}</b>이 나와요 (보유 <b>${fmt(S.rbc|0)}</b>개 · 보스는 확정으로 <b>3+층수</b>개).</div>
 <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:5px">${fl}</div>
-${n?`<div class="sec" style="margin-top:10px">⭐ 환생의 장비 제작 <span class="lab">교환·판매 불가</span></div><div class="st" style="margin-bottom:6px">💠 ${RBC_N} <b>${RB_GC}개</b> + <b>${fmt(g)} G</b> · 지금 레벨에 맞는 <b style="color:${RAR[5].c}">유물</b> 등급 장비 · 환생 1회마다 능력치 <b>+${RB_GB*100}%</b> (지금 +${Math.round(n*RB_GB*100)}%) · 착용한 부위마다 <b>경험치 +${RB_GX}%</b> (지금 +${rbEqN()*RB_GX}%) · 레벨이 오르면 다시 만들어 더 강하게!</div>
-<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:5px">${SLOT_ORDER.map(sl=>`<button class="btn ${rbArm===sl?'primary':''}" style="padding:6px 0;font-size:13px" data-a="rbCraft" data-sl="${sl}" ${canC?'':'disabled'}>${rbArm===sl?'한 번 더!':(sl==='weapon'?JOBS[S.job]?JOBS[S.job].wn:SLOTS[sl].n:SLOTS[sl].n)}</button>`).join('')}</div>`:''}</div>`}
+${n?`<div class="sec" style="margin-top:10px">✨ 환생의 장비 진화 <span class="lab">각성한 신의 무구 → 환생한 신의 무구</span></div><div class="st" style="margin-bottom:6px">신의 무구 <b>최종 단계(각성)</b>를 💠 ${RBC_N} <b>${RB_EV}개</b> + <b>${fmt(rbEvG())} G</b>로 진화시켜요. 능력치 <b>×${rbEvM().toFixed(2)}</b> (환생 1회마다 +2%p · 최대 ×1.30) · 착용한 부위마다 <b>경험치 +${RB_GX}%</b> (지금 +${rbEqN()*RB_GX}%) · 레벨에 맞춰 계속 성장해요.</div>
+${(()=>{const L=rbEvList();if(!L.length)return`<div class="st" style="color:#9aa1c4">진화시킬 수 있는 <b>각성한 신의 무구</b>가 없어요. (대장장이 무쇠 → [신의 무구]에서 봉인을 다 풀고 각성시켜 주세요)</div>`;return L.map(it=>`<div class="mapc" style="padding:5px 0;border-top:1px solid rgba(255,255,255,.06)"><div style="flex:1">${iname(it)}${isEquipped(it.id)?' <span class="lab" style="color:#7be08a">착용 중</span>':''}</div><button class="btn ${rbArm==='ev'+it.id?'primary':''}" style="padding:4px 10px;font-size:12px;white-space:nowrap" data-a="rbEv" data-id="${it.id}" ${(S.rbc|0)>=RB_EV&&S.gold>=rbEvG()?'':'disabled'}>${rbArm==='ev'+it.id?'한 번 더!':'✨ 진화'}</button></div>`).join('')})()}`:''}</div>`}
 TITLES.shown={n:'그림자 주인',c:'#b04aff',ef:{atk:4,hp:4},how:'내 그림자 월드 보스 처치에 참여'};TITLES.shhunt={n:'그림자 사냥꾼',c:'#b04aff',ef:{atk:3,crit:1},how:'그림자 월드 보스 5회 처치'};
 TITLES.reb1={n:'환생자',c:REB_C,ef:{atk:3,hp:3},how:'첫 환생'};TITLES.reb5={n:'윤회의 전설',c:REB_C,ef:{atk:6,hp:6},how:'환생 5회'};TITLES.reb10={n:'영겁의 윤회자',c:REB_C,ef:{atk:10,hp:10},how:'환생 10회'};
 function rebCard(){const n=rebN();const ok=S.lv>=MAX_LV&&n<REB_MAX;return`<div class="card" style="margin-bottom:12px;border-color:${REB_C}77;background:linear-gradient(135deg,#9ff5ff14,transparent)"><div class="nm" style="color:${REB_C}">♻️ 환생 ${n?`<span class="lab" style="color:${REB_C}">${rebTag(n)} ${n}회 환생</span>`:''}</div>
@@ -8972,7 +8978,7 @@ if(a==='mkBuy'){if(b.disabled)return;b.disabled=true;mkBuy(b.dataset.id);return}
 if(a==='mkCancel'){mkCancel(b.dataset.id);return}
 if(a==='rsort'){rankSort=b.dataset.id;render();return}
 if(a==='rbGo'){rbEnter(id);render();return}
-if(a==='rbCraft'){rbCraft(b.dataset.sl);return}
+if(a==='rbEv'){rbEvolve(id);return}
 if(a==='mapGo'){if(!MAPS[id])return;const z=clamp(+b.dataset.z|0,0,zonesOf(id)-1),why=mapGoWhy();if(why)return log(why,'#ff5d6c');if(!mapPeople(id,z).length)return log('그곳에 있던 친구가 자리를 옮겼어요.','#9aa1c4');const f=warpFee(id,z);if(S.gold<f)return log('골드가 부족해요.','#ff5d6c');
 if(mapGoArm!==id+'-'+z){mapGoArm=id+'-'+z;render();clearTimeout(mapGoT);mapGoT=setTimeout(()=>{mapGoArm=null;render()},3000);return}mapGoArm=null;S.gold-=f;sfx('job');flash=.3;changeMap(id,z);log(`🏃 친구가 있는 <b>${areaName(id,z)}</b>(으)로 바로 이동했어요. (-${fmt(f)} G)`,'#5fe08a');render();return}
 if(a==='go'){if(!MAPS[id])return;changeMap(id,+b.dataset.z===1)}
@@ -9206,6 +9212,7 @@ if(x==='tcx'){ixSend(T.u,'tcx',{tid:T.tid});return tradeEnd('교환을 취소했
 });
 /* ---------- 업데이트 소식 ---------- */
 const PATCH=[
+{id:'p20261206j',d:'12월 6일',t:'✨ 환생의 장비는 진화로',items:['✨ 환생의 장비는 이제 <b>신의 무구 최종 단계(각성)에서 진화</b>시켜 얻어요! [지도] 탭 → ⭐ 환생의 차원 → 💠 환생의 결정 '+RB_EV+'개로 진화','📈 「⭐환생한 신의 무구」 능력치는 각성 대비 <b>×1.12~1.30</b> (환생할수록 더 강해져요) · 레벨에 맞춰 계속 성장 · 착용 부위마다 경험치 +5%','🔁 기존 환생의 장비 직접 제작은 없어졌어요.']},
 {id:'p20261206i',d:'12월 6일',t:'⭐ 환생의 차원',items:['⭐ <b>환생한 사람만 들어가는 사냥터</b> 「환생의 차원」이 열렸어요! [지도] 탭 맨 위에서 들어가요. 환생 횟수만큼 <b>1~10층</b>이 열려요.','⚔️ 몬스터는 지금 내 레벨 사냥터보다 강하지만 <b>경험치 ×2.5~5.2</b>! 환생 후 다시 키우기가 훨씬 빨라요.','💠 여기서만 <b>환생의 결정</b>이 나와요. 보스를 잡으면 확정으로 여러 개!','🛡️ 환생의 결정으로 <b>환생의 장비</b>(유물 등급)를 만들 수 있어요. 환생 1회마다 능력치 +1% · 착용 부위마다 경험치 +5% · 교환·판매 불가']},
 {id:'p20261206h',d:'12월 6일',t:'🏃 친구 곁으로 바로 이동',items:['🗺️ [지도] 탭에서 친구가 있는 사냥터 옆에 <b>🏃 이동</b> 버튼이 생겼어요. 두 번 누르면 이동술사 루나와 같은 요금으로 바로 그곳으로 가요!']},
 {id:'p20261206g',d:'12월 6일',t:'👤 그림자 보스 안정화',items:['👤 랭킹을 아직 불러오지 못해도 <b>월드 보스는 항상 그림자</b>로 나와요. 최근에 본 상위 10위 친구 기록으로 그림자를 만들어요.']},
@@ -10110,7 +10117,7 @@ addEventListener('pagehide',()=>{save();cloudSave(true)});addEventListener('befo
 }
 </script>
 <div id="verBar" hidden style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;background:#1c2140;border:1px solid #ffcf4a;color:#fff;border-radius:12px;padding:10px 14px;font:14px 'Noto Sans KR',sans-serif;box-shadow:0 8px 30px #0008">새 버전이 나왔어요. <button type="button" style="margin-left:8px;background:#ffcf4a;color:#1c0f05;border:0;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer" onclick="location.replace(location.pathname+'?v='+Date.now())">지금 업데이트</button></div>
-<script>(function(){var B='9c9032d8b079';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
+<script>(function(){var B='1aded876eb03';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
 if(first&&!sessionStorage.getItem('upd_'+m[1])){sessionStorage.setItem('upd_'+m[1],'1');location.replace(location.pathname+'?v='+m[1]);return}document.getElementById('verBar').hidden=false}catch(e){}}
 setTimeout(function(){chk(true)},300);setInterval(function(){chk(false)},180000)})();</script>
 </body>
