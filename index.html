@@ -876,6 +876,12 @@ let CPX=null;
 // ♻️ 환생: Lv.2500에서 Lv.1로 · 횟수만큼 영구 능력치 +5% · 경험치 +30% (최대 10회)
 const HI_LV=1650,HI_EXP=2.3,REB_MAX=10,REB_ST=5,REB_EXP=30,REB_C='#9ff5ff';
 const rebN=()=>clamp(S.reb|0,0,REB_MAX),rebTag=n=>n>0?'⭐'+(n>1?n:''):'';
+/* 🌀 환생 패시브: 직업마다 1개 · 환생 1/4/7/10회에 Ⅰ~Ⅳ단계 · 직업을 바꾸면 새 직업 패시브로 바뀌어요 */
+const RP_AT=[1,4,7,10],RP_RN=['Ⅰ','Ⅱ','Ⅲ','Ⅳ'];
+const RPAS={warrior:{n:'불굴',ic:'🛡️',v:[10,15,20,25],d:v=>`HP 30% 아래일 때 받는 피해 -${v}%`},archer:{n:'매의 눈',ic:'🦅',v:[5,7,10,12],d:v=>`멀리(220 이상) 있는 적에게 피해 +${v}%`},mage:{n:'마나 순환',ic:'🔮',v:[2,3,4,5],d:v=>`스킬을 쓸 때마다 최대 MP의 ${v}% 회복`},thief:{n:'급소 찌르기',ic:'🗡️',v:[10,15,20,25],d:v=>`치명타 피해 +${v}%`},priest:{n:'신의 손길',ic:'🙏',v:[10,15,20,25],d:v=>`힐 회복량 +${v}% (파티원에게도)`},gunner:{n:'철갑탄',ic:'🔫',v:[3,5,6,8],d:v=>`방어 관통 +${v}%`},summoner:{n:'계약 강화',ic:'📜',v:[10,15,20,25],d:v=>`소환수 피해 · 지속시간 +${v}%`},necro:{n:'영혼 수확',ic:'💀',v:[.5,.8,1.2,1.5],d:v=>`몬스터를 처치할 때마다 HP ${v}% 회복`},mech:{n:'오버클럭',ic:'⚙️',v:[3,5,6,8],d:v=>`스킬 재사용 대기시간 -${v}%`},cook:{n:'셰프의 비법',ic:'👨‍🍳',v:[10,15,22,30],d:v=>`내가 만든 음식 효과 +${v}%`},dknight:{n:'용의 피',ic:'🐉',v:[10,15,22,30],d:v=>`용 게이지 충전 +${v}%`},samurai:{n:'정신 집중',ic:'🧘',v:[10,15,22,30],d:v=>`기(氣) 충전 +${v}%`},bard:{n:'앙코르',ic:'🎼',v:[10,15,20,25],d:v=>`내 연주 효과(공격력·치명타·회복) +${v}%`},fallen:{n:'피의 갈증',ic:'🩸',v:[4,6,8,10],d:v=>`보스에게 주는 피해 +${v}%`},grav:{n:'중력 붕괴',ic:'🌀',v:[4,6,8,10],d:v=>`중력에 걸린 적에게 피해 +${v}%`}};
+const rpLv=n=>{n=n==null?rebN():n;let l=0;for(const a of RP_AT)if(n>=a)l++;return l};
+const rpV=(j,l)=>{j=j||S.job;l=l==null?rpLv():l;const R=RPAS[j];return R&&l>0?R.v[l-1]:0};
+const rpOn=j=>S.job===j&&rpV(j)>0;
 /* RBZ: 환생의 차원 · 환생한 사람만 들어가는 사냥터 (환생 횟수만큼 층이 열려요) */
 const RBC_N='환생의 결정',RB_GC=40,RB_GB=.01,RB_GX=5,RB_EV=80;
 const rbEqN=()=>SLOT_ORDER.filter(k=>S.equip[k]&&(S.equip[k].rbg||S.equip[k].rv)).length;
@@ -940,16 +946,21 @@ box.innerHTML=`<div style="font-size:26px">${f?'🏛️':'✨'}</div><b style="c
 function hofCard(){const rows=[];for(let L=MAX_ENH;L>=HOF_MIN;L--){const f=hofFirst(L),n=(NET.rank||[]).filter(r=>{const h=hofOf(r);return h&&+h[L]>0&&!rankHidden(r)}).length;rows.push(`<div class="mapc" style="padding:4px 0;border-top:1px solid rgba(255,255,255,.06)"><b style="width:46px;color:${L>=30?'#ffe066':L>=25?'#ff5ab4':'#c9a8ff'}">+${L}</b><div style="flex:1" class="st">${f?`🥇 <b style="color:var(--ink)">${esc(f.nk)}</b>${f.t>HOF_OLD?` · ${new Date(f.t+9*3600e3).toISOString().slice(5,10).replace('-','/')}`:' · 이전 기록'}${n>1?` · 달성 ${n}명`:''}`:'<span style="opacity:.6">아직 아무도 없어요 — 최초의 주인공이 되어 보세요!</span>'}</div></div>`)}
 return`<div class="card" style="margin-bottom:10px;border-color:#ffe06677"><div class="nm" style="color:#ffe066">🏛️ 명예의 전당 · 강화</div><div class="st" style="margin:2px 0 4px">단계별로 <b>가장 먼저</b> 달성한 모험가가 영원히 기록돼요. +25 「전설의 대장장이」 · +30 「신의 손」 칭호!</div>${rows.join('')}</div>`}
 TITLES.reb1={n:'환생자',c:REB_C,ef:{atk:3,hp:3},how:'첫 환생'};TITLES.reb5={n:'윤회의 전설',c:REB_C,ef:{atk:6,hp:6},how:'환생 5회'};TITLES.reb10={n:'영겁의 윤회자',c:REB_C,ef:{atk:10,hp:10},how:'환생 10회'};
+function rpHtml(){const R=RPAS[S.job];if(!R)return`<div class="st" style="margin-top:6px">🌀 <b>환생 패시브</b>: 직업을 가지면 환생 1·4·7·10회째에 직업마다 다른 패시브가 열려요.</div>`;const l=rpLv(),nx=RP_AT[l];
+return`<div style="margin-top:8px;padding:8px 10px;border-radius:10px;background:#9ff5ff10;border:1px solid #9ff5ff33"><div class="nm" style="font-size:14px">${R.ic} 환생 패시브 · ${esc(R.n)} ${l?`<span class="lab" style="color:${REB_C}">${RP_RN[l-1]}단계</span>`:'<span class="lab">잠김</span>'}</div>
+<div class="st" style="line-height:1.6">${R.v.map((v,i)=>`<span style="${i===l-1?`color:${REB_C};font-weight:700`:i<l?'':'opacity:.55'}">${RP_RN[i]} (환생 ${RP_AT[i]}회) ${R.d(v)}</span>`).join('<br>')}</div>
+<div class="st" style="margin-top:4px">${nx?`다음 단계: 환생 <b>${nx}회</b> (지금 ${rebN()}회)`:'🏆 최고 단계'} · 직업을 바꾸면 새 직업의 패시브로 바뀌어요.</div></div>`}
 function rebCard(){const n=rebN();const ok=S.lv>=MAX_LV&&n<REB_MAX;return`<div class="card" style="margin-bottom:12px;border-color:${REB_C}77;background:linear-gradient(135deg,#9ff5ff14,transparent)"><div class="nm" style="color:${REB_C}">♻️ 환생 ${n?`<span class="lab" style="color:${REB_C}">${rebTag(n)} ${n}회 환생</span>`:''}</div>
 <div class="st" style="margin:4px 0 6px;line-height:1.6">Lv.${MAX_LV}가 되면 <b>Lv.1로 환생</b>할 수 있어요. 장비 · 직업 · 골드 · 재료 · 펫 · 칭호는 <b>그대로</b>예요. 스탯 포인트는 다시 찍게 돼요.<br>환생할 때마다 <b>영구 공격력 · HP · 방어력 +${REB_ST}%</b>, <b>경험치 +${REB_EXP}%</b> (최대 ${REB_MAX}회) · 이름 앞에 ⭐ 표시 · 1/5/10회째 칭호</div>
 ${n?`<div class="st">지금 보너스: 능력치 <b style="color:${REB_C}">+${n*REB_ST}%</b> · 경험치 <b style="color:${REB_C}">+${n*REB_EXP}%</b></div>`:''}
+${rpHtml()}
 ${n>=REB_MAX?`<div class="st" style="color:${REB_C}">🏆 최대 환생 달성!</div>`:`<button class="btn ${ok?'primary':''}" style="width:100%;margin-top:6px" data-a="rebGo" ${ok?'':'disabled'}>${ok?`♻️ ${n+1}번째 환생하기`:`Lv.${MAX_LV}부터 환생할 수 있어요 (지금 Lv.${S.lv})`}</button>`}</div>`}
 function rebGo(){const n=rebN();if(S.lv<MAX_LV||n>=REB_MAX||S.raid||WB||DUEL||TOWER)return;
 showModal(`<div style="text-align:center;font-size:46px">♻️</div><h2 style="text-align:center;margin:4px 0;color:${REB_C}">${n+1}번째 환생</h2><p style="text-align:center;line-height:1.7">레벨이 <b>Lv.1</b>로 돌아가고, 찍어 둔 스탯 포인트가 초기화돼요.<br>장비 · 직업 · 골드 · 재료 · 펫 · 칭호는 그대로예요.<br><b style="color:${REB_C}">영구 능력치 +${(n+1)*REB_ST}% · 경험치 +${(n+1)*REB_EXP}%</b><br><span class="st">되돌릴 수 없어요.</span></p>`,{ok:'♻️ 환생하기',cancel:'취소',onOk:rebDo})}
 function rebDo(){const n=rebN();if(S.lv<MAX_LV||n>=REB_MAX)return;S.reb=n+1;S.lv=1;S.exp=0;for(const k of ['spS','spL','spM','spC','spA','spP'])S[k]=0;
 try{goTown(true)}catch(e){}if(S.reb===1)ttlGive('reb1');if(S.reb===5)ttlGive('reb5');if(S.reb===10)ttlGive('reb10');
 ST=stats();P.hp=ST.hp;P.mp=ST.mp;flash=1;shake=.6;sfx('job');fx.push({k:'lv',t:2});text(P.x,P.y-110,`♻️ ${S.reb}번째 환생!`,REB_C,30,2.4);
-log(`<b style="color:${REB_C}">♻️ ${S.reb}번째 환생!</b> Lv.1부터 다시 시작해요. 영구 능력치 +${S.reb*REB_ST}% · 경험치 +${S.reb*REB_EXP}%`,REB_C);
+log(`<b style="color:${REB_C}">♻️ ${S.reb}번째 환생!</b> Lv.1부터 다시 시작해요. 영구 능력치 +${S.reb*REB_ST}% · 경험치 +${S.reb*REB_EXP}%`,REB_C);if(RP_AT.includes(S.reb)&&RPAS[S.job]){const R=RPAS[S.job],l=rpLv();setTimeout(()=>{try{log(`🌀 <b style="color:${REB_C}">환생 패시브 「${R.n}」 ${RP_RN[l-1]}단계</b> ${l===1?'획득':'강화'}! ${R.d(rpV())}`,REB_C)}catch(e){}},600)}
 save();try{pushRank(true);cloudSave(true)}catch(e){}render()}
 let PFX_T=0;
 function stats(){relicSync();ttlAuto();const X=CPX||{};{const n=Date.now();if(n-PFX_T>5000){PFX_T=n;try{if(potFixAll())save()}catch(e){}}}
@@ -967,7 +978,7 @@ if(!X.reb){const rb=rebN()*REB_ST/100;if(rb){o.atk*=1+rb;o.hp*=1+rb;o.def*=1+rb}
 const md=X.job?{}:job().mod;o.atk*=md.atk||1;o.def*=md.def||1;o.hp*=md.hp||1;o.mp*=md.mp||1;o.crit+=md.crit||0;
 const ad=!X.job&&S.job!=='none'&&JADV[S.jobLv|0];if(ad){o.atk*=ad.atk;o.hp*=ad.hp;o.def*=ad.def;o.crit+=ad.crit}
 const pt=!X.pet&&S.pet&&petOf(S.pet);if(pt){const b=petBonus(pt);for(const k in b){if(k==='critP')o.crit+=b[k];else if(k==='crit')o.crit+=b[k]*.4;else o[k]*=1+b[k]/100}petOpOk(pt);for(const q of pt.op){const v=+q[1]||0;if(q[0]==='crit')o.crit+=v;else if(q[0]==='atk'||q[0]==='def'||q[0]==='hp'||q[0]==='mp')o[q[0]]*=1+v/100}}
-{const sy=raidSync();if(sy){o.atk*=sy.a;o.hp*=sy.h;o.def*=sy.d}}o.critRaw=o.crit;o.crit=Math.min(o.crit,CRIT_CAP);return o;
+if(rpOn('thief'))o.cdmg=(o.cdmg||0)+rpV();if(rpOn('fallen'))o.boss=(o.boss||0)+rpV();{const sy=raidSync();if(sy){o.atk*=sy.a;o.hp*=sy.h;o.def*=sy.d}}o.critRaw=o.crit;o.crit=Math.min(o.crit,CRIT_CAP);return o;
 }
 const cpOf=s=>{const v=Math.floor((+s.atk||0)*8+(+s.def||0)*5+(+s.hp||0)*0.8+(+s.mp||0)*0.4+(+s.crit||0)*(+s.atk||0)*0.1);return Number.isFinite(v)&&v>0?v:0};
 function cpOfState(st){if(!st||typeof st!=='object')return 0;const keep=S;try{st=fixArr(JSON.parse(JSON.stringify(st)));S=Object.assign(defState(),st);S.equip=Object.assign(defState().equip,st.equip||{});return cpOf(stats())}catch(e){return 0}finally{S=keep}}
@@ -1461,8 +1472,8 @@ const JOB_BAL={warrior:[.84,.89],archer:[.93,.93],mage:[1.17,.92],thief:[1.11,1.
 function hitMob(m,mult){
 if(m.dying)return;if(locked(m)){if(performance.now()-lockMsgT>2500){lockMsgT=performance.now();text(m.x,mobY(m)-m.h-20,'소환한 사람·파티만 공격할 수 있어요','#ffcf4a',15,1.4)}return}
 if(m.pv){duelHitOut(m,mult);return}
-const JB=JOB_BAL[S.job];if(JB)mult*=m.boss||m.wb?JB[1]:JB[0];if(SUP_J[S.job]&&supSolo())mult*=1.15;const BA=bardAura(),crit=rnd()*100<ST.crit+(P.forceCrit?100:0)+(BA==='crit'?8:0);let d=(BA==='atk'?1.15:1)*ST.atk*mult*(0.85+rnd()*0.3)*(P.buff>0?1.3:1)*(P.bless>0?1.2:1)*(m.curse>0?1.3:1)*(m.grav>0&&S.job==='grav'?1.2:1)*(P.drg>0&&S.job==='dknight'?1.3:1);if(S.job==='samurai'&&!m.pv){const was=P.ki|0;P.ki=Math.min(100,(P.ki||0)+(m.boss?1.5:1));if(was<100&&P.ki>=100){text(P.x,P.y-120,'⚔️ 기(氣) 가득! C로 발도 일섬','#ff5d8f',17,1.6);sfx('job')}}if(S.job==='dknight'&&!(P.drg>0)&&!m.pv){const was=P.dg|0;P.dg=Math.min(100,(P.dg||0)+(m.boss?1.2:.8));if(was<100&&P.dg>=100){text(P.x,P.y-120,'🐉 용의 힘 가득! C로 변신','#ff6a4a',17,1.6);sfx('job')}}if(crit)d*=1.8+(ST.cdmg||0)/100;if(m.boss&&!m.wb)d*=1+((ST.boss||0)+spPb(S.spP))/100;if(ST.gstrike&&!m.wb&&rnd()<.1){d*=3;text(m.x,mobY(m)-m.h-46,'⚡ 신의 일격','#ffe08a',18,1);sparks(m.x,mobY(m)-m.h/2,'#ffe08a',14)}
-d=Math.max(1,Math.round(d-m.def*0.5*(1-spPen(S.spP)/100)));if(m.wb){d=Math.max(1,Math.round(d/Math.max(1,ST.atk)*30*wbGear()*(m.sh&&m.sh.u===NET.uid?1.2:1)));if(WB){WB.pts+=d;if(performance.now()-(WB.svT||0)>1000){WB.svT=performance.now();wbPtsSave()}}}{let ab=0;if(m.sh>0&&!m.wb&&isHost()){ab=Math.min(m.sh,d);m.sh-=ab;if(m.sh<=0){m.sh=0;text(m.x,mobY(m)-m.h-40,'💥 보호막 파괴!','#9fe6ff',20,1.2)}}m.hp-=d-ab}if(TRIAL&&m.dummy)TRIAL.dmg.push([performance.now(),d]);sfx(crit?'crit':'hit');m.hitT=.15;m.aggro=8;
+const JB=JOB_BAL[S.job];if(JB)mult*=m.boss||m.wb?JB[1]:JB[0];if(SUP_J[S.job]&&supSolo())mult*=1.15;const BA=bardAura(),bdm=bardRp(),crit=rnd()*100<ST.crit+(P.forceCrit?100:0)+(BA==='crit'?8*bdm:0);let d=(BA==='atk'?1+.15*bdm:1)*(rpOn('archer')&&Math.abs(m.x-P.x)>220?1+rpV()/100:1)*ST.atk*mult*(0.85+rnd()*0.3)*(P.buff>0?1.3:1)*(P.bless>0?1.2:1)*(m.curse>0?1.3:1)*(m.grav>0&&S.job==='grav'?1.2+rpV('grav')/100:1)*(P.drg>0&&S.job==='dknight'?1.3:1);if(S.job==='samurai'&&!m.pv){const was=P.ki|0;P.ki=Math.min(100,(P.ki||0)+(m.boss?1.5:1)*(1+rpV('samurai')/100));if(was<100&&P.ki>=100){text(P.x,P.y-120,'⚔️ 기(氣) 가득! C로 발도 일섬','#ff5d8f',17,1.6);sfx('job')}}if(S.job==='dknight'&&!(P.drg>0)&&!m.pv){const was=P.dg|0;P.dg=Math.min(100,(P.dg||0)+(m.boss?1.2:.8)*(1+rpV('dknight')/100));if(was<100&&P.dg>=100){text(P.x,P.y-120,'🐉 용의 힘 가득! C로 변신','#ff6a4a',17,1.6);sfx('job')}}if(crit)d*=1.8+(ST.cdmg||0)/100;if(m.boss&&!m.wb)d*=1+((ST.boss||0)+spPb(S.spP))/100;if(ST.gstrike&&!m.wb&&rnd()<.1){d*=3;text(m.x,mobY(m)-m.h-46,'⚡ 신의 일격','#ffe08a',18,1);sparks(m.x,mobY(m)-m.h/2,'#ffe08a',14)}
+d=Math.max(1,Math.round(d-m.def*0.5*(1-Math.min(100,spPen(S.spP)+(rpOn('gunner')?rpV():0))/100)));if(m.wb){d=Math.max(1,Math.round(d/Math.max(1,ST.atk)*30*wbGear()*(m.sh&&m.sh.u===NET.uid?1.2:1)));if(WB){WB.pts+=d;if(performance.now()-(WB.svT||0)>1000){WB.svT=performance.now();wbPtsSave()}}}{let ab=0;if(m.sh>0&&!m.wb&&isHost()){ab=Math.min(m.sh,d);m.sh-=ab;if(m.sh<=0){m.sh=0;text(m.x,mobY(m)-m.h-40,'💥 보호막 파괴!','#9fe6ff',20,1.2)}}m.hp-=d-ab}if(TRIAL&&m.dummy)TRIAL.dmg.push([performance.now(),d]);sfx(crit?'crit':'hit');m.hitT=.15;m.aggro=8;
 if(!m.boss&&!NOKB)m.kb=(m.x>P.x?1:-1)*140;
 if(m.stackT<=0)m.stack=0;m.stackT=.5;
 text(m.x+(rnd()-.5)*16,mobY(m)-m.h-10-m.stack*22,fmt(d)+(crit?'!':''),crit?'#ff9a3d':'#fff',crit?26:20,.9);m.stack++;
@@ -1686,7 +1697,7 @@ const r=f.relic?15:13;ctx.fillStyle=f.c;ctx.beginPath();ctx.moveTo(0,-r);ctx.lin
 ctx.shadowBlur=0;ctx.fillStyle='rgba(255,255,255,.85)';ctx.beginPath();ctx.moveTo(0,-r*.6);ctx.lineTo(r*.3,0);ctx.lineTo(0,-r*.1);ctx.closePath();ctx.fill();ctx.restore();ctx.globalAlpha=1}
 let hiWarnMap=-1;function reward(m){
 if(m.boss&&S.raid&&!S.town){raidClear(m);return}
-if(S.job==='necro'&&!m.boss&&rnd()<.2)necroRaise(m.x,mobY(m));
+if(S.job==='necro'&&!m.boss&&rnd()<.2)necroRaise(m.x,mobY(m));if(rpOn('necro')&&P.dead<=0)P.hp=Math.min(ST.hp,P.hp+ST.hp*rpV()/100);
 if(S.job==='cook'&&m.boss){const n=3;S.ingr=(S.ingr|0)+n;text(m.x,mobY(m)-m.h-74,'🥕 식재료 +'+n,'#ffb35a',14,1.1)}
 try{if(!m.boss&&!S.town&&!S.raid&&!WB&&!DUEL&&!TOWER&&isHost())hbRoll()}catch(e){}
 S.kills++;try{if((S.zone|0)<2)questKill(S.map,m.k,!!m.boss)}catch(e){}const t=S.map;sfx('kill');setTimeout(()=>sfx('coin'),60);
@@ -1779,7 +1790,7 @@ else{const p=(el-e.w)/(tot-e.w);ctx.globalAlpha=Math.max(0,1-p);ctx.fillStyle=e.
 ctx.restore()}}
 function hurtP(raw,fromX){if(TRIAL&&!S.town)return false;
 if(P.inv>0||P.dead>0)return false;if(ST.gguard&&rnd()<.15){P.inv=.5;text(P.x,P.y-80,'🛡️ 신의 가호','#ffe08a',16,1);sparks(P.x,P.y-40,'#ffe08a',10);return false}
-if(S.raid&&!S.town&&!WB&&+S.raid.cp>0&&+S.raid.me>0)raw*=clamp(S.raid.me/S.raid.cp,.01,100);let red=Math.min(.7,ST.def/(ST.def+3*raw))*(S.raid&&!S.town&&curRaid()&&(curRaid().tr||[]).includes('pierce')?.4:1),d=Math.max(1,Math.round(raw*(0.9+rnd()*0.2)*(1-red)*(P.bless>0?.85:1)*(P.bone>0?.7:1)));if(S.raid&&!S.town&&!WB){const cap=Math.ceil(ST.hp*RD_CAP[rdfOf(S.raid)]);if(d>cap)d=cap}P.hp-=d;P.inv=.8;P.combat=5;sfx('hurt');P.vy=-260;P.onG=false;{const kd=P.x<fromX?-1:1,wd=kd<0?P.x-16:W-16-P.x;P.kb=kd*280*clamp((wd-40)/200,0,1)}
+if(S.raid&&!S.town&&!WB&&+S.raid.cp>0&&+S.raid.me>0)raw*=clamp(S.raid.me/S.raid.cp,.01,100);let red=Math.min(.7,ST.def/(ST.def+3*raw))*(S.raid&&!S.town&&curRaid()&&(curRaid().tr||[]).includes('pierce')?.4:1),d=Math.max(1,Math.round(raw*(0.9+rnd()*0.2)*(1-red)*(P.bless>0?.85:1)*(P.bone>0?.7:1)*(rpOn('warrior')&&P.hp<ST.hp*.3?1-rpV()/100:1)));if(S.raid&&!S.town&&!WB){const cap=Math.ceil(ST.hp*RD_CAP[rdfOf(S.raid)]);if(d>cap)d=cap}P.hp-=d;P.inv=.8;P.combat=5;sfx('hurt');P.vy=-260;P.onG=false;{const kd=P.x<fromX?-1:1,wd=kd<0?P.x-16:W-16-P.x;P.kb=kd*280*clamp((wd-40)/200,0,1)}
 text(P.x,P.y-70,'-'+fmt(d),'#c77dff',20,.9);
 if(P.hp<=0&&S.raid){P.hp=0;P.dead=3;setTimeout(()=>sfx('die'),120);S.raid.lives=Math.max(0,(S.raid.lives|0)-1);log(S.raid.lives>0?`쓰러졌습니다… 남은 목숨 <b>${S.raid.lives}</b>개 · 잠시 후 보스방에서 부활해요.`:'목숨을 모두 잃었어요…','#ff5d6c');save()}
 else if(P.hp<=0&&TOWER&&!S.town){P.hp=0;P.dead=99;setTimeout(()=>sfx('die'),120);twEnd('dead')}
@@ -1792,8 +1803,8 @@ function shoot(kind,mult,pierce,speed,range,yo){projs.push({kind,x:P.x+P.dir*18,
 const nearMobs=(cx,rx,ry,n)=>mobs.filter(m=>!m.dying&&!locked(m)&&Math.abs(m.x-cx)<rx+m.w/2&&Math.abs(plats[m.plat].y-P.y)<ry).sort((a,b)=>Math.abs(a.x-cx)-Math.abs(b.x-cx)).slice(0,n||99);
 function attack(k){
 if(cd[k]>0||P.dead>0)return;const sk=jsk(k);if(!sk)return;
-if(k!=='z'){const c=mpCost(k);if(P.mp<c)return;P.mp-=c}
-cd[k]=sk.cd*(k==='z'?1/(1+spAs(S.spA)/100):(1-.04*Math.max(0,Math.min(7,(S.jobLv|0)-5)))*(1-spCdr(S.spC)/100));P.swing=.25;P.sk=k;NET.swingN++;sfx((CAST[S.job]||CAST.none)[ADV_NEED[k]?'c':k]);const J=S.job,later=(t,fn)=>queue.push({t,fn});
+if(k!=='z'){const c=mpCost(k);if(P.mp<c)return;P.mp-=c;if(rpOn('mage'))P.mp=Math.min(ST.mp,P.mp+ST.mp*rpV()/100)}
+cd[k]=sk.cd*(k==='z'?1/(1+spAs(S.spA)/100):(1-.04*Math.max(0,Math.min(7,(S.jobLv|0)-5)))*(1-spCdr(S.spC)/100)*(rpOn('mech')?1-rpV()/100:1));P.swing=.25;P.sk=k;NET.swingN++;sfx((CAST[S.job]||CAST.none)[ADV_NEED[k]?'c':k]);const J=S.job,later=(t,fn)=>queue.push({t,fn});
 if(k!=='z'&&k!=='x')try{skBcast(k)}catch(e){}
 if(ADV_NEED[k]){if('ghjklv'.includes(k)){ultSkill(J,k,later);return}advSkill(J,k,later);return}
 {const F=B1_FN[J]&&B1_FN[J][k];if(F){try{F(later)}catch(e){console.error(e)}return}}
@@ -1820,13 +1831,13 @@ else{const ts=mobs.filter(m=>!m.dying&&!locked(m)&&Math.abs(m.x-P.x)<300&&Math.a
 function partyEmit(k,v,t){if(!IX.party||!NET.mapRoom||!online())return;NET.mapRoom.emit('pbuf',{k,v:+v||0,t:+t||0}).catch(()=>{})}
 function healSelf(p,cleanse){if(P.dead>0)return;const a=Math.round(ST.hp*p);P.hp=Math.min(ST.hp,P.hp+a);text(P.x,P.y-84,'+'+fmt(a),'#7dffb0',18,1);sparks(P.x,P.y-40,'#c8ffb0',16);if(cleanse&&ailing())ailClear()}
 function blessSelf(t){P.bless=Math.max(P.bless||0,t);text(P.x,P.y-120,'✨ 축복 (공격 +20% · 받는 피해 -15%)','#ffe08a',15,1.6);fx.push({k:'ring',x:P.x,y:P.y,t:.6})}
-function partyHeal(p,cleanse){healSelf(p,cleanse);partyEmit(cleanse?'healc':'heal',p,0)}
+function partyHeal(p,cleanse){if(rpOn('priest'))p=Math.min(1,p*(1+rpV()/100));healSelf(p,cleanse);partyEmit(cleanse?'healc':'heal',p,0)}
 function partyBless(t){blessSelf(t);partyEmit('bless',0,t)}
 function sanctTick(){const ts=nearMobs(P.x,260,140);ts.forEach(m=>hitMob(m,1.4));fx.push({k:'ring',x:P.x,y:P.y,t:.5});partyHeal(.05,false)}
 let SUMS=[];const SUM_LIFE={sp:20,gl:25,ph:12,dr:3.6,sk:18,gh:10,rb:1e9,dn:15,mg:3.6,ef:15,ei:15,et:15,gf:12,ti:15,un:20,sa:15,rp:12,ab:15,bd:20},SUM_MAX={sa:3,sp:3,gh:3,dn:2};
 function sumAdd(k,x){const life=SUM_LIFE[k],mx=k==='sk'?(P.lich>0?6:4):SUM_MAX[k];if(mx){const sp=SUMS.filter(u=>u.k===k);if(sp.length>=mx)SUMS.splice(SUMS.indexOf(sp[0]),1)}else SUMS=SUMS.filter(u=>u.k!==k);
-const u={k,x:x!=null?x:P.x-P.dir*30,y:P.y-(k==='gl'||k==='sk'||k==='rb'||k==='sa'||k==='ab'||k==='ti'||k==='un'?0:k==='ph'||k==='gf'?130:k==='bd'?0:70),t:life,cd:.4,a:rnd()*6};if(k==='sk'){u.mhp=u.hp=Math.max(1,ST.hp*.6);u.ht=.6}SUMS.push(u);sparks(u.x,u.y-20,'#c8a8ff',14);fx.push({k:'ring',x:u.x,y:k==='gl'?P.y:u.y+20,t:.5});return u}
-let NOKB=false;function sumHit(m,mult){NOKB=true;try{hitMob(m,mult*(P.sumBuf>0?1.6:1))}finally{NOKB=false}}
+const u={k,x:x!=null?x:P.x-P.dir*30,y:P.y-(k==='gl'||k==='sk'||k==='rb'||k==='sa'||k==='ab'||k==='ti'||k==='un'?0:k==='ph'||k==='gf'?130:k==='bd'?0:70),t:life<1e8&&rpOn('summoner')?life*(1+rpV()/100):life,cd:.4,a:rnd()*6};if(k==='sk'){u.mhp=u.hp=Math.max(1,ST.hp*.6);u.ht=.6}SUMS.push(u);sparks(u.x,u.y-20,'#c8a8ff',14);fx.push({k:'ring',x:u.x,y:k==='gl'?P.y:u.y+20,t:.5});return u}
+let NOKB=false;function sumHit(m,mult){NOKB=true;try{hitMob(m,mult*(P.sumBuf>0?1.6:1)*(rpOn('summoner')?1+rpV()/100:1))}finally{NOKB=false}}
 function sumTick(dt){if(P.sumBuf>0)P.sumBuf-=dt;if(P.lich>0)P.lich-=dt;if(P.bone>0)P.bone-=dt;if(S.town||(S.job!=='summoner'&&S.job!=='necro'&&S.job!=='mech')||P.dead>0){if(SUMS.length)SUMS=[];return}
 if(S.job==='mech'&&!SUMS.some(u=>u.k==='rb')){const r=sumAdd('rb');r.dir=P.dir}
 if(!sumTick._w&&(S.job==='summoner'||S.job==='necro')){sumTick._w=1;SPX.warm(S.job==='summoner'?['sp','gl','ph','ef','ei','et','gf','ti','un','dr']:['sk','gh','sa','rp','ab','bd'])}
@@ -3916,7 +3927,7 @@ setInterval(()=>{try{if(S.xcB&&!(S.xcB.t>0))S.xcB=null;else if(S.xcB&&!document.
 /* ---------- 요리사 · 요리 ---------- */
 const MEALS={stk:{n:'든든한 스테이크',ic:'🥩',need:5,ef:{atk:10},d:'공격력 +10%'},soup:{n:'보양 삼계탕',ic:'🍲',need:5,ef:{hp:15},d:'최대 HP +15%'},cookie:{n:'행운 쿠키',ic:'🍪',need:8,ef:{crit:5},d:'치명타 +5'},feast:{n:'셰프의 만찬',ic:'🍱',need:20,ef:{atk:8,hp:10,crit:3,exp:10},d:'공격력 +8% · HP +10% · 치명타 +3 · 경험치 +10%'}};
 const MEAL_T=30*60e3;
-function mealEf(k){const M=S.meal;if(!M||!MEALS[M.k]||Date.now()>(+M.until||0)||(!M.p&&S.job!=='cook'))return 0;return MEALS[M.k].ef[k]||0}
+function mealEf(k){const M=S.meal;if(!M||!MEALS[M.k]||Date.now()>(+M.until||0)||(!M.p&&S.job!=='cook'))return 0;return(MEALS[M.k].ef[k]||0)*(!M.p&&rpOn('cook')?1+rpV()/100:1)}
 function partyHere(){if(!IX.party)return[];const here=new Set((NET.mapPeers||[]).map(p=>p.by));return IX.party.members.filter(m=>m.u!==NET.uid&&here.has(m.u))}
 function cookMeal(k,share){const R=MEALS[k];if(!R||S.job!=='cook')return;const mates=share?partyHere():[],need=R.need*(1+mates.length);if((S.ingr|0)<need)return log(`식재료가 부족해요 (${need}개 필요 · 보유 ${S.ingr|0}개)`,'#ff5d6c');
 S.ingr-=need;S.meal={k,until:Date.now()+MEAL_T};ST=stats();for(const m of mates)ixSend(m.u,'meal',{k});sfx('job');sparks(P.x,P.y-40,'#ffb35a',24);text(P.x,P.y-110,R.ic+' '+R.n+'!','#ffb35a',20,1.6);
@@ -3937,6 +3948,7 @@ BARD_SONGS.forEach(B=>{B.ev=[];let t=0;for(const tk of B.mel.split(' ')){const[a
 const BARD={t:0,beat:0,i:0,aT:0,aV:null,nT:0,hT:0,run:false};
 function bardSongMe(){return S.job==='bard'&&!S.town&&P.dead<=0?BARD_SONGS[clamp(S.bsong|0,0,2)]:null}
 function bardPlaying(){try{return!!(bardSongMe()&&S.sfxOn&&SND.ctx&&SND.ctx.state==='running')}catch(e){return false}}
+function bardRp(){try{return rpOn('bard')&&bardSongMe()?1+rpV()/100:1}catch(e){return 1}}
 function bardAura(){const now=performance.now();if(now-BARD.aT<500)return BARD.aV;BARD.aT=now;let v=null;const me=bardSongMe();if(me)v=me.k;else if(IX.party&&!S.town){try{const ids=new Set(partyHere().map(m=>m.u));for(const p of NET.mapPeers||[]){const b=+((p.presence||{}).bs)|0;if(b>0&&ids.has(p.by)){v=BARD_SONGS[clamp(b-1,0,2)].k;break}}}catch(e){}}BARD.aV=v;return v}
 function bardNote(m,t,dur,type,vol){if(!m)return;const c=SND.ctx,o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.value=mf(m);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.02);g.gain.exponentialRampToValueAtTime(vol*.6,t+dur*.4);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g);g.connect(SND.sfx);o.start(t);o.stop(t+dur+.05)}
 function bardPluck(i,big){try{if(!SND.ctx||!S.sfxOn||SND.ctx.state!=='running')return;const B=BARD_SONGS[clamp(S.bsong|0,0,2)],ch=B.ch[0],t=SND.ctx.currentTime;const n=ch[(i|0)%3]+24+(big?12:0);bardNote(n,t,.25,'triangle',big?.09:.06);if(big)bardNote(n-12,t+.06,.35,'triangle',.06)}catch(e){}}
@@ -3948,7 +3960,7 @@ else if(B.bb===3){const ch=B.ch[Math.floor(bt/B.bb)%B.ch.length];bardNote(ch[1]+
 while(BARD.i<B.ev.length&&B.ev[BARD.i][1]<bt+1-1e-6){const[n,st,du]=B.ev[BARD.i];if(n)bardNote(n,BARD.t+(st-bt)*spb,Math.max(.12,du*spb*.92),B.w,B.w==='square'?.028:.06);BARD.i++}
 BARD.t+=spb;BARD.beat++;if(BARD.beat>=B.len){BARD.beat=0;BARD.i=0}}}
 setInterval(()=>{try{bardSched()}catch(e){}},60);
-function bardTick(dt){const a=bardAura();if(a==='heal'&&!S.town&&P.dead<=0)P.hp=Math.min(ST.hp,P.hp+ST.hp*.015*dt);const me=bardSongMe();if(me){BARD.nT-=dt;if(BARD.nT<=0){BARD.nT=.7;fx.push({k:'emo',e:rnd()<.5?'♪':'♫',x:P.x+(rnd()-.5)*50,y0:P.y-50,y1:P.y-110,t:1,max:1,s:16})}}}
+function bardTick(dt){const a=bardAura();if(a==='heal'&&!S.town&&P.dead<=0)P.hp=Math.min(ST.hp,P.hp+ST.hp*.015*bardRp()*dt);const me=bardSongMe();if(me){BARD.nT-=dt;if(BARD.nT<=0){BARD.nT=.7;fx.push({k:'emo',e:rnd()<.5?'♪':'♫',x:P.x+(rnd()-.5)*50,y0:P.y-50,y1:P.y-110,t:1,max:1,s:16})}}}
 function bardCard(){if(S.job!=='bard')return'';const cur=clamp(S.bsong|0,0,2);return`<div class="card" style="border-color:#c87dff;margin-bottom:10px"><div class="nm">🎵 연주할 노래 <span class="lab">사냥터에서 자동으로 연주 · 같은 사냥터의 파티원도 효과를 받아요</span></div><div class="acts" style="margin-top:6px">${BARD_SONGS.map((B,i)=>`<button class="btn sm ${i===cur?'primary':''}" data-a="bsong" data-k="${i}">${B.ic} ${B.n}</button>`).join('')}</div><div class="st" style="margin-top:6px">${BARD_SONGS.map((B,i)=>`${B.ic} <b style="color:${B.c}">${B.n}</b> · ${B.d}`).join('<br>')}</div><div class="st" style="margin-top:6px;color:#9aa0c0">🔊 멜로디는 <b>효과음</b>이 켜져 있을 때 들려요. 연주하는 동안 배경음악은 잠시 꺼져요.</div></div>`}
 function dkTransform(){if(S.job!=='dknight')return;P.dg=0;P.drg=10;P.drgB=.3;P.inv=Math.max(P.inv,1);flash=.5;shake=.5;sfx('boss');fx.push({k:'nova',x:P.x,y:P.y-30,c:'#ff6a4a',t:.9,max:.9,r:420});sparks(P.x,P.y-40,'#ff6a4a',40);text(P.x,P.y-150,'🐉 드래곤 변신!','#ff6a4a',26,1.8)}
 function dkTick(dt){if(S.job!=='dknight'){P.drg=0;return}if(!(P.drg>0))return;P.drg-=dt;P.drgB=(P.drgB||0)-dt;if(P.drgB<=0&&P.dead<=0&&!S.town){P.drgB=.8;const ts=targetsFront(380,6);ts.forEach(m=>hitMob(m,.6));fx.push({k:'beam',x0:P.x+P.dir*40,x1:P.x+P.dir*420,y:P.y-92,c:'#ff8a3d',t:.35,max:.35,w:26});fxEmb(P.x+P.dir*200,P.y-70,'#ffb04a',4,40);if(ts.length)sfx('hit')}if(P.drg<=0){P.drg=0;text(P.x,P.y-110,'변신이 풀렸어요','#cfd4e6',14,1)}}
@@ -9469,6 +9481,7 @@ if(x==='tcx'){ixSend(T.u,'tcx',{tid:T.tid});return tradeEnd('교환을 취소했
 });
 /* ---------- 업데이트 소식 ---------- */
 const PATCH=[
+{id:'p20261207q',d:'12월 6일',t:'🌀 환생 패시브',items:['♻️ 환생하면 <b>직업마다 다른 패시브</b>가 열려요! 환생 <b>1·4·7·10회</b>째에 Ⅰ→Ⅳ단계로 강해져요.','🛡️ 전사 불굴 · 🦅 궁수 매의 눈 · 🔮 마법사 마나 순환 · 🗡️ 도적 급소 찌르기 · 🙏 성직자 신의 손길 · 🔫 총잡이 철갑탄 · 📜 소환사 계약 강화 · 💀 사령술사 영혼 수확 · ⚙️ 메카닉 오버클럭 · 👨‍🍳 요리사 셰프의 비법 · 🐉 용기사 용의 피 · 🧘 무사 정신 집중 · 🎼 음유시인 앙코르 · 🩸 타락천사 피의 갈증 · 🌀 중력술사 중력 붕괴','🔄 직업을 바꾸면 패시브도 <b>새 직업의 패시브</b>로 바뀌어요 (단계는 환생 횟수 그대로). [전직] 탭 환생 카드에서 효과를 볼 수 있어요.']},
 {id:'p20261207p',d:'12월 6일',t:'💬 감정 표현 추가',items:['😊 감정 표현에 <b style="color:#7be08a">파티 ㄱㄱ</b> · <b style="color:#ff8a7a">레이드 ㄱㄱ</b>가 생겼어요! 친구들에게 같이 하자고 말해 보세요.']},
 {id:'p20261207o',d:'12월 6일',t:'🤖 자동 사냥 구석 몰림 개선',items:['🧱 벽 가까이에서는 맞아도 덜 밀려나요. 벽에 딱 붙어 갇히지 않아요.','🦘 자동 사냥 중 벽에 몰리고 몬스터가 한쪽에 5마리 이상(HP 50% 아래면 3마리) 쌓이면, <b>점프로 무리를 넘어 열린 쪽으로 빠져나와</b> 다시 싸워요.','🎯 주변에 몬스터가 없으면 <b>화면 가운데</b>로 돌아가서 기다려요. 양쪽 어디서 나와도 빨리 잡아요.','📣 친구 강화 응원 알림에 <b>✕ 닫기</b> 버튼이 생겼어요.']},
 {id:'p20261207n',d:'12월 6일',t:'⚖️ 사냥터 밸런스 조정',items:['⚔️ 높은 사냥터일수록 몬스터가 거의 아프지 않던 문제를 고쳤어요. <b>사냥터 몬스터 공격력이 사냥터에 맞게 강해져요</b> (Lv.50 사냥터부터 조금씩 · 가장 높은 사냥터는 크게). 그 레벨에 맞는 장비면 한 대에 HP 1~2% 정도라 자동 물약으로 충분히 버텨요. 레이드·월드보스·무한의 탑은 그대로예요.','📈 <b>Lv.1000을 넘자마자 필요 경험치가 2배로 뛰던 벽</b>을 없앴어요. Lv.1001~1050 동안 서서히 늘어나요 (이 구간 필요 경험치가 줄어요 · Lv.1050부터는 전과 같아요).','💡 장비가 많이 약하면 높은 사냥터에서 쓰러질 수 있어요. 🎯 추천 사냥터를 참고하세요.']},
@@ -10485,7 +10498,7 @@ addEventListener('pagehide',()=>{save();cloudSave(true)});addEventListener('befo
 }
 </script>
 <div id="verBar" hidden style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;background:#1c2140;border:1px solid #ffcf4a;color:#fff;border-radius:12px;padding:10px 14px;font:14px 'Noto Sans KR',sans-serif;box-shadow:0 8px 30px #0008">새 버전이 나왔어요. <button type="button" style="margin-left:8px;background:#ffcf4a;color:#1c0f05;border:0;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer" onclick="location.replace(location.pathname+'?v='+Date.now())">지금 업데이트</button></div>
-<script>(function(){var B='ccdec0843f94';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
+<script>(function(){var B='415ff8cdc92b';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
 if(first&&!sessionStorage.getItem('upd_'+m[1])){sessionStorage.setItem('upd_'+m[1],'1');location.replace(location.pathname+'?v='+m[1]);return}document.getElementById('verBar').hidden=false}catch(e){}}
 setTimeout(function(){chk(true)},300);setInterval(function(){chk(false)},180000)})();</script>
 </body>
