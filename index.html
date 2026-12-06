@@ -1779,7 +1779,7 @@ else{const p=(el-e.w)/(tot-e.w);ctx.globalAlpha=Math.max(0,1-p);ctx.fillStyle=e.
 ctx.restore()}}
 function hurtP(raw,fromX){if(TRIAL&&!S.town)return false;
 if(P.inv>0||P.dead>0)return false;if(ST.gguard&&rnd()<.15){P.inv=.5;text(P.x,P.y-80,'🛡️ 신의 가호','#ffe08a',16,1);sparks(P.x,P.y-40,'#ffe08a',10);return false}
-if(S.raid&&!S.town&&!WB&&+S.raid.cp>0&&+S.raid.me>0)raw*=clamp(S.raid.me/S.raid.cp,.01,100);let red=Math.min(.7,ST.def/(ST.def+3*raw))*(S.raid&&!S.town&&curRaid()&&(curRaid().tr||[]).includes('pierce')?.4:1),d=Math.max(1,Math.round(raw*(0.9+rnd()*0.2)*(1-red)*(P.bless>0?.85:1)*(P.bone>0?.7:1)));if(S.raid&&!S.town&&!WB){const cap=Math.ceil(ST.hp*RD_CAP[rdfOf(S.raid)]);if(d>cap)d=cap}P.hp-=d;P.inv=.8;P.combat=5;sfx('hurt');P.vy=-260;P.onG=false;P.kb=(P.x<fromX?-1:1)*280;
+if(S.raid&&!S.town&&!WB&&+S.raid.cp>0&&+S.raid.me>0)raw*=clamp(S.raid.me/S.raid.cp,.01,100);let red=Math.min(.7,ST.def/(ST.def+3*raw))*(S.raid&&!S.town&&curRaid()&&(curRaid().tr||[]).includes('pierce')?.4:1),d=Math.max(1,Math.round(raw*(0.9+rnd()*0.2)*(1-red)*(P.bless>0?.85:1)*(P.bone>0?.7:1)));if(S.raid&&!S.town&&!WB){const cap=Math.ceil(ST.hp*RD_CAP[rdfOf(S.raid)]);if(d>cap)d=cap}P.hp-=d;P.inv=.8;P.combat=5;sfx('hurt');P.vy=-260;P.onG=false;{const kd=P.x<fromX?-1:1,wd=kd<0?P.x-16:W-16-P.x;P.kb=kd*280*clamp((wd-40)/200,0,1)}
 text(P.x,P.y-70,'-'+fmt(d),'#c77dff',20,.9);
 if(P.hp<=0&&S.raid){P.hp=0;P.dead=3;setTimeout(()=>sfx('die'),120);S.raid.lives=Math.max(0,(S.raid.lives|0)-1);log(S.raid.lives>0?`쓰러졌습니다… 남은 목숨 <b>${S.raid.lives}</b>개 · 잠시 후 보스방에서 부활해요.`:'목숨을 모두 잃었어요…','#ff5d6c');save()}
 else if(P.hp<=0&&TOWER&&!S.town){P.hp=0;P.dead=99;setTimeout(()=>sfx('die'),120);twEnd('dead')}
@@ -3616,13 +3616,18 @@ else{if((S.mpPot<=0&&(S.mpPot2|0)<=0)||P.mp>=ST.mp)return;const big=(S.mpPot2|0)
 cd[type]=S.raid?Math.max(POT_CD,3):POT_CD;dirty=1;sfx('potion');
 }
 /* ---------- 자동 사냥 ---------- */
-const AT={id:null,t:0,prog:1e9,stuck:0,pl:null,plT:0,mv:false};
+const AT={id:null,t:0,prog:1e9,stuck:0,pl:null,plT:0,mv:false,esc:null,escT:0};
 function autoIntent(){
 const I={},now=performance.now()/1000,ok=m=>m&&!m.dying&&!locked(m);
 const sc=m=>{const dy=plats[m.plat].y-P.y;return Math.abs(m.x-P.x)+Math.abs(dy)*1.6+(Math.abs(dy)>=40?220:0)-(m.boss?300:0)};
 let best=AT.id?mobs.find(m=>m.id===AT.id):null;if(!ok(best))best=null;
+// 벽에 몰렸을 때: 몬스터가 한쪽에 쌓여 있으면 점프로 무리를 넘어 열린 쪽으로 빠져나와요
+if(AT.esc){const E=AT.esc;if(now>E.t||P.dead>0||(E.d>0?P.x>=E.x:P.x<=E.x))AT.esc=null;else{I[E.d>0?'right':'left']=1;if(P.onG&&now-E.t0<.15)I.jump=1;return I}}
+if(P.onG&&now>AT.escT&&P.dead<=0){const WL=P.x<130,WR=P.x>W-130;if(WL||WR){const d=WL?1:-1,lv=mobs.filter(m=>ok(m)&&Math.abs(plats[m.plat].y-P.y)<70),fr=lv.filter(m=>(m.x-P.x)*d>-20&&(m.x-P.x)*d<320),bk=lv.filter(m=>(m.x-P.x)*d<-20);
+if(!bk.length&&(fr.length>=5||(fr.length>=3&&P.hp<ST.hp*.5))){const far=Math.max(...fr.map(m=>(m.x-P.x)*d+m.w/2));AT.esc={d,x:clamp(P.x+d*(far+70),60,W-60),t0:now,t:now+1.6};AT.escT=now+7;AT.id=null;I[d>0?'right':'left']=1;I.jump=1;return I}}}
 let cand=null,cs=1e9;for(const m of mobs){if(!ok(m))continue;const d=sc(m);if(d<cs){cs=d;cand=m}}
-if(!cand){AT.id=null;return I}
+// 주변에 몬스터가 없으면 화면 가운데로 돌아가 다음 몬스터를 기다려요
+if(!cand){AT.id=null;if(P.onG&&P.plat===0&&!S.town&&Math.abs(P.x-W/2)>110)I[P.x<W/2?'right':'left']=1;return I}
 if(!best)best=cand;else if(cand!==best){const bs=sc(best);if(cs<bs*.55-30||now-AT.t>9)best=cand}
 if(best.id!==AT.id){AT.id=best.id;AT.t=now;AT.prog=1e9;AT.stuck=0;AT.pl=null}
 {const d=sc(best);if(d<AT.prog-20){AT.prog=d;AT.stuck=now}else if(now-AT.stuck>4){AT.id=null;AT.stuck=now;return I}}
@@ -9041,7 +9046,8 @@ const CHEER={n:0,until:0,from:{}},CHEER_MAX=5,CHEER_T=180000;let CHR_SENT=0,CHR_
 const cheerB=()=>Date.now()<CHEER.until?Math.min(CHEER_MAX,CHEER.n):0;
 function chrSend(to,ok,it){const now=Date.now();if(now-CHR_SENT<20000||!NET.room||!validNick(S.nick))return;CHR_SENT=now;try{NET.room.emit('chr',{nk:S.nick,to,ok:ok?1:0,it:String(nm(it)).slice(0,20)}).catch(()=>{})}catch(e){}}
 function chrShow(by,d){if(!by||by===NET.uid||!d||!validNick(d.nk))return;const to=clamp(d.to|0,20,MAX_ENH);let box=document.getElementById('cheerBox');if(!box){box=document.createElement('div');box.id='cheerBox';box.style.cssText='position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;background:rgba(20,16,40,.95);border:1px solid #ffcf4a;border-radius:14px;padding:10px 14px;color:#fff;font-size:14px;display:flex;gap:10px;align-items:center;box-shadow:0 6px 24px #0008;width:min(380px,92vw);box-sizing:border-box';document.body.appendChild(box)}
-box.innerHTML=`<span>🔥 <b style="color:#ffcf4a">${esc(d.nk)}</b>님이 <b>${esc(d.it||'장비')} +${to}</b> ${d.ok?'강화 <b style="color:#7be08a">성공!</b> 다음 도전도 응원해 주세요':'강화에 도전 중!'}</span><button class="btn primary" style="padding:6px 12px;font-size:13px;white-space:nowrap;flex-shrink:0">📣 응원</button>`;box.hidden=false;
+box.innerHTML=`<span>🔥 <b style="color:#ffcf4a">${esc(d.nk)}</b>님이 <b>${esc(d.it||'장비')} +${to}</b> ${d.ok?'강화 <b style="color:#7be08a">성공!</b> 다음 도전도 응원해 주세요':'강화에 도전 중!'}</span><button class="btn primary" style="padding:6px 12px;font-size:13px;white-space:nowrap;flex-shrink:0">📣 응원</button><button class="btn" data-chx="1" title="닫기" aria-label="닫기" style="padding:6px 9px;font-size:13px;flex-shrink:0">✕</button>`;box.hidden=false;
+box.querySelector('[data-chx]').onclick=()=>{box.hidden=true;clearTimeout(box._t)};
 box.querySelector('button').onclick=()=>{const now=Date.now();if(now-(CHR_GIVE[by]||0)<60000){log('같은 친구는 1분에 한 번만 응원할 수 있어요.','#9aa1c4');box.hidden=true;return}CHR_GIVE[by]=now;ixSend(by,'chc',{nk:S.nick});log(`📣 <b>${esc(d.nk)}</b>님을 응원했어요!`,'#ffcf4a');sfx('coin');box.hidden=true};
 clearTimeout(box._t);box._t=setTimeout(()=>{box.hidden=true},12000)}
 function chcGot(from,d){const now=Date.now();if(now>CHEER.until){CHEER.n=0;CHEER.from={}}if(CHEER.from[from]&&now-CHEER.from[from]<60000)return;CHEER.from[from]=now;CHEER.n=Math.min(CHEER_MAX,CHEER.n+1);CHEER.until=now+CHEER_T;const nk=validNick(d&&d.nk)?d.nk:ixNick(from);log(`📣 <b style="color:#ffcf4a">${esc(nk)}</b>님이 응원해 줬어요! 3분 동안 +20 이상 강화 성공률 <b>+${cheerB()}%p</b>`,'#ffcf4a');sparks(P.x,P.y-40,'#ffcf4a',16);if(npcOpen==='smith')renderNpc()}
@@ -9463,6 +9469,7 @@ if(x==='tcx'){ixSend(T.u,'tcx',{tid:T.tid});return tradeEnd('교환을 취소했
 });
 /* ---------- 업데이트 소식 ---------- */
 const PATCH=[
+{id:'p20261207o',d:'12월 6일',t:'🤖 자동 사냥 구석 몰림 개선',items:['🧱 벽 가까이에서는 맞아도 덜 밀려나요. 벽에 딱 붙어 갇히지 않아요.','🦘 자동 사냥 중 벽에 몰리고 몬스터가 한쪽에 5마리 이상(HP 50% 아래면 3마리) 쌓이면, <b>점프로 무리를 넘어 열린 쪽으로 빠져나와</b> 다시 싸워요.','🎯 주변에 몬스터가 없으면 <b>화면 가운데</b>로 돌아가서 기다려요. 양쪽 어디서 나와도 빨리 잡아요.','📣 친구 강화 응원 알림에 <b>✕ 닫기</b> 버튼이 생겼어요.']},
 {id:'p20261207n',d:'12월 6일',t:'⚖️ 사냥터 밸런스 조정',items:['⚔️ 높은 사냥터일수록 몬스터가 거의 아프지 않던 문제를 고쳤어요. <b>사냥터 몬스터 공격력이 사냥터에 맞게 강해져요</b> (Lv.50 사냥터부터 조금씩 · 가장 높은 사냥터는 크게). 그 레벨에 맞는 장비면 한 대에 HP 1~2% 정도라 자동 물약으로 충분히 버텨요. 레이드·월드보스·무한의 탑은 그대로예요.','📈 <b>Lv.1000을 넘자마자 필요 경험치가 2배로 뛰던 벽</b>을 없앴어요. Lv.1001~1050 동안 서서히 늘어나요 (이 구간 필요 경험치가 줄어요 · Lv.1050부터는 전과 같아요).','💡 장비가 많이 약하면 높은 사냥터에서 쓰러질 수 있어요. 🎯 추천 사냥터를 참고하세요.']},
 {id:'p20261207m',d:'12월 6일',t:'📱 아이폰 전체화면',items:['📱 <b>아이폰</b>에서 Safari <b>공유 → 홈 화면에 추가</b>로 만든 「강화의 길」 아이콘으로 열면 이제 <b>주소창 없이 앱처럼 전체 화면</b>으로 열려요.','⚠️ 예전에 홈 화면에 추가해 둔 아이콘은 예전 방식으로 열려요. <b>아이콘을 지우고 다시 추가</b>해 주세요.']},
 {id:'p20261207l',d:'12월 6일',t:'⛶ 전체화면 모드',items:['⛶ 위쪽 버튼 줄에 <b>전체화면</b> 버튼이 생겼어요! 누르면 브라우저 주소창 · 탭 없이 화면 전체로 게임을 해요. 다시 누르거나 <b>Esc</b>로 나와요.','📱 휴대폰에서는 가로 화면으로 맞춰 줘요. (아이폰 Safari는 전체화면 버튼을 지원하지 않아서 <b>공유 → 홈 화면에 추가</b>로 열면 앱처럼 꽉 찬 화면으로 할 수 있어요)']},
@@ -10477,7 +10484,7 @@ addEventListener('pagehide',()=>{save();cloudSave(true)});addEventListener('befo
 }
 </script>
 <div id="verBar" hidden style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;background:#1c2140;border:1px solid #ffcf4a;color:#fff;border-radius:12px;padding:10px 14px;font:14px 'Noto Sans KR',sans-serif;box-shadow:0 8px 30px #0008">새 버전이 나왔어요. <button type="button" style="margin-left:8px;background:#ffcf4a;color:#1c0f05;border:0;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer" onclick="location.replace(location.pathname+'?v='+Date.now())">지금 업데이트</button></div>
-<script>(function(){var B='8ba9c7471fe3';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
+<script>(function(){var B='3356523fcb31';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
 if(first&&!sessionStorage.getItem('upd_'+m[1])){sessionStorage.setItem('upd_'+m[1],'1');location.replace(location.pathname+'?v='+m[1]);return}document.getElementById('verBar').hidden=false}catch(e){}}
 setTimeout(function(){chk(true)},300);setInterval(function(){chk(false)},180000)})();</script>
 </body>
