@@ -5200,7 +5200,7 @@ const sw=Math.max(0,Math.sin(t*3));ctx.save();ctx.translate(12,-30+bob);ctx.rota
 ctx.fillStyle='#1a1a2a';ctx.fillRect(-6,-54+bob,3,3);ctx.fillRect(3,-54+bob,3,3);
 }
 ctx.restore();}
-ctx.font='12px '+FONT;ctx.textAlign='center';const tw=ctx.measureText(n.name).width+12,ly=n.id==='quest'&&!TOUCH?y-112:y+4;if(!(n.id==='quest'&&!TOUCH&&nearNpc()===n)){const lx=Math.max(x,tw/2+3);ctx.fillStyle='rgba(12,14,30,.72)';rr(lx-tw/2,ly,tw,16,4);ctx.fill();ctx.fillStyle=n.c;ctx.fillText(n.name,lx,ly+12);const rl=NPC_ROLE[n.id];if(rl){ctx.font='10px '+FONT;const rw=ctx.measureText(rl).width+10,rx=Math.max(x,rw/2+3);ctx.fillStyle='rgba(12,14,30,.6)';rr(rx-rw/2,ly+17,rw,14,4);ctx.fill();ctx.fillStyle='#e8ecff';ctx.fillText(rl,rx,ly+28)}}
+ctx.font='12px '+FONT;ctx.textAlign='center';const tw=ctx.measureText(n.name).width+12,ly=n.id==='quest'&&!TOUCH?y-112:y+4;if(!(n.id==='quest'&&!TOUCH&&nearNpc()===n)){const lx=Math.max(x,tw/2+3);ctx.fillStyle='rgba(12,14,30,.72)';rr(lx-tw/2,ly,tw,16,4);ctx.fill();ctx.fillStyle=n.c;ctx.fillText(n.name,lx,ly+12);}{const rl=NPC_ROLE[n.id],qd=n.id==='quest'&&!TOUCH;if(rl&&nearNpc()!==n){ctx.font='bold 12px '+FONT;ctx.textAlign='center';const rw=ctx.measureText(rl).width+14,rx=Math.max(x,rw/2+3),ry=qd?ly+19:y-96;ctx.fillStyle='rgba(12,14,30,.8)';rr(rx-rw/2,ry,rw,17,5);ctx.fill();ctx.strokeStyle=n.c;ctx.globalAlpha=.6;ctx.lineWidth=1;ctx.stroke();ctx.globalAlpha=1;ctx.fillStyle=n.c;ctx.fillText(rl,rx,ry+13)}}
 if(nearNpc()===n&&npcOpen!==n.id){const by=y-104+Math.sin(t*4)*3;ctx.fillStyle='rgba(255,255,255,.95)';rr(x-38,by,76,22,8);ctx.fill();ctx.fillStyle='#1c2139';ctx.font='13px '+JUA;ctx.fillText(TOUCH?'대화 버튼':'E  대화하기',x,by+16)}
 }
 var TAGQ=null,TAGQC=null;
@@ -9963,6 +9963,7 @@ if(x==='tcx'){ixSend(T.u,'tcx',{tid:T.tid});return tradeEnd('교환을 취소했
 });
 /* ---------- 업데이트 소식 ---------- */
 const PATCH=[
+{id:'p20261207z',d:'12월 6일',t:'🏷️ NPC 기능 표시 개선',items:['🏷️ NPC가 하는 일이 이제 <b>머리 위</b>에 NPC 이름과 같은 색으로 크게 보여요. 화면 아래 스킬 버튼에 가려지지 않아요. (가까이 가서 대화 말풍선이 뜨면 잠깐 숨어요)']},
 {id:'p20261207y',d:'12월 6일',t:'🎬 13차 최종 스킬 연출 전면 개선',items:['🎬 13차 최종 스킬(N) <b>15종 연출을 모두 새로 만들었어요.</b> 직업마다 하늘·배경이 바뀌고, 상징물과 마무리 연출이 훨씬 화려해졌어요. (피해량은 그대로)','⚔️ 전사 룬 성검과 하늘 가르기 · 🌠 궁수 별자리 활과 유성 화살 · 🌟 마법사 다섯 원소와 초신성 · 🌑 도적 붉은 초승달 아래 잔상 베기 · 👼 성직자 하늘이 열리며 천사 강림','💥 총잡이 회전 개틀링과 버섯구름 · 💀 사령술사 해골 군단과 거대한 사신 · 🤖 메카닉 전술 화면과 궤도 레이저 · 🍽️ 요리사 불 위의 솥과 케이크 만찬 · 🐉 용기사 날개 달린 용신과 용암 기둥','🗡️ 무사 흑백의 정지 세계와 無 · 🎼 음유시인 무대 조명과 불꽃놀이 · 🕳️ 중력술사 휘어지는 공간과 블랙홀 · (🩸 타락천사 · 🐲 소환사는 앞서 개선)']},
 {id:'p20261207x',d:'12월 6일',t:'🏷️ NPC 기능 표시',items:['🏷️ 마을 NPC 이름 아래에 <b>하는 일</b>이 작게 표시돼요. (예: 수련 교관 바람 → 스킬 테스트, 대장장이 무쇠 → 강화 · 잠재 · 신의 무구)']},
 {id:'p20261207w',d:'12월 6일',t:'🐲 신수 강림 연출 개선',items:['🐲 소환사 13차 <b>신수 강림</b> 연출을 새로 만들었어요: 땅에 펼쳐지는 <b>사방신 소환진</b> · 번개를 두른 <b>청룡</b>의 휘감기 · 하늘에서 덮치는 <b>백호</b>의 세 줄 발톱 · 불꽃 날개를 퍼덕이는 <b>주작</b> · 등껍질로 내려찍는 <b>현무</b> · 네 빛이 모여 나선을 그리며 승천하는 <b>황룡</b>']},
@@ -10988,7 +10989,7 @@ addEventListener('pagehide',()=>{save();cloudSave(true)});addEventListener('befo
 }
 </script>
 <div id="verBar" hidden style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;background:#1c2140;border:1px solid #ffcf4a;color:#fff;border-radius:12px;padding:10px 14px;font:14px 'Noto Sans KR',sans-serif;box-shadow:0 8px 30px #0008">새 버전이 나왔어요. <button type="button" style="margin-left:8px;background:#ffcf4a;color:#1c0f05;border:0;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer" onclick="location.replace(location.pathname+'?v='+Date.now())">지금 업데이트</button></div>
-<script>(function(){var B='cacd46ee773d';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
+<script>(function(){var B='79184f9a03c2';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
 if(first&&!sessionStorage.getItem('upd_'+m[1])){sessionStorage.setItem('upd_'+m[1],'1');location.replace(location.pathname+'?v='+m[1]);return}document.getElementById('verBar').hidden=false}catch(e){}}
 setTimeout(function(){chk(true)},300);setInterval(function(){chk(false)},180000)})();</script>
 </body>
