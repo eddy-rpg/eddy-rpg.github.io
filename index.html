@@ -972,6 +972,10 @@ try{potFixAll()}catch(e){}
 let ST=stats();
 const P={x:200,y:GROUND,vx:0,vy:0,kb:0,dir:1,onG:true,plat:0,hp:ST.hp,mp:ST.mp,inv:0,swing:0,sk:'z',dead:0,drop:0,walk:0,potCd:0};
 const cd={z:0,x:0,c:0,a:0,s:0,d:0,f:0,g:0,h:0,j:0,k:0,l:0,v:0,hp:0,mp:0,cure:0},POT_CD=3;
+/* 새로고침해도 스킬 재사용 대기시간이 이어지게: 2초마다 · 창을 닫을 때 저장하고, 켤 때 지난 시간만큼 빼서 되돌려요 */
+const CD_KEY='rpg_cd';function cdSave(){try{const c={};for(const k in cd)if(cd[k]>.3)c[k]=Math.round(cd[k]*10)/10;localStorage.setItem(CD_KEY,JSON.stringify({t:Date.now(),b:S.born|0,n:S.nick||'',c}))}catch(e){}}
+try{const o=JSON.parse(localStorage.getItem(CD_KEY)||'null');if(o&&o.c&&typeof o.c==='object'&&(o.b|0)===(S.born|0)&&String(o.n||'')===String(S.nick||'')){const el=Math.max(0,(Date.now()-(+o.t||0))/1000);if(el<3600)for(const k in o.c)if(Object.hasOwn(cd,k)){const v=Math.min(3600,+o.c[k]||0)-el;if(v>0)cd[k]=v}}}catch(e){}
+setInterval(cdSave,2000);addEventListener('pagehide',cdSave);addEventListener('beforeunload',cdSave);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')cdSave()});
 let projs=[],mobs=[],texts=[],fx=[],queue=[],amb=[],shake=0,spawnT=0,auto=false,dirty=1,flash=0,regenT=0,boss=null,tut=S.kills<5?10:0;
 const keys={},tkeys={};const touchPref=()=>{try{return localStorage.getItem('rpg_touch')||'auto'}catch(e){return'auto'}};
 const touchAuto=()=>matchMedia('(pointer:coarse)').matches&&(!matchMedia('(any-pointer:fine)').matches||Math.min(screen.width,screen.height)<=820);
@@ -9444,6 +9448,7 @@ if(x==='tcx'){ixSend(T.u,'tcx',{tid:T.tid});return tradeEnd('교환을 취소했
 });
 /* ---------- 업데이트 소식 ---------- */
 const PATCH=[
+{id:'p20261207j',d:'12월 6일',t:'🐞 새로고침하면 스킬 대기시간이 초기화되던 문제',items:['🐞 게임을 <b>새로고침해도 스킬 재사용 대기시간이 그대로 이어져요.</b> (예전엔 새로고침하면 대기시간이 0으로 돌아갔어요) · 물약 대기시간도 같아요.']},
 {id:'p20261207i',d:'12월 6일',t:'📝 할 일 알림판 · 광장 기부',items:['✨ 이번 주 <b>광장 효과(경험치 · 드랍률)가 둘 다 최대 +10%</b>가 되면 📝 할 일 알림판에서 <b>광장 기부</b>가 더 이상 할 일로 뜨지 않아요.']},
 {id:'p20261207h',d:'12월 6일',t:'⚔️ 권장 전투력 · 레벨 차이 주의',items:['⚠️ 내 레벨이 사냥터보다 <b>50 이상 높으면</b> 들어갈 때 <b>주의 문구</b>가 떠요. (그곳에선 경험치를 받을 수 없어요 · 갈 수 있는 가장 높은 사냥터는 예외)','⚔️ [지도] 탭의 사냥터 버튼마다 <b>권장 전투력</b>이 보여요. (일반 몬스터를 3대 안에 잡고, 맞아도 HP가 조금만 깎이는 정도)','🎯 <b>추천 사냥터</b>가 이제 <b>내 전투력</b>과 권장 전투력을 비교해서 골라 줘요. 권장 전투력을 넘는 곳 중에서 경험치가 가장 좋은 곳을 추천해요.']},
 {id:'p20261207g',d:'12월 6일',t:'🐞 추천 사냥터 경험치 문제',items:['🐞 <b>🎯 추천 사냥터</b>가 레벨 차이가 50 이상 나서 <b>경험치를 안 주는 곳</b>을 고르던 문제를 고쳤어요. 이제 경험치를 받을 수 있는 곳만 추천해요.','📈 사냥터 사이 레벨 간격이 큰 구간(예: Lv.2000~2012)에서는 <b>갈 수 있는 가장 높은 사냥터</b>라면 레벨 차이가 50 이상이어도 경험치를 받아요. 예전엔 이 구간에서 어디서도 경험치를 못 받았어요.']},
@@ -10453,7 +10458,7 @@ addEventListener('pagehide',()=>{save();cloudSave(true)});addEventListener('befo
 }
 </script>
 <div id="verBar" hidden style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;background:#1c2140;border:1px solid #ffcf4a;color:#fff;border-radius:12px;padding:10px 14px;font:14px 'Noto Sans KR',sans-serif;box-shadow:0 8px 30px #0008">새 버전이 나왔어요. <button type="button" style="margin-left:8px;background:#ffcf4a;color:#1c0f05;border:0;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer" onclick="location.replace(location.pathname+'?v='+Date.now())">지금 업데이트</button></div>
-<script>(function(){var B='818951c4b559';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
+<script>(function(){var B='0511df704728';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
 if(first&&!sessionStorage.getItem('upd_'+m[1])){sessionStorage.setItem('upd_'+m[1],'1');location.replace(location.pathname+'?v='+m[1]);return}document.getElementById('verBar').hidden=false}catch(e){}}
 setTimeout(function(){chk(true)},300);setInterval(function(){chk(false)},180000)})();</script>
 </body>
