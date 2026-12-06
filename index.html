@@ -9072,12 +9072,12 @@ const it2=findItem(id);if(!it2)return aeEnd('장비가 파괴되어 자동 강�
 if(it2.enh>=AE.tgt)return aeEnd(`🎉 목표 +${AE.tgt} 달성!`);
 AE.T=setTimeout(aeTick,it2.enh>=15?420:300)}
 // 📣 강화 응원: +20 이상 도전하면 접속한 친구들에게 알림 → 응원 1번마다 다음 +20 이상 강화 성공률 +1%p (최대 +5%p · 3분)
-const CHEER={n:0,until:0,from:{}},CHEER_MAX=5,CHEER_T=180000;let CHR_SENT=0,CHR_GIVE={};
+const CHEER={n:0,until:0,from:{}},CHEER_MAX=5,CHEER_T=180000;let CHR_SENT=0,CHR_GIVE={},CHR_MUTE={};
 const cheerB=()=>Date.now()<CHEER.until?Math.min(CHEER_MAX,CHEER.n):0;
 function chrSend(to,ok,it){const now=Date.now();if(now-CHR_SENT<20000||!NET.room||!validNick(S.nick))return;CHR_SENT=now;try{NET.room.emit('chr',{nk:S.nick,to,ok:ok?1:0,it:String(nm(it)).slice(0,20)}).catch(()=>{})}catch(e){}}
-function chrShow(by,d){if(!by||by===NET.uid||!d||!validNick(d.nk))return;const to=clamp(d.to|0,20,MAX_ENH);let box=document.getElementById('cheerBox');if(!box){box=document.createElement('div');box.id='cheerBox';box.style.cssText='position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;background:rgba(20,16,40,.95);border:1px solid #ffcf4a;border-radius:14px;padding:10px 14px;color:#fff;font-size:14px;display:flex;gap:10px;align-items:center;box-shadow:0 6px 24px #0008;width:min(380px,92vw);box-sizing:border-box';document.body.appendChild(box)}
+function chrShow(by,d){if(!by||by===NET.uid||!d||!validNick(d.nk))return;const now0=Date.now();if((CHR_MUTE[by]||0)>now0||now0-(CHR_GIVE[by]||0)<60000)return;const to=clamp(d.to|0,20,MAX_ENH);let box=document.getElementById('cheerBox');if(!box){box=document.createElement('div');box.id='cheerBox';box.style.cssText='position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;background:rgba(20,16,40,.95);border:1px solid #ffcf4a;border-radius:14px;padding:10px 14px;color:#fff;font-size:14px;display:flex;gap:10px;align-items:center;box-shadow:0 6px 24px #0008;width:min(380px,92vw);box-sizing:border-box';document.body.appendChild(box)}{const fe=document.fullscreenElement||document.webkitFullscreenElement;const host=fe&&fe!==document.documentElement?fe:document.body;if(box.parentNode!==host)host.appendChild(box)}
 box.innerHTML=`<span>🔥 <b style="color:#ffcf4a">${esc(d.nk)}</b>님이 <b>${esc(d.it||'장비')} +${to}</b> ${d.ok?'강화 <b style="color:#7be08a">성공!</b> 다음 도전도 응원해 주세요':'강화에 도전 중!'}</span><button class="btn primary" style="padding:6px 12px;font-size:13px;white-space:nowrap;flex-shrink:0">📣 응원</button><button class="btn" data-chx="1" title="닫기" aria-label="닫기" style="padding:6px 9px;font-size:13px;flex-shrink:0">✕</button>`;box.hidden=false;
-box.querySelector('[data-chx]').onclick=()=>{box.hidden=true;clearTimeout(box._t)};
+box.querySelector('[data-chx]').onclick=()=>{box.hidden=true;clearTimeout(box._t);CHR_MUTE[by]=Date.now()+600000;log(`📣 ${esc(d.nk)}님의 강화 응원 알림을 10분 동안 숨겨요.`,'#9aa1c4')};
 box.querySelector('button').onclick=()=>{const now=Date.now();if(now-(CHR_GIVE[by]||0)<60000){log('같은 친구는 1분에 한 번만 응원할 수 있어요.','#9aa1c4');box.hidden=true;return}CHR_GIVE[by]=now;ixSend(by,'chc',{nk:S.nick});log(`📣 <b>${esc(d.nk)}</b>님을 응원했어요!`,'#ffcf4a');sfx('coin');box.hidden=true};
 clearTimeout(box._t);box._t=setTimeout(()=>{box.hidden=true},12000)}
 function chcGot(from,d){const now=Date.now();if(now>CHEER.until){CHEER.n=0;CHEER.from={}}if(CHEER.from[from]&&now-CHEER.from[from]<60000)return;CHEER.from[from]=now;CHEER.n=Math.min(CHEER_MAX,CHEER.n+1);CHEER.until=now+CHEER_T;const nk=validNick(d&&d.nk)?d.nk:ixNick(from);log(`📣 <b style="color:#ffcf4a">${esc(nk)}</b>님이 응원해 줬어요! 3분 동안 +20 이상 강화 성공률 <b>+${cheerB()}%p</b>`,'#ffcf4a');sparks(P.x,P.y-40,'#ffcf4a',16);if(npcOpen==='smith')renderNpc()}
@@ -9499,6 +9499,7 @@ if(x==='tcx'){ixSend(T.u,'tcx',{tid:T.tid});return tradeEnd('교환을 취소했
 });
 /* ---------- 업데이트 소식 ---------- */
 const PATCH=[
+{id:'p20261207s',d:'12월 6일',t:'📣 응원 알림 닫기 고침',items:['✕로 닫아도 친구가 계속 강화하면 20초마다 알림이 다시 떠서 안 닫히는 것처럼 보였어요. 이제 <b>✕를 누르면 그 친구 알림을 10분 동안 숨겨요.</b>','이미 응원한 친구는 1분 동안 알림이 다시 뜨지 않아요. 전체화면에서도 알림이 보여요.']},
 {id:'p20261207r',d:'12월 6일',t:'👑 13차 전직 · 각성 8단계',items:['👑 <b>Lv.2500 13차 전직 「각성 8단계」</b>가 열렸어요! 공격 ×11.5 · 체력 ×5.3 · 방어 ×4.5 · 치명 +39% · 모든 스킬 재사용 대기시간 -32% (500조 G)','✨ 직업마다 <b>최종 공격 스킬</b>이 생겨요 (<b>N 키</b> · 터치는 맨 위 줄 13차 버튼). 5초 무적 · 화면 전체 10연타 (각 900%) + 마지막 일격 (5000% ×2) · 재사용 150초','⚔️ 전사 천지개벽 · 🌠 궁수 천궁 유성우 · 🌟 마법사 종언의 별 · 🌑 도적 무명 천살 · 👼 성직자 천상 강림 · 💥 총잡이 최후의 일제사격 · 🐲 소환사 신수 강림 · 💀 사령술사 명계 대행진 · 🤖 메카닉 오메가 프로토콜 · 🍽️ 요리사 신들의 만찬 · 🐉 용기사 용신 강림 · 🗡️ 무사 천하일검 · 🎼 음유시인 마지막 악장 · 🩸 타락천사 멸세의 낙인 · 🕳️ 중력술사 특이점 붕괴','🎯 수련 교관 바람의 체험장에서 13차 스킬도 미리 써 볼 수 있어요.']},
 {id:'p20261207q',d:'12월 6일',t:'🌀 환생 패시브',items:['♻️ 환생하면 <b>직업마다 다른 패시브</b>가 열려요! 환생 <b>1·4·7·10회</b>째에 Ⅰ→Ⅳ단계로 강해져요.','🛡️ 전사 불굴 · 🦅 궁수 매의 눈 · 🔮 마법사 마나 순환 · 🗡️ 도적 급소 찌르기 · 🙏 성직자 신의 손길 · 🔫 총잡이 철갑탄 · 📜 소환사 계약 강화 · 💀 사령술사 영혼 수확 · ⚙️ 메카닉 오버클럭 · 👨‍🍳 요리사 셰프의 비법 · 🐉 용기사 용의 피 · 🧘 무사 정신 집중 · 🎼 음유시인 앙코르 · 🩸 타락천사 피의 갈증 · 🌀 중력술사 중력 붕괴','🔄 직업을 바꾸면 패시브도 <b>새 직업의 패시브</b>로 바뀌어요 (단계는 환생 횟수 그대로). [전직] 탭 환생 카드에서 효과를 볼 수 있어요.']},
 {id:'p20261207p',d:'12월 6일',t:'💬 감정 표현 추가',items:['😊 감정 표현에 <b style="color:#7be08a">파티 ㄱㄱ</b> · <b style="color:#ff8a7a">레이드 ㄱㄱ</b>가 생겼어요! 친구들에게 같이 하자고 말해 보세요.']},
@@ -10517,7 +10518,7 @@ addEventListener('pagehide',()=>{save();cloudSave(true)});addEventListener('befo
 }
 </script>
 <div id="verBar" hidden style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;background:#1c2140;border:1px solid #ffcf4a;color:#fff;border-radius:12px;padding:10px 14px;font:14px 'Noto Sans KR',sans-serif;box-shadow:0 8px 30px #0008">새 버전이 나왔어요. <button type="button" style="margin-left:8px;background:#ffcf4a;color:#1c0f05;border:0;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer" onclick="location.replace(location.pathname+'?v='+Date.now())">지금 업데이트</button></div>
-<script>(function(){var B='e02def04013b';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
+<script>(function(){var B='da478075c5b7';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
 if(first&&!sessionStorage.getItem('upd_'+m[1])){sessionStorage.setItem('upd_'+m[1],'1');location.replace(location.pathname+'?v='+m[1]);return}document.getElementById('verBar').hidden=false}catch(e){}}
 setTimeout(function(){chk(true)},300);setInterval(function(){chk(false)},180000)})();</script>
 </body>
