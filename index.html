@@ -3,6 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="강화의 길">
+<meta name="theme-color" content="#0e1120">
 <title>강화의 길 RPG</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
@@ -745,9 +750,10 @@ let lastSaved='';
 let KICKED=false;const TAB_ST=Date.now()*1000+Math.floor(Math.random()*1000);
 /* ⛶ 전체화면: F 키는 스킬이라 버튼으로만 · 나갈 땐 버튼이나 Esc */
 const fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement||null;
-function fsToggle(){const d=document.documentElement;try{if(fsEl()){(document.exitFullscreen||document.webkitExitFullscreen).call(document)}else{const f=d.requestFullscreen||d.webkitRequestFullscreen;if(!f){showModal(`<div style="text-align:center;font-size:40px">⛶</div><h3 style="text-align:center;margin:4px 0">전체화면</h3><p style="line-height:1.7;text-align:center">이 브라우저는 전체화면 버튼을 지원하지 않아요.<br>아이폰이라면 Safari 아래 <b>공유 버튼 → 홈 화면에 추가</b>로 앱처럼 열면<br>주소창 없이 화면 전체로 할 수 있어요.</p>`,{ok:'확인'});return}const r=f.call(d,{navigationUI:'hide'});if(r&&r.catch)r.catch(()=>log('전체화면으로 바꾸지 못했어요. 브라우저 설정을 확인해 주세요.','#ff5d6c'));try{screen.orientation&&screen.orientation.lock&&TOUCH&&screen.orientation.lock('landscape').catch(()=>{})}catch(e){}}}catch(e){}}
+function fsToggle(){const d=document.documentElement;try{if(fsEl()){(document.exitFullscreen||document.webkitExitFullscreen).call(document)}else{const f=d.requestFullscreen||d.webkitRequestFullscreen;if(!f){showModal(`<div style="text-align:center;font-size:40px">⛶</div><h3 style="text-align:center;margin:4px 0">전체화면</h3><p style="line-height:1.7;text-align:center">이 브라우저는 전체화면 버튼을 지원하지 않아요.<br>아이폰이라면 Safari 아래 <b>공유 버튼 → 홈 화면에 추가</b>를 한 뒤<br><b>홈 화면의 「강화의 길」 아이콘</b>으로 열면 주소창 없이 화면 전체로 할 수 있어요.<br><span class="st">예전에 추가한 아이콘이 있다면 지우고 다시 추가해 주세요.</span></p>`,{ok:'확인'});return}const r=f.call(d,{navigationUI:'hide'});if(r&&r.catch)r.catch(()=>log('전체화면으로 바꾸지 못했어요. 브라우저 설정을 확인해 주세요.','#ff5d6c'));try{screen.orientation&&screen.orientation.lock&&TOUCH&&screen.orientation.lock('landscape').catch(()=>{})}catch(e){}}}catch(e){}}
 function fsUpd(){const b=document.getElementById('fsBtn');if(b)b.textContent=fsEl()?'⛶ 전체화면 끄기':'⛶ 전체화면';try{dispatchEvent(new Event('resize'))}catch(e){}}
-function fsInit(){const b=document.getElementById('fsBtn');if(!b||b._fs)return;b._fs=1;b.addEventListener('click',e=>{e.preventDefault();fsToggle();b.blur()});document.addEventListener('fullscreenchange',fsUpd);document.addEventListener('webkitfullscreenchange',fsUpd);fsUpd()}
+const fsApp=()=>{try{return!!navigator.standalone||matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches}catch(e){return false}};
+function fsInit(){const b=document.getElementById('fsBtn');if(!b||b._fs)return;if(fsApp()){b.hidden=true;return}b._fs=1;b.addEventListener('click',e=>{e.preventDefault();fsToggle();b.blur()});document.addEventListener('fullscreenchange',fsUpd);document.addEventListener('webkitfullscreenchange',fsUpd);fsUpd()}
 function save(){if(KICKED)return;try{const j=JSON.stringify(trSaveObj(TOWER?Object.assign({},S,{map:TOWER.pm,zone:TOWER.pz,town:true}):S));if(j===lastSaved)return;localStorage.setItem(KEY,j);lastSaved=j}catch(e){}}
 /* ---------- 아이템 ---------- */
 function dropJob(){if(S.job==='none'||!JOBS[S.job])return rnd()<.8?'none':JOB_ORDER[Math.floor(rnd()*JOB_ORDER.length)];if(rnd()<.7)return S.job;const o=JOB_ORDER.filter(j=>j!==S.job);return o[Math.floor(rnd()*o.length)]}
@@ -9455,6 +9461,7 @@ if(x==='tcx'){ixSend(T.u,'tcx',{tid:T.tid});return tradeEnd('교환을 취소했
 });
 /* ---------- 업데이트 소식 ---------- */
 const PATCH=[
+{id:'p20261207m',d:'12월 6일',t:'📱 아이폰 전체화면',items:['📱 <b>아이폰</b>에서 Safari <b>공유 → 홈 화면에 추가</b>로 만든 「강화의 길」 아이콘으로 열면 이제 <b>주소창 없이 앱처럼 전체 화면</b>으로 열려요.','⚠️ 예전에 홈 화면에 추가해 둔 아이콘은 예전 방식으로 열려요. <b>아이콘을 지우고 다시 추가</b>해 주세요.']},
 {id:'p20261207l',d:'12월 6일',t:'⛶ 전체화면 모드',items:['⛶ 위쪽 버튼 줄에 <b>전체화면</b> 버튼이 생겼어요! 누르면 브라우저 주소창 · 탭 없이 화면 전체로 게임을 해요. 다시 누르거나 <b>Esc</b>로 나와요.','📱 휴대폰에서는 가로 화면으로 맞춰 줘요. (아이폰 Safari는 전체화면 버튼을 지원하지 않아서 <b>공유 → 홈 화면에 추가</b>로 열면 앱처럼 꽉 찬 화면으로 할 수 있어요)']},
 {id:'p20261207k',d:'12월 6일',t:'🐞 새로고침해도 버프 · 변신 · 소환수 유지',items:['🐞 새로고침하면 사라지던 것들이 이제 <b>남은 시간 그대로 이어져요</b> — 공격력 버프 · 축복 · 성역 · 계약 강화/오버드라이브 · 리치 변신 · 뼈의 갑옷 · 용 변신 · 소환수(정령 · 골렘 · 해골 등)','🔥 흑기사 게이지 같은 <b>스킬 게이지</b>도 새로고침해도 그대로예요.']},
 {id:'p20261207j',d:'12월 6일',t:'🐞 새로고침하면 스킬 대기시간이 초기화되던 문제',items:['🐞 게임을 <b>새로고침해도 스킬 재사용 대기시간이 그대로 이어져요.</b> (예전엔 새로고침하면 대기시간이 0으로 돌아갔어요) · 물약 대기시간도 같아요.']},
@@ -10467,7 +10474,7 @@ addEventListener('pagehide',()=>{save();cloudSave(true)});addEventListener('befo
 }
 </script>
 <div id="verBar" hidden style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;background:#1c2140;border:1px solid #ffcf4a;color:#fff;border-radius:12px;padding:10px 14px;font:14px 'Noto Sans KR',sans-serif;box-shadow:0 8px 30px #0008">새 버전이 나왔어요. <button type="button" style="margin-left:8px;background:#ffcf4a;color:#1c0f05;border:0;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer" onclick="location.replace(location.pathname+'?v='+Date.now())">지금 업데이트</button></div>
-<script>(function(){var B='1df89ed3a489';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
+<script>(function(){var B='2a274c09f365';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
 if(first&&!sessionStorage.getItem('upd_'+m[1])){sessionStorage.setItem('upd_'+m[1],'1');location.replace(location.pathname+'?v='+m[1]);return}document.getElementById('verBar').hidden=false}catch(e){}}
 setTimeout(function(){chk(true)},300);setInterval(function(){chk(false)},180000)})();</script>
 </body>
