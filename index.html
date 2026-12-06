@@ -727,7 +727,8 @@ JADV.push({lv:1900,cost:5e12,atk:8.4,hp:4.2,def:3.7,crit:33},{lv:2300,cost:5e13,
 JADV.push({lv:2500,cost:5e14,atk:11.5,hp:5.3,def:4.5,crit:39});
 const N13={warrior:['검의 신','천지개벽','개벽','⚔️','#ffffff','sl'],archer:['별을 쏘는 신','천궁 유성우','유성','🌠','#c8ffd8','rain'],mage:['마법의 근원','종언의 별','종언','🌟','#ffd27a','orb'],thief:['그림자 그 자체','무명 천살','천살','🌑','#b08aff','sl'],priest:['빛의 신','천상 강림','강림','👼','#fff6c8','pil'],gunner:['총의 신','최후의 일제사격','일제','💥','#ffcf4a','rain'],summoner:['만물의 계약신','신수 강림','신수','🐲','#9fe6ff','orb'],necro:['죽음의 신','명계 대행진','행진','💀','#7dff9a','orb'],mech:['기계신','오메가 프로토콜','오메가','🤖','#7ab8ff','pil'],cook:['요리의 신','신들의 만찬','만찬','🍽️','#ffb35a','food'],dknight:['용신','용신 강림','용신','🐉','#ff6a4a','sl'],samurai:['무사의 신','천하일검','일검','🗡️','#ff9ac0','sl'],bard:['음악의 신','마지막 악장','악장','🎼','#f0b0ff','music'],fallen:['타락신','멸세의 낙인','낙인','🩸','#ff3a5a','sl'],grav:['우주의 의지','특이점 붕괴','붕괴','🕳️','#c8a0ff','orb']};
 const N13_D='5초 무적 · 화면 전체를 10번 몰아쳐요 (각 900%) · 마지막 일격 (5000% ×2, 화면 전체) · 20초간 공격력 30% 증가';
-for(const j in N13){if(JN[j]&&JN[j].length<13)JN[j].push(N13[j][0]);if(ADV_SK[j])ADV_SK[j].n={n:N13[j][1],a:N13[j][2],cd:150,e:N13[j][3],d:N13_D}}
+const N13_DS={warrior:'하늘에서 거대한 검이 꽂혀요 (6000% + 기절) → 땅이 3번 갈라져요 (각 2500%) → 두 번째 검 (5500%)',archer:'하늘의 활에서 화살 28발이 적 하나하나를 노려요 (각 500%, 무작위 대상) → 지평선을 꿰는 화살 (5500%, 화면 전체)',mage:'몸 주위의 다섯 원소(불·얼음·번개·바람·대지)가 차례로 광선을 쏴요 (각 1600%) → 하늘의 별이 무너져요 (11000%)',thief:'화면이 어두워지고 30번 순간이동하며 베고 표식을 남겨요 (각 300%, 무작위 대상) → 표식이 한꺼번에 터져요 (10000%)',priest:'하늘의 후광 아래 빛의 장막이 6번 쓸어요 (각 1200%) → 파티 HP 완전 회복 · 상태이상 해제 · 축복 → 모든 적에게 심판의 빛 (11800%)',gunner:'개틀링 40연발 (각 200%, 무작위 대상) → 로켓 6발 포격 (각 1800%, 화면 전체)',summoner:'청룡·백호·주작·현무가 차례로 화면을 돌진해요 (각 2500%) → 넷이 모여 황룡 (9000%)',necro:'명계가 열리고 망자의 행렬이 12번 짓밟아요 (각 900%, 매번 HP 2% 흡수) → 영혼이 솟구쳐요 (8200% + HP 30% 회복)',mech:'적 최대 10마리를 조준 · 3초 카운트다운 → 궤도 레이저 (조준한 적 각 7000%) → 지평선 포격 (12000%, 화면 전체)',cook:'거대한 솥에서 요리를 8번 던져요 (각 1000%) → 만찬이 터져요 (11000%) + 파티 HP 50% 회복',dknight:'용신이 화면을 세 번 휘감으며 불을 뿜어요 (각 3500%) → 불기둥 8개 (8500%)',samurai:'시간이 멈춰요 (모든 적 3초 기절) → 원을 그린 뒤 단 한 번, 화면을 가르는 일격 (19000%)',bard:'오선지 위로 4마디 12음이 점점 세게 흘러요 (600→1200%) → 피날레 (8200%) + 파티 HP 30% 회복',fallen:'모든 적에게 피의 낙인과 사슬 → 8번 생명을 빨아요 (각 1000%, HP 3% 흡수) → 검은 날개를 펼치며 낙인 폭발 (11000% + 저주)',grav:'중력을 세 번 뒤집어 띄웠다 내리꽂아요 (각 4000%) → 모두 한가운데로 끌어당겨 짓눌러요 (7000% + 중력장)'};
+for(const j in N13){if(JN[j]&&JN[j].length<13)JN[j].push(N13[j][0]);if(ADV_SK[j])ADV_SK[j].n={n:N13[j][1],a:N13[j][2],cd:150,e:N13[j][3],d:'5초 무적 · '+(N13_DS[j]||N13_D)+' · 20초간 공격력 30% 증가'}}
 const jsk=k=>ADV_NEED[k]?(S.job!=='none'&&ADV_SK[S.job]&&(S.jobLv|0)>=ADV_NEED[k]?ADV_SK[S.job][k]:null):job().sk[k];
 const wjOf=it=>it&&it.wj&&JOBS[it.wj]&&Object.hasOwn(JOBS,it.wj)?it.wj:'none';
 const nm=it=>it.rbg?'환생의 '+(it.slot==='weapon'?JOBS[wjOf(it)].wn:SLOTS[it.slot].n):it.grow?(it.gs!=null?(it.ga?(it.rv?'⭐환생한 신의 ':'각성한 신의 '):'봉인된 신의 '):GROW_SET+'의 ')+(it.slot==='weapon'?JOBS[wjOf(it)].wn:SLOTS[it.slot].n):it.set&&raidOf(it.set)?raidOf(it.set).set+'의 '+(it.slot==='weapon'?JOBS[wjOf(it)].wn:SLOTS[it.slot].n):it.epic&&it.slot==='weapon'?(it.epic===2?'새벽의 ':'바람의 ')+JOBS[wjOf(it)].wn:it.slot==='weapon'?(it.craft?'장인의 ':'')+TIERS[it.tier]+' '+JOBS[wjOf(it)].wn:it.name;
@@ -3209,7 +3210,7 @@ const g=ctx.createRadialGradient(ox,oy,10,ox,oy,L2);g.addColorStop(0,'rgba(255,2
 /* J1112 */
 // ---- 11·12차: 새 연출 ----
 const ULT_KX={sigil:1,slash:1,rift:1,eclipse:1,scan:1,staff:1,cstl:1,swring:1,spike:1,shatter:1,wings:1,cyl:1,belt:1,eye:1,serp:1,keys:1,implode:1};Object.assign(ULT_KK,ULT_KX);
-function drawUltX(f,p,now){const K=f.k;if(FA_FX[K])return FA_FX[K](f,p,now);if(GV_FX[K])return GV_FX[K](f,p,now);
+function drawUltX(f,p,now){const K=f.k;if(N_FX[K])return N_FX[K](f,p,now);if(FA_FX[K])return FA_FX[K](f,p,now);if(GV_FX[K])return GV_FX[K](f,p,now);
 if(K==='sigil'){const a=Math.min(1,p*5,(1-p)*4),r=f.r*(.55+.45*Math.min(1,p*4)),rot=now*.0012*(f.sp||1);ctx.save();ctx.translate(f.x,f.y);if(f.flat)ctx.scale(1,.3);ctx.globalCompositeOperation='lighter';glw(0,0,r*1.35,f.c,.32*a);
 ctx.strokeStyle=f.c;ctx.globalAlpha=.9*a;ctx.lineWidth=f.flat?5:3;ctx.beginPath();ctx.arc(0,0,r,0,7);ctx.stroke();ctx.lineWidth=f.flat?2.5:1.5;ctx.beginPath();ctx.arc(0,0,r*.9,0,7);ctx.stroke();ctx.beginPath();ctx.arc(0,0,r*.42,0,7);ctx.stroke();
 ctx.save();ctx.rotate(rot);for(let i=0;i<36;i++){ctx.save();ctx.rotate(i/36*Math.PI*2);ctx.globalAlpha=(i%3?.55:1)*a;ctx.fillStyle=i%3?f.c:'#ffffff';ctx.fillRect(r*.915,-(i%3?1.5:3),r*(i%3?.04:.075),i%3?3:6);ctx.restore()}ctx.restore();
@@ -3246,19 +3247,182 @@ if(K==='implode'){const a=Math.min(1,p*4,(1-p)*6);ctx.globalCompositeOperation='
 }
 function ulCine2(X,c,lv){const n=X&&X.n||'',e=X&&X.e||'';fx.push({k:'cine',n,e,c,t:1.15,max:1.15,tag:lv===12?'— 12차 신화 —':'— 11차 초월 —',tc:lv===12?'#ff9ae0':'#9fe6ff'});P.inv=Math.max(P.inv,lv===12?5:4);flash=Math.max(flash,.25);shake=Math.max(shake,.35);try{sfx('boss')}catch(_){}return .6}
 const ulAll=x=>ulMobs().forEach(m=>ulH(m,x));
-// ---- 13차: 각성 8단계 최종 스킬 (직업마다 모양이 달라요) ----
-function ultN13(J,L,c,X){const Q=N13[J]||N13.warrior,c2=Q[4],mo=Q[5],E=Q[3];fx.push({k:'cine',n:X&&X.n||'',e:E,c,t:1.15,max:1.15,tag:'— 13차 각성 —',tc:'#ffe08a'});P.inv=Math.max(P.inv,5.5);flash=Math.max(flash,.3);shake=Math.max(shake,.4);try{sfx('boss')}catch(_){}const D=.6;
-L(D,()=>{fx.push({k:'tint',c:'#05030f',a:.6,t:3.9,max:3.9});fx.push({k:'sigil',x:P.x,y:P.y-70,r:200,c,t:3.6,max:3.6,sp:1});fx.push({k:'sigil',x:W/2,y:H*.3,r:150,c:c2,t:3.4,max:3.4,sp:-1});fx.push({k:'chg',fp:1,c:'#ffffff',t:.7,max:.7,big:1})});
-for(let i=0;i<10;i++)L(D+.5+i*.19,()=>{const x=50+rnd()*(W-100),y=70+rnd()*(GROUND-140),cc=i%2?c:c2;
-if(mo==='sl'){ulRS(x,y,160+rnd()*140,cc,10,.4);ulRS(x,y,120,'#ffffff',5,.3)}
-else if(mo==='rain'){fx.push({k:'slash',x0:x-60,y0:-20,x1:x+20,y1:GROUND,c:cc,w:8,t:.4,max:.4});fx.push({k:'boom2',x:x+20,y:GROUND-20,c:cc,t:.4})}
-else if(mo==='pil'){fx.push({k:'pillar',x,c:cc,t:.5,max:.5,w:70+rnd()*50})}
-else{fx.push({k:'boom2',x,y,c:cc,t:.45});fx.push({k:'nova',x,y,c:cc,t:.45,max:.45,r:180})}
-if(mo==='music'||mo==='food')text(x,y,mo==='music'?['🎵','🎶','🎼','🎹','🎻'][i%5]:['🍖','🍰','🍜','🍣','🍲'][i%5],cc,30,.8);else if(i%3===0)text(x,y-30,E,cc,26,.7);
-shake=Math.max(shake,.3);ulAll(9)});
-L(D+2.5,()=>{fx.push({k:'implode',x:W/2,y:GROUND-150,r:520,c:c2,t:.8,max:.8});fx.push({k:'chg',x:W/2,y:GROUND-150,c:'#ffffff',t:.6,max:.6,big:1})});
-for(let w=0;w<2;w++)L(D+3.1+w*.45,()=>{fx.push({k:'nova',x:W/2,y:GROUND-150,c:w?'#ffffff':c,t:1.1,max:1.1,r:1500});fx.push({k:'shatter',x:W/2,y:GROUND-150,c:w?c2:c,t:1.3,max:1.3,n:18,r:1100});fx.push({k:'pillar',x:W/2,c:w?c2:'#ffffff',t:.9,max:.9,w:260});if(w)fx.push({k:'crack',x:W/2,y:GROUND,c,t:2,max:2});text(W/2,GROUND-260,w?E+' '+(X&&X.n||'')+'!':E,w?c2:c,w?36:44,1.2);flash=1;shake=1.4;sfx('boom');ulAll(50)});
-L(D+.3,()=>ulBuff(20,'5초 무적 · 공격력 +30%'))}
+// ---- 13차: 각성 8단계 최종 스킬 · 직업마다 구조와 연출이 모두 달라요 ----
+const EMJ='"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
+const N_FX={
+// 전사: 하늘에서 꽂히는 거대한 검
+nblade(f,p,now){const q=Math.min(1,p/.28),ty=-60+(f.y+60)*q*q,a=Math.min(1,(1-p)*3.5);ctx.save();ctx.translate(f.x,ty);ctx.globalCompositeOperation='lighter';glw(0,-220,260,f.c,.35*a);
+ctx.globalAlpha=.9*a;ctx.fillStyle=f.c;ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(-38,-70);ctx.lineTo(-38,-430);ctx.lineTo(38,-430);ctx.lineTo(38,-70);ctx.closePath();ctx.fill();
+ctx.fillStyle='#ffffff';ctx.fillRect(-5,-420,10,380);ctx.fillStyle=f.c2;ctx.fillRect(-100,-452,200,24);ctx.fillRect(-13,-540,26,90);glwC(0,-560,26,f.c2,a);if(q>=1&&p<.5)glwC(0,0,160*(1-(p-.28)/.22),'#ffffff',a);ctx.restore()},
+// 전사: 땅을 가르며 양옆으로 퍼지는 균열과 바위
+nquake(f,p,now){const a=Math.min(1,(1-p)*3),L=p*W*.8;for(const d of[-1,1]){const pts=[];for(let i=0;i<=16;i++)pts.push([f.x+d*L*i/16,f.y-4+Math.sin(i*2.3+f.x)*6]);fxLine(pts,f.c,5,a);const x0=f.x+d*L;
+ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=a;ctx.fillStyle=f.c;for(let k=0;k<3;k++){const x=x0-d*k*26,h=74-k*20;ctx.beginPath();ctx.moveTo(x-12,f.y);ctx.lineTo(x+d*4,f.y-h);ctx.lineTo(x+12,f.y);ctx.closePath();ctx.fill()}ctx.restore();glw(x0,f.y-20,60,f.c,a)}},
+// 궁수: 하늘에 걸린 거대한 활
+nbow(f,p,now){const a=Math.min(1,p*4,(1-p)*3),pull=Math.min(1,p*2.5)*(p>.75?Math.max(0,1-(p-.75)*10):1),A0=Math.PI*1.18,ex=Math.cos(A0)*260,ey=170+Math.sin(A0)*260,ny=ey+pull*110;
+ctx.save();ctx.translate(f.x,f.y);ctx.globalCompositeOperation='lighter';glw(0,0,300,f.c,.25*a);ctx.globalAlpha=a;ctx.strokeStyle=f.c;ctx.lineWidth=10;ctx.beginPath();ctx.arc(0,170,260,A0,Math.PI*1.82);ctx.stroke();ctx.strokeStyle='#ffffff';ctx.lineWidth=3;ctx.stroke();
+ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(ex,ey);ctx.lineTo(0,ny);ctx.lineTo(-ex,ey);ctx.stroke();if(pull>.05){fxLine([[0,ny],[0,ny-230]],f.c2,5,a);glwC(0,ny-230,22,'#ffffff',a)}ctx.restore()},
+// 궁수: 쏟아지는 화살 한 발
+narw(f,p,now){const x=f.x0+(f.x1-f.x0)*p,y=f.y0+(f.y1-f.y0)*p,an=Math.atan2(f.y1-f.y0,f.x1-f.x0);fxLine([[x-Math.cos(an)*90,y-Math.sin(an)*90],[x,y]],f.c,3,1);
+ctx.save();ctx.translate(x,y);ctx.rotate(an);ctx.globalCompositeOperation='lighter';ctx.fillStyle='#ffffff';ctx.beginPath();ctx.moveTo(14,0);ctx.lineTo(-8,-7);ctx.lineTo(-8,7);ctx.closePath();ctx.fill();ctx.restore()},
+// 마법사: 몸 주위를 도는 다섯 원소
+norb(f,p,now){const a=Math.min(1,p*5,(1-p)*4);ctx.save();ctx.font='18px '+EMJ;ctx.textAlign='center';ctx.textBaseline='middle';for(let i=(f.used|0);i<f.cs.length;i++){const an=now*.004+i*Math.PI*2/f.cs.length,x=P.x+Math.cos(an)*92,y=P.y-60+Math.sin(an)*36;glwC(x,y,24,f.cs[i],a);ctx.globalAlpha=a;ctx.fillText(f.es[i],x,y)}ctx.restore()},
+// 마법사: 원소 하나가 뿜는 굽이치는 광선
+nray(f,p,now){const a=Math.min(1,p*6,(1-p)*2.5),pts=[];for(let i=0;i<=24;i++){const t=i/24;pts.push([f.x0+(f.x1-f.x0)*t,f.y0+(f.y1-f.y0)*t+Math.sin(t*18+now*.02)*14*a])}fxLine(pts,f.c,14*a+2,a);glwC(f.x1,f.y1,60,f.c,a)},
+// 마법사: 커졌다가 한 점으로 무너지는 별
+nstar(f,p,now){const g=p<.6?p/.6:1-(p-.6)/.4*.95,r=30+150*g,a=Math.min(1,p*4,(1-p)*3);ctx.save();ctx.translate(f.x,f.y);ctx.rotate(now*.002);ctx.globalCompositeOperation='lighter';glw(0,0,r*2.2,f.c,.5*a);
+ctx.globalAlpha=a;ctx.fillStyle=f.c;ctx.beginPath();for(let i=0;i<16;i++){const rr=i%2?r*.45:r;ctx.lineTo(Math.cos(i*Math.PI/8)*rr,Math.sin(i*Math.PI/8)*rr)}ctx.closePath();ctx.fill();glwC(0,0,r*.35,'#ffffff',a);ctx.restore()},
+// 도적: 화면을 덮는 어둠
+ndark(f,p,now){const a=Math.min(1,p*6,(1-p)*5);ctx.globalAlpha=.8*a;ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);ctx.globalCompositeOperation='lighter';ctx.globalAlpha=a*.5;ctx.fillStyle=f.c;ctx.fillRect(0,H*.5-1,W,2)},
+// 도적: 적에게 새기는 X 표식
+nmark(f,p,now){const a=Math.min(1,p*8,(1-p)*3),s=22+8*Math.sin(now*.02);ctx.save();ctx.translate(f.x,f.y);ctx.globalCompositeOperation='lighter';glw(0,0,s*2,f.c,.6*a);ctx.strokeStyle=f.c;ctx.lineWidth=5;ctx.globalAlpha=a;ctx.beginPath();ctx.moveTo(-s,-s);ctx.lineTo(s,s);ctx.moveTo(s,-s);ctx.lineTo(-s,s);ctx.stroke();ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.stroke();ctx.restore()},
+// 도적: 순간이동 잔상
+nblink(f,p,now){fxLine([[f.x0,f.y0],[f.x1,f.y1]],f.c,4,1-p);glw(f.x1,f.y1,30,'#ffffff',1-p)},
+// 성직자: 하늘의 후광과 빛줄기
+nhalo(f,p,now){const a=Math.min(1,p*3,(1-p)*3),y=f.y-40*(1-Math.min(1,p*3));ctx.save();ctx.globalCompositeOperation='lighter';for(let i=0;i<14;i++){const x=W*(i+.5)/14,fl=.5+.5*Math.sin(now*.006+i*1.7);ctx.globalAlpha=a*.18*fl;ctx.fillStyle=f.c;ctx.beginPath();ctx.moveTo(f.x+(x-f.x)*.15-8,y);ctx.lineTo(f.x+(x-f.x)*.15+8,y);ctx.lineTo(x+40,GROUND);ctx.lineTo(x-40,GROUND);ctx.closePath();ctx.fill()}
+ctx.globalAlpha=a;ctx.strokeStyle=f.c;ctx.lineWidth=10;ctx.beginPath();ctx.ellipse(f.x,y,170,34,0,0,7);ctx.stroke();ctx.strokeStyle='#fff';ctx.lineWidth=3;ctx.stroke();glw(f.x,y,220,f.c,.4*a);ctx.restore()},
+// 성직자: 화면을 쓸고 지나가는 빛의 장막
+ncurt(f,p,now){const x=f.d>0?-100+(W+200)*p:W+100-(W+200)*p,a=Math.min(1,p*6,(1-p)*6);ctx.globalCompositeOperation='lighter';const g=ctx.createLinearGradient(x-90,0,x+90,0);g.addColorStop(0,'rgba(255,255,255,0)');g.addColorStop(.5,f.c);g.addColorStop(1,'rgba(255,255,255,0)');ctx.globalAlpha=.7*a;ctx.fillStyle=g;ctx.fillRect(x-90,0,180,GROUND);ctx.globalAlpha=a;ctx.fillStyle='#fff';ctx.fillRect(x-3,0,6,GROUND)},
+// 총잡이: 개틀링 총열
+ngat(f,p,now){const a=Math.min(1,p*6,(1-p)*4);ctx.save();ctx.translate(P.x+P.dir*26,P.y-40);ctx.scale(P.dir,1);ctx.globalAlpha=a;ctx.fillStyle='#3a3f55';ctx.fillRect(-10,-16,32,32);ctx.fillStyle='#8a90a8';for(let i=0;i<6;i++)ctx.fillRect(20,-11+i*3.8+Math.sin(now*.06+i)*1.2,50,2.6);glw(74,0,26+8*Math.sin(now*.08),f.c,a);ctx.restore()},
+// 총잡이: 예광탄
+ntrc(f,p,now){const x=f.x0+(f.x1-f.x0)*p,y=f.y0+(f.y1-f.y0)*p,an=Math.atan2(f.y1-f.y0,f.x1-f.x0);fxLine([[x-Math.cos(an)*60,y-Math.sin(an)*60],[x,y]],f.c,2.5,1)},
+// 총잡이: 포물선 로켓
+nrock(f,p,now){const pt=t=>[f.x0+(f.x1-f.x0)*t,f.y0+(f.y1-f.y0)*t-Math.sin(t*Math.PI)*f.h],[x,y]=pt(p),[px,py]=pt(Math.max(0,p-.04));ctx.save();ctx.globalAlpha=.55;ctx.fillStyle='#b8b8c8';for(let i=1;i<6;i++){const[sx,sy]=pt(Math.max(0,p-i*.04));ctx.beginPath();ctx.arc(sx,sy,4+i*2,0,7);ctx.fill()}
+ctx.translate(x,y);ctx.rotate(Math.atan2(y-py,x-px));ctx.globalAlpha=1;ctx.fillStyle='#e8e8f0';ctx.fillRect(-14,-5,26,10);ctx.fillStyle=f.c;ctx.beginPath();ctx.moveTo(12,-5);ctx.lineTo(21,0);ctx.lineTo(12,5);ctx.fill();glw(-16,0,18,'#ff8a3d',1);ctx.restore()},
+// 소환사: 화면을 가로지르는 사신수
+nbeast(f,p,now){const x=f.x0+(f.x1-f.x0)*p,y=f.y0+(f.y1-f.y0)*p+Math.sin(p*Math.PI*3)*20,a=Math.min(1,p*6,(1-p)*4),q=Math.max(0,p-.25);fxLine([[f.x0+(f.x1-f.x0)*q,f.y0+(f.y1-f.y0)*q],[x,y]],f.c,16,a*.8);glw(x,y,90,f.c,.6*a);
+ctx.save();ctx.globalAlpha=a;ctx.font='72px '+EMJ;ctx.textAlign='center';ctx.textBaseline='middle';ctx.translate(x,y);if(f.x1>f.x0)ctx.scale(-1,1);ctx.fillText(f.e,0,0);ctx.restore()},
+// 소환사: 네 신수가 모여 황룡이 돼요
+nunite(f,p,now){const a=Math.min(1,p*3,(1-p)*3),g=Math.min(1,p*1.6);ctx.save();ctx.translate(f.x,f.y);ctx.globalCompositeOperation='lighter';f.cs.forEach((c,i)=>{const an=i*Math.PI/2+now*.003,d=260*(1-g);glwC(Math.cos(an)*d,Math.sin(an)*d*.5,40,c,a)});glw(0,0,200*g+10,'#ffe08a',.6*a);
+ctx.globalCompositeOperation='source-over';ctx.globalAlpha=a*g;ctx.font=Math.round(60+90*g)+'px '+EMJ;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('🐲',0,0);ctx.restore()},
+// 사령술사: 땅에서 피어오르는 명계의 안개
+ngrave(f,p,now){const a=Math.min(1,p*4,(1-p)*3);ctx.save();ctx.globalCompositeOperation='lighter';const g=ctx.createLinearGradient(0,GROUND-150,0,GROUND);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,f.c);ctx.globalAlpha=.55*a;ctx.fillStyle=g;ctx.fillRect(0,GROUND-150,W,160);
+for(let i=0;i<18;i++){const x=(i*61+now*.03)%W,y=GROUND-((now*.08+i*37)%150);glw(x,y,10,f.c,a*.8)}ctx.restore()},
+// 사령술사: 줄지어 행진하는 망자들
+nmarch(f,p,now){const a=Math.min(1,p*5,(1-p)*4);ctx.save();ctx.font='30px '+EMJ;ctx.textAlign='center';ctx.textBaseline='bottom';for(let i=0;i<16;i++){const x=-60+((p*1.3+i/16)%1)*(W+120),bob=Math.abs(Math.sin(now*.012+i))*8;glw(x,GROUND-20,26,f.c,.5*a);ctx.globalAlpha=a;ctx.fillText(i%4?'💀':'👻',x,GROUND-4-bob-(i%2)*16)}ctx.restore()},
+// 메카닉: 적을 조준하는 표적
+nlock(f,p,now){const m=f.m,x=m&&!m.dying?m.x:f.x,y=m&&!m.dying?ulY(m):f.y,s=60-34*Math.min(1,p*1.5),a=Math.min(1,p*6,(1-p)*6);ctx.save();ctx.translate(x,y);ctx.globalAlpha=a;ctx.save();ctx.rotate(now*.004);ctx.strokeStyle=f.c;ctx.lineWidth=3;for(let i=0;i<4;i++){ctx.rotate(Math.PI/2);ctx.beginPath();ctx.moveTo(s,s-14);ctx.lineTo(s,s);ctx.lineTo(s-14,s);ctx.stroke()}ctx.restore();
+ctx.fillStyle=f.c;ctx.font='bold 16px '+JUA;ctx.textAlign='center';ctx.fillText(String(Math.max(1,3-Math.floor(p*3))),0,6);ctx.restore()},
+// 메카닉: 위성에서 떨어지는 궤도 레이저
+norbit(f,p,now){const a=Math.min(1,(1-p)*4),w=p<.35?3:46*(1-(p-.35)/.65)+6;ctx.globalCompositeOperation='lighter';ctx.globalAlpha=p<.35?.6:a;ctx.fillStyle=p<.35?'#ff5d6c':f.c;ctx.fillRect(f.x-w/2,0,w,GROUND);if(p>=.35){ctx.fillStyle='#fff';ctx.fillRect(f.x-w/6,0,w/3,GROUND);glw(f.x,GROUND-10,w*2,f.c,a)}},
+// 요리사: 보글보글 끓는 거대한 솥
+npot(f,p,now){const a=Math.min(1,p*5,(1-p)*3);ctx.save();ctx.translate(f.x,f.y);ctx.globalAlpha=a;ctx.fillStyle='#2a2030';ctx.beginPath();ctx.ellipse(0,0,110,70,0,0,Math.PI);ctx.fill();ctx.fillStyle='#4a3a50';ctx.fillRect(-120,-8,240,14);
+ctx.globalCompositeOperation='lighter';ctx.fillStyle=f.c;ctx.beginPath();ctx.ellipse(0,-2,104,16,0,0,7);ctx.fill();for(let i=0;i<8;i++){const ph=(now*.002+i/8)%1;glw(-90+i*26,-6-ph*120,10+ph*16,'#ffffff',(1-ph)*a*.6)}ctx.restore()},
+// 요리사: 날아가는 요리
+nfood(f,p,now){const x=f.x0+(f.x1-f.x0)*p,y=f.y0+(f.y1-f.y0)*p-Math.sin(p*Math.PI)*f.h;ctx.save();ctx.translate(x,y);ctx.rotate(p*8);ctx.font='30px '+EMJ;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(f.e,0,0);ctx.restore()},
+// 용기사: 화면을 휘감으며 불을 뿜는 용신
+ndrag(f,p,now){const d=f.d,hx=d>0?-220+(W+440)*p:W+220-(W+440)*p,a=Math.min(1,p*8,(1-p)*8),pt=i=>{const x=hx-d*i*30;return[x,f.y+Math.sin(x*.012+f.ph)*f.amp]};ctx.save();ctx.globalCompositeOperation='lighter';
+for(let i=22;i>=0;i--){const[x,y]=pt(i),r=34-i*1.2;glw(x,y,r*1.8,f.c,.4*a);ctx.globalAlpha=a;ctx.fillStyle=i%3?f.c:f.c2;ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill()}
+const[x,y]=pt(0);ctx.globalAlpha=a*.8;const g=ctx.createLinearGradient(x,y,x+d*260,y+60);g.addColorStop(0,'#fff6c8');g.addColorStop(1,'rgba(255,80,20,0)');ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(x+d*20,y);ctx.lineTo(x+d*270,y+30);ctx.lineTo(x+d*250,y+160);ctx.closePath();ctx.fill();
+ctx.globalCompositeOperation='source-over';ctx.globalAlpha=a;ctx.font='64px '+EMJ;ctx.textAlign='center';ctx.textBaseline='middle';ctx.translate(x,y);if(d>0)ctx.scale(-1,1);ctx.fillText('🐲',0,0);ctx.restore()},
+// 무사: 시간이 멈춘 흑백 세계와 원(圓)
+nstill(f,p,now){const a=Math.min(1,p*6,(1-p)*5);ctx.save();ctx.globalAlpha=a;ctx.globalCompositeOperation='saturation';ctx.fillStyle='#808080';ctx.fillRect(0,0,W,H);ctx.globalCompositeOperation='source-over';ctx.globalAlpha=.3*a;ctx.fillStyle='#0a0a14';ctx.fillRect(0,0,W,H);
+const g=Math.min(1,p*1.8);ctx.globalAlpha=a;ctx.strokeStyle='#f4f4f8';ctx.lineCap='round';for(let i=0;i<40*g;i++){const an=-Math.PI/2+i/40*Math.PI*1.85;ctx.lineWidth=4+12*Math.sin(i/40*Math.PI);ctx.beginPath();ctx.arc(f.x,f.y,120,an,an+.09);ctx.stroke()}ctx.restore()},
+// 무사: 화면을 가로로 가르는 단 한 번의 베기
+ncut(f,p,now){const g=Math.min(1,p/.12),a=p<.12?1:Math.max(0,1-(p-.12)/.88);fxLine([[0,f.y],[W*g,f.y]],f.c,6*a+2,a);if(p>.12){const o=(p-.12)*40;ctx.globalCompositeOperation='lighter';ctx.globalAlpha=a*.5;ctx.fillStyle=f.c;ctx.fillRect(0,f.y-o-2,W,2);ctx.fillRect(0,f.y+o,W,2)}},
+// 음유시인: 하늘에 펼쳐지는 오선지
+nstaff(f,p,now){const a=Math.min(1,p*4,(1-p)*3);ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=a*.8;ctx.strokeStyle=f.c;ctx.lineWidth=2;for(let i=0;i<5;i++){ctx.beginPath();for(let x=0;x<=W;x+=24)ctx.lineTo(x,f.y+i*18+Math.sin(x*.01+now*.004)*10*(f.amp||0));ctx.stroke()}
+ctx.font='60px serif';ctx.fillStyle='#ffffff';ctx.globalAlpha=a;ctx.textBaseline='middle';ctx.fillText('𝄞',8,f.y+40);ctx.restore()},
+// 음유시인: 오선지 위를 달리는 음표
+nnote(f,p,now){const x=f.x0+(f.x1-f.x0)*p,y=f.y+Math.sin(p*Math.PI*4)*18;glw(x,y,30,f.c,.8);ctx.globalAlpha=1;ctx.fillStyle='#fff';ctx.font='bold 34px serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(f.e,x,y)},
+// 타락천사: 적 발밑의 피의 낙인
+nbrand(f,p,now){const m=f.m,x=m&&!m.dying?m.x:f.x,y=m&&!m.dying?mobY(m):f.y,a=Math.min(1,p*6,(1-p)*4),r=36+4*Math.sin(now*.01);ctx.save();ctx.translate(x,y);ctx.scale(1,.35);ctx.globalCompositeOperation='lighter';glw(0,0,r*2,f.c,.7*a);ctx.strokeStyle=f.c;ctx.lineWidth=5;ctx.globalAlpha=a;ctx.beginPath();ctx.arc(0,0,r,0,7);ctx.stroke();
+ctx.beginPath();for(let i=0;i<=3;i++){const an=Math.PI/2+i*Math.PI*2/3;ctx.lineTo(Math.cos(an)*r*.8,Math.sin(an)*r*.8)}ctx.stroke();ctx.restore()},
+// 타락천사: 적의 생명을 빨아들이는 사슬
+ntether(f,p,now){const m=f.m;if(!m||m.dying)return;const a=Math.min(1,p*6,(1-p)*4),x0=m.x,y0=ulY(m),x1=P.x,y1=P.y-44,pts=[];for(let i=0;i<=14;i++){const t=i/14;pts.push([x0+(x1-x0)*t,y0+(y1-y0)*t-Math.sin(t*Math.PI)*40+Math.sin(now*.03+i)*5])}fxLine(pts,f.c,3,a);const t=(now*.002)%1;glw(x0+(x1-x0)*t,y0+(y1-y0)*t-Math.sin(t*Math.PI)*40,12,'#ffffff',a)},
+// 타락천사: 등 뒤로 펼쳐지는 검은 날개
+nwings(f,p,now){const a=Math.min(1,p*4,(1-p)*3),sp=Math.min(1,p*2.2);ctx.save();ctx.translate(P.x,P.y-60);for(const d of[-1,1]){ctx.save();ctx.scale(d,1);ctx.globalAlpha=.85*a;ctx.fillStyle='#14060c';ctx.beginPath();ctx.moveTo(0,0);for(let i=0;i<=6;i++){const an=-1.3+i*.32*sp;ctx.lineTo(Math.cos(an)*260*sp,Math.sin(an)*140*sp+i*8)}ctx.lineTo(30,30);ctx.closePath();ctx.fill();
+ctx.globalCompositeOperation='lighter';ctx.strokeStyle=f.c;ctx.lineWidth=2;ctx.stroke();ctx.restore()}ctx.restore()},
+// 중력술사: 중력이 뒤집히는 화살표와 휘는 공간
+nflip(f,p,now){const a=Math.min(1,p*5,(1-p)*4),up=f.up,dv=up?-1:1;ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=a*.7;ctx.strokeStyle=f.c;ctx.lineWidth=2;for(let i=0;i<20;i++){const x=W*(i+.5)/20,y=(((now*.003*dv+i*.37)%1)+1)%1*GROUND;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x,y-dv*60);ctx.stroke();ctx.beginPath();ctx.moveTo(x-8,y-dv*14);ctx.lineTo(x,y);ctx.lineTo(x+8,y-dv*14);ctx.stroke()}
+ctx.globalAlpha=a*.4;for(let j=1;j<6;j++){ctx.beginPath();for(let x=0;x<=W;x+=30)ctx.lineTo(x,GROUND*j/6+Math.sin(x*.008+now*.003)*20*dv);ctx.stroke()}ctx.restore()}
+};
+for(const k in N_FX){ULT_KX[k]=1;ULT_KK[k]=1}
+function ulCine3(X,c){fx.push({k:'cine',n:X&&X.n||'',e:X&&X.e||'',c,t:1.15,max:1.15,tag:'— 13차 각성 —',tc:'#ffe08a'});P.inv=Math.max(P.inv,5.5);flash=Math.max(flash,.3);shake=Math.max(shake,.4);try{sfx('boss')}catch(_){}return .6}
+const ulB13=()=>ulBuff(20,'5초 무적 · 공격력 +30%');
+const ulRnd=()=>{const ms=ulMobs();return ms.length?ms[(rnd()*ms.length)|0]:null};
+const ULT_N13={
+// 전사 천지개벽: 거대한 검 2자루가 하늘에서 꽂히고, 그 사이 땅이 세 번 갈라져요 (강타형)
+warrior(L,c,X){const D=ulCine3(X,c),gx=clamp(P.x+P.dir*160,140,W-140);
+L(D,()=>fx.push({k:'nblade',x:gx,y:GROUND,c,c2:'#ffcf4a',t:1.6,max:1.6}));
+L(D+.45,()=>{flash=1;shake=1.2;sfx('boom');ulAll(60);ulMobs().forEach(m=>ulStun(m,1.5,'star'))});
+for(let w=0;w<3;w++)L(D+.75+w*.62,()=>{fx.push({k:'nquake',x:gx,y:GROUND,c:w%2?'#ffffff':c,t:.8,max:.8});shake=.6;ulAll(25)});
+L(D+2.6,()=>fx.push({k:'nblade',x:W-gx,y:GROUND,c:'#ffffff',c2:c,t:1.4,max:1.4}));
+L(D+3.05,()=>{flash=1;shake=1.5;sfx('boom');ulAll(55);fx.push({k:'nquake',x:W-gx,y:GROUND,c,t:1,max:1})});L(D+.3,ulB13)},
+// 궁수 천궁 유성우: 하늘의 활에서 화살 28발이 적 하나하나를 노리고, 마지막에 지평선을 꿰는 화살 (단일 저격형)
+archer(L,c,X){const D=ulCine3(X,c),cx=W/2,cy=110;
+L(D,()=>fx.push({k:'nbow',x:cx,y:cy,c,c2:'#c8ffd8',t:3.4,max:3.4}));
+for(let i=0;i<28;i++)L(D+.9+i*.06,()=>{const m=ulRnd(),tx=m?m.x:60+rnd()*(W-120),ty=m?ulY(m):GROUND-20;fx.push({k:'narw',x0:cx+(rnd()-.5)*120,y0:cy-40,x1:tx,y1:ty,c:i%2?c:'#c8ffd8',t:.22,max:.22});L(.22,()=>{if(m)ulH(m,5);fx.push({k:'boom2',x:tx,y:ty,c,t:.25});shake=Math.max(shake,.15)})});
+L(D+2.9,()=>{fx.push({k:'narw',x0:-80,y0:GROUND-60,x1:W+80,y1:GROUND-60,c:'#ffffff',t:.35,max:.35});flash=.8;shake=1;sfx('boom');L(.2,()=>ulAll(55))});L(D+.3,ulB13)},
+// 마법사 종언의 별: 다섯 원소가 차례로 광선을 쏘고, 하늘의 별이 무너져요 (원소 순차형)
+mage(L,c,X){const D=ulCine3(X,c),cs=['#ff6a3d','#7ad8ff','#ffe24a','#9fffb0','#d8b07a'],es=['🔥','❄️','⚡','🌪️','🪨'],O={k:'norb',cs,es,used:0,t:3.2,max:3.2};
+L(D,()=>fx.push(O));
+for(let i=0;i<5;i++)L(D+.5+i*.42,()=>{O.used=i+1;const an=performance.now()*.004+i*Math.PI*2/5,x0=P.x+Math.cos(an)*92,y0=P.y-60+Math.sin(an)*36;fx.push({k:'nray',x0,y0,x1:i%2?W+40:-40,y1:80+rnd()*(GROUND-160),c:cs[i],t:.6,max:.6});shake=.4;ulAll(16)});
+L(D+2.7,()=>fx.push({k:'nstar',x:W/2,y:150,c:'#ffd27a',t:1.2,max:1.2}));
+L(D+3.6,()=>{flash=1;shake=1.5;sfx('boom');ulAll(110);fx.push({k:'nova',x:W/2,y:150,c:'#ffffff',t:1,max:1,r:1300})});L(D+.3,ulB13)},
+// 도적 무명 천살: 어둠 속에서 30번 순간이동해 베고 표식을 남긴 뒤, 표식이 한꺼번에 터져요 (연속 암살형)
+thief(L,c,X){const D=ulCine3(X,c),c2='#ff5d8f';let px=P.x,py=P.y-40;
+L(D,()=>fx.push({k:'ndark',c,t:3.4,max:3.4}));
+for(let i=0;i<30;i++)L(D+.3+i*.075,()=>{const m=ulRnd(),x=m?m.x+(rnd()-.5)*30:60+rnd()*(W-120),y=m?ulY(m)+(rnd()-.5)*20:80+rnd()*(GROUND-160);fx.push({k:'nblink',x0:px,y0:py,x1:x,y1:y,c:i%2?c:c2,t:.25,max:.25});px=x;py=y;if(m){ulH(m,3);if(fx.length<230)fx.push({k:'nmark',x,y,c:c2,t:2.6-i*.07,max:2.6-i*.07})}if(i%3===0)sfx('hit')});
+L(D+2.75,()=>{flash=1;shake=1.4;sfx('boom');ulAll(100);for(const m of ulMobs())fx.push({k:'boom2',x:m.x,y:ulY(m),c:c2,t:.5})});L(D+.3,ulB13)},
+// 성직자 천상 강림: 후광 아래 빛의 장막이 6번 쓸고, 파티 완전 회복 뒤 모든 적에게 심판의 빛 (지원형)
+priest(L,c,X){const D=ulCine3(X,c),gc='#fff6c8';
+L(D,()=>fx.push({k:'nhalo',x:W/2,y:70,c:gc,t:3.6,max:3.6}));
+for(let i=0;i<6;i++)L(D+.4+i*.36,()=>{fx.push({k:'ncurt',d:i%2?-1:1,c:i%2?gc:c,t:.6,max:.6});ulAll(12)});
+L(D+2.7,()=>{partyHeal(1,true);partyBless(15)});
+L(D+3,()=>{flash=1;shake=1.2;sfx('boom');ulAll(118);for(const m of ulMobs())fx.push({k:'pillar',x:m.x,c:gc,t:.8,max:.8,w:90})});L(D+.3,ulB13)},
+// 총잡이 최후의 일제사격: 개틀링 40연발 뒤 로켓 6발 포격 (난사형)
+gunner(L,c,X){const D=ulCine3(X,c);
+L(D,()=>fx.push({k:'ngat',c:'#ffcf4a',t:2.2,max:2.2}));
+for(let i=0;i<40;i++)L(D+.15+i*.045,()=>{const m=ulRnd(),x0=P.x+P.dir*95,y0=P.y-40+(rnd()-.5)*8,x1=m?m.x:(P.dir>0?W+20:-20),y1=m?ulY(m)+(rnd()-.5)*20:y0;fx.push({k:'ntrc',x0,y0,x1,y1,c:'#ffe08a',t:.12,max:.12});if(m)ulH(m,2);shake=Math.max(shake,.12)});
+for(let i=0;i<6;i++)L(D+2.1+i*.18,()=>{const tx=W*(i+.5)/6+(rnd()-.5)*60;fx.push({k:'nrock',x0:P.x,y0:P.y-60,x1:tx,y1:GROUND-10,h:260+rnd()*80,c,t:.5,max:.5});L(.5,()=>{fx.push({k:'boom',x:tx,y:GROUND-30,t:.5});shake=.6;sfx('boom');ulAll(18)})});L(D+.3,ulB13)},
+// 소환사 신수 강림: 청룡·백호·주작·현무가 차례로 돌진하고, 넷이 모여 황룡이 돼요 (소환 행렬형)
+summoner(L,c,X){const D=ulCine3(X,c),B=[['🐉','#5ad0ff',-1],['🐯','#f4f4f8',1],['🦅','#ff5a3d',-1],['🐢','#6abf7a',1]];
+B.forEach(([e,cc,s],i)=>L(D+.2+i*.55,()=>{const y=90+i*((GROUND-160)/3);fx.push({k:'nbeast',e,c:cc,x0:s<0?-80:W+80,y0:y,x1:s<0?W+80:-80,y1:y+(i%2?40:-40),t:.8,max:.8});L(.35,()=>{shake=.5;ulAll(25)})}));
+L(D+2.5,()=>fx.push({k:'nunite',x:W/2,y:GROUND-170,cs:B.map(b=>b[1]),t:1.3,max:1.3}));
+L(D+3.4,()=>{flash=1;shake=1.4;sfx('boom');ulAll(90)});L(D+.3,ulB13)},
+// 사령술사 명계 대행진: 망자의 행렬이 12번 짓밟으며 생명을 빼앗고, 영혼이 솟구쳐요 (흡수형)
+necro(L,c,X){const D=ulCine3(X,c),gc='#7dff9a';
+L(D,()=>{fx.push({k:'ngrave',c:gc,t:3.6,max:3.6});fx.push({k:'nmarch',c:gc,t:2.9,max:2.9})});
+for(let i=0;i<12;i++)L(D+.3+i*.22,()=>{ulAll(9);if(P.dead<=0)P.hp=Math.min(ST.hp,P.hp+ST.hp*.02);shake=Math.max(shake,.15)});
+L(D+3,()=>{flash=.8;shake=1.2;sfx('boom');ulAll(82);ulHeal(.3);for(let i=0;i<14;i++){const x=W*(i+.5)/14;fx.push({k:'narw',x0:x,y0:GROUND,x1:x+(rnd()-.5)*60,y1:40,c:gc,t:.6,max:.6})}});L(D+.3,ulB13)},
+// 메카닉 오메가 프로토콜: 적을 조준해 3초 카운트다운 → 궤도 레이저 → 지평선 포격 (조준 포격형)
+mech(L,c,X){const D=ulCine3(X,c),bc='#7ab8ff',T=ulMobs().slice(0,10),xs=T.length?null:[0,1,2,3,4].map(i=>120+i*(W-240)/4);
+L(D,()=>{T.forEach(m=>fx.push({k:'nlock',m,x:m.x,y:ulY(m),c:'#ff5d6c',t:1.5,max:1.5}));if(xs)xs.forEach(x=>fx.push({k:'nlock',x,y:GROUND-60,c:'#ff5d6c',t:1.5,max:1.5}));text(W/2,90,'TARGET LOCK','#ff5d6c',26,1.4)});
+L(D+1.5,()=>{(xs||T.map(m=>m.x)).forEach(x=>fx.push({k:'norbit',x,c:bc,t:.9,max:.9}));L(.32,()=>{flash=.7;shake=1;sfx('boom');T.forEach(m=>ulH(m,70))})});
+L(D+2.7,()=>{fx.push({k:'beam',x0:-40,x1:W+40,y:GROUND-60,c:bc,t:.7,max:.7,w:120});flash=1;shake=1.3;sfx('boom');ulAll(120)});L(D+.3,ulB13)},
+// 요리사 신들의 만찬: 거대한 솥에서 요리를 8번 던지고, 만찬이 터지며 파티를 회복시켜요 (투척·회복형)
+cook(L,c,X){const D=ulCine3(X,c),F=['🍖','🍰','🍜','🍣','🍲','🍕','🍩','🍗'],px=P.x,py=GROUND-40;
+L(D,()=>fx.push({k:'npot',x:px,y:py,c:'#ffb35a',t:3.6,max:3.6}));
+for(let i=0;i<8;i++)L(D+.4+i*.28,()=>{const ms=ulMobs().slice(0,6);(ms.length?ms:[null]).forEach(m=>fx.push({k:'nfood',e:F[i],x0:px,y0:py-30,x1:m?m.x:rnd()*W,y1:m?ulY(m):GROUND-30,h:160+rnd()*80,t:.4,max:.4}));L(.4,()=>{ulAll(10);shake=Math.max(shake,.2)})});
+L(D+3,()=>{flash=1;shake=1.3;sfx('boom');ulAll(110);partyHeal(.5,false);text(W/2,GROUND-240,'🍽️ 맛있게 드세요!','#ffb35a',30,1.4)});L(D+.3,ulB13)},
+// 용기사 용신 강림: 용신이 화면을 세 번 휘감으며 불을 뿜고, 불기둥이 솟아요 (돌진 브레스형)
+dknight(L,c,X){const D=ulCine3(X,c),c2='#ffcf4a';
+for(let i=0;i<3;i++)L(D+.1+i*.8,()=>{fx.push({k:'ndrag',d:i%2?-1:1,y:120+i*90,amp:40+i*10,ph:i,c,c2,t:.9,max:.9});L(.45,()=>{shake=.7;sfx('boom');ulAll(35)})});
+L(D+2.6,()=>{fx.push({k:'tint',c:'#200500',a:.5,t:1.2,max:1.2});for(let i=0;i<8;i++)fx.push({k:'pillar',x:W*(i+.5)/8,c:i%2?c:c2,t:.9,max:.9,w:80})});
+L(D+2.9,()=>{flash=1;shake=1.5;ulAll(85);fx.push({k:'crack',x:W/2,y:GROUND,c,t:1.6,max:1.6})});L(D+.3,ulB13)},
+// 무사 천하일검: 시간이 멈추고 원을 그린 뒤, 단 한 번 화면을 가르는 일격 (일격필살형)
+samurai(L,c,X){const D=ulCine3(X,c),y=P.y-44;
+L(D,()=>{fx.push({k:'nstill',x:W/2,y:H*.4,t:2.4,max:2.4});ulMobs().forEach(m=>ulStun(m,3,'star'))});
+L(D+1.9,()=>{fx.push({k:'ncut',y,c:'#ffffff',t:1.2,max:1.2});fx.push({k:'ncut',y:y-6,c,t:1.1,max:1.1});sfx('crit')});
+L(D+2.5,()=>{flash=1;shake=1.6;sfx('boom');ulAll(190);text(W/2,y-60,'一刀','#ffffff',48,1.2)});L(D+.3,ulB13)},
+// 음유시인 마지막 악장: 오선지 위로 4마디 12음이 점점 세게 흐르고, 피날레로 파티 회복 (점점 강해지는 연주형)
+bard(L,c,X){const D=ulCine3(X,c),y0=90,N=['♪','♫','♬','♩'],cs=['#f0b0ff','#9fe6ff','#ffe08a','#ff9ac0'],dm=[6,8,10,12],St={k:'nstaff',y:y0,c,amp:0,t:3.6,max:3.6};
+L(D,()=>fx.push(St));
+for(let m=0;m<4;m++)for(let n=0;n<3;n++)L(D+.3+m*.6+n*.18,()=>{St.amp=m+1;fx.push({k:'nnote',e:N[(m+n)%4],x0:-20,x1:W+20,y:y0+18*((n+m)%5),c:cs[m],t:.55,max:.55});ulAll(dm[m]);shake=Math.max(shake,.1+m*.08)});
+L(D+2.9,()=>{flash=1;shake=1.2;sfx('boom');ulAll(82);partyHeal(.3,false);text(W/2,y0+130,'𝄐 피날레','#ffffff',34,1.4)});L(D+.3,ulB13)},
+// 타락천사 멸세의 낙인: 모든 적에게 낙인과 사슬을 걸어 생명을 빨고, 날개를 펼치며 낙인을 터뜨려요 (흡혈 저주형)
+fallen(L,c,X){const D=ulCine3(X,c),rc='#ff3a5a',T=ulMobs().slice(0,12);
+L(D,()=>{T.forEach(m=>{fx.push({k:'nbrand',m,x:m.x,y:mobY(m),c:rc,t:3,max:3});fx.push({k:'ntether',m,c:rc,t:2.4,max:2.4})});fx.push({k:'nwings',c:rc,t:3.4,max:3.4})});
+for(let i=0;i<8;i++)L(D+.4+i*.27,()=>{ulAll(10);if(P.dead<=0)P.hp=Math.min(ST.hp,P.hp+ST.hp*.03)});
+L(D+2.9,()=>{flash=1;shake=1.4;sfx('boom');ulAll(110);try{faCurseAll(10)}catch(e){}for(const m of ulMobs())fx.push({k:'boom2',x:m.x,y:mobY(m)-10,c:rc,t:.5})});L(D+.3,ulB13)},
+// 중력술사 특이점 붕괴: 중력을 세 번 뒤집어 띄웠다 내리꽂고, 모두 한가운데로 끌어당겨요 (중력 반전형)
+grav(L,c,X){const D=ulCine3(X,c),gc='#c8a0ff';
+for(let i=0;i<3;i++){L(D+.1+i*.8,()=>{fx.push({k:'nflip',up:1,c:gc,t:.45,max:.45});ulMobs().forEach(m=>ulStun(m,.8,'star'))});L(D+.5+i*.8,()=>{fx.push({k:'nflip',up:0,c:'#ffffff',t:.35,max:.35});shake=1;sfx('boom');ulAll(40);fx.push({k:'crack',x:W*(i+1)/4,y:GROUND,c:gc,t:1,max:1})})}
+L(D+2.6,()=>{gvPull(W/2,ulMobs(),3);fx.push({k:'implode',x:W/2,y:GROUND-120,r:600,c:gc,t:.7,max:.7})});
+L(D+3.2,()=>{flash=1;shake=1.3;ulAll(70);try{gvFieldAll(15)}catch(e){}});L(D+.3,ulB13)}
+};
+function ultN13(J,L,c,X){const F=ULT_N13[J]||ULT_N13.warrior;F(L,c,X)}
 const ulRS=(x,y,r,col,w,t)=>{const an=rnd()*Math.PI;fx.push({k:'slash',x0:x-Math.cos(an)*r,y0:y-Math.sin(an)*r,x1:x+Math.cos(an)*r,y1:y+Math.sin(an)*r,c:col,w,t,max:t})};
 const ulB15=()=>ulBuff(15,'3초 무적 · 공격력 +30%'),ulB20=()=>ulBuff(20,'4초 무적 · 공격력 +30%');
 const ulArcPts=(cx,cy,R,a0,a1,ry,n)=>{const p=[];for(let q=0;q<=n;q++){const a=a0+(a1-a0)*q/n;p.push([cx+Math.cos(a)*R,cy+Math.sin(a)*R*(ry||1)])}return p};
@@ -9499,6 +9663,7 @@ if(x==='tcx'){ixSend(T.u,'tcx',{tid:T.tid});return tradeEnd('교환을 취소했
 });
 /* ---------- 업데이트 소식 ---------- */
 const PATCH=[
+{id:'p20261207t',d:'12월 6일',t:'✨ 13차 최종 스킬 15종 새 연출',items:['🎬 13차 최종 스킬(N)이 직업마다 <b>완전히 다른 구조와 연출</b>로 바뀌었어요. 같은 모양이 하나도 없어요!','⚔️ 전사 거대한 검 낙하 · 🌠 궁수 하늘의 활 28연사 · 🌟 마법사 다섯 원소 광선 · 🌑 도적 어둠 속 30연속 순간이동 · 👼 성직자 빛의 장막 + 파티 완전 회복','💥 총잡이 개틀링 + 로켓 포격 · 🐲 소환사 사신수 돌진 → 황룡 · 💀 사령술사 망자의 행렬 · 🤖 메카닉 조준 → 궤도 레이저 · 🍽️ 요리사 거대한 솥 요리 투척','🐉 용기사 용신이 화면을 휘감는 브레스 · 🗡️ 무사 시간 정지 후 일격 · 🎼 음유시인 4마디 연주 · 🩸 타락천사 낙인과 흡혈 사슬 · 🕳️ 중력술사 중력 반전','💡 직업마다 강한 상황이 달라요: 궁수·도적·총잡이는 보스(단일 대상), 마법사·용기사는 여러 마리, 성직자·요리사·음유시인은 파티 지원, 사령술사·타락천사는 흡혈. [전직] 탭에서 각 스킬 설명을 볼 수 있어요.']},
 {id:'p20261207s',d:'12월 6일',t:'📣 응원 알림 닫기 고침',items:['✕로 닫아도 친구가 계속 강화하면 20초마다 알림이 다시 떠서 안 닫히는 것처럼 보였어요. 이제 <b>✕를 누르면 그 친구 알림을 10분 동안 숨겨요.</b>','이미 응원한 친구는 1분 동안 알림이 다시 뜨지 않아요. 전체화면에서도 알림이 보여요.']},
 {id:'p20261207r',d:'12월 6일',t:'👑 13차 전직 · 각성 8단계',items:['👑 <b>Lv.2500 13차 전직 「각성 8단계」</b>가 열렸어요! 공격 ×11.5 · 체력 ×5.3 · 방어 ×4.5 · 치명 +39% · 모든 스킬 재사용 대기시간 -32% (500조 G)','✨ 직업마다 <b>최종 공격 스킬</b>이 생겨요 (<b>N 키</b> · 터치는 맨 위 줄 13차 버튼). 5초 무적 · 화면 전체 10연타 (각 900%) + 마지막 일격 (5000% ×2) · 재사용 150초','⚔️ 전사 천지개벽 · 🌠 궁수 천궁 유성우 · 🌟 마법사 종언의 별 · 🌑 도적 무명 천살 · 👼 성직자 천상 강림 · 💥 총잡이 최후의 일제사격 · 🐲 소환사 신수 강림 · 💀 사령술사 명계 대행진 · 🤖 메카닉 오메가 프로토콜 · 🍽️ 요리사 신들의 만찬 · 🐉 용기사 용신 강림 · 🗡️ 무사 천하일검 · 🎼 음유시인 마지막 악장 · 🩸 타락천사 멸세의 낙인 · 🕳️ 중력술사 특이점 붕괴','🎯 수련 교관 바람의 체험장에서 13차 스킬도 미리 써 볼 수 있어요.']},
 {id:'p20261207q',d:'12월 6일',t:'🌀 환생 패시브',items:['♻️ 환생하면 <b>직업마다 다른 패시브</b>가 열려요! 환생 <b>1·4·7·10회</b>째에 Ⅰ→Ⅳ단계로 강해져요.','🛡️ 전사 불굴 · 🦅 궁수 매의 눈 · 🔮 마법사 마나 순환 · 🗡️ 도적 급소 찌르기 · 🙏 성직자 신의 손길 · 🔫 총잡이 철갑탄 · 📜 소환사 계약 강화 · 💀 사령술사 영혼 수확 · ⚙️ 메카닉 오버클럭 · 👨‍🍳 요리사 셰프의 비법 · 🐉 용기사 용의 피 · 🧘 무사 정신 집중 · 🎼 음유시인 앙코르 · 🩸 타락천사 피의 갈증 · 🌀 중력술사 중력 붕괴','🔄 직업을 바꾸면 패시브도 <b>새 직업의 패시브</b>로 바뀌어요 (단계는 환생 횟수 그대로). [전직] 탭 환생 카드에서 효과를 볼 수 있어요.']},
@@ -10518,7 +10683,7 @@ addEventListener('pagehide',()=>{save();cloudSave(true)});addEventListener('befo
 }
 </script>
 <div id="verBar" hidden style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;background:#1c2140;border:1px solid #ffcf4a;color:#fff;border-radius:12px;padding:10px 14px;font:14px 'Noto Sans KR',sans-serif;box-shadow:0 8px 30px #0008">새 버전이 나왔어요. <button type="button" style="margin-left:8px;background:#ffcf4a;color:#1c0f05;border:0;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer" onclick="location.replace(location.pathname+'?v='+Date.now())">지금 업데이트</button></div>
-<script>(function(){var B='da478075c5b7';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
+<script>(function(){var B='4a5f77a24ea2';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
 if(first&&!sessionStorage.getItem('upd_'+m[1])){sessionStorage.setItem('upd_'+m[1],'1');location.replace(location.pathname+'?v='+m[1]);return}document.getElementById('verBar').hidden=false}catch(e){}}
 setTimeout(function(){chk(true)},300);setInterval(function(){chk(false)},180000)})();</script>
 </body>
