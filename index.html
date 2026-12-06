@@ -621,6 +621,7 @@ log(`✨ ${esc(nm(rel))}에 장비 ${n}개를 먹였어요.`+(up?` <b style="col
 function growMake(slot){const g=growBase(slot,wearLv(),3),it={id:S.nextId++,slot,tier:g.t,rar:3,gr:3,gx:0,base:g.b,enh:0,grow:1,set:'grow',name:GROW_SET+'의 '+SLOTS[slot].n};if(slot==='weapon')it.wj=S.job&&JOBS[S.job]?S.job:'none';return it}
 function setLines(ri){const p=setPct(ri);return[[2,`공격력 +${p}% · 최대 HP +${p}%`],[4,`치명타 +5% · 방어력 +${Math.round(p*1.5)}%`],[6,`공격력 +${Math.round(p*1.5)}% · 최대 HP +${Math.round(p*1.5)}% 추가`]]}
 const TOWN={mobs:[{n:'약탈자 고블린',type:'beast',c:'#7a8a3a'},{n:'해골 침략병',type:'skeleton',c:'#d8d0c0'},{n:'그림자 늑대',type:'beast',c:'#4a3a6a'}],name:'바람 마을',sky:['#f4a86e','#ffe6c4'],top:'#8bc56a',dirt:'#8a6a4a',deco:'town',dc:'#c98a5a',amb:'#fff3c8'};
+const NPC_ROLE={shop:'물약 · 상점',smith:'강화 · 잠재 · 신의 무구',quest:'퀘스트',warp:'사냥터 이동',event:'이벤트',pet:'펫 뽑기 · 성장',gear:'장비 구매 · 판매',raid:'레이드 입장',tower:'무한의 탑',trial:'스킬 테스트',luck:'골드 뽑기',dev:'광장 기부',dye:'장비 염색',cos:'꾸미기',xmas:'크리스마스 선물'};
 const NPCS=[{id:'shop',x:300,name:'상인 나래',c:'#5fe08a',line:'어서 와요! 사냥에 필요한 건 여기 다 있어요.'},{id:'smith',x:620,name:'대장장이 무쇠',c:'#ff8a3d',line:'장비를 맡겨 보게. 두드려서 더 단단하게 만들어 주지!'},{id:'quest',x:780,name:'장로 하람',c:'#ffcf4a',line:'오, 젊은 모험가여! 마을에 큰일이 났다네…'},{id:'warp',x:455,name:'이동술사 루나',c:'#c77dff',line:'어디로 모실까요? 원하는 사냥터로 바로 보내 드릴게요!'},{id:'event',tz:1,x:560,name:'피자촌장',c:'#ffb347',line:'허허, 반갑네! 마을의 즐거운 이벤트 소식은 이 피자촌장에게 물어보게나!'},{id:'pet',tz:1,x:340,name:'펫 조련사 모모',c:'#ff8ad8',line:'귀여운 친구를 찾고 있나요? 뽑기로 함께할 펫을 만나 보세요!'},{id:'gear',x:150,name:'장비상인 다온',c:'#5aa9ff',line:'좋은 장비 들어왔어요! 안 쓰는 장비는 제가 사 드릴게요.'},{id:'raid',tz:1,x:140,name:'레이드 카론',c:'#ff6a3d',line:'강한 자만이 레이드에 도전할 수 있지. 준비됐나, 모험가?'}];
 NPCS.push({id:'tower',x:675,plat:2,name:'탑지기 세레스',c:'#9fe6ff',line:'끝없이 이어지는 무한의 탑… 너는 몇 층까지 올라갈 수 있을까? 🗼'});NPCS.push({id:'trial',x:215,plat:1,name:'수련 교관 바람',c:'#ff6a5a',line:'모든 직업의 스킬을 마음껏 써 볼 수 있는 체험장이야! 어떤 직업이 궁금해? 🎯'});NPCS.push({id:'luck',tz:1,x:700,plat:2,name:'행운술사 럭키',c:'#ff9a3d',line:'골드 조금만 걸어 볼래? 오늘은 왠지 잭팟이 터질 것 같은데~ 🎰'});NPCS.push({id:'dev',tz:1,x:690,name:'광장지기 한별',c:'#ffe08a',line:'광장을 함께 가꿔요! 강화석과 재료를 기부하면 모두의 경험치·드랍률이 올라가요 ✨'});NPCS.push({id:'dye',tz:1,x:392,plat:3,name:'염색사 무지',c:'#7affd8',line:'알록달록~ 어떤 색으로 물들여 볼까? 치장을 가져오면 원하는 색으로 바꿔 줄게! 🎨'});
 const PORTAL_TOWN=905,PORTAL_HUNT=48;
@@ -4946,7 +4947,7 @@ const sw=Math.max(0,Math.sin(t*3));ctx.save();ctx.translate(12,-30+bob);ctx.rota
 ctx.fillStyle='#1a1a2a';ctx.fillRect(-6,-54+bob,3,3);ctx.fillRect(3,-54+bob,3,3);
 }
 ctx.restore();}
-ctx.font='12px '+FONT;ctx.textAlign='center';const tw=ctx.measureText(n.name).width+12,ly=n.id==='quest'&&!TOUCH?y-112:y+4;if(!(n.id==='quest'&&!TOUCH&&nearNpc()===n)){const lx=Math.max(x,tw/2+3);ctx.fillStyle='rgba(12,14,30,.72)';rr(lx-tw/2,ly,tw,16,4);ctx.fill();ctx.fillStyle=n.c;ctx.fillText(n.name,lx,ly+12)}
+ctx.font='12px '+FONT;ctx.textAlign='center';const tw=ctx.measureText(n.name).width+12,ly=n.id==='quest'&&!TOUCH?y-112:y+4;if(!(n.id==='quest'&&!TOUCH&&nearNpc()===n)){const lx=Math.max(x,tw/2+3);ctx.fillStyle='rgba(12,14,30,.72)';rr(lx-tw/2,ly,tw,16,4);ctx.fill();ctx.fillStyle=n.c;ctx.fillText(n.name,lx,ly+12);const rl=NPC_ROLE[n.id];if(rl){ctx.font='10px '+FONT;const rw=ctx.measureText(rl).width+10,rx=Math.max(x,rw/2+3);ctx.fillStyle='rgba(12,14,30,.6)';rr(rx-rw/2,ly+17,rw,14,4);ctx.fill();ctx.fillStyle='#e8ecff';ctx.fillText(rl,rx,ly+28)}}
 if(nearNpc()===n&&npcOpen!==n.id){const by=y-104+Math.sin(t*4)*3;ctx.fillStyle='rgba(255,255,255,.95)';rr(x-38,by,76,22,8);ctx.fill();ctx.fillStyle='#1c2139';ctx.font='13px '+JUA;ctx.fillText(TOUCH?'대화 버튼':'E  대화하기',x,by+16)}
 }
 var TAGQ=null,TAGQC=null;
@@ -9709,6 +9710,7 @@ if(x==='tcx'){ixSend(T.u,'tcx',{tid:T.tid});return tradeEnd('교환을 취소했
 });
 /* ---------- 업데이트 소식 ---------- */
 const PATCH=[
+{id:'p20261207x',d:'12월 6일',t:'🏷️ NPC 기능 표시',items:['🏷️ 마을 NPC 이름 아래에 <b>하는 일</b>이 작게 표시돼요. (예: 수련 교관 바람 → 스킬 테스트, 대장장이 무쇠 → 강화 · 잠재 · 신의 무구)']},
 {id:'p20261207w',d:'12월 6일',t:'🐲 신수 강림 연출 개선',items:['🐲 소환사 13차 <b>신수 강림</b> 연출을 새로 만들었어요: 땅에 펼쳐지는 <b>사방신 소환진</b> · 번개를 두른 <b>청룡</b>의 휘감기 · 하늘에서 덮치는 <b>백호</b>의 세 줄 발톱 · 불꽃 날개를 퍼덕이는 <b>주작</b> · 등껍질로 내려찍는 <b>현무</b> · 네 빛이 모여 나선을 그리며 승천하는 <b>황룡</b>']},
 {id:'p20261207v',d:'12월 6일',t:'🩸 멸세의 낙인 연출 개선',items:['🩸 타락천사 13차 <b>멸세의 낙인</b> 연출을 새로 만들었어요: 핏빛 하늘과 <b>검은 태양</b> · 깃털 칼날로 된 <b>여섯 장의 날개</b>와 가시 후광 · 적마다 도는 <b>핏빛 마법진과 피의 기둥</b> · 핏방울이 흘러오는 <b>가시 사슬</b> · 화면을 가르는 <b>X자 참격</b> 뒤 <b>핏빛 가시 폭발</b>']},
 {id:'p20261207u',d:'12월 6일',t:'⚖️ 13차 스킬 피해 맞춤',items:['🌠 궁수 · 🌑 도적 · 💥 총잡이의 13차 최종 스킬이 이제 <b>화면 전체의 모든 적</b>에게 다른 직업과 똑같은 피해(총 약 19000%)를 줘요. 몬스터가 많은 사냥터에서도 약하지 않아요.']},
@@ -10732,7 +10734,7 @@ addEventListener('pagehide',()=>{save();cloudSave(true)});addEventListener('befo
 }
 </script>
 <div id="verBar" hidden style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;background:#1c2140;border:1px solid #ffcf4a;color:#fff;border-radius:12px;padding:10px 14px;font:14px 'Noto Sans KR',sans-serif;box-shadow:0 8px 30px #0008">새 버전이 나왔어요. <button type="button" style="margin-left:8px;background:#ffcf4a;color:#1c0f05;border:0;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer" onclick="location.replace(location.pathname+'?v='+Date.now())">지금 업데이트</button></div>
-<script>(function(){var B='6e5a11848f78';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
+<script>(function(){var B='311d34b574c9';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
 if(first&&!sessionStorage.getItem('upd_'+m[1])){sessionStorage.setItem('upd_'+m[1],'1');location.replace(location.pathname+'?v='+m[1]);return}document.getElementById('verBar').hidden=false}catch(e){}}
 setTimeout(function(){chk(true)},300);setInterval(function(){chk(false)},180000)})();</script>
 </body>
