@@ -8514,12 +8514,12 @@ const[r2,l2]=cnt(WQ,q.wb,q.wd);add('wq','📆','주간 퀘스트',r2?`<b style="
 try{const qa=questAlert();if(qa==='!'||(qa==='?'&&epicReady()))add('ep','📖','에픽 퀘스트',qa==='!'?'새 에픽 퀘스트를 받을 수 있어요':'<b style="color:#ffcf4a">완료 보상 받기</b>',1,'quest','#ffcf4a')}catch(e){}
 try{const R=dlvRec(),d=R.L.filter(x=>x.done).length;add('dlv','📦','납품 퀘스트',d>=R.L.length?'오늘 모두 납품':`${d}/${R.L.length} 납품 · 남은 ${R.L.length-d}회`,d<R.L.length,'quest','#ffcf4a')}catch(e){}
 try{if(S.lv>=RAIDS[0].min){const l=raidLeft();add('raid','⚔️','레이드',l?`오늘 남은 입장 ${l}회 · 별빛 광장 레이드 카론`:'오늘 입장 모두 사용',l>0,'',`#ff6a3d`)}if(S.rCard)add('rc','🎁','레이드 보상 카드','<b style="color:#ffcf4a">받지 않은 보상이 있어요</b> · 레이드 카론',1,'','#ffcf4a')}catch(e){}
-try{const D=dnRec(),n=(+D.e||0)+(+D.d||0);add('dev','✨','광장 기부',n?`이번 주 ${fmt(n)}포인트 기부함`:'이번 주 아직 참여 안 했어요 · 별빛 광장 광장지기 한별',!n,'','#ffe08a')}catch(e){}
+try{const D=dnRec(),n=(+D.e||0)+(+D.d||0),full=devLv('e')>=DEV_MAX&&devLv('d')>=DEV_MAX;add('dev','✨','광장 기부',full?`이번 주 광장 효과 최대 (+${DEV_MAX}%) 달성 🎉`:n?`이번 주 ${fmt(n)}포인트 기부함`:'이번 주 아직 참여 안 했어요 · 별빛 광장 광장지기 한별',!n&&!full,'','#ffe08a')}catch(e){}
 try{const l=abLeft();add('ab','👹','보스 자동소환',l?`오늘 남은 ${l}/${abMax()}회${S.ab?' · 켜져 있어요':''}`:'오늘 횟수 모두 사용',0,'','#ff8a3d')}catch(e){}
 return L}
 const todoN=()=>{try{return todoItems().filter(x=>x.todo).length}catch(e){return 0}};
 function todoHTML(){const L=todoItems(),A=L.filter(x=>x.todo),B=L.filter(x=>!x.todo),d=kstNow();
-const row=x=>`<div class="item" style="margin:5px 0;padding:8px;${x.todo?`border-color:${x.c};background:${x.c}12`:'opacity:.6'}"><div class="ico" style="font-size:20px;border-color:${x.c}">${!x.todo&&/모두|출석 완료|기부함/.test(x.st)?'✔️':x.ic}</div><div class="grow" style="text-align:left"><div class="nm" style="color:${x.todo?x.c:'var(--muted)'}">${x.n}</div><div class="st">${x.st}</div></div>${x.todo&&x.go?`<button class="btn sm primary" data-tg="${x.go}" style="white-space:nowrap">바로가기</button>`:''}</div>`;
+const row=x=>`<div class="item" style="margin:5px 0;padding:8px;${x.todo?`border-color:${x.c};background:${x.c}12`:'opacity:.6'}"><div class="ico" style="font-size:20px;border-color:${x.c}">${!x.todo&&/모두|출석 완료|기부함|최대/.test(x.st)?'✔️':x.ic}</div><div class="grow" style="text-align:left"><div class="nm" style="color:${x.todo?x.c:'var(--muted)'}">${x.n}</div><div class="st">${x.st}</div></div>${x.todo&&x.go?`<button class="btn sm primary" data-tg="${x.go}" style="white-space:nowrap">바로가기</button>`:''}</div>`;
 return`<h2 style="margin:0 0 4px">📝 오늘 할 일</h2><div class="st" style="margin-bottom:6px">${d.getUTCMonth()+1}월 ${d.getUTCDate()}일 (${DAYN[d.getUTCDay()]}) · 일일 항목은 매일 0시, 주간 항목은 월요일 0시에 초기화</div>
 <div class="sec" style="text-align:left;margin-top:4px">🔔 남은 일 ${A.length}</div>${A.length?A.map(row).join(''):'<div class="card st">🎉 오늘 할 일을 다 끝냈어요!</div>'}
 ${B.length?`<div class="sec" style="text-align:left">📋 진행 중 · 완료</div>${B.map(row).join('')}`:''}`}
@@ -9444,6 +9444,7 @@ if(x==='tcx'){ixSend(T.u,'tcx',{tid:T.tid});return tradeEnd('교환을 취소했
 });
 /* ---------- 업데이트 소식 ---------- */
 const PATCH=[
+{id:'p20261207i',d:'12월 6일',t:'📝 할 일 알림판 · 광장 기부',items:['✨ 이번 주 <b>광장 효과(경험치 · 드랍률)가 둘 다 최대 +10%</b>가 되면 📝 할 일 알림판에서 <b>광장 기부</b>가 더 이상 할 일로 뜨지 않아요.']},
 {id:'p20261207h',d:'12월 6일',t:'⚔️ 권장 전투력 · 레벨 차이 주의',items:['⚠️ 내 레벨이 사냥터보다 <b>50 이상 높으면</b> 들어갈 때 <b>주의 문구</b>가 떠요. (그곳에선 경험치를 받을 수 없어요 · 갈 수 있는 가장 높은 사냥터는 예외)','⚔️ [지도] 탭의 사냥터 버튼마다 <b>권장 전투력</b>이 보여요. (일반 몬스터를 3대 안에 잡고, 맞아도 HP가 조금만 깎이는 정도)','🎯 <b>추천 사냥터</b>가 이제 <b>내 전투력</b>과 권장 전투력을 비교해서 골라 줘요. 권장 전투력을 넘는 곳 중에서 경험치가 가장 좋은 곳을 추천해요.']},
 {id:'p20261207g',d:'12월 6일',t:'🐞 추천 사냥터 경험치 문제',items:['🐞 <b>🎯 추천 사냥터</b>가 레벨 차이가 50 이상 나서 <b>경험치를 안 주는 곳</b>을 고르던 문제를 고쳤어요. 이제 경험치를 받을 수 있는 곳만 추천해요.','📈 사냥터 사이 레벨 간격이 큰 구간(예: Lv.2000~2012)에서는 <b>갈 수 있는 가장 높은 사냥터</b>라면 레벨 차이가 50 이상이어도 경험치를 받아요. 예전엔 이 구간에서 어디서도 경험치를 못 받았어요.']},
 {id:'p20261207f',d:'12월 6일',t:'🌍 월드 보스 패턴 · ✦ 유물 분해',items:['👤 <b>그림자 월드 보스</b>가 「그림자 ○○의 「궁극기」!」를 외치면 이제 <b>진짜 그 궁극기 공격</b>(광선 + 장판 3개)이 날아와요. 함께 싸우는 모두에게 궁극기 이름이 보여요.','🌍 월드 보스 · 레이드 보스가 패턴을 쓸 때 <b>패턴 이름(바위 비! · 대지 강타! 등)</b>이 이제 모든 참가자 화면에 떠요. 예전엔 한 사람에게만 보였어요.','✦ <b>영원의 유물을 분해</b>하면 이제 <b style="color:#ffb86a">유물 정수</b>도 나와요 — 영웅 <b>10개</b> · 전설 <b>20개</b> · 유물 <b>30개</b> · 신화 <b>40개</b>. (유물 정수 30개면 레이드 카론에게서 유물 1개를 만들 수 있어요)','♻️ 분해한 유물을 [복구]할 때는 받은 유물 정수도 함께 돌려줘야 해요.']},
@@ -10452,7 +10453,7 @@ addEventListener('pagehide',()=>{save();cloudSave(true)});addEventListener('befo
 }
 </script>
 <div id="verBar" hidden style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;background:#1c2140;border:1px solid #ffcf4a;color:#fff;border-radius:12px;padding:10px 14px;font:14px 'Noto Sans KR',sans-serif;box-shadow:0 8px 30px #0008">새 버전이 나왔어요. <button type="button" style="margin-left:8px;background:#ffcf4a;color:#1c0f05;border:0;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer" onclick="location.replace(location.pathname+'?v='+Date.now())">지금 업데이트</button></div>
-<script>(function(){var B='8c02f972bd32';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
+<script>(function(){var B='818951c4b559';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
 if(first&&!sessionStorage.getItem('upd_'+m[1])){sessionStorage.setItem('upd_'+m[1],'1');location.replace(location.pathname+'?v='+m[1]);return}document.getElementById('verBar').hidden=false}catch(e){}}
 setTimeout(function(){chk(true)},300);setInterval(function(){chk(false)},180000)})();</script>
 </body>
