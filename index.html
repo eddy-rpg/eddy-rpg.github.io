@@ -727,7 +727,7 @@ JADV.push({lv:1900,cost:5e12,atk:8.4,hp:4.2,def:3.7,crit:33},{lv:2300,cost:5e13,
 JADV.push({lv:2500,cost:5e14,atk:11.5,hp:5.3,def:4.5,crit:39});
 const N13={warrior:['검의 신','천지개벽','개벽','⚔️','#ffffff','sl'],archer:['별을 쏘는 신','천궁 유성우','유성','🌠','#c8ffd8','rain'],mage:['마법의 근원','종언의 별','종언','🌟','#ffd27a','orb'],thief:['그림자 그 자체','무명 천살','천살','🌑','#b08aff','sl'],priest:['빛의 신','천상 강림','강림','👼','#fff6c8','pil'],gunner:['총의 신','최후의 일제사격','일제','💥','#ffcf4a','rain'],summoner:['만물의 계약신','신수 강림','신수','🐲','#9fe6ff','orb'],necro:['죽음의 신','명계 대행진','행진','💀','#7dff9a','orb'],mech:['기계신','오메가 프로토콜','오메가','🤖','#7ab8ff','pil'],cook:['요리의 신','신들의 만찬','만찬','🍽️','#ffb35a','food'],dknight:['용신','용신 강림','용신','🐉','#ff6a4a','sl'],samurai:['무사의 신','천하일검','일검','🗡️','#ff9ac0','sl'],bard:['음악의 신','마지막 악장','악장','🎼','#f0b0ff','music'],fallen:['타락신','멸세의 낙인','낙인','🩸','#ff3a5a','sl'],grav:['우주의 의지','특이점 붕괴','붕괴','🕳️','#c8a0ff','orb']};
 const N13_D='5초 무적 · 화면 전체를 10번 몰아쳐요 (각 900%) · 마지막 일격 (5000% ×2, 화면 전체) · 20초간 공격력 30% 증가';
-const N13_DS={warrior:'하늘에서 거대한 검이 꽂혀요 (6000% + 기절) → 땅이 3번 갈라져요 (각 2500%) → 두 번째 검 (5500%)',archer:'하늘의 활에서 화살 28발이 적 하나하나를 노려요 (각 500%, 무작위 대상) → 지평선을 꿰는 화살 (5500%, 화면 전체)',mage:'몸 주위의 다섯 원소(불·얼음·번개·바람·대지)가 차례로 광선을 쏴요 (각 1600%) → 하늘의 별이 무너져요 (11000%)',thief:'화면이 어두워지고 30번 순간이동하며 베고 표식을 남겨요 (각 300%, 무작위 대상) → 표식이 한꺼번에 터져요 (10000%)',priest:'하늘의 후광 아래 빛의 장막이 6번 쓸어요 (각 1200%) → 파티 HP 완전 회복 · 상태이상 해제 · 축복 → 모든 적에게 심판의 빛 (11800%)',gunner:'개틀링 40연발 (각 200%, 무작위 대상) → 로켓 6발 포격 (각 1800%, 화면 전체)',summoner:'청룡·백호·주작·현무가 차례로 화면을 돌진해요 (각 2500%) → 넷이 모여 황룡 (9000%)',necro:'명계가 열리고 망자의 행렬이 12번 짓밟아요 (각 900%, 매번 HP 2% 흡수) → 영혼이 솟구쳐요 (8200% + HP 30% 회복)',mech:'적 최대 10마리를 조준 · 3초 카운트다운 → 궤도 레이저 (조준한 적 각 7000%) → 지평선 포격 (12000%, 화면 전체)',cook:'거대한 솥에서 요리를 8번 던져요 (각 1000%) → 만찬이 터져요 (11000%) + 파티 HP 50% 회복',dknight:'용신이 화면을 세 번 휘감으며 불을 뿜어요 (각 3500%) → 불기둥 8개 (8500%)',samurai:'시간이 멈춰요 (모든 적 3초 기절) → 원을 그린 뒤 단 한 번, 화면을 가르는 일격 (19000%)',bard:'오선지 위로 4마디 12음이 점점 세게 흘러요 (600→1200%) → 피날레 (8200%) + 파티 HP 30% 회복',fallen:'모든 적에게 피의 낙인과 사슬 → 8번 생명을 빨아요 (각 1000%, HP 3% 흡수) → 검은 날개를 펼치며 낙인 폭발 (11000% + 저주)',grav:'중력을 세 번 뒤집어 띄웠다 내리꽂아요 (각 4000%) → 모두 한가운데로 끌어당겨 짓눌러요 (7000% + 중력장)'};
+const N13_DS={warrior:'하늘에서 거대한 검이 꽂혀요 (6000% + 기절) → 땅이 3번 갈라져요 (각 2500%) → 두 번째 검 (5500%)',archer:'하늘의 활에서 화살 28발이 쏟아져요 (각 490%, 화면 전체) → 지평선을 꿰는 화살 (5500%, 화면 전체)',mage:'몸 주위의 다섯 원소(불·얼음·번개·바람·대지)가 차례로 광선을 쏴요 (각 1600%) → 하늘의 별이 무너져요 (11000%)',thief:'화면이 어두워지고 30번 순간이동하며 베고 표식을 남겨요 (각 300%, 화면 전체) → 표식이 한꺼번에 터져요 (10000%)',priest:'하늘의 후광 아래 빛의 장막이 6번 쓸어요 (각 1200%) → 파티 HP 완전 회복 · 상태이상 해제 · 축복 → 모든 적에게 심판의 빛 (11800%)',gunner:'개틀링 40연발 (각 200%, 화면 전체) → 로켓 6발 포격 (각 1800%, 화면 전체)',summoner:'청룡·백호·주작·현무가 차례로 화면을 돌진해요 (각 2500%) → 넷이 모여 황룡 (9000%)',necro:'명계가 열리고 망자의 행렬이 12번 짓밟아요 (각 900%, 매번 HP 2% 흡수) → 영혼이 솟구쳐요 (8200% + HP 30% 회복)',mech:'적 최대 10마리를 조준 · 3초 카운트다운 → 궤도 레이저 (조준한 적 각 7000%) → 지평선 포격 (12000%, 화면 전체)',cook:'거대한 솥에서 요리를 8번 던져요 (각 1000%) → 만찬이 터져요 (11000%) + 파티 HP 50% 회복',dknight:'용신이 화면을 세 번 휘감으며 불을 뿜어요 (각 3500%) → 불기둥 8개 (8500%)',samurai:'시간이 멈춰요 (모든 적 3초 기절) → 원을 그린 뒤 단 한 번, 화면을 가르는 일격 (19000%)',bard:'오선지 위로 4마디 12음이 점점 세게 흘러요 (600→1200%) → 피날레 (8200%) + 파티 HP 30% 회복',fallen:'모든 적에게 피의 낙인과 사슬 → 8번 생명을 빨아요 (각 1000%, HP 3% 흡수) → 검은 날개를 펼치며 낙인 폭발 (11000% + 저주)',grav:'중력을 세 번 뒤집어 띄웠다 내리꽂아요 (각 4000%) → 모두 한가운데로 끌어당겨 짓눌러요 (7000% + 중력장)'};
 for(const j in N13){if(JN[j]&&JN[j].length<13)JN[j].push(N13[j][0]);if(ADV_SK[j])ADV_SK[j].n={n:N13[j][1],a:N13[j][2],cd:150,e:N13[j][3],d:'5초 무적 · '+(N13_DS[j]||N13_D)+' · 20초간 공격력 30% 증가'}}
 const jsk=k=>ADV_NEED[k]?(S.job!=='none'&&ADV_SK[S.job]&&(S.jobLv|0)>=ADV_NEED[k]?ADV_SK[S.job][k]:null):job().sk[k];
 const wjOf=it=>it&&it.wj&&JOBS[it.wj]&&Object.hasOwn(JOBS,it.wj)?it.wj:'none';
@@ -3352,7 +3352,7 @@ L(D+3.05,()=>{flash=1;shake=1.5;sfx('boom');ulAll(55);fx.push({k:'nquake',x:W-gx
 // 궁수 천궁 유성우: 하늘의 활에서 화살 28발이 적 하나하나를 노리고, 마지막에 지평선을 꿰는 화살 (단일 저격형)
 archer(L,c,X){const D=ulCine3(X,c),cx=W/2,cy=110;
 L(D,()=>fx.push({k:'nbow',x:cx,y:cy,c,c2:'#c8ffd8',t:3.4,max:3.4}));
-for(let i=0;i<28;i++)L(D+.9+i*.06,()=>{const m=ulRnd(),tx=m?m.x:60+rnd()*(W-120),ty=m?ulY(m):GROUND-20;fx.push({k:'narw',x0:cx+(rnd()-.5)*120,y0:cy-40,x1:tx,y1:ty,c:i%2?c:'#c8ffd8',t:.22,max:.22});L(.22,()=>{if(m)ulH(m,5);fx.push({k:'boom2',x:tx,y:ty,c,t:.25});shake=Math.max(shake,.15)})});
+for(let i=0;i<28;i++)L(D+.9+i*.06,()=>{const m=ulRnd(),tx=m?m.x:60+rnd()*(W-120),ty=m?ulY(m):GROUND-20;fx.push({k:'narw',x0:cx+(rnd()-.5)*120,y0:cy-40,x1:tx,y1:ty,c:i%2?c:'#c8ffd8',t:.22,max:.22});L(.22,()=>{ulAll(4.9);fx.push({k:'boom2',x:tx,y:ty,c,t:.25});shake=Math.max(shake,.15)})});
 L(D+2.9,()=>{fx.push({k:'narw',x0:-80,y0:GROUND-60,x1:W+80,y1:GROUND-60,c:'#ffffff',t:.35,max:.35});flash=.8;shake=1;sfx('boom');L(.2,()=>ulAll(55))});L(D+.3,ulB13)},
 // 마법사 종언의 별: 다섯 원소가 차례로 광선을 쏘고, 하늘의 별이 무너져요 (원소 순차형)
 mage(L,c,X){const D=ulCine3(X,c),cs=['#ff6a3d','#7ad8ff','#ffe24a','#9fffb0','#d8b07a'],es=['🔥','❄️','⚡','🌪️','🪨'],O={k:'norb',cs,es,used:0,t:3.2,max:3.2};
@@ -3363,7 +3363,7 @@ L(D+3.6,()=>{flash=1;shake=1.5;sfx('boom');ulAll(110);fx.push({k:'nova',x:W/2,y:
 // 도적 무명 천살: 어둠 속에서 30번 순간이동해 베고 표식을 남긴 뒤, 표식이 한꺼번에 터져요 (연속 암살형)
 thief(L,c,X){const D=ulCine3(X,c),c2='#ff5d8f';let px=P.x,py=P.y-40;
 L(D,()=>fx.push({k:'ndark',c,t:3.4,max:3.4}));
-for(let i=0;i<30;i++)L(D+.3+i*.075,()=>{const m=ulRnd(),x=m?m.x+(rnd()-.5)*30:60+rnd()*(W-120),y=m?ulY(m)+(rnd()-.5)*20:80+rnd()*(GROUND-160);fx.push({k:'nblink',x0:px,y0:py,x1:x,y1:y,c:i%2?c:c2,t:.25,max:.25});px=x;py=y;if(m){ulH(m,3);if(fx.length<230)fx.push({k:'nmark',x,y,c:c2,t:2.6-i*.07,max:2.6-i*.07})}if(i%3===0)sfx('hit')});
+for(let i=0;i<30;i++)L(D+.3+i*.075,()=>{const m=ulRnd(),x=m?m.x+(rnd()-.5)*30:60+rnd()*(W-120),y=m?ulY(m)+(rnd()-.5)*20:80+rnd()*(GROUND-160);fx.push({k:'nblink',x0:px,y0:py,x1:x,y1:y,c:i%2?c:c2,t:.25,max:.25});px=x;py=y;ulAll(3);if(m){if(fx.length<230)fx.push({k:'nmark',x,y,c:c2,t:2.6-i*.07,max:2.6-i*.07})}if(i%3===0)sfx('hit')});
 L(D+2.75,()=>{flash=1;shake=1.4;sfx('boom');ulAll(100);for(const m of ulMobs())fx.push({k:'boom2',x:m.x,y:ulY(m),c:c2,t:.5})});L(D+.3,ulB13)},
 // 성직자 천상 강림: 후광 아래 빛의 장막이 6번 쓸고, 파티 완전 회복 뒤 모든 적에게 심판의 빛 (지원형)
 priest(L,c,X){const D=ulCine3(X,c),gc='#fff6c8';
@@ -3374,7 +3374,7 @@ L(D+3,()=>{flash=1;shake=1.2;sfx('boom');ulAll(118);for(const m of ulMobs())fx.p
 // 총잡이 최후의 일제사격: 개틀링 40연발 뒤 로켓 6발 포격 (난사형)
 gunner(L,c,X){const D=ulCine3(X,c);
 L(D,()=>fx.push({k:'ngat',c:'#ffcf4a',t:2.2,max:2.2}));
-for(let i=0;i<40;i++)L(D+.15+i*.045,()=>{const m=ulRnd(),x0=P.x+P.dir*95,y0=P.y-40+(rnd()-.5)*8,x1=m?m.x:(P.dir>0?W+20:-20),y1=m?ulY(m)+(rnd()-.5)*20:y0;fx.push({k:'ntrc',x0,y0,x1,y1,c:'#ffe08a',t:.12,max:.12});if(m)ulH(m,2);shake=Math.max(shake,.12)});
+for(let i=0;i<40;i++)L(D+.15+i*.045,()=>{const m=ulRnd(),x0=P.x+P.dir*95,y0=P.y-40+(rnd()-.5)*8,x1=m?m.x:(P.dir>0?W+20:-20),y1=m?ulY(m)+(rnd()-.5)*20:y0;fx.push({k:'ntrc',x0,y0,x1,y1,c:'#ffe08a',t:.12,max:.12});ulAll(2);shake=Math.max(shake,.12)});
 for(let i=0;i<6;i++)L(D+2.1+i*.18,()=>{const tx=W*(i+.5)/6+(rnd()-.5)*60;fx.push({k:'nrock',x0:P.x,y0:P.y-60,x1:tx,y1:GROUND-10,h:260+rnd()*80,c,t:.5,max:.5});L(.5,()=>{fx.push({k:'boom',x:tx,y:GROUND-30,t:.5});shake=.6;sfx('boom');ulAll(18)})});L(D+.3,ulB13)},
 // 소환사 신수 강림: 청룡·백호·주작·현무가 차례로 돌진하고, 넷이 모여 황룡이 돼요 (소환 행렬형)
 summoner(L,c,X){const D=ulCine3(X,c),B=[['🐉','#5ad0ff',-1],['🐯','#f4f4f8',1],['🦅','#ff5a3d',-1],['🐢','#6abf7a',1]];
@@ -9663,6 +9663,7 @@ if(x==='tcx'){ixSend(T.u,'tcx',{tid:T.tid});return tradeEnd('교환을 취소했
 });
 /* ---------- 업데이트 소식 ---------- */
 const PATCH=[
+{id:'p20261207u',d:'12월 6일',t:'⚖️ 13차 스킬 피해 맞춤',items:['🌠 궁수 · 🌑 도적 · 💥 총잡이의 13차 최종 스킬이 이제 <b>화면 전체의 모든 적</b>에게 다른 직업과 똑같은 피해(총 약 19000%)를 줘요. 몬스터가 많은 사냥터에서도 약하지 않아요.']},
 {id:'p20261207t',d:'12월 6일',t:'✨ 13차 최종 스킬 15종 새 연출',items:['🎬 13차 최종 스킬(N)이 직업마다 <b>완전히 다른 구조와 연출</b>로 바뀌었어요. 같은 모양이 하나도 없어요!','⚔️ 전사 거대한 검 낙하 · 🌠 궁수 하늘의 활 28연사 · 🌟 마법사 다섯 원소 광선 · 🌑 도적 어둠 속 30연속 순간이동 · 👼 성직자 빛의 장막 + 파티 완전 회복','💥 총잡이 개틀링 + 로켓 포격 · 🐲 소환사 사신수 돌진 → 황룡 · 💀 사령술사 망자의 행렬 · 🤖 메카닉 조준 → 궤도 레이저 · 🍽️ 요리사 거대한 솥 요리 투척','🐉 용기사 용신이 화면을 휘감는 브레스 · 🗡️ 무사 시간 정지 후 일격 · 🎼 음유시인 4마디 연주 · 🩸 타락천사 낙인과 흡혈 사슬 · 🕳️ 중력술사 중력 반전','💡 직업마다 강한 상황이 달라요: 궁수·도적·총잡이는 보스(단일 대상), 마법사·용기사는 여러 마리, 성직자·요리사·음유시인은 파티 지원, 사령술사·타락천사는 흡혈. [전직] 탭에서 각 스킬 설명을 볼 수 있어요.']},
 {id:'p20261207s',d:'12월 6일',t:'📣 응원 알림 닫기 고침',items:['✕로 닫아도 친구가 계속 강화하면 20초마다 알림이 다시 떠서 안 닫히는 것처럼 보였어요. 이제 <b>✕를 누르면 그 친구 알림을 10분 동안 숨겨요.</b>','이미 응원한 친구는 1분 동안 알림이 다시 뜨지 않아요. 전체화면에서도 알림이 보여요.']},
 {id:'p20261207r',d:'12월 6일',t:'👑 13차 전직 · 각성 8단계',items:['👑 <b>Lv.2500 13차 전직 「각성 8단계」</b>가 열렸어요! 공격 ×11.5 · 체력 ×5.3 · 방어 ×4.5 · 치명 +39% · 모든 스킬 재사용 대기시간 -32% (500조 G)','✨ 직업마다 <b>최종 공격 스킬</b>이 생겨요 (<b>N 키</b> · 터치는 맨 위 줄 13차 버튼). 5초 무적 · 화면 전체 10연타 (각 900%) + 마지막 일격 (5000% ×2) · 재사용 150초','⚔️ 전사 천지개벽 · 🌠 궁수 천궁 유성우 · 🌟 마법사 종언의 별 · 🌑 도적 무명 천살 · 👼 성직자 천상 강림 · 💥 총잡이 최후의 일제사격 · 🐲 소환사 신수 강림 · 💀 사령술사 명계 대행진 · 🤖 메카닉 오메가 프로토콜 · 🍽️ 요리사 신들의 만찬 · 🐉 용기사 용신 강림 · 🗡️ 무사 천하일검 · 🎼 음유시인 마지막 악장 · 🩸 타락천사 멸세의 낙인 · 🕳️ 중력술사 특이점 붕괴','🎯 수련 교관 바람의 체험장에서 13차 스킬도 미리 써 볼 수 있어요.']},
@@ -10683,7 +10684,7 @@ addEventListener('pagehide',()=>{save();cloudSave(true)});addEventListener('befo
 }
 </script>
 <div id="verBar" hidden style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;background:#1c2140;border:1px solid #ffcf4a;color:#fff;border-radius:12px;padding:10px 14px;font:14px 'Noto Sans KR',sans-serif;box-shadow:0 8px 30px #0008">새 버전이 나왔어요. <button type="button" style="margin-left:8px;background:#ffcf4a;color:#1c0f05;border:0;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer" onclick="location.replace(location.pathname+'?v='+Date.now())">지금 업데이트</button></div>
-<script>(function(){var B='4a5f77a24ea2';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
+<script>(function(){var B='e79004773055';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
 if(first&&!sessionStorage.getItem('upd_'+m[1])){sessionStorage.setItem('upd_'+m[1],'1');location.replace(location.pathname+'?v='+m[1]);return}document.getElementById('verBar').hidden=false}catch(e){}}
 setTimeout(function(){chk(true)},300);setInterval(function(){chk(false)},180000)})();</script>
 </body>
