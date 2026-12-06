@@ -40,7 +40,7 @@ h1 b{color:var(--fire);font-weight:400}
 #emoPick button{width:clamp(34px,4.6vw,46px);height:clamp(34px,4.6vw,46px);font-size:clamp(19px,2.7vw,27px);line-height:1;padding:0;border:0;border-radius:9px;background:rgba(255,255,255,.06);cursor:pointer}
 #emoPick button:hover,#emoPick button:active{background:rgba(255,207,74,.25)}
 #emoPick button.tx{font:400 clamp(13px,1.7vw,17px) Jua,sans-serif;width:auto}
-#emoPick button.tx:last-child{grid-column:span 2}
+#emoPick button.tx.w{grid-column:span 2}
 #gameWrap{position:relative;width:100%;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#000;box-shadow:0 0 0 2px #2b3156,0 14px 40px rgba(0,0,0,.5)}
 #cv{position:absolute;inset:0;width:100%;height:100%;display:block}
 .bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px}
@@ -9469,6 +9469,7 @@ if(x==='tcx'){ixSend(T.u,'tcx',{tid:T.tid});return tradeEnd('교환을 취소했
 });
 /* ---------- 업데이트 소식 ---------- */
 const PATCH=[
+{id:'p20261207p',d:'12월 6일',t:'💬 감정 표현 추가',items:['😊 감정 표현에 <b style="color:#7be08a">파티 ㄱㄱ</b> · <b style="color:#ff8a7a">레이드 ㄱㄱ</b>가 생겼어요! 친구들에게 같이 하자고 말해 보세요.']},
 {id:'p20261207o',d:'12월 6일',t:'🤖 자동 사냥 구석 몰림 개선',items:['🧱 벽 가까이에서는 맞아도 덜 밀려나요. 벽에 딱 붙어 갇히지 않아요.','🦘 자동 사냥 중 벽에 몰리고 몬스터가 한쪽에 5마리 이상(HP 50% 아래면 3마리) 쌓이면, <b>점프로 무리를 넘어 열린 쪽으로 빠져나와</b> 다시 싸워요.','🎯 주변에 몬스터가 없으면 <b>화면 가운데</b>로 돌아가서 기다려요. 양쪽 어디서 나와도 빨리 잡아요.','📣 친구 강화 응원 알림에 <b>✕ 닫기</b> 버튼이 생겼어요.']},
 {id:'p20261207n',d:'12월 6일',t:'⚖️ 사냥터 밸런스 조정',items:['⚔️ 높은 사냥터일수록 몬스터가 거의 아프지 않던 문제를 고쳤어요. <b>사냥터 몬스터 공격력이 사냥터에 맞게 강해져요</b> (Lv.50 사냥터부터 조금씩 · 가장 높은 사냥터는 크게). 그 레벨에 맞는 장비면 한 대에 HP 1~2% 정도라 자동 물약으로 충분히 버텨요. 레이드·월드보스·무한의 탑은 그대로예요.','📈 <b>Lv.1000을 넘자마자 필요 경험치가 2배로 뛰던 벽</b>을 없앴어요. Lv.1001~1050 동안 서서히 늘어나요 (이 구간 필요 경험치가 줄어요 · Lv.1050부터는 전과 같아요).','💡 장비가 많이 약하면 높은 사냥터에서 쓰러질 수 있어요. 🎯 추천 사냥터를 참고하세요.']},
 {id:'p20261207m',d:'12월 6일',t:'📱 아이폰 전체화면',items:['📱 <b>아이폰</b>에서 Safari <b>공유 → 홈 화면에 추가</b>로 만든 「강화의 길」 아이콘으로 열면 이제 <b>주소창 없이 앱처럼 전체 화면</b>으로 열려요.','⚠️ 예전에 홈 화면에 추가해 둔 아이콘은 예전 방식으로 열려요. <b>아이콘을 지우고 다시 추가</b>해 주세요.']},
@@ -10428,7 +10429,7 @@ if(!/^[a-z0-9]{4,16}$/.test(id))return msg('아이디는 영어 소문자·숫�
 const r=await window.__acct.login(id,pw);busy=0;if(r==='ok'){msg('✅ 로그인했어요! 캐릭터를 불러와요…');accLeave(`🔐 <b>${esc(id)}</b> 계정으로 로그인했어요.`);return}msg(ACC_ERR[r]||ACC_ERR.err)});
 am.addEventListener('keydown',e=>e.stopPropagation())}
 /* ---------- 감정 표현 ---------- */
-const EMOS=['👋','😄','🤣','😍','😭','😡','😱','👍','👏','🙏','❤️','🎉','ㅋㅋㅋ','GG','GGEYA'];const EMO_TX=e=>/^[A-Za-zㄱ-ㅎ]/.test(e);let emoLastT=0;
+const EMOS=['👋','😄','🤣','😍','😭','😡','😱','👍','👏','🙏','❤️','🎉','ㅋㅋㅋ','GG','GGEYA','파티 ㄱㄱ','레이드 ㄱㄱ'];const EMO_TX=e=>/^[A-Za-zㄱ-ㅎ]|ㄱㄱ$/.test(e);const EMO_C={'ㅋㅋㅋ':['#ffb04a','#ff8a1a'],'GGEYA':['#ff6aa8','#e0287a'],'파티 ㄱㄱ':['#7be08a','#1f9a4a'],'레이드 ㄱㄱ':['#ff8a7a','#d8343a']},EMO_W=e=>e.length>3;let emoLastT=0;
 function emoShow(o,i){o.emo={i,t:performance.now()}}
 function emoSend(i){i=i|0;if(i<0||i>=EMOS.length)return;const n=performance.now();if(n-emoLastT<1200)return;emoLastT=n;emoShow(P,i);sfx('coin');
 try{if(online()&&NET.mapRoom)NET.mapRoom.emit('emo',{i}).catch(()=>{})}catch(e){}}
@@ -10437,8 +10438,8 @@ function drawEmo(o,x,y){const e=o&&o.emo;if(!e)return;const a=(performance.now()
 const sc=a<.18?.4+.6*(a/.18)*(1.15-.15*a/.18):1,al=a>2.6?(3-a)/.4:1,by=y-96-Math.min(a,.3)*10;ctx.save();ctx.globalAlpha=al;ctx.translate(x,by);ctx.scale(sc,sc);
 const em=EMOS[e.i]||'',tx=EMO_TX(em);ctx.font=tx?'20px '+JUA:'28px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';const bw=tx?Math.max(48,ctx.measureText(em).width+22):48;
 ctx.fillStyle='rgba(255,255,255,.95)';ctx.strokeStyle='rgba(30,20,60,.55)';ctx.lineWidth=2;rr(-bw/2,-24,bw,42,14);ctx.fill();ctx.stroke();ctx.beginPath();ctx.moveTo(-6,17);ctx.lineTo(0,27);ctx.lineTo(6,17);ctx.closePath();ctx.fill();
-ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle=tx?(em==='ㅋㅋㅋ'?'#ff8a1a':em==='GGEYA'?'#e0287a':'#2a6ad8'):'#000';ctx.fillText(em,0,-1);ctx.restore()}
-{const b=document.getElementById('emoBtn'),pk=document.getElementById('emoPick');pk.innerHTML=EMOS.map((e,i)=>`<button type="button" data-ei="${i}"${EMO_TX(e)?` class="tx" style="color:${e==='ㅋㅋㅋ'?'#ffb04a':e==='GGEYA'?'#ff6aa8':'#7fb2ff'}"`:''}>${e}</button>`).join('');
+ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle=tx?(EMO_C[em]?EMO_C[em][1]:'#2a6ad8'):'#000';ctx.fillText(em,0,-1);ctx.restore()}
+{const b=document.getElementById('emoBtn'),pk=document.getElementById('emoPick');pk.innerHTML=EMOS.map((e,i)=>`<button type="button" data-ei="${i}"${EMO_TX(e)?` class="tx${EMO_W(e)?' w':''}" style="color:${EMO_C[e]?EMO_C[e][0]:'#7fb2ff'}"`:''}>${e}</button>`).join('');
 const tog=v=>{pk.hidden=v==null?!pk.hidden:!v};window.emoToggle=tog;
 b.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();tog();b.blur()});
 pk.addEventListener('click',e=>{const t=e.target.closest('[data-ei]');if(!t)return;e.preventDefault();e.stopPropagation();emoSend(+t.dataset.ei);tog(false)});
@@ -10484,7 +10485,7 @@ addEventListener('pagehide',()=>{save();cloudSave(true)});addEventListener('befo
 }
 </script>
 <div id="verBar" hidden style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;background:#1c2140;border:1px solid #ffcf4a;color:#fff;border-radius:12px;padding:10px 14px;font:14px 'Noto Sans KR',sans-serif;box-shadow:0 8px 30px #0008">새 버전이 나왔어요. <button type="button" style="margin-left:8px;background:#ffcf4a;color:#1c0f05;border:0;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer" onclick="location.replace(location.pathname+'?v='+Date.now())">지금 업데이트</button></div>
-<script>(function(){var B='3356523fcb31';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
+<script>(function(){var B='ccdec0843f94';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
 if(first&&!sessionStorage.getItem('upd_'+m[1])){sessionStorage.setItem('upd_'+m[1],'1');location.replace(location.pathname+'?v='+m[1]);return}document.getElementById('verBar').hidden=false}catch(e){}}
 setTimeout(function(){chk(true)},300);setInterval(function(){chk(false)},180000)})();</script>
 </body>
