@@ -10312,6 +10312,7 @@ if(x==='tcx'){ixSend(T.u,'tcx',{tid:T.tid});return tradeEnd('교환을 취소했
 });
 /* ---------- 업데이트 소식 ---------- */
 const PATCH=[
+{id:'p20261207zk',d:'12월 7일',t:'🔋 자동 절전',items:['🔋 자동 사냥 중 <b>30초 동안 화면을 건드리지 않으면</b> 자동으로 30프레임으로 낮춰 발열을 줄여요. 화면을 터치하거나 키를 누르면 바로 원래대로 돌아와요.','⚔️ 레이드 · 월드 보스 · 대련 중에는 걸리지 않아요. 게임 속도와 사냥 결과는 똑같아요.']},
 {id:'p20261207zj',d:'12월 7일',t:'🔋 발열 줄이기 · 절전 모드',items:['🔋 화면이 1초에 120번 바뀌는 폰(최신 아이폰 등)에서도 게임을 <b>1초에 60번까지만</b> 그려요. 보기에는 거의 같고 발열·배터리 소모가 줄어요.','🔋 [정보] 탭 → 화면 설정에 <b>절전 모드</b>가 생겼어요. 켜면 30프레임 · 그래픽 낮음 · 다른 사람 스킬 이펙트 끔 · 정보창 갱신 느리게 → 오래 켜 두는 자동 사냥에 좋아요.']},
 {id:'p20261207zi',d:'12월 7일',t:'👀 캐릭터·몬스터가 안 보이던 현상 수정',items:['👀 무적 시간(스킬 무적 포함) 동안 내 캐릭터가 깜빡이며 <b>아예 사라지던 것</b>을, 이제 <b>반투명</b>으로 보이게 바꿨어요.','🕳️ 블랙홀·흑일 같은 검은 원이 그 안으로 끌려간 몬스터를 <b>완전히 가리던 것</b>을 반투명하게 바꿔, 몬스터가 비쳐 보여요. (중력술사·마법사·타락천사 등 모든 직업)']},
 {id:'p20261207zh',d:'12월 7일',t:'🎁 접속 선물은 평일만',items:['🎁 경험치 2배 쿠폰 6장 접속 선물은 <b>월요일~금요일</b>에만 받아요. (주말에는 경험치 2배 주말 이벤트가 열려요)']},
@@ -11338,7 +11339,10 @@ log('강화의 길에 오신 걸 환영합니다! 몬스터를 사냥해 보세�
 render();
 let last=performance.now(),uiT=0,saveT=0;
 var loopErrT=0;function loopErr(e,w){if(performance.now()-loopErrT<10000)return;loopErrT=performance.now();console.warn('loop '+w,e);try{localStorage.setItem('rpg_err',JSON.stringify({w,m:String(e&&e.message||e).slice(0,160),s:String(e&&e.stack||'').slice(0,300),t:Date.now(),v:GAME_VER()}))}catch(x){}}
-function loop(now){requestAnimationFrame(loop);/* 프레임 제한: 기본 60 · 절전 모드 30 (120Hz 화면에서 발열 줄이기) */if(last>0&&now-last<(S.eco?1000/30:1000/60)-3)return;if(now-last>2000&&last>0)NET.graceUntil=performance.now()+2500;const dt=clamp((now-last)/1000,0,.05);last=now;try{if(validNick(S.nick)&&!NET.banned)update(dt)}catch(e){loopErr(e,'update')}try{draw()}catch(e){loopErr(e,'draw');try{ctx.restore();ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';ctx.filter='none'}catch(x){}}if(npcOpen==='cos'||npcOpen==='dye')cosPrevDraw();if(IX.info&&IX.info.lk)ixPrevDraw();uiT+=dt;saveT+=dt;
+/* 자동 절전: 자동 사냥 중 30초 동안 손대지 않으면 30프레임 (설정은 바꾸지 않는 임시 상태 · 레이드·월드 보스·대련 중엔 안 걸림) */
+let lastInputT=performance.now();for(const ev of ['pointerdown','touchstart','keydown','wheel'])addEventListener(ev,()=>{lastInputT=performance.now()},{passive:true,capture:true});
+function autoEco(now){try{return auto&&!S.town&&!S.raid&&!(DUEL&&DUEL.st)&&!(typeof wbActive==='function'&&wbActive())&&now-lastInputT>30000}catch(e){return false}}
+function loop(now){requestAnimationFrame(loop);/* 프레임 제한: 기본 60 · 절전 모드·자동 절전 30 (120Hz 화면에서 발열 줄이기) */if(last>0&&now-last<((S.eco||autoEco(now))?1000/30:1000/60)-3)return;if(now-last>2000&&last>0)NET.graceUntil=performance.now()+2500;const dt=clamp((now-last)/1000,0,.05);last=now;try{if(validNick(S.nick)&&!NET.banned)update(dt)}catch(e){loopErr(e,'update')}try{draw()}catch(e){loopErr(e,'draw');try{ctx.restore();ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';ctx.filter='none'}catch(x){}}if(npcOpen==='cos'||npcOpen==='dye')cosPrevDraw();if(IX.info&&IX.info.lk)ixPrevDraw();uiT+=dt;saveT+=dt;
 if(dirty&&uiT>(S.eco?1:.4)&&performance.now()-panelBlurT>700&&!(document.activeElement&&(['SELECT','TEXTAREA'].includes(document.activeElement.tagName)||(document.activeElement.tagName==='INPUT'&&document.activeElement.type!=='checkbox'))&&panel.contains(document.activeElement))){uiT=0;render()}else if(uiT>1){uiT=0;renderTop()}
 if(saveT>1){saveT=0;save()}}
 requestAnimationFrame(loop);
@@ -11348,7 +11352,7 @@ addEventListener('pagehide',()=>{save();cloudSave(true)});addEventListener('befo
 }
 </script>
 <div id="verBar" hidden style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;background:#1c2140;border:1px solid #ffcf4a;color:#fff;border-radius:12px;padding:10px 14px;font:14px 'Noto Sans KR',sans-serif;box-shadow:0 8px 30px #0008">새 버전이 나왔어요. <button type="button" style="margin-left:8px;background:#ffcf4a;color:#1c0f05;border:0;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer" onclick="location.replace(location.pathname+'?v='+Date.now())">지금 업데이트</button></div>
-<script>(function(){var B='a015ee19c004';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
+<script>(function(){var B='44b36e9c1ec7';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
 if(first&&!sessionStorage.getItem('upd_'+m[1])){sessionStorage.setItem('upd_'+m[1],'1');location.replace(location.pathname+'?v='+m[1]);return}document.getElementById('verBar').hidden=false}catch(e){}}
 setTimeout(function(){chk(true)},300);setInterval(function(){chk(false)},180000)})();</script>
 </body>
