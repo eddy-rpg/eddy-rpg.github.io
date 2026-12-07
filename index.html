@@ -1204,7 +1204,7 @@ const lkClean=l=>{if(!l||typeof l!=='object')return null;const pt=Array.isArray(
 const sxOf=()=>({a:Math.round(ST.atk),d:Math.round(ST.def),h:Math.round(ST.hp),m:Math.round(ST.mp),c:Math.round(ST.crit*10)/10});
 async function pushRank(force){if(TRIAL)return;
 if(CLOUD.owner||CLOUD.noRank||NET.banned||KICKED||!validNick(S.nick)||!NET.db||!NET.uid||NET.rankBusy||NET.rankDenied)return;const now=Date.now();
-hofFix();const d={hf:hofRec(),nick:S.nick,rb:rebN(),lv:S.lv,job:S.job,jl:S.jobLv|0,cp:cpOf(ST),best:S.bestEnh,boss:S.bossKills,kills:S.kills,map:S.map,at:now,mar:marOk()?S.mar.u:'',pw:pvpRec().w|0,pl:pvpRec().l|0,eq:SLOT_ORDER.map(k=>S.equip[k]).filter(Boolean).map(it=>JSON.parse(JSON.stringify(it))),cb:cbPack(),mt:S.mentor&&S.mentor.u?{u:S.mentor.u,ms:(S.mentor.ms||[]).slice(0,3)}:null,sx:sxOf(),tt:S.title&&TITLES[S.title]&&!TITLES[S.title].rk?S.title:'',dn:{e:Math.floor(dnRec().e),d:Math.floor(dnRec().d),w:dnRec().w},iv:S.iv&&S.iv.id?{id:S.iv.id,k:S.iv.k|0}:null,hb:S.hb||null,fb:S.fish&&S.fish.wk?S.fish.wk:null,lk:lkOf(),tw:(()=>{const r=twRec();return r.b?{w:fishWk(),f:twWeek(),b:r.b|0}:null})(),wbh:WB_HS&&Date.now()-WB_HS.t<15*60e3?WB_HS:null,er:(()=>{try{const e=JSON.parse(localStorage.getItem('rpg_err')||'null');return e&&Date.now()-e.t<864e5?{w:e.w,m:e.m,s:String(e.s||'').slice(0,200),t:e.t,v:e.v,ua:navigator.userAgent.slice(0,90),k:GFX.k}:null}catch(x){return null}})()};const sig=[JSON.stringify(d.lk),JSON.stringify(d.tw),JSON.stringify(d.er&&d.er.t),JSON.stringify(d.iv),JSON.stringify(d.hb),JSON.stringify(d.fb),d.dn.e,d.dn.d,d.nick,d.lv,d.job,d.cp,d.best,d.boss,d.mar,d.pw,d.pl,d.tt,JSON.stringify(d.sx),d.eq.map(i=>i.id+':'+i.enh+':'+i.rar).join(',')].join('|');
+hofFix();const d={hf:hofRec(),nick:S.nick,rb:rebN(),lv:S.lv,job:S.job,jl:S.jobLv|0,cp:cpOf(ST),best:S.bestEnh,boss:S.bossKills,kills:S.kills,map:S.map,at:now,mar:marOk()?S.mar.u:'',pw:pvpRec().w|0,pl:pvpRec().l|0,eq:SLOT_ORDER.map(k=>S.equip[k]).filter(Boolean).map(it=>JSON.parse(JSON.stringify(it))),cb:cbPack(),mt:S.mentor&&S.mentor.u?{u:S.mentor.u,ms:(S.mentor.ms||[]).slice(0,3)}:null,sx:sxOf(),tt:S.title&&TITLES[S.title]&&!TITLES[S.title].rk?S.title:'',dn:{e:Math.floor(dnRec().e),d:Math.floor(dnRec().d),w:dnRec().w},iv:S.iv&&S.iv.id?{id:S.iv.id,k:S.iv.k|0}:null,hb:S.hb||null,mg:mgRkData(),fb:S.fish&&S.fish.wk?S.fish.wk:null,lk:lkOf(),tw:(()=>{const r=twRec();return r.b?{w:fishWk(),f:twWeek(),b:r.b|0}:null})(),wbh:WB_HS&&Date.now()-WB_HS.t<15*60e3?WB_HS:null,er:(()=>{try{const e=JSON.parse(localStorage.getItem('rpg_err')||'null');return e&&Date.now()-e.t<864e5?{w:e.w,m:e.m,s:String(e.s||'').slice(0,200),t:e.t,v:e.v,ua:navigator.userAgent.slice(0,90),k:GFX.k}:null}catch(x){return null}})()};const sig=[JSON.stringify(d.mg),JSON.stringify(d.lk),JSON.stringify(d.tw),JSON.stringify(d.er&&d.er.t),JSON.stringify(d.iv),JSON.stringify(d.hb),JSON.stringify(d.fb),d.dn.e,d.dn.d,d.nick,d.lv,d.job,d.cp,d.best,d.boss,d.mar,d.pw,d.pl,d.tt,JSON.stringify(d.sx),d.eq.map(i=>i.id+':'+i.enh+':'+i.rar).join(',')].join('|');
 if(sig===NET.rankSig||(!force&&now-NET.lastRank<20000))return;
 NET.rankBusy=true;try{await NET.db.doc('ranking/'+NET.uid).set(d);NET.rankSig=sig;NET.lastRank=now}catch(e){if(e&&e.code==='invalid_argument')NET.rankDenied=true}NET.rankBusy=false;
 }
@@ -10421,7 +10421,7 @@ if(x==='give'&&M){partyGive(M.u);return ixClose()}
 if(x==='reqYes'&&Q&&Q.k==='duel'){IX.req=null;if(duelBusy()){ixSend(Q.u,'ddec',{did:Q.did,why:'busy'});return ixRender()}ixSend(Q.u,'dacc',{did:Q.did});duelStart(Q.u,Q.nk,Q.did);return}
 if(x==='dinv'&&M){duelAsk(M.u,M.nk);return ixClose()}
 if(x==='oinv'&&M){const u=M.u,nk=M.nk;ixClose();omOpen(u,nk);return}
-if(x==='reqYes'&&Q&&Q.k==='omok'){IX.req=null;if(omLive()||DUEL){ixSend(Q.u,'odec',{oid:Q.oid,why:'busy'});return ixRender()}if(S.gold<Q.bet){ixSend(Q.u,'odec',{oid:Q.oid,why:'gold'});log('골드가 부족해서 대결을 할 수 없어요.','#ff5d6c');return ixRender()}S.gold-=Q.bet;save();ixSend(Q.u,'oacc',{oid:Q.oid});ixRender();omStart(Q.u,Q.nk,Q.oid,Q.bet,2,Q.g);return}
+if(x==='reqYes'&&Q&&Q.k==='omok'){IX.req=null;if(omLive()||DUEL){ixSend(Q.u,'odec',{oid:Q.oid,why:'busy'});return ixRender()}if(S.gold<Q.bet){ixSend(Q.u,'odec',{oid:Q.oid,why:'gold'});log('골드가 부족해서 대결을 할 수 없어요.','#ff5d6c');return ixRender()}S.gold-=Q.bet;mgN(-Q.bet);save();ixSend(Q.u,'oacc',{oid:Q.oid});ixRender();omStart(Q.u,Q.nk,Q.oid,Q.bet,2,Q.g);return}
 if(x==='reqYes'&&Q&&Q.k==='marry'){IX.req=null;if(marOk()){ixSend(Q.u,'mdec',{mid:Q.mid,why:'married'});return ixRender()}ixSend(Q.u,'macc',{mid:Q.mid});S.mar={u:Q.u,nk:Q.nk,at:Date.now()};ixClose();marCelebrate(Q.nk);return}
 if(x==='reqYes'&&Q&&Q.k==='pjoin'){IX.req=null;if(IX.party&&!isLeader()){ixSend(Q.u,'pjto',{l:IX.party.leader});return ixRender()}if(inParty(Q.u))return ixRender();
 if(!IX.party)IX.party={pid:NET.uid.slice(0,6)+Date.now().toString(36),leader:NET.uid,members:[{u:NET.uid,nk:S.nick}]};
@@ -10440,6 +10440,7 @@ if(x==='tcx'){ixSend(T.u,'tcx',{tid:T.tid});return tradeEnd('교환을 취소했
 });
 /* ---------- 업데이트 소식 ---------- */
 const PATCH=[
+{id:'p20261208a',d:'12월 8일',t:'🏆 미니게임 랭킹',items:['🏆 미니게임 창에 <b>[🏆 랭킹]</b> 탭이 생겼어요! 💰 순이익 · 🏁 레이스 적중 · 🎴 하이로우 최고 · 🃏 블랙잭 승리 · 🎮 친구 대결 승리 · 🕵️ 마피아 승리 순위를 볼 수 있어요.','💰 <b>순이익</b>은 미니게임에서 번 골드에서 잃은 골드를 뺀 값이에요. 오늘부터 새로 집계돼요. 다른 기록은 지금까지의 전적이 그대로 반영돼요.']},
 {id:'p20261207zzl',d:'12월 7일',t:'🕵️ 마피아 · 🔨 계승 변경',items:['🕵️ 미니게임에 <b>마피아 (5~8명)</b>가 생겼어요! [🕵️ 마피아] 탭에서 방장이 방을 만들고 참가비를 정해요. (0도 가능)','🗣️ 대화는 <b>보이스톡·디코</b>로 하고, 게임 안에서는 역할 확인 · 🌙 밤 행동(마피아 지목 · 경찰 조사 · 의사 살리기) · ⚖️ 투표를 해요. 낮에는 🤔 의심 · 🙋 믿음 · 👮 조사 결과 · 📢 역할 주장 버튼으로 기록도 남길 수 있어요.','🏆 이긴 팀(죽은 사람 포함)이 모인 판돈을 똑같이 나눠 가져요. 자세한 규칙은 [📖 규칙]에서 볼 수 있어요.','🔨 <b>강화 계승</b>은 이제 <b>같은 부위 · 같은 등급</b> 장비끼리만 할 수 있어요.']},
 {id:'p20261207zzk',d:'12월 7일',t:'🃏 블랙잭',items:['🃏 미니게임에 <b>블랙잭</b>이 생겼어요! [🃏 블랙잭] 탭에서 <b>딜러와 1:1</b>로 해요. 이기면 판돈 2배, 처음 두 장이 21(블랙잭)이면 2.5배! 처음 두 장일 때 <b>💰 더블</b>도 할 수 있어요.','🎮 친구 대결에 <b>🃏 21 대결</b>이 추가됐어요. 둘이 동시에 각자 카드를 받고, 상대 카드는 끝날 때 공개돼요. 21에 더 가까운 쪽이 판돈 2배!','📖 [📖 규칙]에서 카드 계산법(A=1 또는 11 · J·Q·K=10)과 규칙을 볼 수 있어요.']},
 {id:'p20261207zzj',d:'12월 7일',t:'🏁 레이스 베팅 시간 2분',items:['🏁 몬스터 레이스 베팅 시간이 <b>2분</b>으로 줄어서, 이제 <b>3분마다</b> 한 판씩 열려요. (2분 베팅 · 30초 경주 · 30초 결과)','바뀌기 전에 걸어 둔 골드는 자동으로 돌려드려요.']},
@@ -11130,6 +11131,14 @@ const mgG=g=>MG_G[g]?g:'om';
 const ENH_P=lv=>Math.max(.3,1-.05*(lv+1));
 let OM=null;
 const omLive=()=>!!(OM&&(OM.st==='on'||OM.st==='wait'));
+/* 🏆 미니게임 랭킹 · 순이익은 v1.373부터 집계 */
+function mgN(v){v=Math.floor(+v||0);if(!isFinite(v))return;S.mgn=Math.floor(+S.mgn||0)+v}
+function mgRkData(){const d={n:Math.floor(+S.mgn||0),rc:rcRec().w|0,hl:Math.floor(+hlRec().best||0),bj:bjRec().w|0,bb:bjRec().bj|0,om:omRec().w|0,mf:mfRec().w|0};return Object.values(d).some(x=>x)?d:null}
+const MG_RK=[['n','💰 순이익',d=>d.n,v=>(v<0?'-':'')+fmt(Math.abs(v))+' G'],['rc','🏁 레이스 적중',d=>d.rc,v=>v+'번'],['hl','🎴 하이로우 최고',d=>d.hl,v=>fmt(v)+' G'],['bj','🃏 블랙잭 승리',d=>d.bj,(v,d)=>v+'승 · 블랙잭 '+(d.bb|0)+'번'],['om','🎮 친구 대결 승리',d=>d.om,v=>v+'승'],['mf','🕵️ 마피아 승리',d=>d.mf,v=>v+'승']];
+function mgRkHTML(){const st=NET.rankState;if(st==='off'||st==='noid'||st==='error')return'<div class="empty">랭킹을 불러올 수 없어요.</div>';const k=MG.rk||'n',C=MG_RK.find(x=>x[0]===k)||MG_RK[0];
+const me=mgRkData()||{},rows=(NET.rank||[]).filter(r=>r&&typeof r.id==='string'&&!rankHidden(r)&&r.id!==NET.uid&&r.mg&&typeof r.mg==='object').map(r=>({id:r.id,nk:validNick(r.nick)?r.nick:'모험가',d:r.mg}));
+if(!(CLOUD.owner&&NET.uid))rows.push({id:NET.uid,nk:S.nick||'나',d:me,me:1});const L=rows.map(r=>({...r,v:+C[2](r.d)||0})).filter(r=>r.v!==0||r.me).sort((a,b)=>b.v-a.v).slice(0,20);
+return`<div class="seg" style="flex-wrap:wrap">${MG_RK.map(x=>`<button class="btn sm ${x[0]===C[0]?'on':''}" data-mg="rk" data-v="${x[0]}">${x[1]}</button>`).join('')}</div>`+(L.length?L.map((r,i)=>`<div class="rk ${r.me?'me':''}"><div class="n" style="${i<3?'color:'+['#ffcf4a','#d6dbe8','#e09a5a'][i]:''}">${i+1}</div><div><div class="nm">${esc(r.nk)}${r.me?' (나)':''}</div></div><div class="v" style="${C[0]==='n'&&r.v<0?'color:#ff8a8a':''}">${C[3](r.v,r.d)}</div></div>`).join(''):'<div class="empty">아직 기록이 없어요.</div>')+`<div class="note">💰 순이익은 미니게임에서 번 골드 − 잃은 골드예요. (12월 8일부터 집계) · 다른 기록은 지금까지의 전적이에요. 랭킹은 잠시 뒤에 반영돼요.</div>`}
 function omRec(){if(!S.omk||typeof S.omk!=='object')S.omk={w:0,l:0,d:0};return S.omk}
 function mgModal(id,z){let el=document.getElementById(id);if(!el){el=document.createElement('div');el.id=id;el.style.cssText=`position:fixed;inset:0;z-index:${z||95};background:rgba(6,6,16,.72);display:flex;align-items:center;justify-content:center;padding:10px`;
 el.innerHTML=`<div class="mgPanel" style="background:#171a30;border:1px solid #3a3f66;border-radius:16px;padding:12px;width:min(440px,96vw);max-height:96vh;overflow:auto;box-shadow:0 10px 40px #000c;color:#e8ebff;text-align:center"></div>`;document.body.appendChild(el)}
@@ -11159,13 +11168,13 @@ return false}
 function enhApply(c,ok){const O=OM;if(!O||O.st!=='on'||O.turn!==c)return false;const lv=O.lv[c];O.mv++;O.hist.unshift({c,lv,ok});O.hist.length=Math.min(O.hist.length,8);O.fx={c,ok,t:performance.now()};
 if(ok){O.lv[c]=lv+1;sfx(lv+1>=10?'levelup':'enhOk');omNext(O)}else{sfx('destroy');omEnd(c===O.me?'lose':'win',c===O.me?`+${lv}에서 +${lv+1} 도전 실패… 장비가 터졌어요!`:`${O.nk}님의 장비가 +${lv}에서 터졌어요!`)}return true}
 function omEnd(res,why){const O=OM;if(!O||O.st==='end')return;const was=O.st;O.st='end';O.res=res;O.why=why||'';const R=omRec();const G=MG_G[O.g]||MG_G.om;
-if(was==='on'){if(res==='win'){S.gold+=O.bet*2;R.w++}else if(res==='lose')R.l++;else{S.gold+=O.bet;if(res==='draw')R.d++}}
+if(was==='on'){if(res==='win'){S.gold+=O.bet*2;mgN((O.bet*2));R.w++}else if(res==='lose')R.l++;else{S.gold+=O.bet;mgN((O.bet));if(res==='draw')R.d++}}
 const t=res==='win'?`🏆 ${G.n} 승리! ${O.bet?'판돈 '+fmt(O.bet*2)+' G를 받았어요.':''}`:res==='lose'?`😢 ${G.n} 패배…${O.bet?' 판돈 '+fmt(O.bet)+' G를 잃었어요.':''}`:res==='draw'?`🤝 ${G.n} 무승부! ${O.bet?'판돈 '+fmt(O.bet)+' G를 돌려받았어요.':''}`:`${G.n} 대결이 취소되었어요.${was==='on'&&O.bet?' 판돈 '+fmt(O.bet)+' G를 돌려받았어요.':''}`;
 log(t+(why?` <span style="color:#9aa1c4">(${esc(why)})</span>`:''),res==='win'?'#ffcf4a':res==='lose'?'#ff8a3d':'#9aa1c4');if(res==='win')sfx('levelup');O.hide=0;save();try{cloudSave(true)}catch(e){}omShow();dirty=1}
 function omIx(t,d,from,nk){if(!['oinv','odec','oacc','omv','oend'].includes(t))return false;
 if(t==='oinv'){const bet=omBetOk(d.bet);if(NET.banned||!validNick(S.nick)||IX.req||omLive()||DUEL){ixSend(from,'odec',{oid:d.oid,why:'busy'});return true}IX.req={k:'omok',u:from,nk,oid:String(d.oid||'').slice(0,24),bet,g:mgG(d.g),until:Date.now()+25000};sfx('drop');ixOpen();return true}
 if(t==='odec'){if(!OM||OM.st!=='wait'||OM.id!==d.oid||OM.u!==from)return true;delete IX.asked['o'+from];OM=null;omHide();log(d.why==='busy'?`<b>${esc(nk)}</b>님은 지금 대결을 할 수 없어요.`:d.why==='gold'?`<b>${esc(nk)}</b>님은 판돈 골드가 부족해요.`:`<b>${esc(nk)}</b>님이 대결을 거절했어요.`,'#9aa1c4');return true}
-if(t==='oacc'){if(!OM||OM.st!=='wait'||OM.id!==d.oid||OM.u!==from)return true;delete IX.asked['o'+from];const bet=OM.bet;if(S.gold<bet){ixSend(from,'oend',{oid:d.oid,r:'cx'});OM=null;omHide();log('골드가 부족해서 대결이 취소되었어요.','#ff5d6c');return true}S.gold-=bet;omStart(from,OM.nk,OM.id,bet,1,OM.g);save();return true}
+if(t==='oacc'){if(!OM||OM.st!=='wait'||OM.id!==d.oid||OM.u!==from)return true;delete IX.asked['o'+from];const bet=OM.bet;if(S.gold<bet){ixSend(from,'oend',{oid:d.oid,r:'cx'});OM=null;omHide();log('골드가 부족해서 대결이 취소되었어요.','#ff5d6c');return true}S.gold-=bet;mgN(-(bet));omStart(from,OM.nk,OM.id,bet,1,OM.g);save();return true}
 if(t==='oend'&&IX.req&&IX.req.k==='omok'&&IX.req.oid===d.oid&&IX.req.u===from){IX.req=null;ixRender()}
 const O=OM;if(!O||O.u!==from||O.id!==d.oid)return true;
 if(t==='omv'&&O.g==='bj'){if(O.st==='wait'){BJ_PEND.push({oid:d.oid,d});return true}if(O.st==='end'){if(Date.now()-(O.rs||0)>1500)bjvSend(O);return true}bjvSync(O,d);omShow();return true}
@@ -11252,7 +11261,7 @@ maf:['5~8명이 함께해요. 방장이 방을 만들고 참가비를 정해요.
 common:['판돈은 둘이 같은 금액을 걸고, 시작할 때 각자 골드에서 빠져요. <b>이기면 판돈의 2배</b>를 받아요. 무승부·취소는 돌려받아요.','한 수(한 번)의 제한 시간은 30초예요. 넘기면 져요.','기권하거나, 대결 중에 새로고침·창을 닫으면 져요. 상대가 50초 넘게 응답이 없으면 내가 이겨요. (첫 수 전이면 취소)','[잠깐 숨기기]로 게임 화면을 보다가, 오른쪽 위 버튼으로 다시 열 수 있어요.'],
 race:['3분마다 한 판이 열려요: <b>2분 베팅 → 30초 경주 → 30초 결과</b>.','몬스터 5마리 중 <b>1등을 할 것 같은 몬스터 하나</b>에 금액을 걸어요. (한 판에 한 마리 · 한 번만 · 걸고 나면 취소 불가)','1등을 맞히면 <b>건 금액 × 배당</b>을 받아요. 배당이 높을수록 1등 할 가능성이 낮은 몬스터예요.','못 맞히면 건 금액을 잃어요. 경주를 안 봐도 결과는 자동으로 들어와요.','친구가 어느 몬스터에 걸었는지 👥로 보여요.'],
 hl:['판돈을 걸고 시작하면 카드 한 장이 나와요. (A=1 · 2~10 · J=11 · Q=12 · K=13)','다음 카드를 맞혀요: <b>⬆️ 높다 / ⬇️ 낮다 / 홀 / 짝</b>. 버튼 아래 숫자가 맞혔을 때 곱해지는 배당이에요.','같은 숫자가 나오면 높다·낮다는 실패예요. 홀·짝은 다음 카드의 숫자로만 판단해요. (A·3·5·7·9·J·K가 홀)','맞히면 배당이 계속 곱해지고, <b>[💰 받기]</b>를 누르면 판돈 × 배당을 받아요. 틀리면 판돈을 잃어요.','최대 10단계까지 가면 자동으로 받아요. 진행 중에 새로고침해도 이어서 할 수 있어요.']};
-function mgRulesHTML(keys){const T={om:'⚫ 오목',ttt:'❌ 얼티밋 틱택토',enh:'🔨 강화 배틀',common:'🎮 대결 공통',maf:'🕵️ 마피아',bj:'🃏 21 대결',bjs:'🃏 블랙잭 (딜러와)',race:'🏁 몬스터 레이스',hl:'🃏 하이로우 · 홀짝'};return`<div class="card" style="text-align:left;margin:6px 0;border-color:#9fe6ff66">${keys.map(k=>`<div class="nm" style="color:#9fe6ff;margin-top:4px">📖 ${T[k]} 규칙</div><ol style="margin:4px 0 6px 18px;padding:0;font-size:13px;line-height:1.55">${MG_RULES[k].map(x=>`<li>${x}</li>`).join('')}</ol>`).join('')}</div>`}
+function mgRulesHTML(keys){if(!keys.length)return'';const T={om:'⚫ 오목',ttt:'❌ 얼티밋 틱택토',enh:'🔨 강화 배틀',common:'🎮 대결 공통',maf:'🕵️ 마피아',bj:'🃏 21 대결',bjs:'🃏 블랙잭 (딜러와)',race:'🏁 몬스터 레이스',hl:'🃏 하이로우 · 홀짝'};return`<div class="card" style="text-align:left;margin:6px 0;border-color:#9fe6ff66">${keys.map(k=>`<div class="nm" style="color:#9fe6ff;margin-top:4px">📖 ${T[k]} 규칙</div><ol style="margin:4px 0 6px 18px;padding:0;font-size:13px;line-height:1.55">${MG_RULES[k].map(x=>`<li>${x}</li>`).join('')}</ol>`).join('')}</div>`}
 /* 🃏 블랙잭 공용 */
 const BJ_SU=['♠','♥','♦','♣'];
 const bjCard=()=>({r:1+Math.floor(Math.random()*13),s:Math.floor(Math.random()*4)});
@@ -11263,14 +11272,14 @@ function bjCardHTML(c,hid,sm){const w=sm?40:52,hh=sm?58:74;if(hid)return`<div st
 const red=c.s===1||c.s===2;return`<div style="display:inline-block;width:${w}px;height:${hh}px;margin:2px;border-radius:7px;background:#fbf7ee;color:${red?'#c0303a':'#1a1a2a'};font-weight:800;box-shadow:0 2px 6px #0008;vertical-align:middle;line-height:1.05;padding-top:${sm?6:9}px;box-sizing:border-box"><div style="font-size:${sm?16:20}px">${bjCN(c.r)}</div><div style="font-size:${sm?16:22}px">${BJ_SU[c.s]}</div></div>`}
 /* 🃏 블랙잭 (혼자 · 딜러와 승부) */
 function bjRec(){if(!S.bjk||typeof S.bjk!=='object')S.bjk={w:0,l:0,d:0,bj:0};return S.bjk}
-function bjStart(){if(S.bj&&S.bj.st==='on')return;const v=mgAmt('bjAmt');if(!v)return log('금액을 넣어 주세요.','#ff5d6c');if(S.gold<v)return log(`골드가 부족해요. (${fmt(S.gold)} / ${fmt(v)} G)`,'#ff5d6c');S.gold-=v;
+function bjStart(){if(S.bj&&S.bj.st==='on')return;const v=mgAmt('bjAmt');if(!v)return log('금액을 넣어 주세요.','#ff5d6c');if(S.gold<v)return log(`골드가 부족해요. (${fmt(S.gold)} / ${fmt(v)} G)`,'#ff5d6c');S.gold-=v;mgN(-(v));
 S.bj={st:'on',bet:v,p:[bjCard(),bjCard()],d:[bjCard(),bjCard()],dbl:0};sfx('coin');const B=S.bj;if(bjNat(B.p)||bjNat(B.d))bjEnd();else save();mgRender()}
 function bjHit(){const B=S.bj;if(!B||B.st!=='on')return;B.p.push(bjCard());sfx('hit');if(bjTot(B.p)>21)bjEnd();else if(bjTot(B.p)===21)bjStand();else{save();mgRender()}}
-function bjDouble(){const B=S.bj;if(!B||B.st!=='on'||B.p.length!==2)return;if(S.gold<B.bet)return log('골드가 부족해서 더블을 할 수 없어요.','#ff5d6c');S.gold-=B.bet;B.bet*=2;B.dbl=1;B.p.push(bjCard());sfx('coin');if(bjTot(B.p)>21)bjEnd();else bjStand()}
+function bjDouble(){const B=S.bj;if(!B||B.st!=='on'||B.p.length!==2)return;if(S.gold<B.bet)return log('골드가 부족해서 더블을 할 수 없어요.','#ff5d6c');S.gold-=B.bet;mgN(-(B.bet));B.bet*=2;B.dbl=1;B.p.push(bjCard());sfx('coin');if(bjTot(B.p)>21)bjEnd();else bjStand()}
 function bjStand(){const B=S.bj;if(!B||B.st!=='on')return;while(bjTot(B.d)<17)B.d.push(bjCard());bjEnd()}
 function bjEnd(){const B=S.bj;if(!B||B.st!=='on')return;B.st='end';const p=bjTot(B.p),d=bjTot(B.d),pn=bjNat(B.p),dn=bjNat(B.d),R=bjRec();let res,g=0;
 if(p>21)res='lose';else if(pn&&!dn){res='bj';g=Math.floor(B.bet*2.5)}else if(dn&&!pn)res='lose';else if(d>21||p>d){res='win';g=B.bet*2}else if(p===d){res='push';g=B.bet}else res='lose';
-B.res=res;B.won=g;S.gold+=g;if(res==='win')R.w++;else if(res==='bj'){R.w++;R.bj++}else if(res==='push')R.d++;else R.l++;
+B.res=res;B.won=g;S.gold+=g;mgN((g));if(res==='win')R.w++;else if(res==='bj'){R.w++;R.bj++}else if(res==='push')R.d++;else R.l++;
 sfx(res==='lose'?'enhFail':res==='push'?'coin':'levelup');log(res==='bj'?`🃏 블랙잭! <b style="color:#ffcf4a">${fmt(g)} G</b>를 받았어요!`:res==='win'?`🃏 블랙잭 승리! ${p} 대 ${d>21?'딜러 버스트':d} · <b style="color:#ffcf4a">${fmt(g)} G</b>`:res==='push'?`🃏 블랙잭 무승부 (${p}) · 판돈 ${fmt(g)} G를 돌려받았어요.`:`🃏 블랙잭 패배… ${p>21?'버스트':p+' 대 '+d} · ${fmt(B.bet)} G를 잃었어요.`,res==='lose'?'#ff8a3d':'#ffcf4a');save();try{cloudSave(true)}catch(e){}mgRender()}
 function bjHTML(){const B=S.bj,R=bjRec();
 if(!B||B.st!=='on'){const last=B&&B.st==='end'?`<div style="margin:6px 0"><div class="st">딜러 ${bjTot(B.d)>21?'버스트':bjTot(B.d)}</div>${B.d.map(c=>bjCardHTML(c,0,1)).join('')}<div class="st" style="margin-top:4px">나 ${bjTot(B.p)>21?'버스트':bjTot(B.p)}</div>${B.p.map(c=>bjCardHTML(c,0,1)).join('')}<div style="font-size:18px;font-weight:700;margin-top:6px;color:${B.res==='lose'?'#ff8a3d':'#ffcf4a'}">${B.res==='bj'?'🎉 블랙잭! +'+fmt(B.won)+' G':B.res==='win'?'🏆 승리! +'+fmt(B.won)+' G':B.res==='push'?'🤝 무승부 (돌려받음)':'😢 패배'}</div></div>`:'';
@@ -11301,15 +11310,15 @@ function mfTo(u,d){d=Object.assign({},d,{to:u});if(u===NET.uid)mfOn({by:NET.uid,
 const mfNk=u=>{const M=MF.me,p=M&&M.ps&&M.ps.find(x=>x[0]===u);return p?p[1]:ixNick(u)};
 const mfIn=(M,u)=>!!(M&&M.ps&&M.ps.some(p=>p[0]===u));
 function mfUpd(){if(MG.open&&MG.tab==='maf')mgRender();mfMini()}
-function mfRefund(why){const E=S.mf;S.mf=null;MF.me=null;if(E&&E.bet>0){S.gold+=E.bet;log(`🕵️ 마피아 ${why} · 참가비 ${fmt(E.bet)} G를 돌려받았어요.`,'#9aa1c4')}else log(`🕵️ 마피아 ${why}`,'#9aa1c4');save();mfUpd()}
+function mfRefund(why){const E=S.mf;S.mf=null;MF.me=null;if(E&&E.bet>0){S.gold+=E.bet;mgN((E.bet));log(`🕵️ 마피아 ${why} · 참가비 ${fmt(E.bet)} G를 돌려받았어요.`,'#9aa1c4')}else log(`🕵️ 마피아 ${why}`,'#9aa1c4');save();mfUpd()}
 function mfBusy(){return !!(MF.me||(typeof omLive==='function'&&omLive())||DUEL)}
 /* 방 만들기 · 참가 · 나가기 */
 function mfCreate(){if(!NET.room||!NET.uid)return log('온라인일 때만 할 수 있어요.','#ff5d6c');if(!validNick(S.nick))return log('닉네임을 먼저 정해 주세요.','#ff5d6c');if(mfBusy())return log('지금은 방을 만들 수 없어요.','#ff5d6c');
-const bet=mgAmt('mfAmt');if(S.gold<bet)return log(`골드가 부족해요. (${fmt(S.gold)} / ${fmt(bet)} G)`,'#ff5d6c');S.gold-=bet;const id=(NET.uid.slice(0,5)+Date.now().toString(36)).slice(0,20);S.mf={id,h:NET.uid,bet,t:Date.now()};save();
+const bet=mgAmt('mfAmt');if(S.gold<bet)return log(`골드가 부족해요. (${fmt(S.gold)} / ${fmt(bet)} G)`,'#ff5d6c');S.gold-=bet;mgN(-(bet));const id=(NET.uid.slice(0,5)+Date.now().toString(36)).slice(0,20);S.mf={id,h:NET.uid,bet,t:Date.now()};save();
 MF.H={id,bet,ps:[[NET.uid,S.nick]],st:'lobby',bt:0};MF.me={id,h:NET.uid,hn:S.nick,bet,ps:MF.H.ps.slice(),st:'lobby',lastH:Date.now()};MF.feed=[];sfx('coin');mfRoom();mfUpd()}
 function mfRoom(){const H=MF.H;if(!H)return;H.bt=Date.now();const d={a:'room',id:H.id,h:NET.uid,hn:S.nick,bet:H.bet,ps:H.ps,st:H.st};mfSend(d);mfOnRoom(d,NET.uid)}
 function mfJoin(id){const r=MF.rooms[id];if(!r||r.st!=='lobby')return;if(!validNick(S.nick))return log('닉네임을 먼저 정해 주세요.','#ff5d6c');if(mfBusy())return log('지금은 참가할 수 없어요.','#ff5d6c');if(r.ps.length>=MF_MAX)return log('방이 꽉 찼어요.','#ff5d6c');if(S.gold<r.bet)return log(`골드가 부족해요. (참가비 ${fmt(r.bet)} G)`,'#ff5d6c');
-S.gold-=r.bet;S.mf={id,h:r.h,bet:r.bet,t:Date.now()};save();MF.me={id,h:r.h,hn:r.hn,bet:r.bet,ps:r.ps.slice(),st:'lobby',lastH:Date.now(),pend:1,pt:Date.now()};MF.feed=[];sfx('coin');mfSend({a:'join',id,nk:S.nick});mfUpd()}
+S.gold-=r.bet;mgN(-(r.bet));S.mf={id,h:r.h,bet:r.bet,t:Date.now()};save();MF.me={id,h:r.h,hn:r.hn,bet:r.bet,ps:r.ps.slice(),st:'lobby',lastH:Date.now(),pend:1,pt:Date.now()};MF.feed=[];sfx('coin');mfSend({a:'join',id,nk:S.nick});mfUpd()}
 function mfLeave(){const M=MF.me;if(!M)return;if(MF.H&&MF.H.id===M.id){if(MF.H.st==='play')return;mfSend({a:'close',id:M.id});MF.H=null;mfRefund('방을 닫았어요.');return}
 if(M.st==='play')return;if(M.st==='end'){MF.me=null;mfUpd();return}mfSend({a:'leave',id:M.id});mfRefund('방에서 나왔어요.')}
 /* 받은 메시지 */
@@ -11343,7 +11352,7 @@ if(M.st==='play'&&!M.role&&now-(M.wt||0)>3000&&M.h!==NET.uid){M.wt=now;mfSend({a
 const sig=JSON.stringify([d.st,d.ph,d.d,d.alive,d.dead,d.log,d.vn,d.win]);if(sig!==M.sig){M.sig=sig;mfUpd()}}
 function mfSettle(){const M=MF.me;if(!M||M.paid)return;M.paid=1;const my=M.R[NET.uid],E=S.mf;if(!my)return;const won=(my==='m')===(M.win==='m');
 const nw=M.ps.filter(p=>(M.R[p[0]]==='m')===(M.win==='m')).length||1,share=Math.floor((M.pot||0)/nw);const Rk=mfRec();Rk.g++;if(won)Rk.w++;else Rk.l++;
-if(E&&E.id===M.id){S.mf=null;if(won&&share>0)S.gold+=share}M.share=won?share:0;
+if(E&&E.id===M.id){S.mf=null;if(won&&share>0)S.gold+=share;mgN(share)}M.share=won?share:0;
 sfx(won?'levelup':'enhFail');log(`🕵️ 마피아 ${M.win==='m'?'🔪 마피아 승리':'🙂 시민 승리'}! ${won?'우리 팀이 이겼어요'+(share>0?` · <b style="color:#ffcf4a">${fmt(share)} G</b>`:''):'우리 팀이 졌어요…'}`,won?'#ffcf4a':'#ff8a3d');save();try{cloudSave(true)}catch(e){}mfUpd()}
 /* 주장 · 의심 (게임 안 짧은 말) */
 const MF_SAY={sus:(a,t)=>`🤔 <b>${a}</b>님이 <b>${t}</b>님을 의심해요`,trust:(a,t)=>`🙋 <b>${a}</b>님이 <b>${t}</b>님을 믿어요`,cm:(a,t)=>`👮 <b>${a}</b>님: "<b>${t}</b>님 조사해 보니 <b style="color:#ff5d6c">마피아</b>예요!"`,cc:(a,t)=>`👮 <b>${a}</b>님: "<b>${t}</b>님 조사해 보니 마피아가 아니에요"`,me:(a,t,r)=>`📢 <b>${a}</b>님: "저는 ${MF_ROLE[r]?MF_ROLE[r].ic+' '+MF_ROLE[r].n:'시민'}이에요!"`};
@@ -11440,13 +11449,13 @@ function mgAmtUI(id,amtKey){const st=MG[amtKey]||{};return`<div style="display:f
 function mgAmtWire(id,amtKey,cb){const ia=document.getElementById(id+'A'),iu=document.getElementById(id+'U');if(!ia||!iu)return;const up=()=>{MG[amtKey]={a:ia.value,u:iu.value};const v=omBetOk((+ia.value||0)*OM_U[iu.value]),t=document.getElementById(id+'T');if(t)t.innerHTML=v?`<b style="color:${S.gold<v?'#ff5d6c':'#ffcf4a'}">${fmt(v)} G</b>${S.gold<v?' (골드 부족)':''}`:'금액을 넣어 주세요';if(cb)cb(v)};ia.oninput=up;iu.onchange=up;up()}
 const mgAmt=k=>{const st=MG[k]||{};return omBetOk((+st.a||0)*OM_U[st.u||'억'])};
 function mgRender(){if(!MG.open)return;const el=mgEl(),pn=el.querySelector('.mgPanel');el.hidden=false;const T=MG.tab;
-let h=`<div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:18px">🎲 미니게임</b><span><button class="btn sm ${MG.ru?'primary':''}" data-mg="rules">📖 규칙</button> <button class="btn sm" data-mg="close">닫기</button></span></div><div class="acts" style="justify-content:center;margin:8px 0">${[['race','🏁 레이스'],['hl','🎴 하이로우'],['bj','🃏 블랙잭'],['vs','🎮 친구 대결'],['maf','🕵️ 마피아']].map(([k,n])=>`<button class="btn sm ${T===k?'primary':''}" data-mg="tab" data-v="${k}">${n}</button>`).join('')}</div>`;
-if(MG.ru)h+=mgRulesHTML(T==='race'?['race']:T==='hl'?['hl']:T==='bj'?['bjs']:T==='maf'?['maf']:['om','ttt','enh','bj','common']);h+=T==='race'?rcHTML():T==='hl'?hlHTML():T==='bj'?bjHTML():T==='maf'?mfHTML():vsHTML();pn.innerHTML=h;
+let h=`<div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:18px">🎲 미니게임</b><span><button class="btn sm ${MG.ru?'primary':''}" data-mg="rules">📖 규칙</button> <button class="btn sm" data-mg="close">닫기</button></span></div><div class="acts" style="justify-content:center;margin:8px 0">${[['race','🏁 레이스'],['hl','🎴 하이로우'],['bj','🃏 블랙잭'],['vs','🎮 친구 대결'],['maf','🕵️ 마피아'],['rk','🏆 랭킹']].map(([k,n])=>`<button class="btn sm ${T===k?'primary':''}" data-mg="tab" data-v="${k}">${n}</button>`).join('')}</div>`;
+if(MG.ru)h+=mgRulesHTML(T==='race'?['race']:T==='hl'?['hl']:T==='bj'?['bjs']:T==='maf'?['maf']:T==='rk'?[]:['om','ttt','enh','bj','common']);h+=T==='rk'?mgRkHTML():T==='race'?rcHTML():T==='hl'?hlHTML():T==='bj'?bjHTML():T==='maf'?mfHTML():vsHTML();pn.innerHTML=h;
 if(T==='race'){mgAmtWire('rc','rcAmt',v=>{const b=document.querySelectorAll('[data-mg="rcBet"]');b.forEach(x=>x.disabled=!v||S.gold<v||rcPhase().ph!=='bet'||rcMy())});rcLoop()}
 if(T==='hl'&&!(S.hl&&S.hl.st==='on'))mgAmtWire('hl','hlAmt',v=>{const b=document.querySelector('[data-mg="hlGo"]');if(b)b.disabled=!v||S.gold<v});
 if(T==='bj'&&!(S.bj&&S.bj.st==='on'))mgAmtWire('bj','bjAmt',v=>{const b=document.querySelector('[data-mg="bjGo"]');if(b)b.disabled=!v||S.gold<v});
 if(T==='maf'&&!MF.me)mgAmtWire('mf','mfAmt',v=>{const t=document.getElementById('mfT');if(t&&!v)t.textContent='참가비 없음 (재미로만)';const b=document.querySelector('[data-mg="mf"][data-v="create"]');if(b)b.disabled=S.gold<v});mfMini()}
-function mgAct(a,v){if(a==='close')return mgClose();if(a==='rules'){MG.ru=!MG.ru;return mgRender()}if(a==='tab'){MG.tab=v;return mgRender()}
+function mgAct(a,v){if(a==='close')return mgClose();if(a==='rules'){MG.ru=!MG.ru;return mgRender()}if(a==='tab'){MG.tab=v;return mgRender()}if(a==='rk'){MG.rk=v;return mgRender()}
 if(a==='vs'){mgClose();omOpen(v,ixNick(v));return}
 if(a==='rcBet')return rcBet(+v|0);
 if(a==='mf')return mfAct(v);
@@ -11460,12 +11469,12 @@ const HL_MAX=10,HL_CN=['','A','2','3','4','5','6','7','8','9','10','J','Q','K'];
 const hlCard=()=>1+Math.floor(Math.random()*13);
 const hlP=(k,c)=>k==='hi'?(13-c)/13:k==='lo'?(c-1)/13:k==='odd'?7/13:6/13;
 const hlM=(k,c)=>{const p=hlP(k,c);return p>0?Math.floor(.95/p*100)/100:0};
-function hlStart(){if(S.hl&&S.hl.st==='on')return;const v=mgAmt('hlAmt');if(!v)return log('금액을 넣어 주세요.','#ff5d6c');if(S.gold<v)return log(`골드가 부족해요. (${fmt(S.gold)} / ${fmt(v)} G)`,'#ff5d6c');S.gold-=v;S.hl={st:'on',bet:v,mult:1,card:hlCard(),step:0,last:null};sfx('coin');save();mgRender()}
+function hlStart(){if(S.hl&&S.hl.st==='on')return;const v=mgAmt('hlAmt');if(!v)return log('금액을 넣어 주세요.','#ff5d6c');if(S.gold<v)return log(`골드가 부족해요. (${fmt(S.gold)} / ${fmt(v)} G)`,'#ff5d6c');S.gold-=v;mgN(-(v));S.hl={st:'on',bet:v,mult:1,card:hlCard(),step:0,last:null};sfx('coin');save();mgRender()}
 function hlGuess(k){const H=S.hl;if(!H||H.st!=='on')return;const c=H.card,m=hlM(k,c);if(!m)return;const n=hlCard(),ok=k==='hi'?n>c:k==='lo'?n<c:k==='odd'?n%2===1:n%2===0;H.last={k,c,n,ok};H.card=n;
 if(ok){H.mult=Math.round(H.mult*m*100)/100;H.step++;sfx('enhOk');if(H.step>=HL_MAX){hlCash(1);return}}else{H.st='end';sfx('enhFail');log(`🃏 하이로우 실패… ${HL_CN[c]} 다음 ${HL_CN[n]} · 판돈 ${fmt(H.bet)} G를 잃었어요.`,'#ff8a3d');const R=hlRec();R.l++}
 save();mgRender()}
 function hlRec(){if(!S.hlk||typeof S.hlk!=='object')S.hlk={w:0,l:0,best:0};return S.hlk}
-function hlCash(auto){const H=S.hl;if(!H||H.st!=='on'||H.step<1)return;const g=Math.floor(H.bet*H.mult);S.gold+=g;H.st='end';H.won=g;const R=hlRec();R.w++;R.best=Math.max(R.best,g);sfx('levelup');log(`🃏 하이로우 ${auto?'10단계 완주! ':''}×${H.mult} · <b style="color:#ffcf4a">${fmt(g)} G</b>를 받았어요!`,'#ffcf4a');save();try{cloudSave(true)}catch(e){}mgRender()}
+function hlCash(auto){const H=S.hl;if(!H||H.st!=='on'||H.step<1)return;const g=Math.floor(H.bet*H.mult);S.gold+=g;mgN((g));H.st='end';H.won=g;const R=hlRec();R.w++;R.best=Math.max(R.best,g);sfx('levelup');log(`🃏 하이로우 ${auto?'10단계 완주! ':''}×${H.mult} · <b style="color:#ffcf4a">${fmt(g)} G</b>를 받았어요!`,'#ffcf4a');save();try{cloudSave(true)}catch(e){}mgRender()}
 function hlHTML(){const H=S.hl,R=hlRec();const card=(c,big)=>`<div style="display:inline-block;width:${big?78:46}px;height:${big?108:64}px;border-radius:10px;background:#fbf7ee;color:${c%2?'#c0303a':'#1a1a2a'};font-size:${big?40:22}px;font-weight:800;line-height:${big?108:64}px;box-shadow:0 4px 12px #0008">${HL_CN[c]}</div>`;
 if(!H||H.st!=='on'){const L=H&&H.last;return`<div class="st">카드(A~K)를 보고 다음 카드가 <b>높을지·낮을지</b> 또는 <b>홀·짝</b>을 맞혀요. 맞힐 때마다 배당이 곱해지고, 언제든 [받기]로 끝낼 수 있어요. 틀리면 판돈을 잃어요. (같은 숫자는 높다·낮다 모두 실패 · 최대 ${HL_MAX}단계)</div>
 ${H&&H.st==='end'?`<div style="margin:8px 0">${L?card(L.c)+' → '+card(L.n):''}<div style="font-size:18px;font-weight:700;margin-top:6px;color:${H.won?'#ffcf4a':'#ff8a3d'}">${H.won?'💰 '+fmt(H.won)+' G 받음!':'😢 실패'}</div></div>`:''}
@@ -11488,9 +11497,9 @@ RC_C[s]={ms,w,odds,order,win:order[0],fin,ph};const ks=Object.keys(RC_C);if(ks.l
 function rcPhase(now){now=now||Date.now();const s=Math.floor(now/RC_MS),t=(now-s*RC_MS)/1000;return{s,t,ph:t<RC_BET?'bet':t<RC_BET+RC_RUN?'run':'res'}}
 const rcMy=()=>{const B=S.rcB,P0=rcPhase();return B&&B.s===P0.s?B:null};
 function rcBet(m){const P0=rcPhase();if(P0.ph!=='bet')return log('지금은 베팅 시간이 아니에요.','#ff5d6c');if(rcMy())return log('이번 경주에는 이미 걸었어요.','#ff5d6c');const v=mgAmt('rcAmt');if(!v)return log('금액을 넣어 주세요.','#ff5d6c');if(S.gold<v)return log(`골드가 부족해요. (${fmt(S.gold)} / ${fmt(v)} G)`,'#ff5d6c');
-const R=rcRace(P0.s);S.gold-=v;S.rcB={s:P0.s,m,a:v,o:R.odds[m],v:RC_V};sfx('coin');log(`🏁 몬스터 레이스: ${R.ms[m][0]} <b>${R.ms[m][1]}</b>에 ${fmt(v)} G를 걸었어요! (배당 ×${R.odds[m]})`,'#ffcf4a');save();try{lobbyPresence()}catch(e){}mgRender()}
-function rcTick(){const B=S.rcB;if(!B||B.paid)return;if(B.v!==RC_V){B.paid=1;S.gold+=tGold(B.a);log(`🏁 몬스터 레이스 시간이 바뀌어서 걸어 둔 ${fmt(B.a)} G를 돌려드렸어요.`,'#ffcf4a');save();return}const P0=rcPhase();const done=P0.s>B.s||(P0.s===B.s&&P0.ph==='res');if(P0.s===B.s&&P0.ph==='run'&&!B.ann){B.ann=1;toast(`🏁 몬스터 레이스 출발! 내가 건 ${rcRace(B.s).ms[B.m][0]} 응원해요!`,'#ffcf4a');log('🏁 몬스터 레이스가 시작됐어요! [🎲 미니게임]에서 볼 수 있어요.','#ffcf4a')}
-if(!done)return;const R=rcRace(B.s);B.paid=1;const R2=rcRec();if(R.win===B.m){const g=Math.floor(B.a*(B.o||R.odds[B.m]));S.gold+=g;R2.w++;sfx('levelup');log(`🏁 레이스 결과: ${R.ms[R.win][0]} <b>${R.ms[R.win][1]}</b> 1등! 적중! <b style="color:#ffcf4a">${fmt(g)} G</b>를 받았어요!`,'#ffcf4a')}else{R2.l++;log(`🏁 레이스 결과: ${R.ms[R.win][0]} <b>${R.ms[R.win][1]}</b> 1등 · 내가 건 ${R.ms[B.m][0]} ${R.ms[B.m][1]}은 아쉽게 졌어요.`,'#9aa1c4')}save();try{cloudSave(true)}catch(e){}if(MG.open&&MG.tab==='race')mgRender()}
+const R=rcRace(P0.s);S.gold-=v;mgN(-(v));S.rcB={s:P0.s,m,a:v,o:R.odds[m],v:RC_V};sfx('coin');log(`🏁 몬스터 레이스: ${R.ms[m][0]} <b>${R.ms[m][1]}</b>에 ${fmt(v)} G를 걸었어요! (배당 ×${R.odds[m]})`,'#ffcf4a');save();try{lobbyPresence()}catch(e){}mgRender()}
+function rcTick(){const B=S.rcB;if(!B||B.paid)return;if(B.v!==RC_V){B.paid=1;S.gold+=tGold(B.a);mgN((tGold(B.a)));log(`🏁 몬스터 레이스 시간이 바뀌어서 걸어 둔 ${fmt(B.a)} G를 돌려드렸어요.`,'#ffcf4a');save();return}const P0=rcPhase();const done=P0.s>B.s||(P0.s===B.s&&P0.ph==='res');if(P0.s===B.s&&P0.ph==='run'&&!B.ann){B.ann=1;toast(`🏁 몬스터 레이스 출발! 내가 건 ${rcRace(B.s).ms[B.m][0]} 응원해요!`,'#ffcf4a');log('🏁 몬스터 레이스가 시작됐어요! [🎲 미니게임]에서 볼 수 있어요.','#ffcf4a')}
+if(!done)return;const R=rcRace(B.s);B.paid=1;const R2=rcRec();if(R.win===B.m){const g=Math.floor(B.a*(B.o||R.odds[B.m]));S.gold+=g;mgN((g));R2.w++;sfx('levelup');log(`🏁 레이스 결과: ${R.ms[R.win][0]} <b>${R.ms[R.win][1]}</b> 1등! 적중! <b style="color:#ffcf4a">${fmt(g)} G</b>를 받았어요!`,'#ffcf4a')}else{R2.l++;log(`🏁 레이스 결과: ${R.ms[R.win][0]} <b>${R.ms[R.win][1]}</b> 1등 · 내가 건 ${R.ms[B.m][0]} ${R.ms[B.m][1]}은 아쉽게 졌어요.`,'#9aa1c4')}save();try{cloudSave(true)}catch(e){}if(MG.open&&MG.tab==='race')mgRender()}
 function rcRec(){if(!S.rck||typeof S.rck!=='object')S.rck={w:0,l:0};return S.rck}
 setInterval(()=>{try{rcTick()}catch(e){}},1000);
 function rcHTML(){const P0=rcPhase(),R=rcRace(P0.s),my=rcMy(),R2=rcRec();const left=P0.ph==='bet'?RC_BET-P0.t:P0.ph==='run'?RC_BET+RC_RUN-P0.t:RC_MS/1000-P0.t;
@@ -11901,7 +11910,7 @@ addEventListener('pagehide',()=>{save();cloudSave(true)});addEventListener('befo
 }
 </script>
 <div id="verBar" hidden style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;background:#1c2140;border:1px solid #ffcf4a;color:#fff;border-radius:12px;padding:10px 14px;font:14px 'Noto Sans KR',sans-serif;box-shadow:0 8px 30px #0008">새 버전이 나왔어요. <button type="button" style="margin-left:8px;background:#ffcf4a;color:#1c0f05;border:0;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer" onclick="location.replace(location.pathname+'?v='+Date.now())">지금 업데이트</button></div>
-<script>(function(){var B='00abc80fad08';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
+<script>(function(){var B='cda0952f8318';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
 if(first&&!sessionStorage.getItem('upd_'+m[1])){sessionStorage.setItem('upd_'+m[1],'1');location.replace(location.pathname+'?v='+m[1]);return}document.getElementById('verBar').hidden=false}catch(e){}}
 setTimeout(function(){chk(true)},300);setInterval(function(){chk(false)},180000)})();</script>
 </body>
