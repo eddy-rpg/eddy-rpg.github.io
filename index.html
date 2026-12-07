@@ -757,7 +757,7 @@ function fixArr(o,dp){dp=dp|0;if(!o||typeof o!=='object'||dp>8)return o;if(Array
 let S=defState();S.born=Date.now();
 const GRANTS=[{id:'jt1207p',jobTicket:2,before:Date.parse('2026-12-08T12:00:00+09:00'),msg:'🎫 직업 변경권 2장이 지급되었어요! (새 직업 🎎 인형술사 출시 기념)'},{id:'jt1205g',jobTicket:2,before:Date.parse('2026-12-07T12:00:00+09:00'),msg:'🎫 직업 변경권 2장이 지급되었어요! (새 직업 🪐 중력술사 출시 기념)'},{id:'jt1205f',jobTicket:2,before:Date.parse('2026-12-06T12:00:00+09:00'),msg:'🎫 직업 변경권 2장이 지급되었어요! (새 직업 🖤 타락천사 출시 기념)'},{id:'jt1203d',jobTicket:2,before:Date.parse('2026-12-06T00:00:00+09:00'),msg:'🎫 직업 변경권 2장이 지급되었어요! (새 직업 ⚔️ 무사 출시 기념)'},{id:'jt1203c',jobTicket:2,before:Date.parse('2026-12-05T00:00:00+09:00'),msg:'🎫 직업 변경권 2장이 지급되었어요! (새 직업 🎵 음유시인 출시 기념)'},{id:'jt1203b',jobTicket:2,before:Date.parse('2026-12-05T00:00:00+09:00'),msg:'🎫 직업 변경권 2장이 지급되었어요! (새 직업 🐉 용기사 출시 기념)'},{id:'jt1203',jobTicket:2,before:Date.parse('2026-12-04T00:00:00+09:00'),msg:'🎫 직업 변경권 2장이 지급되었어요! (새 직업 🍳 요리사 출시 기념)'},{id:'jt1202',jobTicket:2,before:Date.parse('2026-12-02T12:00:00+09:00'),msg:'🎫 직업 변경권 2장이 지급되었어요! (운영자 선물)'},{id:'jt1201',jobTicket:2,before:Date.parse('2026-12-01T19:00:00+09:00'),msg:'🎫 직업 변경권 2장이 지급되었어요! (기존 플레이어 감사 선물)'}];
 function tk500(){if(S.tk500||S.lv<500)return'';S.tk500=1;S.jobTicket=(S.jobTicket|0)+1;return'🎫 Lv.500 달성 보상! 직업 변경권 1장을 받았어요.'}
-const XC_DAILY=6;function dailyXc(){try{const d=kstDay();if(S.xcDay===d)return null;S.xcDay=d;S.xc2=(S.xc2|0)+XC_DAILY;return`🎁 오늘의 접속 선물: 경험치 2배 쿠폰 (30분) ${XC_DAILY}장! [가방]에서 써 보세요.`}catch(e){return null}}
+const XC_DAILY=6;function dailyXc(){try{const d=kstDay(),wd=new Date(Date.now()+9*3600e3).getUTCDay();if(wd===0||wd===6)return null;if(S.xcDay===d)return null;S.xcDay=d;S.xc2=(S.xc2|0)+XC_DAILY;return`🎁 평일 접속 선물: 경험치 2배 쿠폰 (30분) ${XC_DAILY}장! [가방]에서 써 보세요.`}catch(e){return null}}
 function applyGrants(){if(!S.gr||typeof S.gr!=='object')S.gr={};const out=[];{const m=tk500();if(m)out.push(m)}{const m=dailyXc();if(m)out.push(m)}for(const g of GRANTS){if(S.gr[g.id])continue;S.gr[g.id]=1;if((S.born|0)&&S.born>=g.before)continue;if(g.jobTicket)S.jobTicket=(S.jobTicket|0)+g.jobTicket;out.push(g.msg)}return out}
 try{const d=fixArr(JSON.parse(localStorage.getItem(KEY)||'null'));if(d&&d.lv){S=Object.assign(defState(),d);S.equip=Object.assign(defState().equip,d.equip||{});}}catch(e){}
 applyGrants().forEach(t=>setTimeout(()=>{try{log('<b style="color:#ffcf4a">'+t+'</b>','#ffcf4a');save()}catch(e){}},1500));
@@ -10311,6 +10311,7 @@ if(x==='tcx'){ixSend(T.u,'tcx',{tid:T.tid});return tradeEnd('교환을 취소했
 });
 /* ---------- 업데이트 소식 ---------- */
 const PATCH=[
+{id:'p20261207zh',d:'12월 7일',t:'🎁 접속 선물은 평일만',items:['🎁 경험치 2배 쿠폰 6장 접속 선물은 <b>월요일~금요일</b>에만 받아요. (주말에는 경험치 2배 주말 이벤트가 열려요)']},
 {id:'p20261207zg',d:'12월 7일',t:'🎟️ 경험치 쿠폰 · 이벤트 중복 정리',items:['🎟️ 경험치 쿠폰은 <b>경험치 이벤트(주말 이벤트 포함)와 겹쳐 적용되지 않아요.</b> 둘 중 더 큰 배율 하나만 적용돼요.','⏸️ 이벤트 배율이 쿠폰보다 크거나 같으면 그동안 <b>쿠폰 시간이 줄지 않고 멈춰요.</b> 쿠폰이 헛되이 사라지지 않아요.']},
 {id:'p20261207zf',d:'12월 7일',t:'🎁 매일 접속 선물',items:['🎁 매일 처음 접속하면 <b>경험치 2배 쿠폰 (30분) 6장</b>을 받아요! (한국 시간 자정 기준 · 접속해 있는 중에 날짜가 바뀌어도 받아요)','🎒 받은 쿠폰은 [가방]에서 쓸 수 있어요.']},
 {id:'p20261207ze',d:'12월 7일',t:'⏱️ 새로고침 후 재사용 대기시간 유지 보강',items:['⏱️ 새로고침하거나 업데이트로 다시 켰을 때 스킬 재사용 대기시간이 초기화되던 경우를 고쳤어요. 이제 캐릭터마다 따로 기억하고, 서버에서 캐릭터를 불러온 뒤에도 다시 이어 붙여요.','💡 같은 브라우저에서 창을 두 개 띄워도 서로 덮어쓰지 않아요.']},
@@ -11344,7 +11345,7 @@ addEventListener('pagehide',()=>{save();cloudSave(true)});addEventListener('befo
 }
 </script>
 <div id="verBar" hidden style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;background:#1c2140;border:1px solid #ffcf4a;color:#fff;border-radius:12px;padding:10px 14px;font:14px 'Noto Sans KR',sans-serif;box-shadow:0 8px 30px #0008">새 버전이 나왔어요. <button type="button" style="margin-left:8px;background:#ffcf4a;color:#1c0f05;border:0;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer" onclick="location.replace(location.pathname+'?v='+Date.now())">지금 업데이트</button></div>
-<script>(function(){var B='78c9bd54f641';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
+<script>(function(){var B='a7b78fff98ca';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
 if(first&&!sessionStorage.getItem('upd_'+m[1])){sessionStorage.setItem('upd_'+m[1],'1');location.replace(location.pathname+'?v='+m[1]);return}document.getElementById('verBar').hidden=false}catch(e){}}
 setTimeout(function(){chk(true)},300);setInterval(function(){chk(false)},180000)})();</script>
 </body>
