@@ -10291,14 +10291,15 @@ const both=T.my.lock&&T.th.lock;
 const st=T.my.ok?'상대가 교환을 누르기를 기다리는 중…':both?'양쪽 모두 잠갔어요. 내용을 확인하고 [교환하기]를 누르세요.':T.my.lock?'상대가 잠그기를 기다리는 중…':'올릴 물건과 골드를 정한 뒤 [잠그기]를 누르세요.';
 return`<h2>교환 · ${esc(T.nk)}</h2><div class="trade">
 <div class="tcol"><div class="sec" style="margin:0">내가 줄 것 ${T.my.lock?'🔒':''}</div>${mine.map(it=>ixItemRow(it,S.job,T.my.lock?'':`<button class="btn sm" data-x="tdel" data-id="${it.id}">빼기</button>`)).join('')||'<div class="st">아이템 없음</div>'}
-<label class="lab">골드 (보유 ${fmt(Math.floor(S.gold))})<input id="ixGold" class="txt" type="number" min="0" value="${T.my.gold}" ${T.my.lock?'disabled':''}></label></div>
+<label class="lab">골드 (보유 ${fmt(Math.floor(S.gold))})</label><div style="display:flex;gap:4px;align-items:center"><input id="ixGold" class="txt" type="number" inputmode="decimal" min="0" step="any" placeholder="0" value="${esc(String(T.my.amt!=null?T.my.amt:(T.my.gold?T.my.gold/(OM_U[T.my.unit||'G']||1):'')))}" ${T.my.lock?'disabled':''} style="flex:1;min-width:0"><select id="ixGoldU" ${T.my.lock?'disabled':''} style="padding:6px;border-radius:8px;border:1px solid #4a4f7a;background:#0e1024;color:#fff">${Object.keys(OM_U).map(k=>`<option ${(T.my.unit||'G')===k?'selected':''}>${k}</option>`).join('')}</select></div><div id="ixGoldT" class="st" style="margin-top:3px">${T.my.gold?`= <b style="color:${T.my.gold>S.gold?'#ff5d6c':'#ffcf4a'}">${fmt(T.my.gold)} G</b>${T.my.gold>S.gold?' (보유 골드보다 많아요)':''}`:'골드 안 줌'}</div></div>
 <div class="tcol"><div class="sec" style="margin:0">받을 것 ${T.th.lock?'🔒':''}</div>${T.th.items.map(it=>ixItemRow(it,S.job)).join('')||'<div class="st">아이템 없음</div>'}<div class="st" style="margin-top:6px">골드 <b style="color:#ffcf4a">${fmt(T.th.gold)}</b></div></div></div>
 ${T.my.lock?'':`<details class="tpool" ${T.pool?'open':''}><summary>가방에서 올리기 (${pool.length})</summary>${pool.map(it=>ixItemRow(it,S.job,`<button class="btn sm" data-x="tadd" data-id="${it.id}">올리기</button>`)).join('')||'<div class="st">가방이 비어 있어요 (착용 중인 장비는 올릴 수 없어요)</div>'}</details>`}
 <p class="st" style="margin:10px 0 0">${st}</p>
 <div class="acts" style="justify-content:center"><button class="btn" data-x="tlock">${T.my.lock?'잠금 풀기':'잠그기'}</button><button class="btn primary" data-x="tok" ${both&&!T.my.ok?'':'disabled'}>교환하기</button><button class="btn danger" data-x="tcx">취소</button></div>`;
 }
 // --- 교환
-const offHash=(items,gold)=>JSON.stringify([items.map(i=>[i.id,i.slot,i.tier,i.rar,i.enh]),gold|0]);
+const tGold=v=>{v=Math.floor(+v||0);return isFinite(v)&&v>0?Math.min(v,1e18):0};
+const offHash=(items,gold)=>JSON.stringify([items.map(i=>[i.id,i.slot,i.tier,i.rar,i.enh]),tGold(gold)]);
 function myOfferItems(T){return T.my.ids.map(id=>S.inv.find(i=>i.id===id)).filter(Boolean)}
 function tradeSync(){const T=IX.trade;if(!T)return;const items=myOfferItems(T);T.my.h=offHash(items,T.my.gold);
 ixSend(T.u,'toff',{tid:T.tid,items,gold:T.my.gold,lock:T.my.lock,ok:T.my.ok,pair:T.my.ok?[T.my.h,T.th.h]:null})}
@@ -10310,7 +10311,7 @@ const items=myOfferItems(T);if(items.length!==T.my.ids.length||offHash(items,T.m
 const got=T.th.items.map(ixCleanItem).filter(Boolean);
 if(S.inv.length-items.length+got.length>BAG){ixSend(T.u,'tcx',{tid:T.tid});return tradeEnd('가방이 가득 차서 교환이 취소되었어요.','#ff5d6c')}
 S.inv=S.inv.filter(i=>!T.my.ids.includes(i.id));S.gold-=T.my.gold;
-for(const it of got){S.nextId=Math.max(+S.nextId||1,1);it.id=S.nextId++;S.inv.push(it)}S.gold+=Math.max(0,T.th.gold|0);
+for(const it of got){S.nextId=Math.max(+S.nextId||1,1);it.id=S.nextId++;S.inv.push(it)}S.gold+=tGold(T.th.gold);
 ST=stats();save();CLOUD.last=0;cloudSave(true);sfx('coin');
 tradeEnd(`<b style="color:#5fe08a">${esc(T.nk)}</b>님과 교환을 마쳤어요. (아이템 ${got.length}개 · ${fmt(T.th.gold)} G 받음)`,'#5fe08a')}
 // --- 파티
@@ -10350,8 +10351,8 @@ IX.req={k,u:from,nk,tid:d.tid,pid:d.pid,until:Date.now()+20000};sfx('drop');ixOp
 if(t==='tdec'||t==='pdec'){log(`<b>${esc(nk)}</b>님이 ${t==='tdec'?'교환':'파티 초대'}을 ${d.why==='busy'?'지금 받을 수 없어요.':d.why==='town'?'받을 수 없어요. (사냥터에 있어요 · 교환은 마을에서만)':'거절했어요.'}`,'#9aa1c4');if(t==='tdec')delete IX.asked['t'+from];return}
 if(t==='tacc'){if(IX.asked['t'+from]!==d.tid||IX.trade)return;if(!S.town){delete IX.asked['t'+from];ixSend(from,'tcx',{tid:d.tid});log('사냥터에서는 교환할 수 없어서 교환이 취소되었어요.','#ff5d6c');return}delete IX.asked['t'+from];tradeStart(from,nk,d.tid);log(`<b>${esc(nk)}</b>님이 교환을 수락했어요.`,'#5fe08a');return}
 if(t==='toff'){const T=IX.trade;if(!T||T.u!==from||T.tid!==d.tid)return;T.seen=Date.now();
-const items=(Array.isArray(d.items)?d.items:[]).slice(0,8);const h=offHash(items,Math.max(0,d.gold|0));if(h!==T.th.h){T.my.ok=false;T.th.h=h}
-T.th.items=items;T.th.gold=Math.max(0,d.gold|0);T.th.lock=!!d.lock;T.th.ok=!!d.ok;T.th.pair=d.pair;if(!T.th.lock&&T.my.ok){T.my.ok=false;tradeSync()}ixRender();tradeCheck();return}
+const items=(Array.isArray(d.items)?d.items:[]).slice(0,8);const h=offHash(items,tGold(d.gold));if(h!==T.th.h){T.my.ok=false;T.th.h=h}
+T.th.items=items;T.th.gold=tGold(d.gold);T.th.lock=!!d.lock;T.th.ok=!!d.ok;T.th.pair=d.pair;if(!T.th.lock&&T.my.ok){T.my.ok=false;tradeSync()}ixRender();tradeCheck();return}
 if(t==='tcx'){const T=IX.trade;if(T&&T.u===from&&T.tid===d.tid)tradeEnd(`<b>${esc(nk)}</b>님이 교환을 취소했어요.`);return}
 if(t==='pjq'){const P0=IX.party;if(inParty(from))return;if(NET.banned||!validNick(S.nick)||IX.req||IX.trade){ixSend(from,'pjno',{why:'busy'});return}
 if(P0&&!isLeader()){ixSend(from,'pjto',{l:P0.leader});return}
@@ -10392,7 +10393,8 @@ if(isLeader()){const gone=P0.members.filter(m=>m.u!==NET.uid&&now-IX.seen[m.u]>2
 else if(now-(IX.seen[P0.leader]||now)>21600000){IX.party=null;log('파티장의 연결이 끊겨 파티가 해산되었어요.','#9aa1c4');render()}}
 }
 // --- 버튼
-ixBox.addEventListener('input',e=>{if(e.target.id==='ixGold'&&IX.trade&&!IX.trade.my.lock)IX.trade.my.gold=Math.max(0,Math.floor(+e.target.value||0))});
+{const ixGoldUp=()=>{const T=IX.trade;if(!T||T.my.lock)return;const ia=document.getElementById('ixGold'),iu=document.getElementById('ixGoldU');if(!ia)return;T.my.amt=ia.value;T.my.unit=iu?iu.value:'G';T.my.gold=tGold((+ia.value||0)*(OM_U[T.my.unit]||1));const t=document.getElementById('ixGoldT');if(t)t.innerHTML=T.my.gold?`= <b style="color:${T.my.gold>S.gold?'#ff5d6c':'#ffcf4a'}">${fmt(T.my.gold)} G</b>${T.my.gold>S.gold?' (보유 골드보다 많아요)':''}`:'골드 안 줌'};
+ixBox.addEventListener('input',e=>{if(e.target.id==='ixGold')ixGoldUp()});ixBox.addEventListener('change',e=>{if(e.target.id==='ixGoldU')ixGoldUp()})}
 ixBox.addEventListener('toggle',e=>{if(e.target.classList&&e.target.classList.contains('tpool')&&IX.trade)IX.trade.pool=e.target.open},true);
 ixBox.addEventListener('click',e=>{const b=e.target.closest('[data-x]');if(!b||b.disabled)return;const x=b.dataset.x,id=+b.dataset.id,M=IX.menu,T=IX.trade,Q=IX.req;
 if(x==='close')return ixClose();
@@ -10419,7 +10421,7 @@ if(x==='reqNo'&&Q){IX.req=null;ixSend(Q.u,Q.k==='pjoin'?'pjno':Q.k==='duel'?'dde
 if(!T)return;
 if(x==='tadd'&&!T.my.lock){if(godB(S.inv.find(i=>i.id===id)))return log('신의 무구는 교환할 수 없어요.','#ff5d6c');{const li=S.inv.find(i=>i.id===id);if(li&&li.lk)return log(LK_MSG('교환'),'#ff5d6c')}if(T.my.ids.length>=8)return log('한 번에 8개까지 올릴 수 있어요.','#ff5d6c');if(S.inv.some(i=>i.id===id)&&!T.my.ids.includes(id))T.my.ids.push(id);tradeSync();return ixRender()}
 if(x==='tdel'&&!T.my.lock){T.my.ids=T.my.ids.filter(i=>i!==id);tradeSync();return ixRender()}
-if(x==='tlock'){if(!T.my.lock){const g=Math.floor(+document.getElementById('ixGold').value||0);if(g<0||g>S.gold)return log('가진 골드보다 많이 올릴 수 없어요.','#ff5d6c');T.my.gold=g;
+if(x==='tlock'){if(!T.my.lock){const ia=document.getElementById('ixGold'),iu=document.getElementById('ixGoldU'),g=tGold((+(ia&&ia.value)||0)*(OM_U[iu?iu.value:'G']||1));if(g<0||g>S.gold)return log('가진 골드보다 많이 올릴 수 없어요.','#ff5d6c');T.my.gold=g;
 if(S.inv.length-T.my.ids.length+T.th.items.length>BAG)return log('받을 자리가 없어요. 가방을 비워 주세요.','#ff5d6c')}
 T.my.lock=!T.my.lock;T.my.ok=false;tradeSync();return ixRender()}
 if(x==='tok'){if(!(T.my.lock&&T.th.lock))return;T.my.ok=true;tradeSync();ixRender();return tradeCheck()}
@@ -10427,6 +10429,7 @@ if(x==='tcx'){ixSend(T.u,'tcx',{tid:T.tid});return tradeEnd('교환을 취소했
 });
 /* ---------- 업데이트 소식 ---------- */
 const PATCH=[
+{id:'p20261207zzh',d:'12월 7일',t:'💰 교환 골드 표시',items:['💰 교환에서 골드를 넣을 때 <b>단위(G·만·억·조)</b>를 고를 수 있고, 아래에 <b>「= 3.00조 G」</b>처럼 얼마인지 바로 보여요. 보유 골드보다 많으면 빨갛게 알려 줘요.','🛠️ 21억 G가 넘는 골드를 교환하면 받는 쪽에 금액이 제대로 들어가지 않던 문제를 고쳤어요.']},
 {id:'p20261207zzg',d:'12월 7일',t:'📖 미니게임 규칙 설명',items:['📖 모든 미니게임에 <b>규칙 설명</b>이 생겼어요! 미니게임 창 위쪽 <b>[📖 규칙]</b>, 대결 창의 <b>[📖 규칙]</b>, 대결 신청을 받았을 때 <b>📖 규칙 보기</b>에서 볼 수 있어요.','특히 ❌ 얼티밋 틱택토는 「상대가 둔 칸 위치의 작은 판에 둬야 한다」는 규칙을 예시와 함께 적어 뒀어요.']},
 {id:'p20261207zzf',d:'12월 7일',t:'🛠️ 신청 창 버튼 · 도담 위치',items:['🛠️ 대결·교환·파티·대련·청혼 신청 창에서 <b>[거절]</b>(가끔 [수락]도)이 눌리지 않던 문제를 고쳤어요. 남은 시간을 1초마다 새로 그리면서 누르는 순간 버튼이 바뀌던 것, 출석 체크·미니게임 창 아래에 신청 창이 깔리던 것이 원인이었어요. 이제 신청 창은 항상 맨 위에 떠요.','🎲 놀이꾼 도담이 탑지기 세레스 오른쪽 <b>위층 발판</b>으로 자리를 옮겼어요.']},
 {id:'p20261207zze',d:'12월 7일',t:'🎲 미니게임 NPC',items:['🎲 바람 마을(이동술사 루나와 대장장이 무쇠 사이)에 새 NPC <b>놀이꾼 도담</b>이 생겼어요! 몬스터 레이스 · 하이로우 · 친구 대결을 여기서 열 수 있고, 지금 레이스 상황과 내 전적도 보여 줘요.']},
@@ -11694,7 +11697,7 @@ addEventListener('pagehide',()=>{save();cloudSave(true)});addEventListener('befo
 }
 </script>
 <div id="verBar" hidden style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;background:#1c2140;border:1px solid #ffcf4a;color:#fff;border-radius:12px;padding:10px 14px;font:14px 'Noto Sans KR',sans-serif;box-shadow:0 8px 30px #0008">새 버전이 나왔어요. <button type="button" style="margin-left:8px;background:#ffcf4a;color:#1c0f05;border:0;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer" onclick="location.replace(location.pathname+'?v='+Date.now())">지금 업데이트</button></div>
-<script>(function(){var B='2efbeb5ecef2';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
+<script>(function(){var B='37f879b51f63';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
 if(first&&!sessionStorage.getItem('upd_'+m[1])){sessionStorage.setItem('upd_'+m[1],'1');location.replace(location.pathname+'?v='+m[1]);return}document.getElementById('verBar').hidden=false}catch(e){}}
 setTimeout(function(){chk(true)},300);setInterval(function(){chk(false)},180000)})();</script>
 </body>
