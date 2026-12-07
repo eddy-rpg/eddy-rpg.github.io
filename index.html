@@ -36,7 +36,7 @@ h1 b{color:var(--fire);font-weight:400}
 #emoBtn{position:absolute;left:.8%;bottom:1.2%;z-index:7;width:clamp(26px,3.6vw,36px);height:clamp(26px,3.6vw,36px);border-radius:50%;font-size:clamp(15px,2.1vw,21px);line-height:1;padding:0;background:rgba(12,14,30,.78);border:1.5px solid #ffcf4a99;cursor:pointer;box-shadow:0 2px 8px #0006}
 #emoBtn:active{transform:scale(.92)}
 #emoPick{position:absolute;left:.8%;bottom:calc(1.2% + clamp(26px,3.6vw,36px) + 6px);z-index:8;display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:6px;border-radius:12px;background:rgba(12,14,30,.9);border:1.5px solid #ffcf4a88;box-shadow:0 4px 14px #0008}
-#emoPick[hidden]{display:none}#cheerBox[hidden]{display:none!important}#omBox[hidden],#mgHub[hidden],#omMini[hidden]{display:none!important}#ixModal{z-index:96}#verBar:not([hidden])~#cheerBox{bottom:84px!important}
+#emoPick[hidden]{display:none}#cheerBox[hidden]{display:none!important}#omBox[hidden],#mgHub[hidden],#omMini[hidden],#mfMini[hidden]{display:none!important}#ixModal{z-index:96}#verBar:not([hidden])~#cheerBox{bottom:84px!important}
 #emoPick button{width:clamp(34px,4.6vw,46px);height:clamp(34px,4.6vw,46px);font-size:clamp(19px,2.7vw,27px);line-height:1;padding:0;border:0;border-radius:9px;background:rgba(255,255,255,.06);cursor:pointer}
 #emoPick button:hover,#emoPick button:active{background:rgba(255,207,74,.25)}
 #emoPick button.tx{font:400 clamp(13px,1.7vw,17px) Jua,sans-serif;width:auto}
@@ -1129,6 +1129,7 @@ function setupLobby(){
 const r=NET.room;
 r.onPeers(ch=>{if(KICKED)return;if(NET.uid&&ch.peers.some(p=>!p.sameTab&&p.by===NET.uid&&(+(p.presence&&p.presence.st)||0)>TAB_ST)){dupKick();return}const vw=ch.peers.filter(p=>p.kind==='viewer');NET.lobbyPeers=vw.filter(p=>p.sameTab).concat(dedupe(vw.filter(p=>!p.sameTab&&p.by!==NET.uid)));learnNicks(NET.lobbyPeers);const me=ch.peers.find(p=>p.sameTab);if(me){NET.myPeer=me.peer;NET.myTag=me.peer.slice(-5)}loginAlarm();resolveNames(NET.lobbyPeers.map(p=>p.by)).then(()=>{if(tab==='party'||tab==='map')dirty=1})},()=>{});
 r.on('ix',m=>{try{onIx(m)}catch(e){console.error(e)}},()=>{});
+r.on('maf',m=>{try{mfOn(m)}catch(e){console.error(e)}},()=>{});
 r.on('chr',m=>{try{if(m.sameTab)return;chrShow(m.by,m.data)}catch(e){}},()=>{});r.on('hof',m=>{try{if(m.sameTab)return;hofShow(m.by,m.data)}catch(e){}},()=>{});
 lobbyPresence();
 }
@@ -4820,6 +4821,7 @@ const card=(ic,n,d,k,c)=>`<div class="card" style="margin-bottom:8px;border-colo
 return card('🏁','몬스터 레이스',`3분마다 한 판 · 1등을 맞히면 배당만큼!<br><b>${rc}</b><br>적중 ${R2.w}번 / ${R2.w+R2.l}번`,'race','#ffcf4a')
 +card('🃏','하이로우 · 홀짝',`다음 카드를 맞힐수록 배당이 곱해져요 · 언제든 받기${S.hl&&S.hl.st==='on'?'<br><b style="color:#5fe08a">진행 중인 게임이 있어요!</b>':''}<br>받기 ${R3.w}번 · 실패 ${R3.l}번${R3.best?' · 최고 '+fmt(R3.best)+' G':''}`,'hl','#ff8ad8')
 +card('🃏','블랙잭',`딜러보다 21에 가깝게! 이기면 2배 · 블랙잭은 2.5배${S.bj&&S.bj.st==='on'?'<br><b style="color:#5fe08a">진행 중인 게임이 있어요!</b>':''}<br>전적 ${bjRec().w}승 ${bjRec().l}패 · 블랙잭 ${bjRec().bj}번`,'bj','#9fe6ff')
++card('🕵️','마피아 (5~8명)',`보이스톡으로 떠들면서 마피아를 찾아요! 참가비는 방장이 정해요<br>열린 방 ${Object.values(MF.rooms).filter(r=>r.st==='lobby').length}개${MF.me?' · <b style="color:#5fe08a">참가 중!</b>':''} · 전적 ${mfRec().w}승 ${mfRec().l}패`,'maf','#c7b8ff')
 +card('🎮','친구 대결',`⚫ 오목 · ❌ 얼티밋 틱택토 · 🔨 강화 배틀 · 🃏 21 대결 · 판돈은 친구끼리 정해요<br>지금 접속 중 ${on}명 · 전적 ${R1.w}승 ${R1.l}패${R1.d?' '+R1.d+'무':''}`,'vs','#5fe0d0')
 +'<div class="note">게임 창 위쪽 <b>📖 규칙</b> 버튼으로 자세한 규칙을 볼 수 있어요. [함께] 탭 맨 위 🎲 미니게임에서도 언제든 열 수 있어요.</div>'}
 function luckTab(){const c=rouCost(),tot=ROU.reduce((a,r)=>a+r.w,0);return`<div class="acts" style="justify-content:center;margin-bottom:8px"><button class="btn primary" data-a="mgOpen" data-k="race">🏁 몬스터 레이스</button><button class="btn primary" data-a="mgOpen" data-k="hl">🃏 하이로우</button></div><div class="sec" style="margin-top:0">🎰 행운의 룰렛</div><div class="anvil"><div id="rouWheel" style="font-size:54px;line-height:70px">${ROU_LAST?ROU_LAST.reduce((a,r)=>r.w<a.w?r:a,ROU_LAST[0]).ic:'🎰'}</div>
@@ -9670,21 +9672,21 @@ function smithTab(){return subTabs(smithSub,[['enh','장비 강화'],['pot','잠
 let inhSrc=null,inhDst=null,inhArm=false;
 function inhCost(src,dst){let g=0,st=0;const t=Object.assign({},dst);for(let e=0;e<src.enh;e++){t.enh=e;const c=enhCost(t);g+=c.gold;st+=c.stones}return{gold:Math.max(1000,Math.round(g*.3)),stones:Math.max(5,Math.round(st*.3))}}
 function inhTab(){const list=allItems(),srcs=list.filter(x=>x.enh>0).sort((a,b)=>b.enh-a.enh);
-if(!srcs.length)return'<div class="empty">강화된 장비가 있어야 계승할 수 있어요.</div><div class="note">강화 계승: 강화된 장비(재료)의 강화 단계를 같은 부위의 다른 장비로 옮겨요. 재료 장비는 사라져요.</div>';
+if(!srcs.length)return'<div class="empty">강화된 장비가 있어야 계승할 수 있어요.</div><div class="note">강화 계승: 강화된 장비(재료)의 강화 단계를 같은 부위 · 같은 등급의 다른 장비로 옮겨요. 재료 장비는 사라져요.</div>';
 let src=findItem(inhSrc);if(!src||!src.enh){src=srcs[0];inhSrc=src.id;inhDst=null}
-const dsts=list.filter(x=>x.id!==src.id&&x.slot===src.slot&&x.enh<src.enh);let dst=findItem(inhDst);if(!dst||!dsts.includes(dst)){dst=dsts[0]||null;inhDst=dst?dst.id:null}
+const dsts=list.filter(x=>x.id!==src.id&&x.slot===src.slot&&x.rar===src.rar&&x.enh<src.enh);let dst=findItem(inhDst);if(!dst||!dsts.includes(dst)){dst=dsts[0]||null;inhDst=dst?dst.id:null}
 const o=x=>`<option value="${x.id}" ${x===src||x===dst?'selected':''}>${isEquipped(x.id)?'[착용] ':''}${x.enh?'+'+x.enh+' ':''}${esc(nm(x))} (${RAR[x.rar].n})</option>`;
 const c=dst?inhCost(src,dst):null,can=dst&&S.gold>=c.gold&&S.stones>=c.stones;
-return`<div class="st" style="margin-bottom:8px">강화된 장비(재료)의 <b>강화 단계</b>를 <b>같은 부위</b>의 다른 장비로 옮겨요. 재료 장비는 <b style="color:var(--bad)">사라지고</b>, 받는 장비의 원래 강화 단계는 덮어써요. 실패나 파괴는 없어요!</div>
+return`<div class="st" style="margin-bottom:8px">강화된 장비(재료)의 <b>강화 단계</b>를 <b>같은 부위 · 같은 등급</b>의 다른 장비로 옮겨요. 재료 장비는 <b style="color:var(--bad)">사라지고</b>, 받는 장비의 원래 강화 단계는 덮어써요. 실패나 파괴는 없어요!</div>
 <div class="sec" style="margin-top:0">① 재료 장비 (강화 단계를 줄 장비)</div><select data-a="inhSrc" aria-label="재료 장비">${srcs.map(o).join('')}</select>
-<div class="sec">② 받을 장비 (같은 부위 · 강화가 더 낮은 장비)</div>${dsts.length?`<select data-a="inhDst" aria-label="받을 장비">${dsts.map(o).join('')}</select>`:'<div class="empty">같은 부위에 강화가 더 낮은 장비가 없어요.</div>'}
+<div class="sec">② 받을 장비 (같은 부위 · 같은 등급 · 강화가 더 낮은 장비)</div>${dsts.length?`<select data-a="inhDst" aria-label="받을 장비">${dsts.map(o).join('')}</select>`:`<div class="empty">같은 부위 · 같은 등급(${RAR[src.rar].n})에 강화가 더 낮은 장비가 없어요.</div>`}
 ${dst?`<div class="anvil" style="margin-top:10px"><div class="big">${iname(dst)}</div><div style="font:400 22px Jua,sans-serif;margin:6px 0"><span style="color:#9aa1c4">+${dst.enh}</span> → <span style="color:var(--gold)">+${src.enh}</span></div>
 <div class="st">${statLine(itemStat(dst))}<br><span style="color:var(--good)">계승 후 → ${statLine(itemStat(dst,src.enh))}</span></div>
 <div class="st" style="margin-top:6px">비용: <b style="color:var(--gold)">${fmt(c.gold)} G</b> · 강화석 <b style="color:#9fe6ff">${fmt(c.stones)}</b>개 <span style="color:var(--muted)">(+${src.enh}까지 강화 비용의 30%)</span></div>
 <div class="st" style="color:var(--bad)">사라지는 재료: +${src.enh} ${esc(nm(src))}</div>
 <button class="btn primary" style="width:100%;margin-top:8px;font-size:17px" data-a="inherit" ${can?'':'disabled'}>${inhArm?'한 번 더 누르면 계승해요':'강화 계승하기'}</button></div>`:''}
-<div class="note">레이드 유물 장비나 좋은 등급 장비를 새로 얻었을 때, 예전 장비의 강화를 그대로 옮길 수 있어요.</div>`}
-function doInherit(){const src=findItem(inhSrc),dst=findItem(inhDst);if(!src||!dst||src===dst||src.slot!==dst.slot||dst.enh>=src.enh)return;if(godB(src))return log('신의 무구는 계승 재료로 쓸 수 없어요.','#ff5d6c');if(src.lk)return log(LK_MSG('계승 재료로 사용'),'#ff5d6c');const c=inhCost(src,dst);if(S.gold<c.gold||S.stones<c.stones)return log('골드나 강화석이 부족해요.','#ff5d6c');
+<div class="note">같은 등급의 더 좋은 장비(더 높은 사냥터 장비 등)를 새로 얻었을 때, 예전 장비의 강화를 그대로 옮길 수 있어요. <b>등급이 다르면 계승할 수 없어요.</b></div>`}
+function doInherit(){const src=findItem(inhSrc),dst=findItem(inhDst);if(!src||!dst||src===dst||src.slot!==dst.slot||dst.enh>=src.enh)return;if(src.rar!==dst.rar)return log('같은 등급의 장비끼리만 계승할 수 있어요.','#ff5d6c');if(godB(src))return log('신의 무구는 계승 재료로 쓸 수 없어요.','#ff5d6c');if(src.lk)return log(LK_MSG('계승 재료로 사용'),'#ff5d6c');const c=inhCost(src,dst);if(S.gold<c.gold||S.stones<c.stones)return log('골드나 강화석이 부족해요.','#ff5d6c');
 if(!inhArm){inhArm=true;renderNpc();setTimeout(()=>{if(inhArm){inhArm=false;renderNpc()}},3000);return}inhArm=false;
 S.gold-=c.gold;S.stones-=c.stones;const n=src.enh;dst.enh=n;
 if(isEquipped(src.id)){for(const sl of SLOT_ORDER)if(S.equip[sl]&&S.equip[sl].id===src.id){S.equip[sl]=null;if(!isEquipped(dst.id)&&canWear(dst)){S.inv=S.inv.filter(x=>x.id!==dst.id);S.equip[sl]=dst}}}else S.inv=S.inv.filter(x=>x.id!==src.id);
@@ -9910,7 +9912,7 @@ const canInv=(!PP||isLeader())&&(!PP||PP.wb||PP.members.length<4),cand=canInv?ps
 const invTxt=canInv?`<div class="sec">${PP?'파티원 추가':'파티 만들기'}</div><div class="card" style="margin-bottom:12px">${cand.length?cand.map(p=>{const pr=p.presence||{},J=JOBS[pr.j]&&Object.hasOwn(JOBS,pr.j)?JOBS[pr.j]:JOBS.none;return`<div class="mapc" style="margin:4px 0"><div class="st"><b style="color:var(--ink)">${esc(pr.nk)}</b> · Lv.${pr.lv|0} <span style="color:${J.color}">${J.n}</span></div><button class="btn sm" data-a="pInv" data-u="${esc(p.by)}" data-n="${esc(pr.nk)}" style="flex:none">초대</button></div>`}).join(''):'<div class="st">초대할 수 있는 접속자가 없어요.</div>'}</div>`:'';
 const jc=!PP?ps.filter(p=>!p.sameTab&&p.by&&validNick((p.presence||{}).nk)&&((+(p.presence||{}).pq|0)>0||(+(p.presence||{}).pl|0)>0)):[];
 const joinTxt=jc.length?`<div class="sec">🙋 파티 가입하기</div><div class="card" style="margin-bottom:12px">${jc.map(p=>{const pr=p.presence||{},J=JOBS[pr.j]&&Object.hasOwn(JOBS,pr.j)?JOBS[pr.j]:JOBS.none,ld=(+pr.pq|0)>0&&(+pr.pq|0)!==9;return`<div class="mapc" style="margin:4px 0"><div class="st"><b style="color:var(--ink)">${esc(pr.nk)}</b> · Lv.${pr.lv|0} <span style="color:${J.color}">${J.n}</span> ${ld?'<span style="color:#ffcf4a">👑 파티장 · '+(pr.pq|0)+'명</span>':'<span style="color:#9aa1c4">파티 중</span>'}</div><button class="btn sm" data-a="pJoin" data-u="${esc(p.by)}" data-n="${esc(pr.nk)}" style="flex:none;color:#5fe08a">가입 신청</button></div>`}).join('')}<div class="st" style="margin-top:4px">파티장이 수락하면 바로 들어가요. 파티원에게 신청하면 파티장에게 자동으로 전달돼요.</div></div>`:'';
-return `<div class="card" style="margin-bottom:10px;border-color:#ffcf4a88;display:flex;align-items:center;gap:8px"><div class="grow"><div class="nm" style="color:#ffcf4a">🎲 미니게임</div><div class="st">🏁 몬스터 레이스 · 🎴 하이로우 · 🃏 블랙잭 · 🎮 친구 대결 (오목 · 얼티밋 틱택토 · 강화 배틀 · 21 대결)</div></div><button class="btn primary" data-a="mgOpen" style="flex:none">열기</button></div>`+ptxt+joinTxt+invTxt+`<div class="sec">지금 접속 중 (${ps.length}명)</div>${ps.map(p=>{const pr=p.presence||{},J=JOBS[pr.j]&&Object.hasOwn(JOBS,pr.j)?JOBS[pr.j]:JOBS.none,inTown=pr.map===-1,mi=Number.isInteger(pr.map)&&MAPS[pr.map]?pr.map:null,fz=(pr.z|0),frb=(pr.rb|0),same=inTown?S.town:(mi!=null&&!S.town&&mi===S.map&&fz===(S.zone|0)&&frb===(rbOn()?rbF()|0:0)),can=!same&&(inTown||mi!=null);
+return `<div class="card" style="margin-bottom:10px;border-color:#ffcf4a88;display:flex;align-items:center;gap:8px"><div class="grow"><div class="nm" style="color:#ffcf4a">🎲 미니게임</div><div class="st">🏁 몬스터 레이스 · 🎴 하이로우 · 🃏 블랙잭 · 🎮 친구 대결 (오목 · 얼티밋 틱택토 · 강화 배틀 · 21 대결) · 🕵️ 마피아</div></div><button class="btn primary" data-a="mgOpen" style="flex:none">열기</button></div>`+ptxt+joinTxt+invTxt+`<div class="sec">지금 접속 중 (${ps.length}명)</div>${ps.map(p=>{const pr=p.presence||{},J=JOBS[pr.j]&&Object.hasOwn(JOBS,pr.j)?JOBS[pr.j]:JOBS.none,inTown=pr.map===-1,mi=Number.isInteger(pr.map)&&MAPS[pr.map]?pr.map:null,fz=(pr.z|0),frb=(pr.rb|0),same=inTown?S.town:(mi!=null&&!S.town&&mi===S.map&&fz===(S.zone|0)&&frb===(rbOn()?rbF()|0:0)),can=!same&&(inTown||mi!=null);
 return`<div class="item"><div class="ico" style="border-color:${J.color};color:${J.color}">${J.n[0]}</div><div class="grow"><div class="nm">${esc(p.sameTab?(S.nick||NET.me||'나')+' (나)':(validNick(pr.nk)?pr.nk:nameOf(p.by)))}</div><div class="st">Lv.${pr.lv|0} ${p.sameTab?job().n:jobNameOf(pr.j,pr.jl)} · 전투력 ${fmt(+pr.cp||0)} · ${inTown?TOWN.name:mi!=null?MAPS[mi].name:'이동 중'}${same&&!p.sameTab?' <b style="color:#5fe08a">· 같은 곳</b>':''}</div>${!p.sameTab&&(can||validNick(pr.nk))?`<div class="acts">${can?(inTown?'<button class="btn sm" data-a="town">마을로 가기</button>':`<button class="btn sm" data-a="go" data-id="${mi}" data-z="${fz}" data-rb="${frb}">이 사냥터로 가기</button>`):''}${validNick(pr.nk)?`<button class="btn sm" data-a="omInv" data-u="${esc(p.by)}" data-n="${esc(pr.nk)}" style="color:#ffcf4a">🎮 대결</button>`:''}</div>`:''}</div></div>`}).join('')}
 <div class="note">같은 사냥터에 있으면 서로의 캐릭터가 보이고, 몬스터·보스를 함께 잡아요. 내가 잡은 몬스터와 <b>같은 파티원</b>이 잡은 몬스터의 경험치·골드·전리품만 받아요. 파티가 아닌 사람이 잡은 몬스터는 보상이 없어요.</div>
 `;
@@ -10438,6 +10440,7 @@ if(x==='tcx'){ixSend(T.u,'tcx',{tid:T.tid});return tradeEnd('교환을 취소했
 });
 /* ---------- 업데이트 소식 ---------- */
 const PATCH=[
+{id:'p20261207zzl',d:'12월 7일',t:'🕵️ 마피아 · 🔨 계승 변경',items:['🕵️ 미니게임에 <b>마피아 (5~8명)</b>가 생겼어요! [🕵️ 마피아] 탭에서 방장이 방을 만들고 참가비를 정해요. (0도 가능)','🗣️ 대화는 <b>보이스톡·디코</b>로 하고, 게임 안에서는 역할 확인 · 🌙 밤 행동(마피아 지목 · 경찰 조사 · 의사 살리기) · ⚖️ 투표를 해요. 낮에는 🤔 의심 · 🙋 믿음 · 👮 조사 결과 · 📢 역할 주장 버튼으로 기록도 남길 수 있어요.','🏆 이긴 팀(죽은 사람 포함)이 모인 판돈을 똑같이 나눠 가져요. 자세한 규칙은 [📖 규칙]에서 볼 수 있어요.','🔨 <b>강화 계승</b>은 이제 <b>같은 부위 · 같은 등급</b> 장비끼리만 할 수 있어요.']},
 {id:'p20261207zzk',d:'12월 7일',t:'🃏 블랙잭',items:['🃏 미니게임에 <b>블랙잭</b>이 생겼어요! [🃏 블랙잭] 탭에서 <b>딜러와 1:1</b>로 해요. 이기면 판돈 2배, 처음 두 장이 21(블랙잭)이면 2.5배! 처음 두 장일 때 <b>💰 더블</b>도 할 수 있어요.','🎮 친구 대결에 <b>🃏 21 대결</b>이 추가됐어요. 둘이 동시에 각자 카드를 받고, 상대 카드는 끝날 때 공개돼요. 21에 더 가까운 쪽이 판돈 2배!','📖 [📖 규칙]에서 카드 계산법(A=1 또는 11 · J·Q·K=10)과 규칙을 볼 수 있어요.']},
 {id:'p20261207zzj',d:'12월 7일',t:'🏁 레이스 베팅 시간 2분',items:['🏁 몬스터 레이스 베팅 시간이 <b>2분</b>으로 줄어서, 이제 <b>3분마다</b> 한 판씩 열려요. (2분 베팅 · 30초 경주 · 30초 결과)','바뀌기 전에 걸어 둔 골드는 자동으로 돌려드려요.']},
 {id:'p20261207zzi',d:'12월 7일',t:'📖 교환하는 방법',items:['📖 교환 창 맨 위에 <b>📖 교환하는 방법</b>이 생겼어요. 신청 → 아이템·골드 올리기 → 🔒 잠그기 → 확인 후 [교환하기] 순서를 펼쳐서 볼 수 있어요. (한 번 펼치면 계속 펼쳐져 있어요)']},
@@ -11245,10 +11248,11 @@ ttt:['큰 3×3 판 안에 작은 틱택토 판이 9개 있어요. 신청한 사�
 enh:['둘 다 +0 무기로 시작해서 번갈아 한 번씩 [🔨 강화!]를 눌러요. 신청한 사람이 먼저 해요.','성공하면 +1, <b>실패하면 무기가 터지고 그 사람이 져요.</b>','성공 확률은 +0→+1이 95%이고, 단계가 오를 때마다 5%씩 내려가요. (최소 30%)','차례를 넘기거나 멈출 수는 없어요. 운과 배짱의 대결!'],
 bj:['둘 다 카드 2장으로 시작해요. 숫자 카드는 그 숫자, J·Q·K는 10, A는 1 또는 11 (유리한 쪽으로 자동 계산).','둘이 <b>동시에</b> 각자 [🃏 한 장 더] 또는 [✋ 그만]을 골라요. 21을 넘으면 <b>버스트</b>!','상대 카드는 뒷면으로 보이고, 둘 다 끝나면 공개돼요.','21에 더 가까운 쪽이 이겨요. 버스트는 무조건 낮은 점수 · 같은 점수면 처음 두 장 21(블랙잭)이 이기고, 그것도 같으면 무승부예요. (둘 다 버스트도 무승부)','30초 안에 고르지 않으면 자동으로 [그만]이 돼요.'],
 bjs:['딜러와 1:1이에요. 판돈을 걸면 나와 딜러가 카드 2장씩 받아요. (딜러 한 장은 뒷면)','숫자 카드는 그 숫자, J·Q·K는 10, A는 1 또는 11로 계산해요.','[🃏 한 장 더]로 카드를 더 받고, [✋ 그만]으로 멈춰요. 21을 넘으면 <b>버스트</b>로 바로 져요.','<b>💰 더블</b>: 처음 두 장일 때만 · 판돈을 2배로 하고 딱 한 장만 더 받아요.','멈추면 딜러가 17 이상이 될 때까지 카드를 받아요. 딜러가 버스트하거나 내가 더 21에 가까우면 승리!','이기면 <b>판돈 2배</b>, 처음 두 장이 21(<b>블랙잭</b>)이면 <b>2.5배</b>, 같으면 돌려받아요.'],
+maf:['5~8명이 함께해요. 방장이 방을 만들고 참가비를 정해요. (0도 가능 · 방에 들어갈 때 내고, 나가면 돌려받아요)','역할: 🔪 마피아 1명(7명 이상이면 2명) · 👮 경찰 1명 · 💉 의사 1명 · 나머지 🙂 시민. 내 역할은 나만 볼 수 있어요.','<b>🌙 밤 (30초)</b>: 마피아는 없앨 사람을 지목해요(동료가 누굴 찍었는지 보여요). 경찰은 한 명을 조사해서 마피아인지 바로 알아요. 의사는 한 명을 골라 살려요.','<b>☀️ 낮 (90초)</b>: 밤에 누가 죽었는지(정체 공개) 알려줘요. 보이스톡으로 토론하고, 🤔 의심 · 🙋 믿음 · 👮 조사 결과 · 📢 역할 주장 버튼으로 기록을 남겨요. (주장은 거짓말일 수도 있어요!) 방장은 토론을 일찍 끝낼 수 있어요.','<b>⚖️ 투표 (30초)</b>: 가장 많은 표를 받은 사람이 처형돼요(정체 공개). 동점이거나 기권이 가장 많으면 아무도 처형되지 않아요.','마피아를 모두 찾으면 <b>시민 팀 승리</b>, 마피아 수가 나머지와 같아지면 <b>마피아 팀 승리</b>! 모인 판돈은 이긴 팀(죽은 사람 포함)이 똑같이 나눠 가져요.','죽은 사람은 조용히 지켜봐요. 보이스톡에서 힌트를 주면 안 돼요! 방장이 게임 중에 나가면 게임이 취소되고 참가비를 돌려받아요.'],
 common:['판돈은 둘이 같은 금액을 걸고, 시작할 때 각자 골드에서 빠져요. <b>이기면 판돈의 2배</b>를 받아요. 무승부·취소는 돌려받아요.','한 수(한 번)의 제한 시간은 30초예요. 넘기면 져요.','기권하거나, 대결 중에 새로고침·창을 닫으면 져요. 상대가 50초 넘게 응답이 없으면 내가 이겨요. (첫 수 전이면 취소)','[잠깐 숨기기]로 게임 화면을 보다가, 오른쪽 위 버튼으로 다시 열 수 있어요.'],
 race:['3분마다 한 판이 열려요: <b>2분 베팅 → 30초 경주 → 30초 결과</b>.','몬스터 5마리 중 <b>1등을 할 것 같은 몬스터 하나</b>에 금액을 걸어요. (한 판에 한 마리 · 한 번만 · 걸고 나면 취소 불가)','1등을 맞히면 <b>건 금액 × 배당</b>을 받아요. 배당이 높을수록 1등 할 가능성이 낮은 몬스터예요.','못 맞히면 건 금액을 잃어요. 경주를 안 봐도 결과는 자동으로 들어와요.','친구가 어느 몬스터에 걸었는지 👥로 보여요.'],
 hl:['판돈을 걸고 시작하면 카드 한 장이 나와요. (A=1 · 2~10 · J=11 · Q=12 · K=13)','다음 카드를 맞혀요: <b>⬆️ 높다 / ⬇️ 낮다 / 홀 / 짝</b>. 버튼 아래 숫자가 맞혔을 때 곱해지는 배당이에요.','같은 숫자가 나오면 높다·낮다는 실패예요. 홀·짝은 다음 카드의 숫자로만 판단해요. (A·3·5·7·9·J·K가 홀)','맞히면 배당이 계속 곱해지고, <b>[💰 받기]</b>를 누르면 판돈 × 배당을 받아요. 틀리면 판돈을 잃어요.','최대 10단계까지 가면 자동으로 받아요. 진행 중에 새로고침해도 이어서 할 수 있어요.']};
-function mgRulesHTML(keys){const T={om:'⚫ 오목',ttt:'❌ 얼티밋 틱택토',enh:'🔨 강화 배틀',common:'🎮 대결 공통',bj:'🃏 21 대결',bjs:'🃏 블랙잭 (딜러와)',race:'🏁 몬스터 레이스',hl:'🃏 하이로우 · 홀짝'};return`<div class="card" style="text-align:left;margin:6px 0;border-color:#9fe6ff66">${keys.map(k=>`<div class="nm" style="color:#9fe6ff;margin-top:4px">📖 ${T[k]} 규칙</div><ol style="margin:4px 0 6px 18px;padding:0;font-size:13px;line-height:1.55">${MG_RULES[k].map(x=>`<li>${x}</li>`).join('')}</ol>`).join('')}</div>`}
+function mgRulesHTML(keys){const T={om:'⚫ 오목',ttt:'❌ 얼티밋 틱택토',enh:'🔨 강화 배틀',common:'🎮 대결 공통',maf:'🕵️ 마피아',bj:'🃏 21 대결',bjs:'🃏 블랙잭 (딜러와)',race:'🏁 몬스터 레이스',hl:'🃏 하이로우 · 홀짝'};return`<div class="card" style="text-align:left;margin:6px 0;border-color:#9fe6ff66">${keys.map(k=>`<div class="nm" style="color:#9fe6ff;margin-top:4px">📖 ${T[k]} 규칙</div><ol style="margin:4px 0 6px 18px;padding:0;font-size:13px;line-height:1.55">${MG_RULES[k].map(x=>`<li>${x}</li>`).join('')}</ol>`).join('')}</div>`}
 /* 🃏 블랙잭 공용 */
 const BJ_SU=['♠','♥','♦','♣'];
 const bjCard=()=>({r:1+Math.floor(Math.random()*13),s:Math.floor(Math.random()*4)});
@@ -11287,23 +11291,165 @@ const me=O.me,mt=bjTot(O.h[me]),ot=bjTot(O.h[3-me]),f=t=>t>21?'버스트':t;if(O
 function bjvHTML(O){const me=O.me,op=3-me,mh=O.h[me]||[],oh=O.h[op]||[],fin=O.st==='end',mt=bjTot(mh);
 return`<div style="margin:6px 0"><div class="st">${esc(O.nk)} ${fin?'<b>'+(bjTot(oh)>21?'버스트':bjTot(oh))+'</b>':O.dn[op]?'· 끝냄 ✋':'· 고르는 중…'}</div>${oh.map(c=>bjCardHTML(c,!fin,1)).join('')||'<span class="st">카드 기다리는 중…</span>'}</div>
 <div style="margin:8px 0"><div style="font-size:16px">나 <b style="color:${mt>21?'#ff5d6c':'#ffcf4a'}">${mt>21?'버스트 ('+mt+')':mt}</b>${O.dn[me]&&!fin?' · 끝냄 ✋ 상대를 기다려요':''}</div>${mh.map(c=>bjCardHTML(c)).join('')}</div>`}
+/* 🕵️ 마피아 (5~8명 · 방장 기기가 진행 · 대화는 보이스톡/디코 · 게임 안에서는 역할·밤 행동·투표·주장 버튼) */
+const MF_ROLE={m:{n:'마피아',ic:'🔪',c:'#ff5d6c',d:'밤마다 동료와 함께 한 명을 지목해서 없애요. 시민인 척하세요!'},p:{n:'경찰',ic:'👮',c:'#6ab8ff',d:'밤마다 한 명을 조사해서 마피아인지 바로 알 수 있어요.'},d:{n:'의사',ic:'💉',c:'#5fe08a',d:'밤마다 한 명을 골라 살려요. 마피아가 그 사람을 지목하면 살아나요. (나 자신도 가능)'},c:{n:'시민',ic:'🙂',c:'#e8ebff',d:'특별한 능력은 없지만, 토론과 투표로 마피아를 찾아내요!'}};
+const MF_T={night:30,day:90,vote:30},MF_MIN=5,MF_MAX=8,MF_PH={night:'🌙 밤',day:'☀️ 낮 (토론)',vote:'⚖️ 투표'};
+const MF={rooms:{},me:null,H:null,feed:[],boot:0,sayT:0};
+function mfRec(){if(!S.mfk||typeof S.mfk!=='object')S.mfk={w:0,l:0,g:0};return S.mfk}
+const mfSend=d=>{try{if(NET.room)NET.room.emit('maf',d).catch(()=>{})}catch(e){}};
+function mfTo(u,d){d=Object.assign({},d,{to:u});if(u===NET.uid)mfOn({by:NET.uid,data:d,local:1});else mfSend(d)}
+const mfNk=u=>{const M=MF.me,p=M&&M.ps&&M.ps.find(x=>x[0]===u);return p?p[1]:ixNick(u)};
+const mfIn=(M,u)=>!!(M&&M.ps&&M.ps.some(p=>p[0]===u));
+function mfUpd(){if(MG.open&&MG.tab==='maf')mgRender();mfMini()}
+function mfRefund(why){const E=S.mf;S.mf=null;MF.me=null;if(E&&E.bet>0){S.gold+=E.bet;log(`🕵️ 마피아 ${why} · 참가비 ${fmt(E.bet)} G를 돌려받았어요.`,'#9aa1c4')}else log(`🕵️ 마피아 ${why}`,'#9aa1c4');save();mfUpd()}
+function mfBusy(){return !!(MF.me||(typeof omLive==='function'&&omLive())||DUEL)}
+/* 방 만들기 · 참가 · 나가기 */
+function mfCreate(){if(!NET.room||!NET.uid)return log('온라인일 때만 할 수 있어요.','#ff5d6c');if(!validNick(S.nick))return log('닉네임을 먼저 정해 주세요.','#ff5d6c');if(mfBusy())return log('지금은 방을 만들 수 없어요.','#ff5d6c');
+const bet=mgAmt('mfAmt');if(S.gold<bet)return log(`골드가 부족해요. (${fmt(S.gold)} / ${fmt(bet)} G)`,'#ff5d6c');S.gold-=bet;const id=(NET.uid.slice(0,5)+Date.now().toString(36)).slice(0,20);S.mf={id,h:NET.uid,bet,t:Date.now()};save();
+MF.H={id,bet,ps:[[NET.uid,S.nick]],st:'lobby',bt:0};MF.me={id,h:NET.uid,hn:S.nick,bet,ps:MF.H.ps.slice(),st:'lobby',lastH:Date.now()};MF.feed=[];sfx('coin');mfRoom();mfUpd()}
+function mfRoom(){const H=MF.H;if(!H)return;H.bt=Date.now();const d={a:'room',id:H.id,h:NET.uid,hn:S.nick,bet:H.bet,ps:H.ps,st:H.st};mfSend(d);mfOnRoom(d,NET.uid)}
+function mfJoin(id){const r=MF.rooms[id];if(!r||r.st!=='lobby')return;if(!validNick(S.nick))return log('닉네임을 먼저 정해 주세요.','#ff5d6c');if(mfBusy())return log('지금은 참가할 수 없어요.','#ff5d6c');if(r.ps.length>=MF_MAX)return log('방이 꽉 찼어요.','#ff5d6c');if(S.gold<r.bet)return log(`골드가 부족해요. (참가비 ${fmt(r.bet)} G)`,'#ff5d6c');
+S.gold-=r.bet;S.mf={id,h:r.h,bet:r.bet,t:Date.now()};save();MF.me={id,h:r.h,hn:r.hn,bet:r.bet,ps:r.ps.slice(),st:'lobby',lastH:Date.now(),pend:1,pt:Date.now()};MF.feed=[];sfx('coin');mfSend({a:'join',id,nk:S.nick});mfUpd()}
+function mfLeave(){const M=MF.me;if(!M)return;if(MF.H&&MF.H.id===M.id){if(MF.H.st==='play')return;mfSend({a:'close',id:M.id});MF.H=null;mfRefund('방을 닫았어요.');return}
+if(M.st==='play')return;if(M.st==='end'){MF.me=null;mfUpd();return}mfSend({a:'leave',id:M.id});mfRefund('방에서 나왔어요.')}
+/* 받은 메시지 */
+function mfOn(m){if(!m||(m.sameTab&&!m.local))return;const d=m.data||{},by=m.by;if(!d.id||!by)return;if(d.to&&d.to!==NET.uid)return;const H=MF.H,M=MF.me,a=d.a;
+if(a==='room'){if(d.h!==by)return;mfOnRoom(d,by);return}
+if(a==='st'){if(d.h!==by)return;delete MF.rooms[d.id];mfApplySt(d);return}
+if(H&&H.id===d.id&&by!==NET.uid||H&&H.id===d.id&&m.local){
+if(a==='join'){if(H.st!=='lobby'||mfIn(H,by))return;if(H.ps.length>=MF_MAX){mfTo(by,{a:'kick',id:H.id,why:'full'});return}H.ps.push([by,validNick(d.nk)?String(d.nk).slice(0,12):ixNick(by)]);sfx('drop');mfRoom();return}
+if(a==='leave'){if(H.st!=='lobby')return;H.ps=H.ps.filter(p=>p[0]!==by);mfRoom();return}
+if(a==='act'){mfHostAct(by,d.k,d.t);return}
+if(a==='who'){if(H.R&&H.R[by])mfYou(by);return}}
+const own=M&&M.id===d.id&&M.h===by||!M&&S.mf&&S.mf.id===d.id&&S.mf.h===by;
+if(a==='close'&&own){if(M&&M.st==='end')return;mfRefund('방장이 방을 닫았어요.');return}
+if(a==='kick'&&own){mfRefund(d.why==='full'?'방이 꽉 차서 들어가지 못했어요.':'방에서 나왔어요.');return}
+if(!M||M.id!==d.id)return;
+if(a==='you'&&own){M.role=d.r;M.mates=Array.isArray(d.mates)?d.mates:[];mfUpd();return}
+if(a==='mk'&&own){M.mk=d.pk||{};mfUpd();return}
+if(a==='pol'&&own){(M.pol=M.pol||[]).push([d.t,d.m?1:0]);sfx(d.m?'enhFail':'enhOk');log(`👮 조사 결과: <b>${esc(mfNk(d.t))}</b>님은 ${d.m?'<b style="color:#ff5d6c">마피아</b>예요!':'마피아가 아니에요.'}`,'#6ab8ff');mfUpd();return}
+if(a==='say'){if(!mfIn(M,by))return;mfFeed(by,d);return}}
+function mfOnRoom(d,by){const now=Date.now();if(d.st==='lobby')MF.rooms[d.id]=Object.assign({},d,{seen:now});else delete MF.rooms[d.id];
+let M=MF.me;if(!M&&S.mf&&S.mf.id===d.id&&S.mf.h===by){M=MF.me={id:d.id,h:by,hn:d.hn,bet:d.bet,ps:[],st:'lobby',lastH:now,pend:1,pt:now}}
+if(!M||M.id!==d.id)return;const sig=JSON.stringify(d.ps);M.lastH=now;M.hn=d.hn;M.bet=d.bet;if(M.pend&&mfIn(d,NET.uid))M.pend=0;if(sig!==M.psig){M.psig=sig;M.ps=d.ps;mfUpd()}}
+function mfApplySt(d){const now=Date.now();let M=MF.me;
+if(!M){if(!S.mf||S.mf.id!==d.id||S.mf.h!==d.h)return;M=MF.me={id:d.id,h:d.h,hn:d.hn,bet:d.bet,ps:d.ps,st:d.st,lastH:now}}
+if(M.id!==d.id)return;M.lastH=now;M.pend=0;const prev=M.st+'/'+M.ph+'/'+M.d;
+Object.assign(M,{hn:d.hn,bet:d.bet,ps:d.ps,st:d.st,ph:d.ph,d:d.d,end:now+(+d.left||0),alive:d.alive||[],dead:d.dead||{},log:d.log||[],vn:d.vn|0,pot:+d.pot||0});
+const cur=M.st+'/'+M.ph+'/'+M.d;
+if(prev!==cur){M.acted={};M.mk={};if(M.st==='play'){if(prev.startsWith('lobby')){sfx('job');log('🕵️ 마피아 게임이 시작됐어요! 내 역할을 확인하세요.','#ffcf4a');mgOpen('maf')}else{sfx('drop');const L=M.log[M.log.length-1];if(L)log('🕵️ '+L,'#c7b8ff')}}}
+if(d.st==='end'){M.win=d.win;M.R=d.R||{};mfSettle()}
+if(M.st==='play'&&!M.role&&now-(M.wt||0)>3000&&M.h!==NET.uid){M.wt=now;mfSend({a:'who',id:M.id})}
+const sig=JSON.stringify([d.st,d.ph,d.d,d.alive,d.dead,d.log,d.vn,d.win]);if(sig!==M.sig){M.sig=sig;mfUpd()}}
+function mfSettle(){const M=MF.me;if(!M||M.paid)return;M.paid=1;const my=M.R[NET.uid],E=S.mf;if(!my)return;const won=(my==='m')===(M.win==='m');
+const nw=M.ps.filter(p=>(M.R[p[0]]==='m')===(M.win==='m')).length||1,share=Math.floor((M.pot||0)/nw);const Rk=mfRec();Rk.g++;if(won)Rk.w++;else Rk.l++;
+if(E&&E.id===M.id){S.mf=null;if(won&&share>0)S.gold+=share}M.share=won?share:0;
+sfx(won?'levelup':'enhFail');log(`🕵️ 마피아 ${M.win==='m'?'🔪 마피아 승리':'🙂 시민 승리'}! ${won?'우리 팀이 이겼어요'+(share>0?` · <b style="color:#ffcf4a">${fmt(share)} G</b>`:''):'우리 팀이 졌어요…'}`,won?'#ffcf4a':'#ff8a3d');save();try{cloudSave(true)}catch(e){}mfUpd()}
+/* 주장 · 의심 (게임 안 짧은 말) */
+const MF_SAY={sus:(a,t)=>`🤔 <b>${a}</b>님이 <b>${t}</b>님을 의심해요`,trust:(a,t)=>`🙋 <b>${a}</b>님이 <b>${t}</b>님을 믿어요`,cm:(a,t)=>`👮 <b>${a}</b>님: "<b>${t}</b>님 조사해 보니 <b style="color:#ff5d6c">마피아</b>예요!"`,cc:(a,t)=>`👮 <b>${a}</b>님: "<b>${t}</b>님 조사해 보니 마피아가 아니에요"`,me:(a,t,r)=>`📢 <b>${a}</b>님: "저는 ${MF_ROLE[r]?MF_ROLE[r].ic+' '+MF_ROLE[r].n:'시민'}이에요!"`};
+function mfFeed(by,d){const f=MF_SAY[d.k];if(!f)return;const M=MF.me;if(!M||!M.alive||!M.alive.includes(by))return;if(d.k!=='me'&&!(M.alive.includes(d.t)))return;MF.feed.push(f(esc(mfNk(by)),esc(mfNk(d.t)),d.r));if(MF.feed.length>14)MF.feed.shift();mfUpd()}
+function mfSay(k,t,r){const M=MF.me;if(!M||M.st!=='play'||M.ph==='night'||!M.alive.includes(NET.uid))return;if(Date.now()-MF.sayT<1500)return toast('잠깐만요! 조금 뒤에 다시 눌러 주세요.');MF.sayT=Date.now();const d={a:'say',id:M.id,k,t:t||'',r:r||''};mfSend(d);mfFeed(NET.uid,d)}
+/* 내 행동 → 방장 */
+function mfDo(k,t){const M=MF.me;if(!M||M.st!=='play')return;(M.acted=M.acted||{})[k]=t;if(M.h===NET.uid)mfHostAct(NET.uid,k,t);else mfSend({a:'act',id:M.id,k,t});sfx('hit');mfUpd()}
+/* 방장 진행 */
+function mfStart(){const H=MF.H;if(!H||H.st!=='lobby')return;const n=H.ps.length;if(n<MF_MIN)return log(`${MF_MIN}명 이상 모여야 시작할 수 있어요.`,'#ff5d6c');
+const roles=['p','d'];for(let i=0;i<(n>=7?2:1);i++)roles.push('m');while(roles.length<n)roles.push('c');for(let i=roles.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[roles[i],roles[j]]=[roles[j],roles[i]]}
+H.R={};H.ps.forEach((p,i)=>H.R[p[0]]=roles[i]);H.st='play';H.d=1;H.alive=H.ps.map(p=>p[0]);H.dead={};H.log=['🌙 첫 번째 밤이 됐어요. 마피아·경찰·의사는 행동을 골라 주세요.'];mfPhase('night');
+for(const p of H.ps)mfYou(p[0]);mfSt()}
+function mfYou(u){const H=MF.H;mfTo(u,{a:'you',id:H.id,r:H.R[u],mates:H.R[u]==='m'?H.ps.filter(p=>p[0]!==u&&H.R[p[0]]==='m').map(p=>p[0]):[]})}
+function mfPhase(ph){const H=MF.H;H.ph=ph;H.end=Date.now()+MF_T[ph]*1000;H.acts={};H.chk={};H.vote={}}
+function mfHostAct(u,k,t){const H=MF.H;if(!H||H.st!=='play'||!H.alive.includes(u))return;const r=H.R[u],al=x=>H.alive.includes(x);
+if(H.ph==='night'){if(k==='kill'&&r==='m'&&al(t)&&H.R[t]!=='m'){H.acts[u]=t;for(const p of H.ps)if(H.R[p[0]]==='m'&&al(p[0]))mfTo(p[0],{a:'mk',id:H.id,pk:Object.fromEntries(H.ps.filter(q=>H.R[q[0]]==='m').map(q=>[q[0],H.acts[q[0]]]).filter(x=>x[1]))})}
+else if(k==='heal'&&r==='d'&&al(t))H.heal=t,H.acts[u]=t;
+else if(k==='check'&&r==='p'&&al(t)&&t!==u&&!H.chk[u]){H.chk[u]=t;H.acts[u]=t;mfTo(u,{a:'pol',id:H.id,t,m:H.R[t]==='m'?1:0})}
+else return;
+const need=H.alive.filter(x=>H.R[x]!=='c');if(need.every(x=>H.acts[x]))H.end=Math.min(H.end,Date.now()+2500)}
+else if(H.ph==='vote'&&k==='vote'&&(t==='skip'||al(t))){H.vote[u]=t;if(H.alive.every(x=>H.vote[x]))H.end=Math.min(H.end,Date.now()+2000);mfSt()}}
+function mfWin(){const H=MF.H,m=H.alive.filter(x=>H.R[x]==='m').length,c=H.alive.length-m;return m===0?'c':m>=c?'m':''}
+function mfNext(){const H=MF.H;if(!H||H.st!=='play')return;const nk=u=>mfNk(u),RN=u=>MF_ROLE[H.R[u]].n;
+if(H.ph==='night'){const ms=H.alive.filter(x=>H.R[x]==='m'),cnt={};for(const x of ms)if(H.acts[x])cnt[H.acts[x]]=(cnt[H.acts[x]]||0)+1;const ks=Object.keys(cnt);let t='';
+if(ks.length){const mx=Math.max(...ks.map(k=>cnt[k])),top=ks.filter(k=>cnt[k]===mx);t=top[Math.floor(Math.random()*top.length)]}
+const heal=H.ph==='night'?H.heal:'';H.heal='';
+if(!t)H.log.push(`☀️ ${H.d}일째 아침 · 조용한 밤이었어요. 아무도 다치지 않았어요.`);
+else if(heal===t)H.log.push(`☀️ ${H.d}일째 아침 · 💉 의사가 누군가를 살렸어요! 아무도 죽지 않았어요.`);
+else{H.alive=H.alive.filter(x=>x!==t);H.dead[t]=H.R[t];H.log.push(`☀️ ${H.d}일째 아침 · 💀 <b>${esc(nk(t))}</b>님이 마피아에게 당했어요. (정체: ${RN(t)})`)}
+if(!mfWin()){mfPhase('day');H.log.push('🗣️ 토론 시간! 보이스톡으로 이야기하고, 아래 버튼으로 의심·주장을 남겨요.')}}
+else if(H.ph==='day'){mfPhase('vote');H.log.push('⚖️ 투표 시간! 처형할 사람에게 투표하세요. (기권 가능)')}
+else if(H.ph==='vote'){const cnt={};for(const x of H.alive){const v=H.vote[x]||'skip';cnt[v]=(cnt[v]||0)+1}const ks=Object.keys(cnt),mx=Math.max(...ks.map(k=>cnt[k])),top=ks.filter(k=>cnt[k]===mx);
+const br=H.alive.map(x=>`${esc(nk(x))}→${H.vote[x]&&H.vote[x]!=='skip'?esc(nk(H.vote[x])):'기권'}`).join(', ');
+if(top.length===1&&top[0]!=='skip'){const t=top[0];H.alive=H.alive.filter(x=>x!==t);H.dead[t]=H.R[t];H.log.push(`⚖️ 투표 결과 <b>${esc(nk(t))}</b>님이 처형됐어요. (정체: ${H.R[t]==='m'?'<b style="color:#ff5d6c">마피아!</b>':RN(t)}) · ${br}`)}
+else H.log.push(`⚖️ ${top.length>1?'동점이라':'기권이 가장 많아서'} 아무도 처형되지 않았어요. · ${br}`);
+if(!mfWin()){H.d++;mfPhase('night');H.log.push(`🌙 ${H.d}번째 밤이 됐어요.`)}}
+const w=mfWin();if(w){H.st='end';H.win=w;H.end=Date.now();H.endAt=Date.now();H.log.push(w==='m'?'🔪 마피아가 시민 수만큼 남았어요. 마피아 승리!':'🙂 마피아를 모두 찾아냈어요. 시민 승리!')}
+if(H.log.length>40)H.log=H.log.slice(-40);mfSt()}
+function mfSt(){const H=MF.H;if(!H)return;H.bt=Date.now();const d={a:'st',id:H.id,h:NET.uid,hn:S.nick,bet:H.bet,ps:H.ps,st:H.st,ph:H.ph,d:H.d,left:Math.max(0,H.end-Date.now()),alive:H.alive,dead:H.dead,log:H.log.slice(-14),vn:H.ph==='vote'?Object.keys(H.vote||{}).length:0,pot:H.bet*H.ps.length};if(H.st==='end'){d.win=H.win;d.R=H.R}mfSend(d);mfApplySt(d)}
+function mfTick(){const now=Date.now(),H=MF.H,M=MF.me;
+for(const k in MF.rooms)if(now-MF.rooms[k].seen>9000){delete MF.rooms[k]}
+if(H){if(H.st==='lobby'&&now-H.bt>3000)mfRoom();else if(H.st==='play'){if(now>=H.end)mfNext();else if(now-H.bt>2000)mfSt()}else if(H.st==='end'){if(now-H.endAt>15000)MF.H=null;else if(now-H.bt>2500)mfSt()}}
+if(M&&M.h!==NET.uid&&M.st!=='end'&&now-(M.rt||0)>2500){M.rt=now;if(M.pend&&M.st==='lobby')mfSend({a:'join',id:M.id,nk:S.nick});else if(M.st==='play')for(const k in (M.acted||{}))mfSend({a:'act',id:M.id,k,t:M.acted[k]})}
+if(M&&M.h!==NET.uid&&M.st!=='end'){if(M.pend&&now-M.pt>10000)mfRefund('방에 들어가지 못했어요.');else if(now-M.lastH>25000)mfRefund('방장의 연결이 끊겨서 게임이 취소됐어요.')}
+if(!M&&S.mf){if(!MF.boot)MF.boot=now;else if(now-MF.boot>30000){MF.boot=0;mfRefund('게임을 찾을 수 없어서 취소됐어요.')}}else MF.boot=0;
+if(MG.open&&MG.tab==='maf'){const M2=MF.me;document.querySelectorAll('.mfLeft').forEach(e=>{e.textContent=M2&&M2.end?Math.max(0,Math.ceil((M2.end-now)/1000))+'초':''});const rl=document.getElementById('mfRooms');if(rl&&!M2){const h=mfRoomsHTML();if(rl._h!==h){rl._h=h;rl.innerHTML=h}}}
+mfMini()}
+function mfMini(){let mi=document.getElementById('mfMini');const M=MF.me,show=!!(M&&M.st==='play'&&!(MG.open&&MG.tab==='maf'));
+if(!mi){if(!show)return;mi=document.createElement('button');mi.id='mfMini';mi.className='btn';mi.style.cssText='position:fixed;left:10px;top:calc(env(safe-area-inset-top,0px) + 70px);z-index:61;font-size:13px;padding:6px 10px;border-color:#c7b8ff;color:#c7b8ff';mi.onclick=()=>mgOpen('maf');document.body.appendChild(mi)}
+mi.hidden=!show;if(show){const left=Math.max(0,Math.ceil((M.end-Date.now())/1000)),R=MF_ROLE[M.role];mi.textContent=`🕵️ 마피아 · ${MF_PH[M.ph]||''} ${left}초${R?' · '+R.ic:''}`}}
+/* 화면 */
+function mfRoomsHTML(){const rs=Object.values(MF.rooms).filter(r=>r.st==='lobby');if(!rs.length)return'<div class="empty">열린 방이 없어요. 방을 만들어 친구들을 불러 보세요!</div>';
+return rs.map(r=>`<div class="item" style="text-align:left"><div class="grow"><div class="nm">🕵️ ${esc(r.hn)}님의 방</div><div class="st">${r.ps.length}/${MF_MAX}명 · 참가비 ${r.bet?fmt(r.bet)+' G':'없음'} · ${r.ps.map(p=>esc(p[1])).join(', ')}</div></div><button class="btn sm primary" data-mg="mf" data-v="join:${esc(r.id)}" ${r.ps.length>=MF_MAX||S.gold<r.bet?'disabled':''}>참가</button></div>`).join('')}
+function mfHTML(){if(!NET.room||!NET.uid)return'<div class="empty">온라인일 때만 할 수 있어요.</div>';const M=MF.me,Rk=mfRec();
+if(!M)return`<div class="st">5~8명이 함께하는 마피아! 대화는 <b>보이스톡·디코</b>로 하고, 게임 안에서는 역할 확인·밤 행동·투표·주장을 해요.</div><div class="st" style="margin:8px 0 4px">참가비 (방장이 정해요 · 비워 두면 0)</div>${mgAmtUI('mf','mfAmt')}<div class="acts" style="justify-content:center;margin-top:8px"><button class="btn primary" data-mg="mf" data-v="create">🕵️ 방 만들기</button></div><div class="nm" style="margin-top:12px;text-align:left">열린 방</div><div id="mfRooms">${mfRoomsHTML()}</div><div class="st" style="margin-top:6px">내 전적 ${Rk.w}승 ${Rk.l}패</div>`;
+const host=M.h===NET.uid,ps=M.ps||[];
+if(M.st==='lobby'){return`<div class="nm">🕵️ ${esc(M.hn)}님의 방 ${M.pend?'<span class="st">(들어가는 중…)</span>':''}</div><div class="st">참가비 ${M.bet?fmt(M.bet)+' G':'없음'} · 모인 판돈 ${fmt(M.bet*ps.length)} G · ${ps.length}/${MF_MAX}명 (${MF_MIN}명부터 시작)</div>
+<div style="margin:8px 0">${ps.map(p=>`<div class="item" style="text-align:left"><div class="grow"><div class="nm">${p[0]===M.h?'👑 ':''}${esc(p[1])}${p[0]===NET.uid?' (나)':''}</div></div></div>`).join('')}</div>
+<div class="st">역할: ${ps.length>=7?'🔪 마피아 2':'🔪 마피아 1'} · 👮 경찰 1 · 💉 의사 1 · 🙂 시민 ${Math.max(0,ps.length-(ps.length>=7?4:3))}</div>
+<div class="acts" style="justify-content:center;margin-top:8px">${host?`<button class="btn primary" data-mg="mf" data-v="start" ${ps.length<MF_MIN?'disabled':''}>▶ 시작 (${ps.length}명)</button><button class="btn" data-mg="mf" data-v="leave">방 닫기</button>`:`<button class="btn" data-mg="mf" data-v="leave">나가기</button>`}</div>`}
+const R=MF_ROLE[M.role],alive=M.alive||[],meA=alive.includes(NET.uid),end=M.st==='end',ph=M.ph,ac=M.acted||{};
+let h=end?`<div style="font-size:22px;font-weight:800;color:${M.win==='m'?'#ff5d6c':'#5fe08a'}">${M.win==='m'?'🔪 마피아 승리!':'🙂 시민 승리!'}</div><div style="font-size:16px;margin:4px 0">${M.share!=null?(M.share>0||((M.R[NET.uid]==='m')===(M.win==='m'))?`🏆 우리 팀 승리!${M.share>0?' <b style="color:#ffcf4a">+'+fmt(M.share)+' G</b>':''}`:'😢 우리 팀이 졌어요'):''}</div>`
+:`<div style="display:flex;justify-content:space-between;align-items:center"><b>${M.d}일째 · ${MF_PH[ph]||''}</b><b class="mfLeft" style="color:#ffcf4a">${Math.max(0,Math.ceil((M.end-Date.now())/1000))}초</b></div>`;
+if(R&&!end)h+=`<div class="card" style="margin:6px 0;border-color:${R.c}88;text-align:left"><div style="font-size:17px;font-weight:800;color:${R.c}">${R.ic} 나는 ${R.n}${meA?'':' · 💀 죽었어요'}</div><div class="st">${meA?R.d:'조용히 지켜봐 주세요. 보이스톡에서도 힌트를 주면 안 돼요!'}</div>${M.role==='m'&&M.mates&&M.mates.length?`<div class="st" style="color:#ff8a8a">동료 마피아: ${M.mates.map(u=>esc(mfNk(u))).join(', ')}</div>`:''}${M.role==='p'&&M.pol&&M.pol.length?`<div class="st" style="color:#9fd0ff">조사 기록: ${M.pol.map(([t,m])=>`${esc(mfNk(t))} ${m?'🔪마피아':'✅아님'}`).join(' · ')}</div>`:''}</div>`;
+else if(!R&&!end)h+='<div class="st">역할을 받는 중…</div>';
+if(!end&&meA&&ph==='night'&&M.role==='c')h+='<div class="st" style="margin:4px 0">😴 밤이에요. 시민은 기다려 주세요… (마이크도 잠깐 꺼 주세요!)</div>';
+if(!end&&ph==='vote')h+=`<div class="st">투표 ${M.vn|0}/${alive.length}명 완료${meA?` · <button class="btn sm ${ac.vote==='skip'?'primary':''}" data-mg="mf" data-v="vote:skip">🙅 기권</button>`:''}</div>`;
+h+='<div style="margin:6px 0">'+ps.map(([u,nk])=>{const al=alive.includes(u),me=u===NET.uid,rr=end?M.R[u]:M.dead&&M.dead[u],RR=MF_ROLE[rr];let b='';
+if(!end&&meA&&al){
+if(ph==='night'){if(M.role==='m'&&!me&&!(M.mates||[]).includes(u)){const mp=Object.entries(M.mk||{}).filter(([x,t])=>t===u&&x!==NET.uid).length;b=`<button class="btn sm ${ac.kill===u?'primary':''}" data-mg="mf" data-v="kill:${esc(u)}">🔪 지목</button>${mp?'<span class="st" style="color:#ff8a8a"> 동료도 지목</span>':''}`}
+if(M.role==='d')b=`<button class="btn sm ${ac.heal===u?'primary':''}" data-mg="mf" data-v="heal:${esc(u)}">💉 살리기</button>`;
+if(M.role==='p'&&!me){const done=ac.check;b=`<button class="btn sm ${ac.check===u?'primary':''}" data-mg="mf" data-v="check:${esc(u)}" ${done?'disabled':''}>🔍 조사</button>`}}
+else if(ph==='day'&&!me)b=`<button class="btn sm" data-mg="mf" data-v="sus:${esc(u)}">🤔 의심</button><button class="btn sm" data-mg="mf" data-v="trust:${esc(u)}">🙋 믿음</button><button class="btn sm" data-mg="mf" data-v="cm:${esc(u)}" title="조사 결과 주장">👮 마피아!</button><button class="btn sm" data-mg="mf" data-v="cc:${esc(u)}" title="조사 결과 주장">👮 아님</button>`;
+else if(ph==='vote'&&!me)b=`<button class="btn sm ${ac.vote===u?'primary':''}" data-mg="mf" data-v="vote:${esc(u)}">⚖️ 투표</button>`}
+return`<div class="item" style="text-align:left;${al?'':'opacity:.55'}"><div class="grow"><div class="nm">${al?'':'💀 '}${u===M.h?'👑 ':''}${esc(nk)}${me?' (나)':''}${RR?` <span style="color:${RR.c}">${RR.ic} ${RR.n}</span>`:''}</div></div><div style="display:flex;gap:3px;flex-wrap:wrap;justify-content:flex-end">${b}</div></div>`}).join('')+'</div>';
+if(!end&&meA&&ph!=='night')h+=`<div class="acts" style="justify-content:center;flex-wrap:wrap">${['c','p','d'].map(r=>`<button class="btn sm" data-mg="mf" data-v="me:${r}">📢 나는 ${MF_ROLE[r].n}</button>`).join('')}</div>`;
+if(!end&&host&&ph==='day')h+=`<div class="acts" style="justify-content:center"><button class="btn sm primary" data-mg="mf" data-v="skipday">⏩ 토론 끝내고 바로 투표 (방장)</button></div>`;
+if(MF.feed.length&&!end)h+=`<div class="card" style="text-align:left;margin:6px 0;max-height:120px;overflow:auto;font-size:13px;line-height:1.5">${MF.feed.slice().reverse().join('<br>')}</div>`;
+h+=`<div class="card" style="text-align:left;margin:6px 0;max-height:150px;overflow:auto;font-size:13px;line-height:1.5;border-color:#c7b8ff55">${(M.log||[]).slice().reverse().join('<br>')}</div>`;
+if(end)h+=`<div class="acts" style="justify-content:center"><button class="btn primary" data-mg="mf" data-v="leave">닫기</button></div>`;
+return h}
+function mfAct(v){const i=String(v||'').indexOf(':'),k=i<0?v:v.slice(0,i),a=i<0?'':v.slice(i+1);
+if(k==='create')return mfCreate();if(k==='join')return mfJoin(a);if(k==='leave')return mfLeave();if(k==='start')return mfStart();
+if(k==='skipday'){const H=MF.H;if(H&&H.st==='play'&&H.ph==='day'){H.end=Date.now();mfNext()}return}
+if(k==='kill'||k==='heal'||k==='check'||k==='vote')return mfDo(k,a);
+if(k==='sus'||k==='trust'||k==='cm'||k==='cc')return mfSay(k,a);if(k==='me')return mfSay('me','',a)}
+setInterval(()=>{try{mfTick()}catch(e){console.error(e)}},1000);
 /* 🎲 미니게임 모음: 🏁 몬스터 레이스 · 🃏 하이로우/홀짝 · 🎮 친구 대결 */
 const MG={tab:'race',open:0,raf:0};
 function mgOpen(t){if(t)MG.tab=t;MG.open=1;mgRender()}
-function mgClose(){MG.open=0;const el=document.getElementById('mgHub');if(el)el.hidden=true}
+function mgClose(){MG.open=0;const el=document.getElementById('mgHub');if(el)el.hidden=true;try{mfMini()}catch(e){}}
 function mgEl(){const el=mgModal('mgHub',94);if(!el._w){el._w=1;el.addEventListener('click',e=>{if(e.target===el){mgClose();return}const b=e.target.closest('[data-mg]');if(!b)return;e.stopPropagation();mgAct(b.dataset.mg,b.dataset.v)})}return el}
 function mgAmtUI(id,amtKey){const st=MG[amtKey]||{};return`<div style="display:flex;gap:6px;justify-content:center;align-items:center"><input id="${id}A" type="number" inputmode="decimal" min="0" step="any" placeholder="0" value="${esc(String(st.a||''))}" style="width:110px;padding:7px 9px;border-radius:9px;border:1px solid #4a4f7a;background:#0e1024;color:#fff;font-size:16px;text-align:right"><select id="${id}U" style="padding:7px;border-radius:9px;border:1px solid #4a4f7a;background:#0e1024;color:#fff;font-size:15px">${Object.keys(OM_U).map(k=>`<option ${(st.u||'억')===k?'selected':''}>${k}</option>`).join('')}</select></div><div id="${id}T" class="st" style="margin-top:4px"></div>`}
 function mgAmtWire(id,amtKey,cb){const ia=document.getElementById(id+'A'),iu=document.getElementById(id+'U');if(!ia||!iu)return;const up=()=>{MG[amtKey]={a:ia.value,u:iu.value};const v=omBetOk((+ia.value||0)*OM_U[iu.value]),t=document.getElementById(id+'T');if(t)t.innerHTML=v?`<b style="color:${S.gold<v?'#ff5d6c':'#ffcf4a'}">${fmt(v)} G</b>${S.gold<v?' (골드 부족)':''}`:'금액을 넣어 주세요';if(cb)cb(v)};ia.oninput=up;iu.onchange=up;up()}
 const mgAmt=k=>{const st=MG[k]||{};return omBetOk((+st.a||0)*OM_U[st.u||'억'])};
 function mgRender(){if(!MG.open)return;const el=mgEl(),pn=el.querySelector('.mgPanel');el.hidden=false;const T=MG.tab;
-let h=`<div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:18px">🎲 미니게임</b><span><button class="btn sm ${MG.ru?'primary':''}" data-mg="rules">📖 규칙</button> <button class="btn sm" data-mg="close">닫기</button></span></div><div class="acts" style="justify-content:center;margin:8px 0">${[['race','🏁 레이스'],['hl','🎴 하이로우'],['bj','🃏 블랙잭'],['vs','🎮 친구 대결']].map(([k,n])=>`<button class="btn sm ${T===k?'primary':''}" data-mg="tab" data-v="${k}">${n}</button>`).join('')}</div>`;
-if(MG.ru)h+=mgRulesHTML(T==='race'?['race']:T==='hl'?['hl']:T==='bj'?['bjs']:['om','ttt','enh','bj','common']);h+=T==='race'?rcHTML():T==='hl'?hlHTML():T==='bj'?bjHTML():vsHTML();pn.innerHTML=h;
+let h=`<div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:18px">🎲 미니게임</b><span><button class="btn sm ${MG.ru?'primary':''}" data-mg="rules">📖 규칙</button> <button class="btn sm" data-mg="close">닫기</button></span></div><div class="acts" style="justify-content:center;margin:8px 0">${[['race','🏁 레이스'],['hl','🎴 하이로우'],['bj','🃏 블랙잭'],['vs','🎮 친구 대결'],['maf','🕵️ 마피아']].map(([k,n])=>`<button class="btn sm ${T===k?'primary':''}" data-mg="tab" data-v="${k}">${n}</button>`).join('')}</div>`;
+if(MG.ru)h+=mgRulesHTML(T==='race'?['race']:T==='hl'?['hl']:T==='bj'?['bjs']:T==='maf'?['maf']:['om','ttt','enh','bj','common']);h+=T==='race'?rcHTML():T==='hl'?hlHTML():T==='bj'?bjHTML():T==='maf'?mfHTML():vsHTML();pn.innerHTML=h;
 if(T==='race'){mgAmtWire('rc','rcAmt',v=>{const b=document.querySelectorAll('[data-mg="rcBet"]');b.forEach(x=>x.disabled=!v||S.gold<v||rcPhase().ph!=='bet'||rcMy())});rcLoop()}
 if(T==='hl'&&!(S.hl&&S.hl.st==='on'))mgAmtWire('hl','hlAmt',v=>{const b=document.querySelector('[data-mg="hlGo"]');if(b)b.disabled=!v||S.gold<v});
-if(T==='bj'&&!(S.bj&&S.bj.st==='on'))mgAmtWire('bj','bjAmt',v=>{const b=document.querySelector('[data-mg="bjGo"]');if(b)b.disabled=!v||S.gold<v})}
+if(T==='bj'&&!(S.bj&&S.bj.st==='on'))mgAmtWire('bj','bjAmt',v=>{const b=document.querySelector('[data-mg="bjGo"]');if(b)b.disabled=!v||S.gold<v});
+if(T==='maf'&&!MF.me)mgAmtWire('mf','mfAmt',v=>{const t=document.getElementById('mfT');if(t&&!v)t.textContent='참가비 없음 (재미로만)';const b=document.querySelector('[data-mg="mf"][data-v="create"]');if(b)b.disabled=S.gold<v});mfMini()}
 function mgAct(a,v){if(a==='close')return mgClose();if(a==='rules'){MG.ru=!MG.ru;return mgRender()}if(a==='tab'){MG.tab=v;return mgRender()}
 if(a==='vs'){mgClose();omOpen(v,ixNick(v));return}
 if(a==='rcBet')return rcBet(+v|0);
+if(a==='mf')return mfAct(v);
 if(a==='bjGo')return bjStart();if(a==='bjHit')return bjHit();if(a==='bjStand')return bjStand();if(a==='bjDbl')return bjDouble();
 if(a==='hlGo')return hlStart();if(a==='hl')return hlGuess(v);if(a==='hlCash')return hlCash()}
 function vsHTML(){const ps=(NET.lobbyPeers||[]).filter(p=>!p.sameTab&&p.by&&p.by!==NET.uid&&p.presence&&validNick(p.presence.nk));const R=omRec();
@@ -11755,7 +11901,7 @@ addEventListener('pagehide',()=>{save();cloudSave(true)});addEventListener('befo
 }
 </script>
 <div id="verBar" hidden style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;background:#1c2140;border:1px solid #ffcf4a;color:#fff;border-radius:12px;padding:10px 14px;font:14px 'Noto Sans KR',sans-serif;box-shadow:0 8px 30px #0008">새 버전이 나왔어요. <button type="button" style="margin-left:8px;background:#ffcf4a;color:#1c0f05;border:0;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer" onclick="location.replace(location.pathname+'?v='+Date.now())">지금 업데이트</button></div>
-<script>(function(){var B='07affe174884';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
+<script>(function(){var B='00abc80fad08';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
 if(first&&!sessionStorage.getItem('upd_'+m[1])){sessionStorage.setItem('upd_'+m[1],'1');location.replace(location.pathname+'?v='+m[1]);return}document.getElementById('verBar').hidden=false}catch(e){}}
 setTimeout(function(){chk(true)},300);setInterval(function(){chk(false)},180000)})();</script>
 </body>
