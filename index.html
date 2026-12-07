@@ -4817,7 +4817,7 @@ log(`🎰 룰렛 ${n}회: ${res.map(r=>r.ic+' '+r.n).join(', ')}`,best.w<=4?'#ff
 function miniTab(){let rc='';try{const P0=rcPhase(),R=rcRace(P0.s),my=rcMy(),left=P0.ph==='bet'?RC_BET-P0.t:P0.ph==='run'?0:RC_MS/1000-P0.t;rc=P0.ph==='bet'?`⏳ 베팅 중 · 출발까지 ${Math.ceil(left)}초`:P0.ph==='run'?'🏃 지금 달리는 중!':`🏆 ${R.ms[R.win][0]} ${R.ms[R.win][1]} 1등 · 다음 베팅까지 ${Math.ceil(left)}초`;if(my)rc+=` · 내 베팅 ${R.ms[my.m][0]} ${fmt(my.a)} G`}catch(e){}
 const on=(NET.lobbyPeers||[]).filter(p=>!p.sameTab&&p.by&&p.by!==NET.uid&&p.presence&&validNick(p.presence.nk)).length,R1=omRec(),R2=rcRec(),R3=hlRec();
 const card=(ic,n,d,k,c)=>`<div class="card" style="margin-bottom:8px;border-color:${c}88;display:flex;gap:10px;align-items:center"><div style="font-size:32px">${ic}</div><div class="grow"><div class="nm" style="color:${c}">${n}</div><div class="st">${d}</div></div><button class="btn primary" data-a="mgOpen" data-k="${k}" style="flex:none">열기</button></div>`;
-return card('🏁','몬스터 레이스',`5분마다 한 판 · 1등을 맞히면 배당만큼!<br><b>${rc}</b><br>적중 ${R2.w}번 / ${R2.w+R2.l}번`,'race','#ffcf4a')
+return card('🏁','몬스터 레이스',`3분마다 한 판 · 1등을 맞히면 배당만큼!<br><b>${rc}</b><br>적중 ${R2.w}번 / ${R2.w+R2.l}번`,'race','#ffcf4a')
 +card('🃏','하이로우 · 홀짝',`다음 카드를 맞힐수록 배당이 곱해져요 · 언제든 받기${S.hl&&S.hl.st==='on'?'<br><b style="color:#5fe08a">진행 중인 게임이 있어요!</b>':''}<br>받기 ${R3.w}번 · 실패 ${R3.l}번${R3.best?' · 최고 '+fmt(R3.best)+' G':''}`,'hl','#ff8ad8')
 +card('🎮','친구 대결',`⚫ 오목 · ❌ 얼티밋 틱택토 · 🔨 강화 배틀 · 판돈은 친구끼리 정해요<br>지금 접속 중 ${on}명 · 전적 ${R1.w}승 ${R1.l}패${R1.d?' '+R1.d+'무':''}`,'vs','#5fe0d0')
 +'<div class="note">게임 창 위쪽 <b>📖 규칙</b> 버튼으로 자세한 규칙을 볼 수 있어요. [함께] 탭 맨 위 🎲 미니게임에서도 언제든 열 수 있어요.</div>'}
@@ -10437,6 +10437,7 @@ if(x==='tcx'){ixSend(T.u,'tcx',{tid:T.tid});return tradeEnd('교환을 취소했
 });
 /* ---------- 업데이트 소식 ---------- */
 const PATCH=[
+{id:'p20261207zzj',d:'12월 7일',t:'🏁 레이스 베팅 시간 2분',items:['🏁 몬스터 레이스 베팅 시간이 <b>2분</b>으로 줄어서, 이제 <b>3분마다</b> 한 판씩 열려요. (2분 베팅 · 30초 경주 · 30초 결과)','바뀌기 전에 걸어 둔 골드는 자동으로 돌려드려요.']},
 {id:'p20261207zzi',d:'12월 7일',t:'📖 교환하는 방법',items:['📖 교환 창 맨 위에 <b>📖 교환하는 방법</b>이 생겼어요. 신청 → 아이템·골드 올리기 → 🔒 잠그기 → 확인 후 [교환하기] 순서를 펼쳐서 볼 수 있어요. (한 번 펼치면 계속 펼쳐져 있어요)']},
 {id:'p20261207zzh',d:'12월 7일',t:'💰 교환 골드 표시',items:['💰 교환에서 골드를 넣을 때 <b>단위(G·만·억·조)</b>를 고를 수 있고, 아래에 <b>「= 3.00조 G」</b>처럼 얼마인지 바로 보여요. 보유 골드보다 많으면 빨갛게 알려 줘요.','🛠️ 21억 G가 넘는 골드를 교환하면 받는 쪽에 금액이 제대로 들어가지 않던 문제를 고쳤어요.']},
 {id:'p20261207zzg',d:'12월 7일',t:'📖 미니게임 규칙 설명',items:['📖 모든 미니게임에 <b>규칙 설명</b>이 생겼어요! 미니게임 창 위쪽 <b>[📖 규칙]</b>, 대결 창의 <b>[📖 규칙]</b>, 대결 신청을 받았을 때 <b>📖 규칙 보기</b>에서 볼 수 있어요.','특히 ❌ 얼티밋 틱택토는 「상대가 둔 칸 위치의 작은 판에 둬야 한다」는 규칙을 예시와 함께 적어 뒀어요.']},
@@ -11237,7 +11238,7 @@ om:['15×15 판에 ⚫ 흑과 ⚪ 백이 번갈아 돌을 하나씩 둬요. 신�
 ttt:['큰 3×3 판 안에 작은 틱택토 판이 9개 있어요. 신청한 사람이 ❌(먼저), 받은 사람이 ⭕예요.','작은 판에서 내 표시 3개를 한 줄로 이으면 그 작은 판을 차지해요.','<b>중요!</b> 작은 판의 어느 칸에 두면, 상대는 큰 판에서 <b>그 칸과 같은 위치의 작은 판</b>에 둬야 해요. (예: 작은 판의 오른쪽 위 칸에 두면 → 상대는 오른쪽 위 작은 판에 둬요)','보내진 작은 판이 이미 끝났으면 남은 아무 판에나 둘 수 있어요. 지금 둘 수 있는 판은 <b>노란 테두리</b>로 보여요.','차지한 작은 판 3개를 큰 판에서 한 줄로 이으면 승리! 더 둘 곳이 없으면 작은 판을 더 많이 차지한 쪽이 이겨요.'],
 enh:['둘 다 +0 무기로 시작해서 번갈아 한 번씩 [🔨 강화!]를 눌러요. 신청한 사람이 먼저 해요.','성공하면 +1, <b>실패하면 무기가 터지고 그 사람이 져요.</b>','성공 확률은 +0→+1이 95%이고, 단계가 오를 때마다 5%씩 내려가요. (최소 30%)','차례를 넘기거나 멈출 수는 없어요. 운과 배짱의 대결!'],
 common:['판돈은 둘이 같은 금액을 걸고, 시작할 때 각자 골드에서 빠져요. <b>이기면 판돈의 2배</b>를 받아요. 무승부·취소는 돌려받아요.','한 수(한 번)의 제한 시간은 30초예요. 넘기면 져요.','기권하거나, 대결 중에 새로고침·창을 닫으면 져요. 상대가 50초 넘게 응답이 없으면 내가 이겨요. (첫 수 전이면 취소)','[잠깐 숨기기]로 게임 화면을 보다가, 오른쪽 위 버튼으로 다시 열 수 있어요.'],
-race:['5분마다 한 판이 열려요: <b>4분 베팅 → 30초 경주 → 30초 결과</b>.','몬스터 5마리 중 <b>1등을 할 것 같은 몬스터 하나</b>에 금액을 걸어요. (한 판에 한 마리 · 한 번만 · 걸고 나면 취소 불가)','1등을 맞히면 <b>건 금액 × 배당</b>을 받아요. 배당이 높을수록 1등 할 가능성이 낮은 몬스터예요.','못 맞히면 건 금액을 잃어요. 경주를 안 봐도 결과는 자동으로 들어와요.','친구가 어느 몬스터에 걸었는지 👥로 보여요.'],
+race:['3분마다 한 판이 열려요: <b>2분 베팅 → 30초 경주 → 30초 결과</b>.','몬스터 5마리 중 <b>1등을 할 것 같은 몬스터 하나</b>에 금액을 걸어요. (한 판에 한 마리 · 한 번만 · 걸고 나면 취소 불가)','1등을 맞히면 <b>건 금액 × 배당</b>을 받아요. 배당이 높을수록 1등 할 가능성이 낮은 몬스터예요.','못 맞히면 건 금액을 잃어요. 경주를 안 봐도 결과는 자동으로 들어와요.','친구가 어느 몬스터에 걸었는지 👥로 보여요.'],
 hl:['판돈을 걸고 시작하면 카드 한 장이 나와요. (A=1 · 2~10 · J=11 · Q=12 · K=13)','다음 카드를 맞혀요: <b>⬆️ 높다 / ⬇️ 낮다 / 홀 / 짝</b>. 버튼 아래 숫자가 맞혔을 때 곱해지는 배당이에요.','같은 숫자가 나오면 높다·낮다는 실패예요. 홀·짝은 다음 카드의 숫자로만 판단해요. (A·3·5·7·9·J·K가 홀)','맞히면 배당이 계속 곱해지고, <b>[💰 받기]</b>를 누르면 판돈 × 배당을 받아요. 틀리면 판돈을 잃어요.','최대 10단계까지 가면 자동으로 받아요. 진행 중에 새로고침해도 이어서 할 수 있어요.']};
 function mgRulesHTML(keys){const T={om:'⚫ 오목',ttt:'❌ 얼티밋 틱택토',enh:'🔨 강화 배틀',common:'🎮 대결 공통',race:'🏁 몬스터 레이스',hl:'🃏 하이로우 · 홀짝'};return`<div class="card" style="text-align:left;margin:6px 0;border-color:#9fe6ff66">${keys.map(k=>`<div class="nm" style="color:#9fe6ff;margin-top:4px">📖 ${T[k]} 규칙</div><ol style="margin:4px 0 6px 18px;padding:0;font-size:13px;line-height:1.55">${MG_RULES[k].map(x=>`<li>${x}</li>`).join('')}</ol>`).join('')}</div>`}
 /* 🎲 미니게임 모음: 🏁 몬스터 레이스 · 🃏 하이로우/홀짝 · 🎮 친구 대결 */
@@ -11280,8 +11281,8 @@ return`<div class="st">${H.step}/${HL_MAX}단계 · 판돈 ${fmt(H.bet)} G</div>
 <div style="font-size:18px;margin:6px 0">지금 배당 <b style="color:#ffcf4a">×${H.mult}</b> = <b style="color:#ffcf4a">${fmt(Math.floor(H.bet*H.mult))} G</b></div>
 <div class="acts" style="justify-content:center;flex-wrap:wrap">${bt('hi','⬆️ 높다')}${bt('lo','⬇️ 낮다')}${bt('odd','홀')}${bt('even','짝')}</div>
 <div class="acts" style="justify-content:center;margin-top:8px"><button class="btn" data-mg="hlCash" ${H.step?'':'disabled'} style="border-color:#ffcf4a;color:#ffcf4a">💰 그만하고 ${fmt(Math.floor(H.bet*H.mult))} G 받기</button></div>`}
-/* 🏁 몬스터 레이스: 5분마다 한 판 (4분 베팅 · 30초 경주 · 30초 결과) · 결과는 모두 같은 화면 */
-const RC_MS=300000,RC_BET=240,RC_RUN=30;
+/* 🏁 몬스터 레이스: 3분마다 한 판 (2분 베팅 · 30초 경주 · 30초 결과) · 결과는 모두 같은 화면 */
+const RC_MS=180000,RC_BET=120,RC_RUN=30,RC_V=2;
 const RC_MON=[['🐗','멧돼지'],['🐺','늑대'],['🦎','도마뱀'],['🐉','꼬마용'],['🦂','전갈'],['🐌','달팽이'],['🦊','여우'],['🐇','토끼'],['🐢','거북'],['👻','유령'],['🦇','박쥐'],['🐸','개구리'],['🦔','고슴도치'],['🐙','문어'],['🦖','공룡']];
 function rcRng(s){let a=(s*2654435761)>>>0;return()=>{a=(a+0x6D2B79F5)>>>0;let t=a;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296}}
 const RC_C={};
@@ -11293,8 +11294,8 @@ RC_C[s]={ms,w,odds,order,win:order[0],fin,ph};const ks=Object.keys(RC_C);if(ks.l
 function rcPhase(now){now=now||Date.now();const s=Math.floor(now/RC_MS),t=(now-s*RC_MS)/1000;return{s,t,ph:t<RC_BET?'bet':t<RC_BET+RC_RUN?'run':'res'}}
 const rcMy=()=>{const B=S.rcB,P0=rcPhase();return B&&B.s===P0.s?B:null};
 function rcBet(m){const P0=rcPhase();if(P0.ph!=='bet')return log('지금은 베팅 시간이 아니에요.','#ff5d6c');if(rcMy())return log('이번 경주에는 이미 걸었어요.','#ff5d6c');const v=mgAmt('rcAmt');if(!v)return log('금액을 넣어 주세요.','#ff5d6c');if(S.gold<v)return log(`골드가 부족해요. (${fmt(S.gold)} / ${fmt(v)} G)`,'#ff5d6c');
-const R=rcRace(P0.s);S.gold-=v;S.rcB={s:P0.s,m,a:v,o:R.odds[m]};sfx('coin');log(`🏁 몬스터 레이스: ${R.ms[m][0]} <b>${R.ms[m][1]}</b>에 ${fmt(v)} G를 걸었어요! (배당 ×${R.odds[m]})`,'#ffcf4a');save();try{lobbyPresence()}catch(e){}mgRender()}
-function rcTick(){const B=S.rcB;if(!B||B.paid)return;const P0=rcPhase();const done=P0.s>B.s||(P0.s===B.s&&P0.ph==='res');if(P0.s===B.s&&P0.ph==='run'&&!B.ann){B.ann=1;toast(`🏁 몬스터 레이스 출발! 내가 건 ${rcRace(B.s).ms[B.m][0]} 응원해요!`,'#ffcf4a');log('🏁 몬스터 레이스가 시작됐어요! [🎲 미니게임]에서 볼 수 있어요.','#ffcf4a')}
+const R=rcRace(P0.s);S.gold-=v;S.rcB={s:P0.s,m,a:v,o:R.odds[m],v:RC_V};sfx('coin');log(`🏁 몬스터 레이스: ${R.ms[m][0]} <b>${R.ms[m][1]}</b>에 ${fmt(v)} G를 걸었어요! (배당 ×${R.odds[m]})`,'#ffcf4a');save();try{lobbyPresence()}catch(e){}mgRender()}
+function rcTick(){const B=S.rcB;if(!B||B.paid)return;if(B.v!==RC_V){B.paid=1;S.gold+=tGold(B.a);log(`🏁 몬스터 레이스 시간이 바뀌어서 걸어 둔 ${fmt(B.a)} G를 돌려드렸어요.`,'#ffcf4a');save();return}const P0=rcPhase();const done=P0.s>B.s||(P0.s===B.s&&P0.ph==='res');if(P0.s===B.s&&P0.ph==='run'&&!B.ann){B.ann=1;toast(`🏁 몬스터 레이스 출발! 내가 건 ${rcRace(B.s).ms[B.m][0]} 응원해요!`,'#ffcf4a');log('🏁 몬스터 레이스가 시작됐어요! [🎲 미니게임]에서 볼 수 있어요.','#ffcf4a')}
 if(!done)return;const R=rcRace(B.s);B.paid=1;const R2=rcRec();if(R.win===B.m){const g=Math.floor(B.a*(B.o||R.odds[B.m]));S.gold+=g;R2.w++;sfx('levelup');log(`🏁 레이스 결과: ${R.ms[R.win][0]} <b>${R.ms[R.win][1]}</b> 1등! 적중! <b style="color:#ffcf4a">${fmt(g)} G</b>를 받았어요!`,'#ffcf4a')}else{R2.l++;log(`🏁 레이스 결과: ${R.ms[R.win][0]} <b>${R.ms[R.win][1]}</b> 1등 · 내가 건 ${R.ms[B.m][0]} ${R.ms[B.m][1]}은 아쉽게 졌어요.`,'#9aa1c4')}save();try{cloudSave(true)}catch(e){}if(MG.open&&MG.tab==='race')mgRender()}
 function rcRec(){if(!S.rck||typeof S.rck!=='object')S.rck={w:0,l:0};return S.rck}
 setInterval(()=>{try{rcTick()}catch(e){}},1000);
@@ -11304,7 +11305,7 @@ return`<div class="st" id="rcHead">${P0.ph==='bet'?`⏳ 베팅 중 · 출발까�
 <canvas id="rcCv" width="640" height="330" style="width:100%;border-radius:10px;display:block;margin:6px 0;background:#2a4a2a"></canvas>
 ${R.ms.map((m,i)=>{const mine=my&&my.m===i,fb=fr.filter(p=>p.presence.rc.m===i).map(p=>esc(p.presence.nk));return`<div class="item" style="text-align:left;padding:6px 8px;${mine?'border-color:#ffcf4a':''}"><div style="font-size:26px;width:34px">${m[0]}</div><div class="grow"><div class="nm">${i+1}번 ${m[1]} <span class="lab">배당 ×${R.odds[i]}</span>${P0.ph==='res'&&R.win===i?' 🏆':''}</div><div class="st">${mine?'<b style="color:#ffcf4a">내가 건 몬스터 · '+fmt(my.a)+' G</b> ':''}${fb.length?'👥 '+fb.join(', '):''}</div></div>${P0.ph==='bet'&&!my?`<button class="btn sm primary" data-mg="rcBet" data-v="${i}">걸기</button>`:''}</div>`}).join('')}
 ${P0.ph==='bet'&&!my?`<div class="st" style="margin:6px 0 4px">걸 금액 (경주 한 번에 한 마리만)</div>${mgAmtUI('rc','rcAmt')}`:''}
-<div class="st" style="margin-top:6px">5분마다 한 판 · 1등을 맞히면 건 금액 × 배당을 받아요 · 경주를 안 봐도 결과는 자동으로 들어와요 · 적중 ${R2.w}번 / ${R2.w+R2.l}번</div>`}
+<div class="st" style="margin-top:6px">3분마다 한 판 · 1등을 맞히면 건 금액 × 배당을 받아요 · 경주를 안 봐도 결과는 자동으로 들어와요 · 적중 ${R2.w}번 / ${R2.w+R2.l}번</div>`}
 function rcLoop(){cancelAnimationFrame(MG.raf);const f=()=>{if(!MG.open||MG.tab!=='race')return;const cv=document.getElementById('rcCv');if(!cv)return;rcDraw(cv);const P0=rcPhase(),hd=document.getElementById('rcHead');if(hd){const left=P0.ph==='bet'?RC_BET-P0.t:P0.ph==='run'?0:RC_MS/1000-P0.t;hd.innerHTML=P0.ph==='bet'?`⏳ 베팅 중 · 출발까지 <b style="color:#ffcf4a">${Math.ceil(left)}초</b>`:P0.ph==='run'?'🏃 경주 중!':`🏆 결과 · 다음 경주 베팅까지 ${Math.ceil(left)}초`;if(hd.dataset.ph&&hd.dataset.ph!==P0.ph){hd.dataset.ph=P0.ph;mgRender();return}hd.dataset.ph=P0.ph}MG.raf=requestAnimationFrame(f)};MG.raf=requestAnimationFrame(f)}
 function rcDraw(cv){const g=cv.getContext('2d'),W=cv.width,H=cv.height,P0=rcPhase(),R=rcRace(P0.s),my=rcMy();const t=P0.ph==='bet'?0:Math.min(RC_RUN,P0.t-RC_BET),x0=70,x1=W-50,lh=(H-40)/5;
 g.fillStyle='#3a6a3a';g.fillRect(0,0,W,H);for(let i=0;i<5;i++){g.fillStyle=i%2?'#b8925a':'#c8a26a';g.fillRect(0,20+i*lh,W,lh-2)}
@@ -11706,7 +11707,7 @@ addEventListener('pagehide',()=>{save();cloudSave(true)});addEventListener('befo
 }
 </script>
 <div id="verBar" hidden style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;background:#1c2140;border:1px solid #ffcf4a;color:#fff;border-radius:12px;padding:10px 14px;font:14px 'Noto Sans KR',sans-serif;box-shadow:0 8px 30px #0008">새 버전이 나왔어요. <button type="button" style="margin-left:8px;background:#ffcf4a;color:#1c0f05;border:0;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer" onclick="location.replace(location.pathname+'?v='+Date.now())">지금 업데이트</button></div>
-<script>(function(){var B='78f79aa8fcf3';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
+<script>(function(){var B='52be99033f01';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
 if(first&&!sessionStorage.getItem('upd_'+m[1])){sessionStorage.setItem('upd_'+m[1],'1');location.replace(location.pathname+'?v='+m[1]);return}document.getElementById('verBar').hidden=false}catch(e){}}
 setTimeout(function(){chk(true)},300);setInterval(function(){chk(false)},180000)})();</script>
 </body>
