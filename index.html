@@ -10323,6 +10323,7 @@ if(x==='tcx'){ixSend(T.u,'tcx',{tid:T.tid});return tradeEnd('교환을 취소했
 });
 /* ---------- 업데이트 소식 ---------- */
 const PATCH=[
+{id:'p20261207zp',d:'12월 7일',t:'🌱 멘티 현황',items:['🌱 [퀘스트] 탭 「🤝 멘토 맺기」에 <b>멘티 현황</b>이 생겼어요! Lv.1000 미만 친구들의 멘토 여부(내 멘티 · 다른 멘토 · 멘토 없음)와 Lv.100·500·1000 보상 진행 상황을 한눈에 볼 수 있어요.']},
 {id:'p20261207zo',d:'12월 7일',t:'🔱 신급 등급 표시',items:['🔱 신의 무구는 장비 목록에서 등급이 <b>「신급」</b>으로 보여요.','🎒 가방 정렬·필터의 등급 목록에 <b>🔱 신급</b>이 생겼어요. 등급순으로 정렬하면 신급이 맨 위에 와요.']},
 {id:'p20261207zn',d:'12월 7일',t:'🐉 월드 보스 어그로 분산',items:['🐉 월드 보스·레이드 보스가 한 사람만 쫓아가지 않고 <b>6~9초마다 함께 싸우는 사람 중 한 명을 골라</b> 쫓아가요. 한 친구만 구석에 몰려 맞는 일이 줄어요.','🏃 자동 사냥 중 벽 쪽에서 보스가 바로 앞에 붙으면 <b>점프로 보스를 넘어 빠져나와요.</b>']},
 {id:'p20261207zm',d:'12월 7일',t:'🧭 친구에게 가기 수정',items:['🧭 [함께] 탭의 <b>이 사냥터로 가기</b>가 친구가 있는 <b>정확한 구역</b>(같은 사냥터의 2·3구역, 환생의 차원 층)으로 데려가요. 전에는 그 사냥터의 첫 구역으로 가서 친구를 못 만났어요.','👀 「같은 곳」 표시도 구역까지 같아야 떠요.']},
@@ -10883,6 +10884,12 @@ else if(S.lv<MT_LV){const C=(NET.rank||[]).filter(r=>r&&r.id!==NET.uid&&(r.lv|0)
 h+=`<div class="st" style="margin-bottom:4px">Lv.${MT_LV} 이상 친구를 멘토로 정하면, 내가 <b>${ms}</b>을 찍을 때마다 <b>나와 멘토 모두</b> 보상을 받아요. (한 번만 정할 수 있어요)</div>`+(C.length?C.map(r=>`<div class="mapc" style="padding:4px 0;border-top:1px solid rgba(255,255,255,.06)"><div style="flex:1" class="st"><b style="color:${(JOBS[r.job]||JOBS.none).color}">${esc(r.nick)}</b> Lv.${r.lv|0}</div><button class="btn sm ${mtArm===r.id?'primary':''}" data-a="mtSet" data-u="${r.id}">${mtArm===r.id?'한 번 더!':'멘토로 정하기'}</button></div>`).join(''):'<div class="st" style="color:var(--muted)">아직 Lv.1000 이상 친구가 없어요.</div>')}
 else h+=`<div class="st">Lv.${MT_LV} 이상이라 <b>멘토</b>가 될 수 있어요! 신규 친구가 나를 멘토로 정하면, 멘티가 ${ms}을 찍을 때마다 나도 보상을 받아요. (Lv.1000 달성 시 칭호 「명멘토」)</div>`;
 if(mine.length)h+=`<div class="st" style="margin-top:6px">🎓 내 멘티: ${mine.map(r=>`<b>${esc(validNick(r.nick)?r.nick:'친구')}</b> Lv.${r.lv|0}`).join(' · ')}</div>`;
+try{const all=NET.rank||[],nkOf=u=>{if(u===NET.uid)return'나';const x=all.find(y=>y&&y.id===u);return x&&validNick(x.nick)?x.nick:'친구'};
+const E=all.filter(r=>r&&r.id!==NET.uid&&(r.lv|0)<MT_LV&&validNick(r.nick)&&!rankHidden(r)).sort((a,b)=>((b.mt&&b.mt.u===NET.uid)-(a.mt&&a.mt.u===NET.uid))||((b.lv|0)-(a.lv|0)));
+h+=`<details style="margin-top:8px"${E.some(r=>r.mt&&r.mt.u===NET.uid)?' open':''}><summary style="cursor:pointer;font-weight:700">🌱 멘티 현황 <span class="lab">Lv.${MT_LV} 미만 친구 ${E.length}명</span></summary>`+(E.length?E.map(r=>{const lv=r.lv|0,mt=r.mt&&r.mt.u?r.mt:null,mineR=mt&&mt.u===NET.uid,done=mt&&Array.isArray(mt.ms)?mt.ms:[],nx=MT_MS.find(m=>m>lv);
+const st=mineR?`<span style="color:#7be08a">🎓 내 멘티</span>`:mt?`멘토: <b>${esc(nkOf(mt.u))}</b>`:`<span style="color:var(--muted)">멘토 없음</span>`;
+const prog=mt?` · 보상 ${MT_MS.map(m=>done.includes(m)||lv>=m?`<span style="color:#7be08a">✔${m}</span>`:`<span style="color:var(--muted)">${m}</span>`).join(' ')}`:'';
+return`<div class="st" style="padding:4px 0;border-top:1px solid rgba(255,255,255,.06)"><b style="color:${(JOBS[r.job]||JOBS.none).color}">${esc(r.nick)}</b> Lv.${lv} · ${st}${prog}${nx?` <span class="lab">다음 Lv.${nx}</span>`:''}</div>`}).join(''):'<div class="st" style="color:var(--muted)">지금은 Lv.1000 미만 친구가 없어요.</div>')+(S.lv>=MT_LV?'<div class="st" style="color:var(--muted);margin-top:4px">멘토는 멘티 쪽에서 정해요. 멘토가 없는 친구에게 나를 멘토로 정해 달라고 말해 보세요!</div>':'')+'</details>'}catch(e){}
 return h+'</div>'}
 function questTab(){ensureDaily();const q=qs(),E=epicCur();
 let h=dlvCard()+mtCard()+`<div class="sec">에픽 퀘스트 <span class="lab">${Math.min(q.ch,EPIC.length)}/${EPIC.length}장 완료</span></div>`;
@@ -11367,7 +11374,7 @@ addEventListener('pagehide',()=>{save();cloudSave(true)});addEventListener('befo
 }
 </script>
 <div id="verBar" hidden style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;background:#1c2140;border:1px solid #ffcf4a;color:#fff;border-radius:12px;padding:10px 14px;font:14px 'Noto Sans KR',sans-serif;box-shadow:0 8px 30px #0008">새 버전이 나왔어요. <button type="button" style="margin-left:8px;background:#ffcf4a;color:#1c0f05;border:0;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer" onclick="location.replace(location.pathname+'?v='+Date.now())">지금 업데이트</button></div>
-<script>(function(){var B='553eda0569c5';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
+<script>(function(){var B='f092ee99b78b';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
 if(first&&!sessionStorage.getItem('upd_'+m[1])){sessionStorage.setItem('upd_'+m[1],'1');location.replace(location.pathname+'?v='+m[1]);return}document.getElementById('verBar').hidden=false}catch(e){}}
 setTimeout(function(){chk(true)},300);setInterval(function(){chk(false)},180000)})();</script>
 </body>
