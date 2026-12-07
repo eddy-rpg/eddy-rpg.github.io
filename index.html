@@ -10289,7 +10289,15 @@ const mine=T.my.ids.map(id=>S.inv.find(i=>i.id===id)).filter(Boolean);
 const pool=S.inv.filter(i=>!T.my.ids.includes(i.id)&&!godB(i)&&!i.rbg);
 const both=T.my.lock&&T.th.lock;
 const st=T.my.ok?'상대가 교환을 누르기를 기다리는 중…':both?'양쪽 모두 잠갔어요. 내용을 확인하고 [교환하기]를 누르세요.':T.my.lock?'상대가 잠그기를 기다리는 중…':'올릴 물건과 골드를 정한 뒤 [잠그기]를 누르세요.';
-return`<h2>교환 · ${esc(T.nk)}</h2><div class="trade">
+const TRADE_HOW=`<details class="thow" style="text-align:left;margin:4px 0 8px"${IX.howOpen?' open':''}><summary style="cursor:pointer;color:#9fe6ff">📖 교환하는 방법</summary><div class="card" style="margin-top:4px;border-color:#9fe6ff66"><ol style="margin:2px 0 2px 18px;padding:0;font-size:13px;line-height:1.6">
+<li><b>신청</b>: 바람 마을에서 친구 캐릭터를 눌러 [교환 신청] → 친구가 [수락]하면 교환 창이 열려요. (교환은 마을에서만)</li>
+<li><b>아이템 올리기</b>: 아래 [가방에서 올리기]를 펼쳐 줄 아이템의 [올리기]를 눌러요. 한 번에 8개까지 · 잘못 올렸으면 [빼기]</li>
+<li><b>골드 넣기</b>: 숫자를 쓰고 단위(G·만·억·조)를 골라요. 아래에 「= 3.00조 G」처럼 실제 금액이 보여요.</li>
+<li><b>🔒 잠그기</b>: 줄 것을 다 정했으면 [잠그기]. 잠그면 내 쪽은 바꿀 수 없어요. (고치려면 [잠금 풀기])</li>
+<li><b>확인 후 교환</b>: 둘 다 잠그면 <b>받을 것</b>을 꼼꼼히 확인하고 [교환하기]. 둘 다 누르면 바로 교환돼요.</li>
+<li>중간에 누가 내용을 바꾸면 확인이 풀려서 다시 눌러야 해요. 언제든 [취소]할 수 있어요.</li>
+<li>⚠️ 신의 무구처럼 교환할 수 없는 장비는 목록에 나오지 않고, 🔐 잠근 장비는 잠금을 풀어야 올릴 수 있어요. 받을 가방 자리도 있어야 해요.</li></ol></div></details>`;
+return`<h2>교환 · ${esc(T.nk)}</h2>${TRADE_HOW}<div class="trade">
 <div class="tcol"><div class="sec" style="margin:0">내가 줄 것 ${T.my.lock?'🔒':''}</div>${mine.map(it=>ixItemRow(it,S.job,T.my.lock?'':`<button class="btn sm" data-x="tdel" data-id="${it.id}">빼기</button>`)).join('')||'<div class="st">아이템 없음</div>'}
 <label class="lab">골드 (보유 ${fmt(Math.floor(S.gold))})</label><div style="display:flex;gap:4px;align-items:center"><input id="ixGold" class="txt" type="number" inputmode="decimal" min="0" step="any" placeholder="0" value="${esc(String(T.my.amt!=null?T.my.amt:(T.my.gold?T.my.gold/(OM_U[T.my.unit||'G']||1):'')))}" ${T.my.lock?'disabled':''} style="flex:1;min-width:0"><select id="ixGoldU" ${T.my.lock?'disabled':''} style="padding:6px;border-radius:8px;border:1px solid #4a4f7a;background:#0e1024;color:#fff">${Object.keys(OM_U).map(k=>`<option ${(T.my.unit||'G')===k?'selected':''}>${k}</option>`).join('')}</select></div><div id="ixGoldT" class="st" style="margin-top:3px">${T.my.gold?`= <b style="color:${T.my.gold>S.gold?'#ff5d6c':'#ffcf4a'}">${fmt(T.my.gold)} G</b>${T.my.gold>S.gold?' (보유 골드보다 많아요)':''}`:'골드 안 줌'}</div></div>
 <div class="tcol"><div class="sec" style="margin:0">받을 것 ${T.th.lock?'🔒':''}</div>${T.th.items.map(it=>ixItemRow(it,S.job)).join('')||'<div class="st">아이템 없음</div>'}<div class="st" style="margin-top:6px">골드 <b style="color:#ffcf4a">${fmt(T.th.gold)}</b></div></div></div>
@@ -10395,7 +10403,7 @@ else if(now-(IX.seen[P0.leader]||now)>21600000){IX.party=null;log('파티장의 
 // --- 버튼
 {const ixGoldUp=()=>{const T=IX.trade;if(!T||T.my.lock)return;const ia=document.getElementById('ixGold'),iu=document.getElementById('ixGoldU');if(!ia)return;T.my.amt=ia.value;T.my.unit=iu?iu.value:'G';T.my.gold=tGold((+ia.value||0)*(OM_U[T.my.unit]||1));const t=document.getElementById('ixGoldT');if(t)t.innerHTML=T.my.gold?`= <b style="color:${T.my.gold>S.gold?'#ff5d6c':'#ffcf4a'}">${fmt(T.my.gold)} G</b>${T.my.gold>S.gold?' (보유 골드보다 많아요)':''}`:'골드 안 줌'};
 ixBox.addEventListener('input',e=>{if(e.target.id==='ixGold')ixGoldUp()});ixBox.addEventListener('change',e=>{if(e.target.id==='ixGoldU')ixGoldUp()})}
-ixBox.addEventListener('toggle',e=>{if(e.target.classList&&e.target.classList.contains('tpool')&&IX.trade)IX.trade.pool=e.target.open},true);
+ixBox.addEventListener('toggle',e=>{if(e.target.classList&&e.target.classList.contains('tpool')&&IX.trade)IX.trade.pool=e.target.open;if(e.target.classList&&e.target.classList.contains('thow'))IX.howOpen=e.target.open},true);
 ixBox.addEventListener('click',e=>{const b=e.target.closest('[data-x]');if(!b||b.disabled)return;const x=b.dataset.x,id=+b.dataset.id,M=IX.menu,T=IX.trade,Q=IX.req;
 if(x==='close')return ixClose();
 if(x==='back'){IX.info=null;return ixRender()}
@@ -10429,6 +10437,7 @@ if(x==='tcx'){ixSend(T.u,'tcx',{tid:T.tid});return tradeEnd('교환을 취소했
 });
 /* ---------- 업데이트 소식 ---------- */
 const PATCH=[
+{id:'p20261207zzi',d:'12월 7일',t:'📖 교환하는 방법',items:['📖 교환 창 맨 위에 <b>📖 교환하는 방법</b>이 생겼어요. 신청 → 아이템·골드 올리기 → 🔒 잠그기 → 확인 후 [교환하기] 순서를 펼쳐서 볼 수 있어요. (한 번 펼치면 계속 펼쳐져 있어요)']},
 {id:'p20261207zzh',d:'12월 7일',t:'💰 교환 골드 표시',items:['💰 교환에서 골드를 넣을 때 <b>단위(G·만·억·조)</b>를 고를 수 있고, 아래에 <b>「= 3.00조 G」</b>처럼 얼마인지 바로 보여요. 보유 골드보다 많으면 빨갛게 알려 줘요.','🛠️ 21억 G가 넘는 골드를 교환하면 받는 쪽에 금액이 제대로 들어가지 않던 문제를 고쳤어요.']},
 {id:'p20261207zzg',d:'12월 7일',t:'📖 미니게임 규칙 설명',items:['📖 모든 미니게임에 <b>규칙 설명</b>이 생겼어요! 미니게임 창 위쪽 <b>[📖 규칙]</b>, 대결 창의 <b>[📖 규칙]</b>, 대결 신청을 받았을 때 <b>📖 규칙 보기</b>에서 볼 수 있어요.','특히 ❌ 얼티밋 틱택토는 「상대가 둔 칸 위치의 작은 판에 둬야 한다」는 규칙을 예시와 함께 적어 뒀어요.']},
 {id:'p20261207zzf',d:'12월 7일',t:'🛠️ 신청 창 버튼 · 도담 위치',items:['🛠️ 대결·교환·파티·대련·청혼 신청 창에서 <b>[거절]</b>(가끔 [수락]도)이 눌리지 않던 문제를 고쳤어요. 남은 시간을 1초마다 새로 그리면서 누르는 순간 버튼이 바뀌던 것, 출석 체크·미니게임 창 아래에 신청 창이 깔리던 것이 원인이었어요. 이제 신청 창은 항상 맨 위에 떠요.','🎲 놀이꾼 도담이 탑지기 세레스 오른쪽 <b>위층 발판</b>으로 자리를 옮겼어요.']},
@@ -11697,7 +11706,7 @@ addEventListener('pagehide',()=>{save();cloudSave(true)});addEventListener('befo
 }
 </script>
 <div id="verBar" hidden style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;background:#1c2140;border:1px solid #ffcf4a;color:#fff;border-radius:12px;padding:10px 14px;font:14px 'Noto Sans KR',sans-serif;box-shadow:0 8px 30px #0008">새 버전이 나왔어요. <button type="button" style="margin-left:8px;background:#ffcf4a;color:#1c0f05;border:0;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer" onclick="location.replace(location.pathname+'?v='+Date.now())">지금 업데이트</button></div>
-<script>(function(){var B='37f879b51f63';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
+<script>(function(){var B='78f79aa8fcf3';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
 if(first&&!sessionStorage.getItem('upd_'+m[1])){sessionStorage.setItem('upd_'+m[1],'1');location.replace(location.pathname+'?v='+m[1]);return}document.getElementById('verBar').hidden=false}catch(e){}}
 setTimeout(function(){chk(true)},300);setInterval(function(){chk(false)},180000)})();</script>
 </body>
