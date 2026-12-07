@@ -36,7 +36,7 @@ h1 b{color:var(--fire);font-weight:400}
 #emoBtn{position:absolute;left:.8%;bottom:1.2%;z-index:7;width:clamp(26px,3.6vw,36px);height:clamp(26px,3.6vw,36px);border-radius:50%;font-size:clamp(15px,2.1vw,21px);line-height:1;padding:0;background:rgba(12,14,30,.78);border:1.5px solid #ffcf4a99;cursor:pointer;box-shadow:0 2px 8px #0006}
 #emoBtn:active{transform:scale(.92)}
 #emoPick{position:absolute;left:.8%;bottom:calc(1.2% + clamp(26px,3.6vw,36px) + 6px);z-index:8;display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:6px;border-radius:12px;background:rgba(12,14,30,.9);border:1.5px solid #ffcf4a88;box-shadow:0 4px 14px #0008}
-#emoPick[hidden]{display:none}#cheerBox[hidden]{display:none!important}#verBar:not([hidden])~#cheerBox{bottom:84px!important}
+#emoPick[hidden]{display:none}#cheerBox[hidden]{display:none!important}#omBox[hidden],#mgHub[hidden],#omMini[hidden]{display:none!important}#verBar:not([hidden])~#cheerBox{bottom:84px!important}
 #emoPick button{width:clamp(34px,4.6vw,46px);height:clamp(34px,4.6vw,46px);font-size:clamp(19px,2.7vw,27px);line-height:1;padding:0;border:0;border-radius:9px;background:rgba(255,255,255,.06);cursor:pointer}
 #emoPick button:hover,#emoPick button:active{background:rgba(255,207,74,.25)}
 #emoPick button.tx{font:400 clamp(13px,1.7vw,17px) Jua,sans-serif;width:auto}
@@ -1117,7 +1117,7 @@ function dedupe(ps){const m=new Map();for(const p of ps){if(!p.by){m.set(p.peer,
 function dupKick(){if(KICKED)return;KICKED=true;auto&&toggleAuto('sys');IX.trade=null;IX.req=null;try{ixRender()}catch(e){}
 NET.unsubs.forEach(f=>{try{f()}catch(e){}});NET.unsubs=[];try{NET.mapRoom&&NET.mapRoom.leave().catch(()=>{})}catch(e){}NET.mapRoom=null;NET.mapPeers=[];NET.remotes={};
 try{NET.room&&NET.room.leave&&NET.room.leave().catch(()=>{})}catch(e){}NET.room=null;document.getElementById('dupModal').hidden=false}
-function lobbyPresence(){if(!NET.room||KICKED)return;const p={map:S.town?-1:S.raid?-2:DUEL?-3:WB?-4:S.map,z:S.town?0:(S.zone|0),rb:!S.town&&rbOn()?rbF()|0:0,lv:S.lv,j:TRIAL?TRIAL.oj:S.job,jl:(TRIAL?TRIAL.ojl:S.jobLv)|0,cp:cpOf(ST),nk:S.nick,st:TAB_ST,pq:lpPq(),pl:IX.party&&IX.party.wb&&WB&&IX.party.wb===WB.id&&isLeader()?IX.party.members.length:0,rg:S.raid&&!S.town&&!S.raid.done&&IX.party&&!IX.party.wb&&isLeader()&&IX.party.members.length>1?{p:IX.party.pid,i:S.raid.i,d:S.raid.df,r:S.raid.room,t:S.raid.t0}:0};const sig=JSON.stringify(p);if(sig===NET.lpSig)return;NET.lpSig=sig;NET.room.presence(p).catch(()=>{})}
+function lobbyPresence(){if(!NET.room||KICKED)return;const p={map:S.town?-1:S.raid?-2:DUEL?-3:WB?-4:S.map,z:S.town?0:(S.zone|0),rb:!S.town&&rbOn()?rbF()|0:0,lv:S.lv,j:TRIAL?TRIAL.oj:S.job,jl:(TRIAL?TRIAL.ojl:S.jobLv)|0,cp:cpOf(ST),nk:S.nick,st:TAB_ST,pq:lpPq(),rc:(()=>{try{const B=S.rcB,P0=rcPhase();return B&&B.s===P0.s?{s:B.s,m:B.m,a:B.a}:0}catch(e){return 0}})(),pl:IX.party&&IX.party.wb&&WB&&IX.party.wb===WB.id&&isLeader()?IX.party.members.length:0,rg:S.raid&&!S.town&&!S.raid.done&&IX.party&&!IX.party.wb&&isLeader()&&IX.party.members.length>1?{p:IX.party.pid,i:S.raid.i,d:S.raid.df,r:S.raid.room,t:S.raid.t0}:0};const sig=JSON.stringify(p);if(sig===NET.lpSig)return;NET.lpSig=sig;NET.room.presence(p).catch(()=>{})}
 /* 친구 접속 알림: 게임을 켠 뒤 8초가 지나서 새로 들어온 사람만 · 3분 안에 다시 들어온 건(잠깐 끊김) 알리지 않아요 */
 const LOGIN_AL={t0:performance.now(),prev:new Set(),gone:{}};
 function loginAlarm(){try{const now=performance.now(),cur=new Set(NET.lobbyPeers.filter(p=>!p.sameTab&&p.by&&p.by!==NET.uid).map(p=>p.by)),fresh=[];
@@ -4814,7 +4814,7 @@ function rouSpin(n){n=n===10?10:1;const c=rouCost();if(ROU_SPIN||S.gold<c*n)retu
 let k=0;const iv=setInterval(()=>{const el=document.getElementById('rouWheel');if(el)el.textContent=ROU[k++%ROU.length].ic},80);
 setTimeout(()=>{clearInterval(iv);ROU_SPIN=false;ROU_LAST=res;const best=res.reduce((a,r)=>r.w<a.w?r:a,res[0]);sfx(best.w<=4?'job':best.f?'coin':'enhFail');if(best.w<=4){flash=.3;sparks(P.x,P.y-40,'#ffcf4a',30)}
 log(`🎰 룰렛 ${n}회: ${res.map(r=>r.ic+' '+r.n).join(', ')}`,best.w<=4?'#ffcf4a':'#cfd4e6');renderNpc();render()},1200)}
-function luckTab(){const c=rouCost(),tot=ROU.reduce((a,r)=>a+r.w,0);return`<div class="sec" style="margin-top:0">🎰 행운의 룰렛</div><div class="anvil"><div id="rouWheel" style="font-size:54px;line-height:70px">${ROU_LAST?ROU_LAST.reduce((a,r)=>r.w<a.w?r:a,ROU_LAST[0]).ic:'🎰'}</div>
+function luckTab(){const c=rouCost(),tot=ROU.reduce((a,r)=>a+r.w,0);return`<div class="acts" style="justify-content:center;margin-bottom:8px"><button class="btn primary" data-a="mgOpen" data-k="race">🏁 몬스터 레이스</button><button class="btn primary" data-a="mgOpen" data-k="hl">🃏 하이로우</button></div><div class="sec" style="margin-top:0">🎰 행운의 룰렛</div><div class="anvil"><div id="rouWheel" style="font-size:54px;line-height:70px">${ROU_LAST?ROU_LAST.reduce((a,r)=>r.w<a.w?r:a,ROU_LAST[0]).ic:'🎰'}</div>
 ${ROU_LAST?`<div class="st" style="color:var(--ink)">${ROU_LAST.map(r=>r.ic+' '+r.n).join(' · ')}</div>`:''}
 <div class="acts" style="justify-content:center;margin-top:8px"><button class="btn primary" data-a="rouSpin" data-n="1" ${S.gold>=c&&!ROU_SPIN?'':'disabled'}>1회 · ${fmt(c)} G</button><button class="btn" data-a="rouSpin" data-n="10" ${S.gold>=c*10&&!ROU_SPIN?'':'disabled'}>10회 · ${fmt(c*10)} G</button></div></div>
 <div class="card" style="margin-top:8px;text-align:left">${ROU.map(r=>`<div class="st" style="color:var(--ink)">${r.ic} ${r.n} <span style="opacity:.6">· ${(r.w/tot*100).toFixed(1)}%</span></div>`).join('')}</div><div class="note">골드로만 돌려요. 비용은 내 레벨에 맞춰 정해져요.</div>`}
@@ -9901,8 +9901,8 @@ const canInv=(!PP||isLeader())&&(!PP||PP.wb||PP.members.length<4),cand=canInv?ps
 const invTxt=canInv?`<div class="sec">${PP?'파티원 추가':'파티 만들기'}</div><div class="card" style="margin-bottom:12px">${cand.length?cand.map(p=>{const pr=p.presence||{},J=JOBS[pr.j]&&Object.hasOwn(JOBS,pr.j)?JOBS[pr.j]:JOBS.none;return`<div class="mapc" style="margin:4px 0"><div class="st"><b style="color:var(--ink)">${esc(pr.nk)}</b> · Lv.${pr.lv|0} <span style="color:${J.color}">${J.n}</span></div><button class="btn sm" data-a="pInv" data-u="${esc(p.by)}" data-n="${esc(pr.nk)}" style="flex:none">초대</button></div>`}).join(''):'<div class="st">초대할 수 있는 접속자가 없어요.</div>'}</div>`:'';
 const jc=!PP?ps.filter(p=>!p.sameTab&&p.by&&validNick((p.presence||{}).nk)&&((+(p.presence||{}).pq|0)>0||(+(p.presence||{}).pl|0)>0)):[];
 const joinTxt=jc.length?`<div class="sec">🙋 파티 가입하기</div><div class="card" style="margin-bottom:12px">${jc.map(p=>{const pr=p.presence||{},J=JOBS[pr.j]&&Object.hasOwn(JOBS,pr.j)?JOBS[pr.j]:JOBS.none,ld=(+pr.pq|0)>0&&(+pr.pq|0)!==9;return`<div class="mapc" style="margin:4px 0"><div class="st"><b style="color:var(--ink)">${esc(pr.nk)}</b> · Lv.${pr.lv|0} <span style="color:${J.color}">${J.n}</span> ${ld?'<span style="color:#ffcf4a">👑 파티장 · '+(pr.pq|0)+'명</span>':'<span style="color:#9aa1c4">파티 중</span>'}</div><button class="btn sm" data-a="pJoin" data-u="${esc(p.by)}" data-n="${esc(pr.nk)}" style="flex:none;color:#5fe08a">가입 신청</button></div>`}).join('')}<div class="st" style="margin-top:4px">파티장이 수락하면 바로 들어가요. 파티원에게 신청하면 파티장에게 자동으로 전달돼요.</div></div>`:'';
-return ptxt+joinTxt+invTxt+`<div class="sec">지금 접속 중 (${ps.length}명)</div>${ps.map(p=>{const pr=p.presence||{},J=JOBS[pr.j]&&Object.hasOwn(JOBS,pr.j)?JOBS[pr.j]:JOBS.none,inTown=pr.map===-1,mi=Number.isInteger(pr.map)&&MAPS[pr.map]?pr.map:null,fz=(pr.z|0),frb=(pr.rb|0),same=inTown?S.town:(mi!=null&&!S.town&&mi===S.map&&fz===(S.zone|0)&&frb===(rbOn()?rbF()|0:0)),can=!same&&(inTown||mi!=null);
-return`<div class="item"><div class="ico" style="border-color:${J.color};color:${J.color}">${J.n[0]}</div><div class="grow"><div class="nm">${esc(p.sameTab?(S.nick||NET.me||'나')+' (나)':(validNick(pr.nk)?pr.nk:nameOf(p.by)))}</div><div class="st">Lv.${pr.lv|0} ${p.sameTab?job().n:jobNameOf(pr.j,pr.jl)} · 전투력 ${fmt(+pr.cp||0)} · ${inTown?TOWN.name:mi!=null?MAPS[mi].name:'이동 중'}${same&&!p.sameTab?' <b style="color:#5fe08a">· 같은 곳</b>':''}</div>${!p.sameTab&&(can||validNick(pr.nk))?`<div class="acts">${can?(inTown?'<button class="btn sm" data-a="town">마을로 가기</button>':`<button class="btn sm" data-a="go" data-id="${mi}" data-z="${fz}" data-rb="${frb}">이 사냥터로 가기</button>`):''}${validNick(pr.nk)?`<button class="btn sm" data-a="omInv" data-u="${esc(p.by)}" data-n="${esc(pr.nk)}" style="color:#ffcf4a">⚫ 오목</button>`:''}</div>`:''}</div></div>`}).join('')}
+return `<div class="card" style="margin-bottom:10px;border-color:#ffcf4a88;display:flex;align-items:center;gap:8px"><div class="grow"><div class="nm" style="color:#ffcf4a">🎲 미니게임</div><div class="st">🏁 몬스터 레이스 · 🃏 하이로우 · 🎮 친구 대결 (오목 · 얼티밋 틱택토 · 강화 배틀)</div></div><button class="btn primary" data-a="mgOpen" style="flex:none">열기</button></div>`+ptxt+joinTxt+invTxt+`<div class="sec">지금 접속 중 (${ps.length}명)</div>${ps.map(p=>{const pr=p.presence||{},J=JOBS[pr.j]&&Object.hasOwn(JOBS,pr.j)?JOBS[pr.j]:JOBS.none,inTown=pr.map===-1,mi=Number.isInteger(pr.map)&&MAPS[pr.map]?pr.map:null,fz=(pr.z|0),frb=(pr.rb|0),same=inTown?S.town:(mi!=null&&!S.town&&mi===S.map&&fz===(S.zone|0)&&frb===(rbOn()?rbF()|0:0)),can=!same&&(inTown||mi!=null);
+return`<div class="item"><div class="ico" style="border-color:${J.color};color:${J.color}">${J.n[0]}</div><div class="grow"><div class="nm">${esc(p.sameTab?(S.nick||NET.me||'나')+' (나)':(validNick(pr.nk)?pr.nk:nameOf(p.by)))}</div><div class="st">Lv.${pr.lv|0} ${p.sameTab?job().n:jobNameOf(pr.j,pr.jl)} · 전투력 ${fmt(+pr.cp||0)} · ${inTown?TOWN.name:mi!=null?MAPS[mi].name:'이동 중'}${same&&!p.sameTab?' <b style="color:#5fe08a">· 같은 곳</b>':''}</div>${!p.sameTab&&(can||validNick(pr.nk))?`<div class="acts">${can?(inTown?'<button class="btn sm" data-a="town">마을로 가기</button>':`<button class="btn sm" data-a="go" data-id="${mi}" data-z="${fz}" data-rb="${frb}">이 사냥터로 가기</button>`):''}${validNick(pr.nk)?`<button class="btn sm" data-a="omInv" data-u="${esc(p.by)}" data-n="${esc(pr.nk)}" style="color:#ffcf4a">🎮 대결</button>`:''}</div>`:''}</div></div>`}).join('')}
 <div class="note">같은 사냥터에 있으면 서로의 캐릭터가 보이고, 몬스터·보스를 함께 잡아요. 내가 잡은 몬스터와 <b>같은 파티원</b>이 잡은 몬스터의 경험치·골드·전리품만 받아요. 파티가 아닌 사람이 잡은 몬스터는 보상이 없어요.</div>
 `;
 }
@@ -10018,6 +10018,7 @@ if(TRIAL&&(a==='job'||a==='jobAdv')){log('스킬 체험 중에는 할 수 없어
 if(a==='trJob'){if(ADV_SK[b.dataset.k])trSel.j=b.dataset.k;renderNpc();return}if(a==='trLv'){trSel.l=clamp(+b.dataset.k|0,1,13);renderNpc();return}if(a==='trCd'){trSel.nocd=!trSel.nocd;renderNpc();return}if(a==='trGo'){if(npcOpen!=='trial')return;trialEnter();return}
 if(a==='jtBuy'){if(npcOpen!=='trial')return;jtBuy();return}
 if(a==='omInv'){omOpen(b.dataset.u,b.dataset.n);return}
+if(a==='mgOpen'){mgOpen(b.dataset.k||'');return}
 if(a==='admBal'){if(CLOUD.owner)admBalance();return}
 if(a.startsWith('adm')){admAction(a,b);return}
 if(a==='enhance')return doEnhance();
@@ -10263,7 +10264,7 @@ function ixRender(){
 let h='';const T=IX.trade,Q=IX.req;
 if(T)h=tradeHTML(T);
 else if(Q&&Q.k==='duel')h=`<div style="font-size:40px;text-align:center">⚔️</div><h2>대련 신청</h2><p><b style="color:#ff8a3d">${esc(Q.nk)}</b>님이 1:1 대련을 신청했어요!<br>수락하면 바로 대련장으로 이동해요.</p><p class="st">90초 · 물약 사용 불가 · 레벨 차이 보정 · 져도 경험치를 잃지 않아요<br>${Math.max(0,Math.ceil((Q.until-Date.now())/1000))}초 뒤 자동으로 거절돼요.</p><div class="acts" style="justify-content:center"><button class="btn primary" data-x="reqYes">⚔️ 수락</button><button class="btn" data-x="reqNo">거절</button></div>`;
-else if(Q&&Q.k==='omok')h=`<div style="font-size:40px;text-align:center">⚫⚪</div><h2>오목 신청</h2><p><b style="color:#ffcf4a">${esc(Q.nk)}</b>님이 오목 한 판을 신청했어요!</p><p>${Q.bet?`판돈 <b style="color:#ffcf4a">${fmt(Q.bet)} G</b> (수락하면 내 골드에서 빠지고, 이기면 ${fmt(Q.bet*2)} G를 받아요)`:'골드 없이 하는 친선전이에요.'}</p><p class="st">나는 ⚪ 백 (상대가 먼저 둬요) · 한 수 ${OM_TURN}초<br>${Math.max(0,Math.ceil((Q.until-Date.now())/1000))}초 뒤 자동으로 거절돼요.</p><div class="acts" style="justify-content:center"><button class="btn primary" data-x="reqYes" ${S.gold<Q.bet?'disabled':''}>⚫ 수락</button><button class="btn" data-x="reqNo">거절</button></div>${S.gold<Q.bet?'<div class="st" style="color:#ff5d6c">골드가 부족해요.</div>':''}`;
+else if(Q&&Q.k==='omok'){const G=MG_G[Q.g]||MG_G.om;h=`<div style="font-size:40px;text-align:center">${G.ic}</div><h2>${G.n} 대결 신청</h2><p><b style="color:#ffcf4a">${esc(Q.nk)}</b>님이 ${G.n} 한 판을 신청했어요!</p><p class="st">${G.d}</p><p>${Q.bet?`판돈 <b style="color:#ffcf4a">${fmt(Q.bet)} G</b> (수락하면 내 골드에서 빠지고, 이기면 ${fmt(Q.bet*2)} G를 받아요)`:'골드 없이 하는 친선전이에요.'}</p><p class="st">상대가 먼저 해요 · 한 수 ${OM_TURN}초<br>${Math.max(0,Math.ceil((Q.until-Date.now())/1000))}초 뒤 자동으로 거절돼요.</p><div class="acts" style="justify-content:center"><button class="btn primary" data-x="reqYes" ${S.gold<Q.bet?'disabled':''}>${G.ic} 수락</button><button class="btn" data-x="reqNo">거절</button></div>${S.gold<Q.bet?'<div class="st" style="color:#ff5d6c">골드가 부족해요.</div>':''}`}
 else if(Q&&Q.k==='marry')h=`<div style="font-size:40px;text-align:center">💍</div><h2>청혼</h2><p><b style="color:#ff8ad8">${esc(Q.nk)}</b>님이 청혼했어요!<br>수락하면 두 분은 부부가 돼요.</p><p class="st">${Math.max(0,Math.ceil((Q.until-Date.now())/1000))}초 뒤 자동으로 거절돼요.</p><div class="acts" style="justify-content:center"><button class="btn primary" data-x="reqYes">💕 수락</button><button class="btn" data-x="reqNo">거절</button></div>`;
 else if(Q&&Q.k==='pjoin')h=`<div style="font-size:40px;text-align:center">🙋</div><h2>파티 가입 신청</h2><p><b style="color:#5fe08a">${esc(Q.nk)}</b>님이 ${IX.party?'내 파티에':'나와 파티를 맺고'} 들어오고 싶어해요.</p><p class="st">${Math.max(0,Math.ceil((Q.until-Date.now())/1000))}초 뒤 자동으로 거절돼요.</p><div class="acts" style="justify-content:center"><button class="btn primary" data-x="reqYes">수락</button><button class="btn" data-x="reqNo">거절</button></div>`;
 else if(Q)h=`<h2>${Q.k==='trade'?'교환 신청':'파티 초대'}</h2><p><b style="color:#ffcf4a">${esc(Q.nk)}</b>님이 ${Q.k==='trade'?'교환을 신청했어요.':'파티에 초대했어요.'}</p><p class="st">${Math.max(0,Math.ceil((Q.until-Date.now())/1000))}초 뒤 자동으로 거절돼요.</p><div class="acts" style="justify-content:center"><button class="btn primary" data-x="reqYes">수락</button><button class="btn" data-x="reqNo">거절</button></div>`;
@@ -10272,7 +10273,7 @@ h=`<h2>${esc(I.nk)}</h2><p>Lv.${I.lv|0} <span style="color:${J.color}">${J.n}</s
 else if(IX.menu){const M=IX.menu,J=JOBS[M.j]&&Object.hasOwn(JOBS,M.j)?JOBS[M.j]:JOBS.none,pm=inParty(M.u);
 let pb='';if(pm)pb=isLeader()?'<button class="btn" data-x="give">파티장 넘기기</button><button class="btn danger" data-x="kick">파티에서 내보내기</button>':'';
 else if(!IX.party)pb='<button class="btn" data-x="pinv">파티 초대</button><button class="btn" data-x="pjoin" style="color:#5fe08a">🙋 파티 가입 신청</button>';else if(isLeader())pb='<button class="btn" data-x="pinv">파티 초대</button>';
-h=`<h2>${esc(M.nk)}</h2><p>Lv.${M.lv} <span style="color:${J.color}">${jobNameOf(M.j,M.jl)}</span>${pm?' · <b style="color:#5fe08a">파티원</b>':''}</p><div class="ixbtns"><button class="btn" data-x="info">정보 보기</button>${S.town?'<button class="btn" data-x="tinv">교환 신청</button>':'<button class="btn" disabled>교환은 마을에서만</button>'}${pb}${DUEL||S.raid?'':'<button class="btn" data-x="dinv" style="color:#ff8a3d">⚔️ 대련 신청</button>'}<button class="btn" data-x="oinv" style="color:#ffcf4a">⚫ 오목 한 판</button><button class="btn" data-x="close">닫기</button></div>`}
+h=`<h2>${esc(M.nk)}</h2><p>Lv.${M.lv} <span style="color:${J.color}">${jobNameOf(M.j,M.jl)}</span>${pm?' · <b style="color:#5fe08a">파티원</b>':''}</p><div class="ixbtns"><button class="btn" data-x="info">정보 보기</button>${S.town?'<button class="btn" data-x="tinv">교환 신청</button>':'<button class="btn" disabled>교환은 마을에서만</button>'}${pb}${DUEL||S.raid?'':'<button class="btn" data-x="dinv" style="color:#ff8a3d">⚔️ 대련 신청</button>'}<button class="btn" data-x="oinv" style="color:#ffcf4a">🎮 미니게임 대결</button><button class="btn" data-x="close">닫기</button></div>`}
 ixBox.innerHTML=h;ixModal.hidden=!h;if(!h&&IX.resAuto){IX.resAuto=0;if(!auto&&!DUEL&&!IX.trade&&!S.town&&!KICKED&&!FISH)toggleAuto('ixr')}
 }
 function tradeHTML(T){
@@ -10399,7 +10400,7 @@ if(x==='give'&&M){partyGive(M.u);return ixClose()}
 if(x==='reqYes'&&Q&&Q.k==='duel'){IX.req=null;if(duelBusy()){ixSend(Q.u,'ddec',{did:Q.did,why:'busy'});return ixRender()}ixSend(Q.u,'dacc',{did:Q.did});duelStart(Q.u,Q.nk,Q.did);return}
 if(x==='dinv'&&M){duelAsk(M.u,M.nk);return ixClose()}
 if(x==='oinv'&&M){const u=M.u,nk=M.nk;ixClose();omOpen(u,nk);return}
-if(x==='reqYes'&&Q&&Q.k==='omok'){IX.req=null;if(omLive()||DUEL){ixSend(Q.u,'odec',{oid:Q.oid,why:'busy'});return ixRender()}if(S.gold<Q.bet){ixSend(Q.u,'odec',{oid:Q.oid,why:'gold'});log('골드가 부족해서 오목을 할 수 없어요.','#ff5d6c');return ixRender()}S.gold-=Q.bet;save();ixSend(Q.u,'oacc',{oid:Q.oid});ixRender();omStart(Q.u,Q.nk,Q.oid,Q.bet,2);return}
+if(x==='reqYes'&&Q&&Q.k==='omok'){IX.req=null;if(omLive()||DUEL){ixSend(Q.u,'odec',{oid:Q.oid,why:'busy'});return ixRender()}if(S.gold<Q.bet){ixSend(Q.u,'odec',{oid:Q.oid,why:'gold'});log('골드가 부족해서 대결을 할 수 없어요.','#ff5d6c');return ixRender()}S.gold-=Q.bet;save();ixSend(Q.u,'oacc',{oid:Q.oid});ixRender();omStart(Q.u,Q.nk,Q.oid,Q.bet,2,Q.g);return}
 if(x==='reqYes'&&Q&&Q.k==='marry'){IX.req=null;if(marOk()){ixSend(Q.u,'mdec',{mid:Q.mid,why:'married'});return ixRender()}ixSend(Q.u,'macc',{mid:Q.mid});S.mar={u:Q.u,nk:Q.nk,at:Date.now()};ixClose();marCelebrate(Q.nk);return}
 if(x==='reqYes'&&Q&&Q.k==='pjoin'){IX.req=null;if(IX.party&&!isLeader()){ixSend(Q.u,'pjto',{l:IX.party.leader});return ixRender()}if(inParty(Q.u))return ixRender();
 if(!IX.party)IX.party={pid:NET.uid.slice(0,6)+Date.now().toString(36),leader:NET.uid,members:[{u:NET.uid,nk:S.nick}]};
@@ -10418,6 +10419,7 @@ if(x==='tcx'){ixSend(T.u,'tcx',{tid:T.tid});return tradeEnd('교환을 취소했
 });
 /* ---------- 업데이트 소식 ---------- */
 const PATCH=[
+{id:'p20261207zzd',d:'12월 7일',t:'🎲 미니게임 모음',items:['🎲 [함께] 탭 맨 위 <b>🎲 미니게임</b>, 별빛 광장의 <b>행운술사 럭키</b>에서 열 수 있어요.','🏁 <b>몬스터 레이스</b>: 5분마다 몬스터 5마리가 달려요! 4분 동안 1등을 골라 골드를 걸고, 맞히면 <b>건 금액 × 배당</b>을 받아요. 모두 같은 경주를 보고, 친구가 어디에 걸었는지도 보여요. 안 봐도 결과는 자동으로 들어와요.','🃏 <b>하이로우 · 홀짝</b>: 다음 카드가 높을지·낮을지, 홀·짝을 맞혀요. 맞힐수록 배당이 곱해지고 언제든 [받기]로 끝내요. 틀리면 판돈을 잃어요. (최대 10단계)','🎮 <b>친구 대결</b>에 새 게임 둘 추가! ❌ <b>얼티밋 틱택토</b> (작은 판 9개 · 상대가 둔 칸 위치의 작은 판에 둬야 해요 · 작은 판 3개를 한 줄로 이기면 승리) · 🔨 <b>강화 배틀</b> (번갈아 강화 · 단계가 오를수록 확률이 내려가요 · 먼저 터지는 쪽이 패배)','🛠️ 오목 대결이 끝나고 [닫기]를 눌러도 판이 화면에 남아 있던 문제를 고쳤어요.','판돈은 모두 친구끼리 정한 금액으로 직접 넣어요. 이긴 사람이 2배를 가져가요.']},
 {id:'p20261207zzc',d:'12월 7일',t:'⚫ 오목 판돈 직접 정하기',items:['⚫ 오목 판돈을 <b>친구끼리 정한 금액</b>으로 직접 입력할 수 있어요. 숫자를 쓰고 단위(G·만·억·조)를 고르면 돼요. (예: 50 + 억 = 50억 G) 내 골드보다 많이는 걸 수 없어요.']},
 {id:'p20261207zzb',d:'12월 7일',t:'⚫⚪ 친구와 오목',items:['⚫⚪ 친구와 <b>오목</b>을 둘 수 있어요! [함께] 탭의 접속 중 친구 옆 <b>⚫ 오목</b> 버튼이나, 캐릭터를 눌러 <b>⚫ 오목 한 판</b>으로 신청해요.','💰 <b>판돈</b>: 골드 없이 · 1조 · 10조 · 100조 · 500조 G 중에서 골라요. 둘 다 같은 금액을 걸고 <b>이긴 사람이 2배</b>를 가져가요. 무승부·취소는 돌려받아요.','📏 15×15 판 · 신청한 사람이 ⚫ 흑(먼저) · 5개 이상 이으면 승리 · 한 수 30초 (넘기면 패배) · 기권하거나 나가면 패배','📱 칸을 눌러 고르고 [여기에 두기]로 둬요 (같은 칸을 한 번 더 눌러도 돼요). [잠깐 숨기기]로 게임 화면을 볼 수 있고, 오른쪽 위 버튼으로 다시 열어요.']},
 {id:'p20261207zza',d:'12월 7일',t:'🎫 직업 변경권 판매',items:['🎫 마을의 <b>수련 교관 바람</b>이 직업 변경권을 팔아요! 체험장 창 맨 위에서 <b>1장 500조 G</b>에 살 수 있어요. (실수 방지로 한 번 더 눌러야 사져요)','⚠️ 산 직업 변경권은 <b>되팔 수 없어요</b>. (교환도 안 돼요)']},
@@ -11091,39 +11093,57 @@ P.hp=Math.max(1,P.hp);if(!noGo)setTimeout(()=>{if(!DUEL&&!S.town&&!S.raid){goTow
 function duelLeave(){const D=DUEL;if(!D)return;ixSend(D.u,'dend',{did:D.id,r:'quit'});duelFinish(D.st==='on'?'lose':'cx','대련장을 떠났어요.',1)}
 function duelQuit(){const D=DUEL;if(!D)return;if(D.st==='on'&&D.quitArm<performance.now()){D.quitArm=performance.now()+3000;text(P.x,P.y-90,'한 번 더 누르면 기권해요 (패배로 기록돼요)','#ff8a3d',15,2.2);return}
 ixSend(D.u,'dend',{did:D.id,r:'quit'});duelFinish(D.st==='on'?'lose':'cx','기권했어요.')}
-/* ⚫⚪ 오목: 친구와 1:1 · 골드 걸기 (이기면 판돈 2배) */
+/* 🎮 친구 대결 미니게임: ⚫ 오목 · ❌ 얼티밋 틱택토 · 🔨 강화 배틀 (골드 걸기 · 이기면 판돈 2배) */
 const OM_N=15,OM_TURN=30,OM_GRACE=50,OM_MAXBET=1e18,OM_U={G:1,'만':1e4,'억':1e8,'조':1e12};
 const omBetOk=v=>{v=Math.floor(+v||0);return isFinite(v)&&v>0?Math.min(v,OM_MAXBET):0};
+const MG_G={om:{n:'오목',ic:'⚫',d:'15×15 · 5개 이상 이으면 승리'},ttt:{n:'얼티밋 틱택토',ic:'❌',d:'작은 판 9개 · 작은 판 3개를 한 줄로 이으면 승리'},enh:{n:'강화 배틀',ic:'🔨',d:'번갈아 강화 · 먼저 터지는 쪽이 패배'}};
+const mgG=g=>MG_G[g]?g:'om';
+const ENH_P=lv=>Math.max(.3,1-.05*(lv+1));
 let OM=null;
 const omLive=()=>!!(OM&&(OM.st==='on'||OM.st==='wait'));
 function omRec(){if(!S.omk||typeof S.omk!=='object')S.omk={w:0,l:0,d:0};return S.omk}
-function omEl(){let el=document.getElementById('omBox');if(!el){el=document.createElement('div');el.id='omBox';el.style.cssText='position:fixed;inset:0;z-index:95;background:rgba(6,6,16,.72);display:flex;align-items:center;justify-content:center;padding:10px';
-el.innerHTML='<div id="omPanel" style="background:#171a30;border:1px solid #3a3f66;border-radius:16px;padding:12px;width:min(440px,96vw);max-height:96vh;overflow:auto;box-shadow:0 10px 40px #000c;color:#e8ebff;text-align:center"></div>';document.body.appendChild(el);
-el.addEventListener('click',e=>{const b=e.target.closest('[data-om]');if(!b)return;e.stopPropagation();omAct(b.dataset.om,b.dataset.v)});
-let mini=document.createElement('button');mini.id='omMini';mini.className='btn';mini.style.cssText='position:fixed;right:10px;top:calc(env(safe-area-inset-top,0px) + 70px);z-index:61;font-size:13px;padding:6px 10px;border-color:#ffcf4a;color:#ffcf4a';mini.hidden=true;mini.onclick=()=>{if(OM){OM.hide=0;omShow()}};document.body.appendChild(mini)}
-{const fe=document.fullscreenElement||document.webkitFullscreenElement,host=fe&&fe!==document.documentElement?fe:document.body;if(el.parentNode!==host)host.appendChild(el);const mi=document.getElementById('omMini');if(mi&&mi.parentNode!==host)host.appendChild(mi)}return el}
-function omOpen(u,nk){if(omLive()){OM.hide=0;return omShow()}const err=ixCan();if(err)return log(err,'#ff5d6c');if(!ixLobby(u))return log('상대가 접속 중이 아니에요.','#ff5d6c');OM={st:'set',u,nk:validNick(nk)?nk:ixNick(u),bet:0};omShow()}
-function omInvite(){const O=OM;if(!O||O.st!=='set')return;if(S.gold<O.bet)return log(`골드가 부족해요. (${fmt(S.gold)} / ${fmt(O.bet)} G)`,'#ff5d6c');if(!ixLobby(O.u))return log('상대가 접속 중이 아니에요.','#ff5d6c');
-O.id=NET.uid.slice(0,6)+Date.now().toString(36);O.st='wait';O.until=Date.now()+30000;IX.asked['o'+O.u]=O.id;ixSend(O.u,'oinv',{oid:O.id,bet:O.bet});log(`⚫ <b>${esc(O.nk)}</b>님에게 오목을 신청했어요.${O.bet?' (판돈 '+fmt(O.bet)+' G)':''}`,'#ffcf4a');omShow()}
-function omStart(u,nk,id,bet,me){OM={st:'on',u,nk,id,bet,me,b:new Array(OM_N*OM_N).fill(0),turn:1,mv:0,tt:Date.now(),last:-1,pick:-1,win:null,hide:0};sfx('job');omShow();log(`⚫ <b>${esc(nk)}</b>님과 오목 시작! 나는 ${me===1?'⚫ 흑 (먼저)':'⚪ 백'}${bet?' · 판돈 '+fmt(bet)+' G':''}`,'#ffcf4a')}
+function mgModal(id,z){let el=document.getElementById(id);if(!el){el=document.createElement('div');el.id=id;el.style.cssText=`position:fixed;inset:0;z-index:${z||95};background:rgba(6,6,16,.72);display:flex;align-items:center;justify-content:center;padding:10px`;
+el.innerHTML=`<div class="mgPanel" style="background:#171a30;border:1px solid #3a3f66;border-radius:16px;padding:12px;width:min(440px,96vw);max-height:96vh;overflow:auto;box-shadow:0 10px 40px #000c;color:#e8ebff;text-align:center"></div>`;document.body.appendChild(el)}
+const fe=document.fullscreenElement||document.webkitFullscreenElement,host=fe&&fe!==document.documentElement?fe:document.body;if(el.parentNode!==host)host.appendChild(el);return el}
+function omEl(){const el=mgModal('omBox');if(!el._w){el._w=1;el.addEventListener('click',e=>{const b=e.target.closest('[data-om]');if(!b)return;e.stopPropagation();omAct(b.dataset.om,b.dataset.v)})}
+let mi=document.getElementById('omMini');if(!mi){mi=document.createElement('button');mi.id='omMini';mi.className='btn';mi.style.cssText='position:fixed;right:10px;top:calc(env(safe-area-inset-top,0px) + 70px);z-index:61;font-size:13px;padding:6px 10px;border-color:#ffcf4a;color:#ffcf4a';mi.hidden=true;mi.onclick=()=>{if(OM){OM.hide=0;omShow()}}}
+{const fe=document.fullscreenElement||document.webkitFullscreenElement,host=fe&&fe!==document.documentElement?fe:document.body;if(mi.parentNode!==host)host.appendChild(mi)}return el}
+function omOpen(u,nk,g){if(omLive()){OM.hide=0;return omShow()}const err=ixCan();if(err)return log(err,'#ff5d6c');if(!ixLobby(u))return log('상대가 접속 중이 아니에요.','#ff5d6c');OM={st:'set',u,nk:validNick(nk)?nk:ixNick(u),bet:0,g:g?mgG(g):''};omShow()}
+function omInvite(){const O=OM;if(!O||O.st!=='set'||!O.g)return;if(S.gold<O.bet)return log(`골드가 부족해요. (${fmt(S.gold)} / ${fmt(O.bet)} G)`,'#ff5d6c');if(!ixLobby(O.u))return log('상대가 접속 중이 아니에요.','#ff5d6c');
+O.id=NET.uid.slice(0,6)+Date.now().toString(36);O.st='wait';O.until=Date.now()+30000;IX.asked['o'+O.u]=O.id;ixSend(O.u,'oinv',{oid:O.id,bet:O.bet,g:O.g});log(`${MG_G[O.g].ic} <b>${esc(O.nk)}</b>님에게 ${MG_G[O.g].n} 대결을 신청했어요.${O.bet?' (판돈 '+fmt(O.bet)+' G)':''}`,'#ffcf4a');omShow()}
+function omStart(u,nk,id,bet,me,g){g=mgG(g);OM={st:'on',g,u,nk,id,bet,me,turn:1,mv:0,tt:Date.now(),last:-1,pick:-1,win:null,hide:0};
+if(g==='om')OM.b=new Array(OM_N*OM_N).fill(0);else if(g==='ttt'){OM.b=new Array(81).fill(0);OM.sb=new Array(9).fill(0);OM.nx=-1}else{OM.lv=[0,0,0];OM.hist=[];OM.fx=null}
+sfx('job');omShow();log(`${MG_G[g].ic} <b>${esc(nk)}</b>님과 ${MG_G[g].n} 시작! 나는 ${me===1?'선공 (먼저)':'후공'}${bet?' · 판돈 '+fmt(bet)+' G':''}`,'#ffcf4a')}
 function omLine(b,i,c){const x=i%OM_N,y=(i/OM_N)|0;for(const[dx,dy] of [[1,0],[0,1],[1,1],[1,-1]]){const L=[i];for(const sg of[1,-1]){let k=1;while(1){const nx=x+dx*k*sg,ny=y+dy*k*sg;if(nx<0||ny<0||nx>=OM_N||ny>=OM_N||b[ny*OM_N+nx]!==c)break;L.push(ny*OM_N+nx);k++}}if(L.length>=5)return L}return null}
-function omPlace(i,c){const O=OM;if(!O||O.st!=='on'||O.b[i]||O.turn!==c)return false;O.b[i]=c;O.mv++;O.last=i;O.turn=3-c;O.tt=Date.now();O.pick=-1;sfx('hit');
-const L=omLine(O.b,i,c);if(L){O.win=L;omEnd(c===O.me?'win':'lose',c===O.me?'다섯 줄 완성!':`${O.nk}님이 다섯 줄을 완성했어요.`)}else if(O.mv>=OM_N*OM_N)omEnd('draw','판이 가득 찼어요.');return true}
-function omEnd(res,why){const O=OM;if(!O||O.st==='end')return;const was=O.st;O.st='end';O.res=res;O.why=why||'';const R=omRec();
+const T3=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+const t3win=a=>{for(const L of T3)if(a[L[0]]&&a[L[0]]<3&&a[L[0]]===a[L[1]]&&a[L[1]]===a[L[2]])return L;return null};
+// 얼티밋 틱택토: 칸 번호 i = 작은판k*9 + 칸c
+function tttLegal(O,i){const k=(i/9)|0;if(i<0||i>=81||O.b[i]||O.sb[k])return false;return O.nx<0||O.sb[O.nx]?true:k===O.nx}
+function tttAny(O){for(let i=0;i<81;i++)if(tttLegal(O,i))return true;return false}
+function omNext(O){O.turn=3-O.turn;O.tt=Date.now();O.pick=-1}
+function omPlace(i,c){const O=OM;if(!O||O.st!=='on'||O.turn!==c)return false;
+if(O.g==='om'){if(O.b[i])return false;O.b[i]=c;O.mv++;O.last=i;omNext(O);sfx('hit');const L=omLine(O.b,i,c);if(L){O.win=L;omEnd(c===O.me?'win':'lose',c===O.me?'다섯 줄 완성!':`${O.nk}님이 다섯 줄을 완성했어요.`)}else if(O.mv>=OM_N*OM_N)omEnd('draw','판이 가득 찼어요.');return true}
+if(O.g==='ttt'){if(!tttLegal(O,i))return false;O.b[i]=c;O.mv++;O.last=i;const k=(i/9)|0,sub=O.b.slice(k*9,k*9+9);if(t3win(sub)){O.sb[k]=c;sfx('coin')}else if(sub.every(v=>v))O.sb[k]=3;else sfx('hit');O.nx=i%9;omNext(O);
+const W=t3win(O.sb);if(W){O.win=W;omEnd(c===O.me?'win':'lose',c===O.me?'큰 판 세 줄 완성!':`${O.nk}님이 큰 판 세 줄을 완성했어요.`)}else if(!tttAny(O)){const m=O.sb.filter(v=>v===O.me).length,o=O.sb.filter(v=>v===3-O.me).length;omEnd(m>o?'win':m<o?'lose':'draw',`둘 곳이 없어요 · 이긴 작은 판 ${m}:${o}`)}return true}
+return false}
+// 강화 배틀: ok=1 성공(+1) · ok=0 파괴(패배)
+function enhApply(c,ok){const O=OM;if(!O||O.st!=='on'||O.turn!==c)return false;const lv=O.lv[c];O.mv++;O.hist.unshift({c,lv,ok});O.hist.length=Math.min(O.hist.length,8);O.fx={c,ok,t:performance.now()};
+if(ok){O.lv[c]=lv+1;sfx(lv+1>=10?'levelup':'enhOk');omNext(O)}else{sfx('destroy');omEnd(c===O.me?'lose':'win',c===O.me?`+${lv}에서 +${lv+1} 도전 실패… 장비가 터졌어요!`:`${O.nk}님의 장비가 +${lv}에서 터졌어요!`)}return true}
+function omEnd(res,why){const O=OM;if(!O||O.st==='end')return;const was=O.st;O.st='end';O.res=res;O.why=why||'';const R=omRec();const G=MG_G[O.g]||MG_G.om;
 if(was==='on'){if(res==='win'){S.gold+=O.bet*2;R.w++}else if(res==='lose')R.l++;else{S.gold+=O.bet;if(res==='draw')R.d++}}
-const t=res==='win'?`🏆 오목 승리! ${O.bet?'판돈 '+fmt(O.bet*2)+' G를 받았어요.':''}`:res==='lose'?`😢 오목 패배…${O.bet?' 판돈 '+fmt(O.bet)+' G를 잃었어요.':''}`:res==='draw'?`🤝 무승부! ${O.bet?'판돈 '+fmt(O.bet)+' G를 돌려받았어요.':''}`:`오목이 취소되었어요.${was==='on'&&O.bet?' 판돈 '+fmt(O.bet)+' G를 돌려받았어요.':''}`;
-log(t+(why?` <span style="color:#9aa1c4">(${esc(why)})</span>`:''),res==='win'?'#ffcf4a':res==='lose'?'#ff8a3d':'#9aa1c4');sfx(res==='win'?'lvup':'coin');O.hide=0;save();try{cloudSave(true)}catch(e){}omShow();dirty=1}
+const t=res==='win'?`🏆 ${G.n} 승리! ${O.bet?'판돈 '+fmt(O.bet*2)+' G를 받았어요.':''}`:res==='lose'?`😢 ${G.n} 패배…${O.bet?' 판돈 '+fmt(O.bet)+' G를 잃었어요.':''}`:res==='draw'?`🤝 ${G.n} 무승부! ${O.bet?'판돈 '+fmt(O.bet)+' G를 돌려받았어요.':''}`:`${G.n} 대결이 취소되었어요.${was==='on'&&O.bet?' 판돈 '+fmt(O.bet)+' G를 돌려받았어요.':''}`;
+log(t+(why?` <span style="color:#9aa1c4">(${esc(why)})</span>`:''),res==='win'?'#ffcf4a':res==='lose'?'#ff8a3d':'#9aa1c4');if(res==='win')sfx('levelup');O.hide=0;save();try{cloudSave(true)}catch(e){}omShow();dirty=1}
 function omIx(t,d,from,nk){if(!['oinv','odec','oacc','omv','oend'].includes(t))return false;
-if(t==='oinv'){const bet=omBetOk(d.bet);if(NET.banned||!validNick(S.nick)||IX.req||omLive()||DUEL){ixSend(from,'odec',{oid:d.oid,why:'busy'});return true}IX.req={k:'omok',u:from,nk,oid:String(d.oid||'').slice(0,24),bet,until:Date.now()+25000};sfx('drop');ixOpen();return true}
-if(t==='odec'){if(!OM||OM.st!=='wait'||OM.id!==d.oid||OM.u!==from)return true;delete IX.asked['o'+from];OM=null;omHide();log(d.why==='busy'?`<b>${esc(nk)}</b>님은 지금 오목을 할 수 없어요.`:d.why==='gold'?`<b>${esc(nk)}</b>님은 판돈 골드가 부족해요.`:`<b>${esc(nk)}</b>님이 오목을 거절했어요.`,'#9aa1c4');return true}
-if(t==='oacc'){if(!OM||OM.st!=='wait'||OM.id!==d.oid||OM.u!==from)return true;delete IX.asked['o'+from];const bet=OM.bet;if(S.gold<bet){ixSend(from,'oend',{oid:d.oid,r:'cx'});OM=null;omHide();log('골드가 부족해서 오목이 취소되었어요.','#ff5d6c');return true}S.gold-=bet;omStart(from,OM.nk,OM.id,bet,1);save();return true}
+if(t==='oinv'){const bet=omBetOk(d.bet);if(NET.banned||!validNick(S.nick)||IX.req||omLive()||DUEL){ixSend(from,'odec',{oid:d.oid,why:'busy'});return true}IX.req={k:'omok',u:from,nk,oid:String(d.oid||'').slice(0,24),bet,g:mgG(d.g),until:Date.now()+25000};sfx('drop');ixOpen();return true}
+if(t==='odec'){if(!OM||OM.st!=='wait'||OM.id!==d.oid||OM.u!==from)return true;delete IX.asked['o'+from];OM=null;omHide();log(d.why==='busy'?`<b>${esc(nk)}</b>님은 지금 대결을 할 수 없어요.`:d.why==='gold'?`<b>${esc(nk)}</b>님은 판돈 골드가 부족해요.`:`<b>${esc(nk)}</b>님이 대결을 거절했어요.`,'#9aa1c4');return true}
+if(t==='oacc'){if(!OM||OM.st!=='wait'||OM.id!==d.oid||OM.u!==from)return true;delete IX.asked['o'+from];const bet=OM.bet;if(S.gold<bet){ixSend(from,'oend',{oid:d.oid,r:'cx'});OM=null;omHide();log('골드가 부족해서 대결이 취소되었어요.','#ff5d6c');return true}S.gold-=bet;omStart(from,OM.nk,OM.id,bet,1,OM.g);save();return true}
 if(t==='oend'&&IX.req&&IX.req.k==='omok'&&IX.req.oid===d.oid&&IX.req.u===from){IX.req=null;ixRender()}
 const O=OM;if(!O||O.u!==from||O.id!==d.oid)return true;
-if(t==='omv'){const i=d.i|0;if(O.st!=='on'||(d.n|0)!==O.mv+1||O.turn===O.me||i<0||i>=OM_N*OM_N)return true;omPlace(i,3-O.me);omShow();return true}
+if(t==='omv'){if(O.st!=='on'||(d.n|0)!==O.mv+1||O.turn===O.me)return true;if(O.g==='enh')enhApply(3-O.me,d.ok?1:0);else{const i=d.i|0;omPlace(i,3-O.me)}omShow();return true}
 if(t==='oend'){if(O.st!=='on'&&O.st!=='wait')return true;const r=d.r;if(r==='cx')omEnd('cx','');else if(r==='quit')omEnd('win',`${nk}님이 기권했어요.`);else if(r==='time')omEnd('win',`${nk}님의 시간이 다 됐어요.`);else if(r==='gone')omEnd('lose','시간 안에 두지 못했어요.');return true}
 return true}
 function omTick(){const O=OM;if(!O)return;const now=Date.now();
-if(O.st==='wait'&&now>O.until){delete IX.asked['o'+O.u];OM=null;omHide();log('오목 신청에 응답이 없어요.','#9aa1c4');return}
+if(O.st==='wait'&&now>O.until){delete IX.asked['o'+O.u];OM=null;omHide();log('대결 신청에 응답이 없어요.','#9aa1c4');return}
 if(O.st!=='on')return;const el=(now-O.tt)/1000;
 if(O.turn===O.me&&el>OM_TURN){ixSend(O.u,'oend',{oid:O.id,r:'time'});omEnd('lose','시간이 다 됐어요.');return}
 if(O.turn!==O.me&&O.mv===0&&el>OM_GRACE){ixSend(O.u,'oend',{oid:O.id,r:'cx'});omEnd('cx','상대가 시작하지 않았어요.');return}
@@ -11131,30 +11151,44 @@ if(O.turn!==O.me&&el>OM_GRACE){ixSend(O.u,'oend',{oid:O.id,r:'gone'});omEnd('win
 omShowBar()}
 setInterval(()=>{try{omTick()}catch(e){}},500);
 function omAct(a,v){const O=OM;if(!O)return;
+if(a==='game'&&O.st==='set'){O.g=mgG(v);return omShow()}
 if(a==='bet0'&&O.st==='set'){O.bet=0;O.amt='';return omShow()}
 if(a==='send')return omInvite();
 if(a==='cancel'){if(O.st==='wait'){ixSend(O.u,'oend',{oid:O.id,r:'cx'});delete IX.asked['o'+O.u]}OM=null;return omHide()}
 if(a==='hide'){O.hide=1;return omShow()}
 if(a==='close'){if(O.st==='on')return;OM=null;return omHide()}
 if(a==='quit'&&O.st==='on'){const n=performance.now();if(!(O.qa>n)){O.qa=n+3000;return omShow()}ixSend(O.u,'oend',{oid:O.id,r:'quit'});omEnd('lose','기권했어요.');return}
-if(a==='place'&&O.st==='on'&&O.turn===O.me&&O.pick>=0&&!O.b[O.pick]){const i=O.pick;if(omPlace(i,O.me))ixSend(O.u,'omv',{oid:O.id,i,n:O.mv});omShow()}}
+if(a==='enh'&&O.st==='on'&&O.g==='enh'&&O.turn===O.me){const ok=Math.random()<ENH_P(O.lv[O.me])?1:0;if(enhApply(O.me,ok))ixSend(O.u,'omv',{oid:O.id,ok,n:O.mv});omShow();return}
+if(a==='place'&&O.st==='on'&&O.g!=='enh'&&O.turn===O.me&&O.pick>=0){const i=O.pick;if(omPlace(i,O.me))ixSend(O.u,'omv',{oid:O.id,i,n:O.mv});omShow()}}
 function omHide(){const el=document.getElementById('omBox');if(el)el.hidden=true;const mi=document.getElementById('omMini');if(mi)mi.hidden=true}
-function omShowBar(){const O=OM,bar=document.getElementById('omBar');const mi=document.getElementById('omMini');if(!O)return;const left=Math.max(0,Math.ceil(OM_TURN-(Date.now()-O.tt)/1000));
-if(mi){mi.hidden=!(O.hide&&O.st==='on');mi.textContent=O.turn===O.me?`⚫ 오목 · 내 차례! ${left}초`:`⚪ 오목 · 상대 차례`}
+function omShowBar(){const O=OM,bar=document.getElementById('omBar');const mi=document.getElementById('omMini');if(!O)return;const left=Math.max(0,Math.ceil(OM_TURN-(Date.now()-O.tt)/1000)),G=MG_G[O.g]||MG_G.om;
+if(mi){mi.hidden=!(O.hide&&O.st==='on');mi.textContent=O.turn===O.me?`${G.ic} ${G.n} · 내 차례! ${left}초`:`${G.ic} ${G.n} · 상대 차례`}
 if(bar)bar.innerHTML=O.st!=='on'?'':(O.turn===O.me?`<b style="color:#5fe08a">내 차례</b> · <b style="color:${left<=10?'#ff5d6c':'#ffcf4a'}">${left}초</b> 남음`:`<span style="color:#9aa1c4">${esc(O.nk)}님 차례 · ${left}초</span>`)}
-function omShow(){const O=OM;if(!O)return omHide();const el=omEl(),pn=document.getElementById('omPanel');el.hidden=!!(O.hide&&O.st==='on');omShowBar();if(el.hidden)return;const R=omRec();let h='';
-if(O.st==='set'||O.st==='wait'){h=`<div style="font-size:34px">⚫⚪</div><h2 style="margin:4px 0">오목 신청</h2><p><b style="color:#ffcf4a">${esc(O.nk)}</b>님과 오목 한 판!</p>
-<div class="st" style="margin:6px 0">판돈 (친구와 정한 금액 · 둘 다 같은 금액을 걸고, 이긴 사람이 모두 가져가요)</div>
+const OM_MARK=(g,c)=>g==='om'?(c===1?'⚫':'⚪'):g==='ttt'?(c===1?'❌':'⭕'):(c===1?'🔴':'🔵');
+function omShow(){const O=OM;if(!O)return omHide();const el=omEl(),pn=el.querySelector('.mgPanel');el.hidden=!!(O.hide&&O.st==='on');omShowBar();if(el.hidden)return;const R=omRec();let h='';
+if(O.st==='set'||O.st==='wait'){const G=O.g?MG_G[O.g]:null;h=`<div style="font-size:30px">🎮</div><h2 style="margin:4px 0">미니게임 대결</h2><p><b style="color:#ffcf4a">${esc(O.nk)}</b>님과 한 판!</p>
+<div class="acts" style="justify-content:center;flex-wrap:wrap">${Object.keys(MG_G).map(k=>`<button class="btn sm ${O.g===k?'primary':''}" data-om="game" data-v="${k}" ${O.st==='wait'?'disabled':''}>${MG_G[k].ic} ${MG_G[k].n}</button>`).join('')}</div>
+<div class="st" style="margin:4px 0;min-height:16px">${G?G.d:'게임을 골라 주세요.'}</div>
+<div class="st" style="margin:8px 0 6px">판돈 (친구와 정한 금액 · 둘 다 같은 금액을 걸고, 이긴 사람이 모두 가져가요)</div>
 <div style="display:flex;gap:6px;justify-content:center;align-items:center"><input id="omAmt" type="number" inputmode="decimal" min="0" step="any" placeholder="0" value="${esc(String(O.amt||''))}" ${O.st==='wait'?'disabled':''} style="width:120px;padding:7px 9px;border-radius:9px;border:1px solid #4a4f7a;background:#0e1024;color:#fff;font-size:16px;text-align:right"><select id="omUnit" ${O.st==='wait'?'disabled':''} style="padding:7px;border-radius:9px;border:1px solid #4a4f7a;background:#0e1024;color:#fff;font-size:15px">${Object.keys(OM_U).map(k=>`<option ${(O.unit||'조')===k?'selected':''}>${k}</option>`).join('')}</select><button class="btn sm" data-om="bet0" ${O.st==='wait'?'disabled':''}>골드 없이</button></div>
 <div id="omBetTxt" style="margin-top:6px;font-size:15px"></div>
-<div class="st" style="margin-top:6px">내 골드 ${fmt(S.gold)} · 한 수 ${OM_TURN}초 · 5개 이상 이으면 승리 · 나가거나 시간이 지나면 패배</div>
-<div class="acts" style="justify-content:center;margin-top:10px">${O.st==='wait'?`<button class="btn" disabled>응답 기다리는 중… ${Math.max(0,Math.ceil((O.until-Date.now())/1000))}초</button>`:`<button class="btn primary" data-om="send" id="omSend">⚫ 신청하기</button>`}<button class="btn" data-om="cancel">${O.st==='wait'?'신청 취소':'닫기'}</button></div>`}
-else{const me=O.me===1?'⚫':'⚪',op=O.me===1?'⚪':'⚫',fin=O.st==='end';
-h=`<div style="display:flex;justify-content:space-between;align-items:center;font-size:15px;gap:6px"><span style="${O.turn===O.me&&!fin?'color:#5fe08a;font-weight:700':''}">${me} ${esc(S.nick||'나')}</span><span class="lab">${O.bet?'판돈 '+fmt(O.bet)+' G':'친선전'}</span><span style="${O.turn!==O.me&&!fin?'color:#ff8a3d;font-weight:700':''}">${esc(O.nk)} ${op}</span></div>
-<div id="omBar" style="margin:4px 0;font-size:14px;min-height:18px"></div><canvas id="omCv" width="600" height="600" style="width:min(400px,90vw);height:min(400px,90vw);touch-action:none;border-radius:8px;display:block;margin:0 auto"></canvas>
-${fin?`<div style="margin-top:8px;font-size:20px;font-weight:700;color:${O.res==='win'?'#ffcf4a':O.res==='lose'?'#ff8a3d':'#c3c7d6'}">${O.res==='win'?'🏆 승리!':O.res==='lose'?'😢 패배':O.res==='draw'?'🤝 무승부':'취소'}</div><div class="st">${esc(O.why||'')} · 전적 ${R.w}승 ${R.l}패${R.d?' '+R.d+'무':''}</div><div class="acts" style="justify-content:center;margin-top:8px"><button class="btn primary" data-om="close">닫기</button></div>`
-:`<div class="acts" style="justify-content:center;margin-top:8px"><button class="btn primary" data-om="place" ${O.turn===O.me&&O.pick>=0?'':'disabled'}>📍 여기에 두기</button><button class="btn" data-om="hide">잠깐 숨기기</button><button class="btn ${O.qa>performance.now()?'danger':''}" data-om="quit">${O.qa>performance.now()?'한 번 더 누르면 기권':'🏳️ 기권'}</button></div><div class="st" style="margin-top:4px">칸을 눌러 자리를 고르고 [여기에 두기]를 눌러요.</div>`}`}
-pn.innerHTML=h;omShowBar();{const ia=document.getElementById('omAmt'),iu=document.getElementById('omUnit');if(ia&&iu){const up=()=>{const O2=OM;if(!O2||O2.st!=='set')return;O2.amt=ia.value;O2.unit=iu.value;O2.bet=omBetOk((+ia.value||0)*OM_U[iu.value]);const t=document.getElementById('omBetTxt'),sb=document.getElementById('omSend'),lack=S.gold<O2.bet;if(t)t.innerHTML=O2.bet?`판돈 <b style="color:${lack?'#ff5d6c':'#ffcf4a'}">${fmt(O2.bet)} G</b> · 이기면 <b style="color:#5fe08a">${fmt(O2.bet*2)} G</b>${lack?' <span style="color:#ff5d6c">(골드 부족)</span>':''}`:'<span style="color:#9aa1c4">골드 없이 하는 친선전</span>';if(sb)sb.disabled=lack};ia.oninput=up;iu.onchange=up;up()}else{const t=document.getElementById('omBetTxt');if(t&&O.st==='wait')t.innerHTML=O.bet?`판돈 <b style="color:#ffcf4a">${fmt(O.bet)} G</b>`:'친선전'}}const cv=document.getElementById('omCv');if(cv){omDraw(cv);cv.onpointerdown=e=>{const r=cv.getBoundingClientRect(),c=r.width/(OM_N+1),x=Math.round((e.clientX-r.left)/c)-1,y=Math.round((e.clientY-r.top)/c)-1;if(x<0||y<0||x>=OM_N||y>=OM_N||!OM||OM.st!=='on'||OM.turn!==OM.me)return;const i=y*OM_N+x;if(OM.b[i])return;if(OM.pick===i){omAct('place');return}OM.pick=i;omShow()}}}
+<div class="st" style="margin-top:6px">내 골드 ${fmt(S.gold)} · 한 수 ${OM_TURN}초 · 나가거나 시간이 지나면 패배 · 신청한 사람이 먼저 해요</div>
+<div class="acts" style="justify-content:center;margin-top:10px">${O.st==='wait'?`<button class="btn" disabled>응답 기다리는 중…</button>`:`<button class="btn primary" data-om="send" id="omSend" ${O.g?'':'disabled'}>🎮 신청하기</button>`}<button class="btn" data-om="cancel">${O.st==='wait'?'신청 취소':'닫기'}</button></div>`}
+else{const G=MG_G[O.g],me=OM_MARK(O.g,O.me),op=OM_MARK(O.g,3-O.me),fin=O.st==='end';
+h=`<div style="font-size:13px;color:#9aa1c4">${G.ic} ${G.n}</div><div style="display:flex;justify-content:space-between;align-items:center;font-size:15px;gap:6px"><span style="${O.turn===O.me&&!fin?'color:#5fe08a;font-weight:700':''}">${me} ${esc(S.nick||'나')}</span><span class="lab">${O.bet?'판돈 '+fmt(O.bet)+' G':'친선전'}</span><span style="${O.turn!==O.me&&!fin?'color:#ff8a3d;font-weight:700':''}">${esc(O.nk)} ${op}</span></div>
+<div id="omBar" style="margin:4px 0;font-size:14px;min-height:18px"></div>`+(O.g==='enh'?enhHTML(O):`<canvas id="omCv" width="600" height="600" style="width:min(400px,90vw);height:min(400px,90vw);touch-action:none;border-radius:8px;display:block;margin:0 auto"></canvas>`)+
+(fin?`<div style="margin-top:8px;font-size:20px;font-weight:700;color:${O.res==='win'?'#ffcf4a':O.res==='lose'?'#ff8a3d':'#c3c7d6'}">${O.res==='win'?'🏆 승리!':O.res==='lose'?'😢 패배':O.res==='draw'?'🤝 무승부':'취소'}</div><div class="st">${esc(O.why||'')} · 대결 전적 ${R.w}승 ${R.l}패${R.d?' '+R.d+'무':''}</div><div class="acts" style="justify-content:center;margin-top:8px"><button class="btn primary" data-om="close">닫기</button></div>`
+:`<div class="acts" style="justify-content:center;margin-top:8px">${O.g==='enh'?`<button class="btn primary" data-om="enh" ${O.turn===O.me?'':'disabled'} style="font-size:17px;padding:10px 22px">🔨 강화! (+${O.lv[O.me]}→+${O.lv[O.me]+1} · ${Math.round(ENH_P(O.lv[O.me])*100)}%)</button>`:`<button class="btn primary" data-om="place" ${O.turn===O.me&&O.pick>=0?'':'disabled'}>📍 여기에 두기</button>`}<button class="btn" data-om="hide">잠깐 숨기기</button><button class="btn ${O.qa>performance.now()?'danger':''}" data-om="quit">${O.qa>performance.now()?'한 번 더 누르면 기권':'🏳️ 기권'}</button></div>${O.g==='enh'?'<div class="st" style="margin-top:4px">번갈아 한 번씩 강화해요. 단계가 오를수록 성공 확률이 내려가요 (최소 30%). 먼저 터지는 쪽이 져요!</div>':`<div class="st" style="margin-top:4px">칸을 눌러 자리를 고르고 [여기에 두기]를 눌러요.${O.g==='ttt'?' 상대가 둔 칸 위치의 작은 판(노란 테두리)에 둬야 해요.':''}</div>`}`)}
+pn.innerHTML=h;omShowBar();
+{const ia=document.getElementById('omAmt'),iu=document.getElementById('omUnit');if(ia&&iu){const up=()=>{const O2=OM;if(!O2||O2.st!=='set')return;O2.amt=ia.value;O2.unit=iu.value;O2.bet=omBetOk((+ia.value||0)*OM_U[iu.value]);const t=document.getElementById('omBetTxt'),sb=document.getElementById('omSend'),lack=S.gold<O2.bet;if(t)t.innerHTML=O2.bet?`판돈 <b style="color:${lack?'#ff5d6c':'#ffcf4a'}">${fmt(O2.bet)} G</b> · 이기면 <b style="color:#5fe08a">${fmt(O2.bet*2)} G</b>${lack?' <span style="color:#ff5d6c">(골드 부족)</span>':''}`:'<span style="color:#9aa1c4">골드 없이 하는 친선전</span>';if(sb)sb.disabled=lack||!O2.g};ia.oninput=up;iu.onchange=up;up()}else{const t=document.getElementById('omBetTxt');if(t&&O.st==='wait')t.innerHTML=O.bet?`판돈 <b style="color:#ffcf4a">${fmt(O.bet)} G</b>`:'친선전'}}
+const cv=document.getElementById('omCv');if(cv){(O.g==='ttt'?tttDraw:omDraw)(cv);cv.onpointerdown=e=>{const O2=OM;if(!O2||O2.st!=='on'||O2.turn!==O2.me)return;const r=cv.getBoundingClientRect();let i=-1;
+if(O2.g==='ttt'){const m=r.width*.03,cs=(r.width-2*m)/9,x=Math.floor((e.clientX-r.left-m)/cs),y=Math.floor((e.clientY-r.top-m)/cs);if(x<0||y<0||x>8||y>8)return;i=(((y/3)|0)*3+((x/3)|0))*9+(y%3)*3+(x%3);if(!tttLegal(O2,i))return}
+else{const c=r.width/(OM_N+1),x=Math.round((e.clientX-r.left)/c)-1,y=Math.round((e.clientY-r.top)/c)-1;if(x<0||y<0||x>=OM_N||y>=OM_N)return;i=y*OM_N+x;if(O2.b[i])return}
+if(O2.pick===i){omAct('place');return}O2.pick=i;omShow()}}}
+function enhHTML(O){const side=c=>{const lv=O.lv[c],mine=c===O.me,f=O.fx&&O.fx.c===c&&performance.now()-O.fx.t<1500?O.fx:null,broke=O.st==='end'&&O.hist[0]&&O.hist[0].c===c&&!O.hist[0].ok;
+return`<div style="flex:1;padding:10px 4px;border-radius:12px;background:${broke?'#3a1220':f&&f.ok?'#1d3a2a':'#10132a'};border:2px solid ${O.turn===c&&O.st==='on'?'#ffcf4a':'#2a2f4a'}"><div style="font-size:${broke?'40':'46'}px;line-height:56px;${f&&f.ok?'animation:none;filter:drop-shadow(0 0 10px #ffcf4a)':''}">${broke?'💥':lv>=15?'🗡️':lv>=10?'⚔️':'🔪'}</div><div style="font-size:26px;font-weight:700;color:${lv>=15?'#ff5dff':lv>=10?'#ffcf4a':'#fff'}">+${lv}</div><div class="st">${mine?'나':esc(O.nk)} · 다음 ${Math.round(ENH_P(lv)*100)}%</div></div>`};
+const hs=O.hist.map(x=>`<div class="st">${x.c===O.me?'나':esc(O.nk)}: +${x.lv}→+${x.lv+1} ${x.ok?'<b style="color:#5fe08a">성공</b>':'<b style="color:#ff5d6c">파괴!</b>'}</div>`).join('');
+return`<div style="display:flex;gap:8px;align-items:stretch">${side(O.me)}<div style="align-self:center;font-size:18px;color:#ffcf4a">VS</div>${side(3-O.me)}</div><div style="margin-top:8px;max-height:120px;overflow:auto">${hs||'<div class="st">선공부터 강화를 시작해요.</div>'}</div>`}
 function omDraw(cv){const O=OM,g=cv.getContext('2d'),W=cv.width,c=W/(OM_N+1);g.clearRect(0,0,W,W);const bg=g.createLinearGradient(0,0,W,W);bg.addColorStop(0,'#e8bf78');bg.addColorStop(1,'#c9944a');g.fillStyle=bg;g.fillRect(0,0,W,W);
 g.strokeStyle='rgba(60,36,10,.85)';g.lineWidth=1.4;for(let k=0;k<OM_N;k++){const p=c*(k+1);g.beginPath();g.moveTo(c,p);g.lineTo(c*OM_N,p);g.moveTo(p,c);g.lineTo(p,c*OM_N);g.stroke()}
 g.fillStyle='rgba(60,36,10,.9)';for(const[x,y] of [[3,3],[11,3],[7,7],[3,11],[11,11]]){g.beginPath();g.arc(c*(x+1),c*(y+1),c*.12,0,7);g.fill()}
@@ -11163,6 +11197,92 @@ for(let i=0;i<O.b.length;i++)if(O.b[i])st(i,O.b[i],1);
 if(O.last>=0){const x=c*(O.last%OM_N+1),y=c*(((O.last/OM_N)|0)+1);g.fillStyle='#ff3a4a';g.beginPath();g.arc(x,y,c*.12,0,7);g.fill()}
 if(O.st==='on'&&O.pick>=0&&!O.b[O.pick])st(O.pick,O.me,.5);
 if(O.win){g.strokeStyle='#ff3a4a';g.lineWidth=4;for(const i of O.win){const x=c*(i%OM_N+1),y=c*(((i/OM_N)|0)+1);g.beginPath();g.arc(x,y,c*.47,0,7);g.stroke()}}}
+function tttDraw(cv){const O=OM,g=cv.getContext('2d'),W=cv.width,m=W*.03,cs=(W-2*m)/9;g.clearRect(0,0,W,W);g.fillStyle='#14182e';g.fillRect(0,0,W,W);
+const pos=i=>{const k=(i/9)|0,c=i%9;return[m+((k%3)*3+(c%3))*cs,m+(((k/3)|0)*3+((c/3)|0))*cs]};
+const free=O.st==='on'&&(O.nx<0||O.sb[O.nx]);
+for(let k=0;k<9;k++){const x=m+(k%3)*3*cs,y=m+((k/3)|0)*3*cs,act=O.st==='on'&&!O.sb[k]&&(free||k===O.nx);g.fillStyle=act?'rgba(255,207,74,.13)':'rgba(255,255,255,.03)';g.fillRect(x+3,y+3,cs*3-6,cs*3-6);if(act){g.strokeStyle='#ffcf4a';g.lineWidth=3;g.strokeRect(x+4,y+4,cs*3-8,cs*3-8)}}
+g.strokeStyle='rgba(200,205,240,.25)';g.lineWidth=1.5;for(let k=1;k<9;k++){if(k%3===0)continue;const p=m+k*cs;g.beginPath();g.moveTo(m,p);g.lineTo(W-m,p);g.moveTo(p,m);g.lineTo(p,W-m);g.stroke()}
+g.strokeStyle='#c8cdf0';g.lineWidth=4;for(const k of[3,6]){const p=m+k*cs;g.beginPath();g.moveTo(m,p);g.lineTo(W-m,p);g.moveTo(p,m);g.lineTo(p,W-m);g.stroke()}
+const mark=(x,y,sz,v,a,lw)=>{g.save();g.globalAlpha=a;g.lineWidth=lw;g.lineCap='round';const r=sz*.3,cx=x+sz/2,cy=y+sz/2;if(v===1){g.strokeStyle='#ff5d6c';g.beginPath();g.moveTo(cx-r,cy-r);g.lineTo(cx+r,cy+r);g.moveTo(cx+r,cy-r);g.lineTo(cx-r,cy+r);g.stroke()}else{g.strokeStyle='#5fb8ff';g.beginPath();g.arc(cx,cy,r,0,7);g.stroke()}g.restore()};
+for(let i=0;i<81;i++)if(O.b[i]){const[x,y]=pos(i);mark(x,y,cs,O.b[i],O.sb[(i/9)|0]?.35:1,cs*.12)}
+if(O.last>=0){const[x,y]=pos(O.last);g.strokeStyle='#ffcf4a';g.lineWidth=2;g.strokeRect(x+3,y+3,cs-6,cs-6)}
+if(O.st==='on'&&O.pick>=0){const[x,y]=pos(O.pick);mark(x,y,cs,O.me,.45,cs*.12)}
+for(let k=0;k<9;k++)if(O.sb[k]){const x=m+(k%3)*3*cs,y=m+((k/3)|0)*3*cs;if(O.sb[k]===3){g.fillStyle='rgba(120,120,140,.35)';g.fillRect(x+3,y+3,cs*3-6,cs*3-6)}else mark(x,y,cs*3,O.sb[k],O.win&&O.win.includes(k)?1:.85,cs*.35)}}
+/* 🎲 미니게임 모음: 🏁 몬스터 레이스 · 🃏 하이로우/홀짝 · 🎮 친구 대결 */
+const MG={tab:'race',open:0,raf:0};
+function mgOpen(t){if(t)MG.tab=t;MG.open=1;mgRender()}
+function mgClose(){MG.open=0;const el=document.getElementById('mgHub');if(el)el.hidden=true}
+function mgEl(){const el=mgModal('mgHub',94);if(!el._w){el._w=1;el.addEventListener('click',e=>{if(e.target===el){mgClose();return}const b=e.target.closest('[data-mg]');if(!b)return;e.stopPropagation();mgAct(b.dataset.mg,b.dataset.v)})}return el}
+function mgAmtUI(id,amtKey){const st=MG[amtKey]||{};return`<div style="display:flex;gap:6px;justify-content:center;align-items:center"><input id="${id}A" type="number" inputmode="decimal" min="0" step="any" placeholder="0" value="${esc(String(st.a||''))}" style="width:110px;padding:7px 9px;border-radius:9px;border:1px solid #4a4f7a;background:#0e1024;color:#fff;font-size:16px;text-align:right"><select id="${id}U" style="padding:7px;border-radius:9px;border:1px solid #4a4f7a;background:#0e1024;color:#fff;font-size:15px">${Object.keys(OM_U).map(k=>`<option ${(st.u||'억')===k?'selected':''}>${k}</option>`).join('')}</select></div><div id="${id}T" class="st" style="margin-top:4px"></div>`}
+function mgAmtWire(id,amtKey,cb){const ia=document.getElementById(id+'A'),iu=document.getElementById(id+'U');if(!ia||!iu)return;const up=()=>{MG[amtKey]={a:ia.value,u:iu.value};const v=omBetOk((+ia.value||0)*OM_U[iu.value]),t=document.getElementById(id+'T');if(t)t.innerHTML=v?`<b style="color:${S.gold<v?'#ff5d6c':'#ffcf4a'}">${fmt(v)} G</b>${S.gold<v?' (골드 부족)':''}`:'금액을 넣어 주세요';if(cb)cb(v)};ia.oninput=up;iu.onchange=up;up()}
+const mgAmt=k=>{const st=MG[k]||{};return omBetOk((+st.a||0)*OM_U[st.u||'억'])};
+function mgRender(){if(!MG.open)return;const el=mgEl(),pn=el.querySelector('.mgPanel');el.hidden=false;const T=MG.tab;
+let h=`<div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:18px">🎲 미니게임</b><button class="btn sm" data-mg="close">닫기</button></div><div class="acts" style="justify-content:center;margin:8px 0">${[['race','🏁 몬스터 레이스'],['hl','🃏 하이로우'],['vs','🎮 친구 대결']].map(([k,n])=>`<button class="btn sm ${T===k?'primary':''}" data-mg="tab" data-v="${k}">${n}</button>`).join('')}</div>`;
+h+=T==='race'?rcHTML():T==='hl'?hlHTML():vsHTML();pn.innerHTML=h;
+if(T==='race'){mgAmtWire('rc','rcAmt',v=>{const b=document.querySelectorAll('[data-mg="rcBet"]');b.forEach(x=>x.disabled=!v||S.gold<v||rcPhase().ph!=='bet'||rcMy())});rcLoop()}
+if(T==='hl'&&!(S.hl&&S.hl.st==='on'))mgAmtWire('hl','hlAmt',v=>{const b=document.querySelector('[data-mg="hlGo"]');if(b)b.disabled=!v||S.gold<v})}
+function mgAct(a,v){if(a==='close')return mgClose();if(a==='tab'){MG.tab=v;return mgRender()}
+if(a==='vs'){mgClose();omOpen(v,ixNick(v));return}
+if(a==='rcBet')return rcBet(+v|0);
+if(a==='hlGo')return hlStart();if(a==='hl')return hlGuess(v);if(a==='hlCash')return hlCash()}
+function vsHTML(){const ps=(NET.lobbyPeers||[]).filter(p=>!p.sameTab&&p.by&&p.by!==NET.uid&&p.presence&&validNick(p.presence.nk));const R=omRec();
+return`<div class="st" style="margin-bottom:6px">접속 중인 친구와 1:1 대결! 판돈은 친구끼리 정해요. · 내 전적 ${R.w}승 ${R.l}패${R.d?' '+R.d+'무':''}</div><div class="st" style="margin-bottom:8px">${Object.values(MG_G).map(g=>`${g.ic} <b>${g.n}</b> ${g.d}`).join('<br>')}</div>`+
+(ps.length?ps.map(p=>`<div class="item" style="text-align:left"><div class="grow"><div class="nm">${esc(p.presence.nk)}</div><div class="st">Lv.${p.presence.lv|0}</div></div><button class="btn sm primary" data-mg="vs" data-v="${esc(p.by)}">🎮 대결 신청</button></div>`).join(''):'<div class="empty">지금 접속 중인 친구가 없어요.</div>')}
+/* 🃏 하이로우 · 홀짝: 카드 A~K (1~13) · 맞히면 배당이 곱해지고 언제든 받기 · 최대 10단계 */
+const HL_MAX=10,HL_CN=['','A','2','3','4','5','6','7','8','9','10','J','Q','K'];
+const hlCard=()=>1+Math.floor(Math.random()*13);
+const hlP=(k,c)=>k==='hi'?(13-c)/13:k==='lo'?(c-1)/13:k==='odd'?7/13:6/13;
+const hlM=(k,c)=>{const p=hlP(k,c);return p>0?Math.floor(.95/p*100)/100:0};
+function hlStart(){if(S.hl&&S.hl.st==='on')return;const v=mgAmt('hlAmt');if(!v)return log('금액을 넣어 주세요.','#ff5d6c');if(S.gold<v)return log(`골드가 부족해요. (${fmt(S.gold)} / ${fmt(v)} G)`,'#ff5d6c');S.gold-=v;S.hl={st:'on',bet:v,mult:1,card:hlCard(),step:0,last:null};sfx('coin');save();mgRender()}
+function hlGuess(k){const H=S.hl;if(!H||H.st!=='on')return;const c=H.card,m=hlM(k,c);if(!m)return;const n=hlCard(),ok=k==='hi'?n>c:k==='lo'?n<c:k==='odd'?n%2===1:n%2===0;H.last={k,c,n,ok};H.card=n;
+if(ok){H.mult=Math.round(H.mult*m*100)/100;H.step++;sfx('enhOk');if(H.step>=HL_MAX){hlCash(1);return}}else{H.st='end';sfx('enhFail');log(`🃏 하이로우 실패… ${HL_CN[c]} 다음 ${HL_CN[n]} · 판돈 ${fmt(H.bet)} G를 잃었어요.`,'#ff8a3d');const R=hlRec();R.l++}
+save();mgRender()}
+function hlRec(){if(!S.hlk||typeof S.hlk!=='object')S.hlk={w:0,l:0,best:0};return S.hlk}
+function hlCash(auto){const H=S.hl;if(!H||H.st!=='on'||H.step<1)return;const g=Math.floor(H.bet*H.mult);S.gold+=g;H.st='end';H.won=g;const R=hlRec();R.w++;R.best=Math.max(R.best,g);sfx('levelup');log(`🃏 하이로우 ${auto?'10단계 완주! ':''}×${H.mult} · <b style="color:#ffcf4a">${fmt(g)} G</b>를 받았어요!`,'#ffcf4a');save();try{cloudSave(true)}catch(e){}mgRender()}
+function hlHTML(){const H=S.hl,R=hlRec();const card=(c,big)=>`<div style="display:inline-block;width:${big?78:46}px;height:${big?108:64}px;border-radius:10px;background:#fbf7ee;color:${c%2?'#c0303a':'#1a1a2a'};font-size:${big?40:22}px;font-weight:800;line-height:${big?108:64}px;box-shadow:0 4px 12px #0008">${HL_CN[c]}</div>`;
+if(!H||H.st!=='on'){const L=H&&H.last;return`<div class="st">카드(A~K)를 보고 다음 카드가 <b>높을지·낮을지</b> 또는 <b>홀·짝</b>을 맞혀요. 맞힐 때마다 배당이 곱해지고, 언제든 [받기]로 끝낼 수 있어요. 틀리면 판돈을 잃어요. (같은 숫자는 높다·낮다 모두 실패 · 최대 ${HL_MAX}단계)</div>
+${H&&H.st==='end'?`<div style="margin:8px 0">${L?card(L.c)+' → '+card(L.n):''}<div style="font-size:18px;font-weight:700;margin-top:6px;color:${H.won?'#ffcf4a':'#ff8a3d'}">${H.won?'💰 '+fmt(H.won)+' G 받음!':'😢 실패'}</div></div>`:''}
+<div class="st" style="margin:8px 0 4px">판돈</div>${mgAmtUI('hl','hlAmt')}<div class="acts" style="justify-content:center;margin-top:8px"><button class="btn primary" data-mg="hlGo">🃏 시작</button></div><div class="st" style="margin-top:6px">내 골드 ${fmt(S.gold)} · 전적 ${R.w}번 받기 · ${R.l}번 실패${R.best?' · 최고 '+fmt(R.best)+' G':''}</div>`}
+const c=H.card,L=H.last,bt=(k,n)=>{const m=hlM(k,c);return`<button class="btn ${k==='hi'||k==='lo'?'primary':''}" data-mg="hl" data-v="${k}" ${m?'':'disabled'} style="min-width:92px">${n}<br><span style="font-size:12px">×${m||'-'}</span></button>`};
+return`<div class="st">${H.step}/${HL_MAX}단계 · 판돈 ${fmt(H.bet)} G</div><div style="margin:10px 0">${L?`<span style="opacity:.6">${card(L.c)}</span> <span style="font-size:20px">→</span> `:''}${card(c,1)}</div>${L?`<div style="color:#5fe08a;font-weight:700">맞혔어요! ${L.k==='hi'?'높다':L.k==='lo'?'낮다':L.k==='odd'?'홀':'짝'}</div>`:''}
+<div style="font-size:18px;margin:6px 0">지금 배당 <b style="color:#ffcf4a">×${H.mult}</b> = <b style="color:#ffcf4a">${fmt(Math.floor(H.bet*H.mult))} G</b></div>
+<div class="acts" style="justify-content:center;flex-wrap:wrap">${bt('hi','⬆️ 높다')}${bt('lo','⬇️ 낮다')}${bt('odd','홀')}${bt('even','짝')}</div>
+<div class="acts" style="justify-content:center;margin-top:8px"><button class="btn" data-mg="hlCash" ${H.step?'':'disabled'} style="border-color:#ffcf4a;color:#ffcf4a">💰 그만하고 ${fmt(Math.floor(H.bet*H.mult))} G 받기</button></div>`}
+/* 🏁 몬스터 레이스: 5분마다 한 판 (4분 베팅 · 30초 경주 · 30초 결과) · 결과는 모두 같은 화면 */
+const RC_MS=300000,RC_BET=240,RC_RUN=30;
+const RC_MON=[['🐗','멧돼지'],['🐺','늑대'],['🦎','도마뱀'],['🐉','꼬마용'],['🦂','전갈'],['🐌','달팽이'],['🦊','여우'],['🐇','토끼'],['🐢','거북'],['👻','유령'],['🦇','박쥐'],['🐸','개구리'],['🦔','고슴도치'],['🐙','문어'],['🦖','공룡']];
+function rcRng(s){let a=(s*2654435761)>>>0;return()=>{a=(a+0x6D2B79F5)>>>0;let t=a;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296}}
+const RC_C={};
+function rcRace(s){if(RC_C[s])return RC_C[s];const r=rcRng(s+7919),pool=RC_MON.slice(),ms=[];for(let i=0;i<5;i++)ms.push(pool.splice(Math.floor(r()*pool.length),1)[0]);
+const w=ms.map(()=>.6+r()*1.4),sw=w.reduce((a,b)=>a+b,0),odds=w.map(x=>Math.max(1.2,Math.floor(.9*sw/x*10)/10));
+const order=[];const left=[0,1,2,3,4];while(left.length){let t=r()*left.reduce((a,i)=>a+w[i],0),j=0;for(;j<left.length-1;j++){t-=w[left[j]];if(t<=0)break}order.push(left.splice(j,1)[0])}
+const fin=[];order.forEach((i,rk)=>fin[i]=24+rk*.9+r()*.4);const ph=ms.map(()=>r()*6);
+RC_C[s]={ms,w,odds,order,win:order[0],fin,ph};const ks=Object.keys(RC_C);if(ks.length>8)delete RC_C[ks[0]];return RC_C[s]}
+function rcPhase(now){now=now||Date.now();const s=Math.floor(now/RC_MS),t=(now-s*RC_MS)/1000;return{s,t,ph:t<RC_BET?'bet':t<RC_BET+RC_RUN?'run':'res'}}
+const rcMy=()=>{const B=S.rcB,P0=rcPhase();return B&&B.s===P0.s?B:null};
+function rcBet(m){const P0=rcPhase();if(P0.ph!=='bet')return log('지금은 베팅 시간이 아니에요.','#ff5d6c');if(rcMy())return log('이번 경주에는 이미 걸었어요.','#ff5d6c');const v=mgAmt('rcAmt');if(!v)return log('금액을 넣어 주세요.','#ff5d6c');if(S.gold<v)return log(`골드가 부족해요. (${fmt(S.gold)} / ${fmt(v)} G)`,'#ff5d6c');
+const R=rcRace(P0.s);S.gold-=v;S.rcB={s:P0.s,m,a:v,o:R.odds[m]};sfx('coin');log(`🏁 몬스터 레이스: ${R.ms[m][0]} <b>${R.ms[m][1]}</b>에 ${fmt(v)} G를 걸었어요! (배당 ×${R.odds[m]})`,'#ffcf4a');save();try{lobbyPresence()}catch(e){}mgRender()}
+function rcTick(){const B=S.rcB;if(!B||B.paid)return;const P0=rcPhase();const done=P0.s>B.s||(P0.s===B.s&&P0.ph==='res');if(P0.s===B.s&&P0.ph==='run'&&!B.ann){B.ann=1;toast(`🏁 몬스터 레이스 출발! 내가 건 ${rcRace(B.s).ms[B.m][0]} 응원해요!`,'#ffcf4a');log('🏁 몬스터 레이스가 시작됐어요! [🎲 미니게임]에서 볼 수 있어요.','#ffcf4a')}
+if(!done)return;const R=rcRace(B.s);B.paid=1;const R2=rcRec();if(R.win===B.m){const g=Math.floor(B.a*(B.o||R.odds[B.m]));S.gold+=g;R2.w++;sfx('levelup');log(`🏁 레이스 결과: ${R.ms[R.win][0]} <b>${R.ms[R.win][1]}</b> 1등! 적중! <b style="color:#ffcf4a">${fmt(g)} G</b>를 받았어요!`,'#ffcf4a')}else{R2.l++;log(`🏁 레이스 결과: ${R.ms[R.win][0]} <b>${R.ms[R.win][1]}</b> 1등 · 내가 건 ${R.ms[B.m][0]} ${R.ms[B.m][1]}은 아쉽게 졌어요.`,'#9aa1c4')}save();try{cloudSave(true)}catch(e){}if(MG.open&&MG.tab==='race')mgRender()}
+function rcRec(){if(!S.rck||typeof S.rck!=='object')S.rck={w:0,l:0};return S.rck}
+setInterval(()=>{try{rcTick()}catch(e){}},1000);
+function rcHTML(){const P0=rcPhase(),R=rcRace(P0.s),my=rcMy(),R2=rcRec();const left=P0.ph==='bet'?RC_BET-P0.t:P0.ph==='run'?RC_BET+RC_RUN-P0.t:RC_MS/1000-P0.t;
+const fr=(NET.lobbyPeers||[]).filter(p=>!p.sameTab&&p.presence&&p.presence.rc&&p.presence.rc.s===P0.s&&validNick(p.presence.nk));
+return`<div class="st" id="rcHead">${P0.ph==='bet'?`⏳ 베팅 중 · 출발까지 <b style="color:#ffcf4a">${Math.ceil(left)}초</b>`:P0.ph==='run'?'🏃 경주 중!':`🏆 결과 · 다음 경주 베팅까지 ${Math.ceil(left)}초`}</div>
+<canvas id="rcCv" width="640" height="330" style="width:100%;border-radius:10px;display:block;margin:6px 0;background:#2a4a2a"></canvas>
+${R.ms.map((m,i)=>{const mine=my&&my.m===i,fb=fr.filter(p=>p.presence.rc.m===i).map(p=>esc(p.presence.nk));return`<div class="item" style="text-align:left;padding:6px 8px;${mine?'border-color:#ffcf4a':''}"><div style="font-size:26px;width:34px">${m[0]}</div><div class="grow"><div class="nm">${i+1}번 ${m[1]} <span class="lab">배당 ×${R.odds[i]}</span>${P0.ph==='res'&&R.win===i?' 🏆':''}</div><div class="st">${mine?'<b style="color:#ffcf4a">내가 건 몬스터 · '+fmt(my.a)+' G</b> ':''}${fb.length?'👥 '+fb.join(', '):''}</div></div>${P0.ph==='bet'&&!my?`<button class="btn sm primary" data-mg="rcBet" data-v="${i}">걸기</button>`:''}</div>`}).join('')}
+${P0.ph==='bet'&&!my?`<div class="st" style="margin:6px 0 4px">걸 금액 (경주 한 번에 한 마리만)</div>${mgAmtUI('rc','rcAmt')}`:''}
+<div class="st" style="margin-top:6px">5분마다 한 판 · 1등을 맞히면 건 금액 × 배당을 받아요 · 경주를 안 봐도 결과는 자동으로 들어와요 · 적중 ${R2.w}번 / ${R2.w+R2.l}번</div>`}
+function rcLoop(){cancelAnimationFrame(MG.raf);const f=()=>{if(!MG.open||MG.tab!=='race')return;const cv=document.getElementById('rcCv');if(!cv)return;rcDraw(cv);const P0=rcPhase(),hd=document.getElementById('rcHead');if(hd){const left=P0.ph==='bet'?RC_BET-P0.t:P0.ph==='run'?0:RC_MS/1000-P0.t;hd.innerHTML=P0.ph==='bet'?`⏳ 베팅 중 · 출발까지 <b style="color:#ffcf4a">${Math.ceil(left)}초</b>`:P0.ph==='run'?'🏃 경주 중!':`🏆 결과 · 다음 경주 베팅까지 ${Math.ceil(left)}초`;if(hd.dataset.ph&&hd.dataset.ph!==P0.ph){hd.dataset.ph=P0.ph;mgRender();return}hd.dataset.ph=P0.ph}MG.raf=requestAnimationFrame(f)};MG.raf=requestAnimationFrame(f)}
+function rcDraw(cv){const g=cv.getContext('2d'),W=cv.width,H=cv.height,P0=rcPhase(),R=rcRace(P0.s),my=rcMy();const t=P0.ph==='bet'?0:Math.min(RC_RUN,P0.t-RC_BET),x0=70,x1=W-50,lh=(H-40)/5;
+g.fillStyle='#3a6a3a';g.fillRect(0,0,W,H);for(let i=0;i<5;i++){g.fillStyle=i%2?'#b8925a':'#c8a26a';g.fillRect(0,20+i*lh,W,lh-2)}
+g.fillStyle='#fff';g.fillRect(x0-4,20,3,H-40);for(let y=20;y<H-20;y+=12){g.fillStyle=(y/12|0)%2?'#000':'#fff';g.fillRect(x1,y,10,12);g.fillStyle=(y/12|0)%2?'#fff':'#000';g.fillRect(x1+10,y,10,12)}
+g.textBaseline='middle';
+R.ms.forEach((m,i)=>{const T=R.fin[i];let p=t<=0?0:Math.min(1,t/T+.035*Math.sin(t*(2+i*.7)+R.ph[i])*Math.min(1,t/T)*(1-Math.min(1,t/T))*4);if(P0.ph==='res')p=1;const x=x0+(x1-x0)*p,y=20+i*lh+lh/2,bob=P0.ph==='run'&&p<1?Math.abs(Math.sin(t*12+i))*-6:0;
+g.font='bold 15px sans-serif';g.fillStyle='#2a1a0a';g.textAlign='left';g.fillText(String(i+1),8,y);if(my&&my.m===i){g.strokeStyle='#ffcf4a';g.lineWidth=3;g.strokeRect(2,20+i*lh+1,W-4,lh-4)}
+g.font=`${Math.round(lh*.62)}px sans-serif`;g.textAlign='center';g.save();g.translate(x,y+bob);g.scale(-1,1);g.fillText(m[0],0,0);g.restore();
+if(P0.ph==='res'){const rk=R.order.indexOf(i);g.font='bold 16px sans-serif';g.fillStyle=rk===0?'#ffcf4a':'#fff';g.fillText(rk===0?'🏆 1등':(rk+1)+'등',x-60,y)}});
+if(P0.ph==='bet'){g.fillStyle='rgba(0,0,0,.45)';g.fillRect(W/2-120,H/2-24,240,48);g.fillStyle='#fff';g.font='bold 22px sans-serif';g.textAlign='center';g.fillText(`출발까지 ${Math.ceil(RC_BET-P0.t)}초`,W/2,H/2)}}
 function duelIx(t,d,from,nk){
 if(t==='dinv'){if(NET.banned||!validNick(S.nick)||IX.req||duelBusy()){ixSend(from,'ddec',{did:d.did,why:'busy'});return true}IX.req={k:'duel',u:from,nk,did:String(d.did||'').slice(0,24),until:Date.now()+20000};sfx('drop');ixOpen();return true}
 if(t==='ddec'){if(IX.asked['d'+from]!==d.did)return true;delete IX.asked['d'+from];log(d.why==='busy'?`<b>${esc(nk)}</b>님은 지금 대련을 받을 수 없어요.`:`<b>${esc(nk)}</b>님이 대련을 거절했어요.`,'#9aa1c4');return true}
@@ -11554,7 +11674,7 @@ addEventListener('pagehide',()=>{save();cloudSave(true)});addEventListener('befo
 }
 </script>
 <div id="verBar" hidden style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;background:#1c2140;border:1px solid #ffcf4a;color:#fff;border-radius:12px;padding:10px 14px;font:14px 'Noto Sans KR',sans-serif;box-shadow:0 8px 30px #0008">새 버전이 나왔어요. <button type="button" style="margin-left:8px;background:#ffcf4a;color:#1c0f05;border:0;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer" onclick="location.replace(location.pathname+'?v='+Date.now())">지금 업데이트</button></div>
-<script>(function(){var B='a3207aa5630a';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
+<script>(function(){var B='3dc4ab7e9b51';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
 if(first&&!sessionStorage.getItem('upd_'+m[1])){sessionStorage.setItem('upd_'+m[1],'1');location.replace(location.pathname+'?v='+m[1]);return}document.getElementById('verBar').hidden=false}catch(e){}}
 setTimeout(function(){chk(true)},300);setInterval(function(){chk(false)},180000)})();</script>
 </body>
