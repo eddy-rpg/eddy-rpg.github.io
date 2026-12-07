@@ -723,7 +723,7 @@ samurai:{l:{n:'뇌광 일섬',a:'뇌광',cd:100,e:'⚡',d:'3초 무적 · 번개
 bard:{l:{n:'그랜드 피아노',a:'피아노',cd:100,e:'🎹',d:'3초 무적 · 하늘의 건반을 8번 눌러 음파 기둥 (각 1000%, 화면 전체) · HP 30% 회복 + 15초간 공격력 30% 증가'},v:{n:'창세의 오케스트라',a:'합주',cd:120,e:'🎼',d:'4초 무적 · 다섯 악기가 둘러서서 10번 합주 (각 600%) 후 무지개 피날레 (3000% ×2, 화면 전체) · HP 완전 회복 + 20초간 공격력 30% 증가'}}};
 ULT_SK2.fallen={l:{n:'검은 태양 강림',a:'흑일',cd:100,e:'🌑',d:'3초 무적 · 검은 태양이 떠올라 화면의 생명을 5번 빨아들여요 (각 1600%, 화면 전체) · 모든 적 저주 · HP 50% 흡수 + 15초간 공격력 30% 증가'},v:{n:'타락한 심판',a:'심판',cd:120,e:'⚖️',d:'4초 무적 · 여섯 날개를 펼치고 붉은 심판의 창 8번 (각 750%) 후 하늘이 갈라지며 대심판 (3000% ×2, 화면 전체) · 모든 적 저주 + 20초간 공격력 30% 증가'}};
 ULT_SK2.grav={l:{n:'은하 소용돌이',a:'은하',cd:100,e:'🌌',d:'3초 무적 · 거대한 은하가 돌며 화면 전체를 5번 (각 1600%) · 모든 적 중력장 + 15초간 공격력 30% 증가'},v:{n:'빅뱅',a:'빅뱅',cd:120,e:'💥',d:'4초 무적 · 우주가 한 점으로 수축하며 8번 (각 750%) 후 대폭발 (3000% ×2, 화면 전체) · 20초간 공격력 30% 증가'}};
-ULT_SK2.puppet={l:{n:'실의 왕좌',a:'왕좌',cd:100,e:'🪢',d:'3초 무적 · 하늘의 거대한 조종대에서 실이 내려와 모든 적을 조종하며 5번 (각 1600%, 화면 전체) + 15초간 공격력 30% 증가'},v:{n:'운명의 실',a:'운명',cd:120,e:'🧶',d:'4초 무적 · 붉은 운명의 실로 모든 적을 묶어 8번 (각 750%) 후 실을 끊어요 (3000% ×2, 화면 전체) · 20초간 공격력 30% 증가'}};
+ULT_SK2.puppet={l:{n:'실의 왕좌',a:'왕좌',cd:100,e:'🪢',d:'3초 무적 · 하늘의 거대한 조종대가 모든 적에게 조종 십자를 달아 꼭두각시로 만들고, 들어 올렸다 내리꽂기를 5번 (각 1600%, 화면 전체) · 🧵 실 표식 + 15초간 공격력 30% 증가'},v:{n:'운명의 실',a:'운명',cd:120,e:'🧶',d:'4초 무적 · 붉은 실타래에서 뻗은 운명의 실이 모든 적을 하나로 엮어 8번 조여요 (각 750%) → 거대한 가위가 실을 끊어요 (3000% ×2, 화면 전체) · 20초간 공격력 30% 증가'}};
 for(const j in ULT_SK2)if(ADV_SK[j])Object.assign(ADV_SK[j],ULT_SK2[j]);
 const JN2={warrior:['초월 투황','창세검왕'],archer:['초월 궁제','성좌의 사냥꾼'],mage:['초월 마도제','근원의 현신'],thief:['초월 암영','영겁의 그림자'],priest:['초월 성황','신화의 빛'],gunner:['초월 포신','신살의 사수'],summoner:['초월 계약자','만신의 소환사'],necro:['초월 명왕','윤회의 지배자'],mech:['초월 기신','오메가 기갑'],cook:['초월 미식가','신들의 셰프'],dknight:['초월 용황','천룡의 기사'],samurai:['초월 검성','무극의 검'],bard:['초월 마에스트로','창세의 노래꾼']};
 JN2.fallen=['초월 타천사','종말의 날개'];
@@ -4416,13 +4416,30 @@ ULT_K10.puppet=function(L,c,X){const D0=ulCine(X,c);L(D0,()=>fx.push({k:'ppstage
 for(let i=0;i<10;i++)L(D0+.6+i*.2,()=>{fx.push({k:'ppdance',x:W*(.2+.6*rnd()),y:GROUND-40,r:60,n:3,t:.6,max:.6});ulAll(4.4);shake=.2});
 L(D0+2.9,()=>{flash=.8;shake=1;sfx('boom');for(let i=0;i<5;i++)fx.push({k:'ppconf',x:W*(i+.5)/5,y:140,r:160,t:1,max:1});ulAll(10);text(W/2,90,'👏 커튼콜!','#ffe08a',30,1.2)});
 L(D0+3.1,()=>{P.hp=ST.hp;text(P.x,P.y-95,'HP 완전 회복','#7be08a',17,1.4)});L(D0+.3,()=>ulBuff(15,'3초 무적 · 공격력 +30%'))};
+Object.assign(N_FX,{
+// 12차: 운명의 실 — 붉은 실타래에서 모든 적을 잇는 실 · 실을 따라 붉은 맥박이 흘러요
+ppfate(f,p,now){const a=XFA(p,6,4),bx=f.x,by=f.y,ms=(f.ms||[]).filter(m=>!m.dying),g=Math.min(1,p*3);ctx.save();ctx.globalCompositeOperation='lighter';glw(bx,by,150,'#ff2a4a',.4*a);
+const pts=ms.map(m=>[m.x,ulY(m)]).sort((u,v)=>u[0]-v[0]);
+pts.forEach((q,i)=>{const tx=bx+(q[0]-bx)*g,ty=by+(q[1]-by)*g;fxLine([[bx,by],[(bx+tx)/2,Math.max(by,ty)+60],[tx,ty]],'#ff3a5a',1.8,a*.85);
+const ph=(now*.0012+i*.13)%1;if(g>=1){const t=ph,x=(1-t)*(1-t)*bx+2*(1-t)*t*((bx+q[0])/2)+t*t*q[0],y=(1-t)*(1-t)*by+2*(1-t)*t*(Math.max(by,q[1])+60)+t*t*q[1];glwC(x,y,9,'#ffd0d8',a)}
+if(g>=1){glwC(q[0],q[1],14,'#ff3a5a',a*.8);if(i>0){const r=pts[i-1];fxLine([[r[0],r[1]],[(r[0]+q[0])/2,Math.max(r[1],q[1])+30],[q[0],q[1]]],'#ff7a8a',1.2,a*.6)}}});
+ctx.globalCompositeOperation='source-over';ctx.translate(bx,by);ctx.rotate(now*.003);ctx.globalAlpha=a;const R=34,gg=ctx.createRadialGradient(-10,-10,4,0,0,R);gg.addColorStop(0,'#ff8a9a');gg.addColorStop(.6,'#c0203a');gg.addColorStop(1,'#5a0614');ctx.fillStyle=gg;ctx.beginPath();ctx.arc(0,0,R,0,7);ctx.fill();
+ctx.strokeStyle='rgba(255,200,210,.7)';ctx.lineWidth=1.6;for(let k=0;k<6;k++){ctx.beginPath();ctx.ellipse(0,0,R*.95,R*(.25+k*.12),k*.5,0,7);ctx.stroke()}ctx.restore()},
+// 12차: 거대한 가위가 운명의 실을 잘라요
+ppscis(f,p,now){const a=XFA(p,8,3),op=Math.max(0,Math.cos(Math.min(1,p*1.6)*Math.PI))*.55+.02,s=f.s||1;ctx.save();ctx.translate(f.x,f.y);ctx.scale(s,s);ctx.globalAlpha=a;ctx.globalCompositeOperation='lighter';glw(0,0,180,'#ff3a5a',.35*a);ctx.globalCompositeOperation='source-over';
+for(const sd of[-1,1]){ctx.save();ctx.rotate(sd*op);const g=ctx.createLinearGradient(0,-8,0,8);g.addColorStop(0,'#ffffff');g.addColorStop(1,'#9aa0c0');ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(0,-6*sd);ctx.lineTo(-230,-2*sd);ctx.lineTo(-250,4*sd);ctx.lineTo(0,10*sd);ctx.closePath();ctx.fill();ctx.strokeStyle='#3a3050';ctx.lineWidth=2;ctx.stroke();
+ctx.strokeStyle='#c0304a';ctx.lineWidth=9;ctx.beginPath();ctx.ellipse(55,22*sd,30,18,0,0,7);ctx.stroke();ctx.restore()}
+ctx.fillStyle='#ffcf4a';ctx.beginPath();ctx.arc(0,0,9,0,7);ctx.fill();ctx.restore()},
+});
+for(const k in N_FX){ULT_KX[k]=1;ULT_KK[k]=1}
 // 인형술사 11차: 실의 왕좌 — 하늘의 조종대에서 실이 내려와 모든 적을 조종해요
-ULT_L11.puppet=function(L,c,X){const D=ulCine2(X,c,11),T=ulMobs().slice(0,10);L(D,()=>{fx.push({k:'tint',c:'#0a0410',a:.45,t:3.2,max:3.2});fx.push({k:'ppbar',x:W/2,y:70,m:T,t:3.2,max:3.2})});
-for(let v=0;v<5;v++)L(D+.55+v*.42,()=>{ulMobs().forEach(m=>{ulH(m,16);ulStun(m,.4,'star');if(fx.length<220)fx.push({k:'hit',x:m.x,y:ulY(m),t:.2,max:.2,c:PP_C,cr:0,a:rnd()*3})});shake=.35;flash=.1});L(D+.3,ulB15)};
+ULT_L11.puppet=function(L,c,X){const D=ulCine2(X,c,11),T=ulMobs().slice(0,10);L(D,()=>{fx.push({k:'tint',c:'#0a0410',a:.45,t:3.2,max:3.2});fx.push({k:'ppbar',x:W/2,y:70,m:T,t:3.2,max:3.2});fx.push({k:'ppctl',ms:ulMobs().slice(0,12),t:3,max:3});ppMark(ulMobs(),10)});
+for(let v=0;v<5;v++)L(D+.55+v*.42,()=>{ulMobs().forEach(m=>{ulH(m,16);ulStun(m,.4,'star');if(fx.length<220){fx.push({k:'nova',x:m.x,y:ulY(m)+m.h*.4,c:PP_C,r:90,t:.35,max:.35});fx.push({k:'hit',x:m.x,y:ulY(m),t:.2,max:.2,c:v%2?'#c0304a':PP_C,cr:0,a:rnd()*3})}});shake=.4;flash=.1;sfx('boom')});L(D+.3,ulB15)};
 // 인형술사 12차: 운명의 실 — 붉은 실로 모든 적을 묶었다가 한꺼번에 끊어요
-ULT_V12.puppet=function(L,c,X){const D=ulCine2(X,c,12),T=ulMobs().slice(0,10);L(D,()=>{fx.push({k:'tint',c:'#14020a',a:.55,t:3.6,max:3.6});fx.push({k:'ppbar',x:W/2,y:70,m:T,tc:'#ff3a5a',c:'#ff3a5a',t:3,max:3})});
-for(let i=0;i<8;i++)L(D+.4+i*.2,()=>{ulAll(7.5);shake=.2+i*.03});
-for(let w=0;w<2;w++)L(D+2.3+w*.4,()=>{fx.push({k:'ppcut',n:6,t:.6,max:.6});flash=1;shake=1.2;sfx('boom');ulAll(30)});L(D+.3,ulB20)};
+ULT_V12.puppet=function(L,c,X){const D=ulCine2(X,c,12),T=ulMobs().slice(0,14);L(D,()=>{fx.push({k:'tint',c:'#14020a',a:.55,t:3.6,max:3.6});fx.push({k:'ppfate',x:P.x-P.dir*40,y:P.y-120,ms:T,t:2.5,max:2.5})});
+for(let i=0;i<8;i++)L(D+.4+i*.2,()=>{ulAll(7.5);shake=.2+i*.03;if(i%2)T.forEach(m=>{if(!m.dying&&fx.length<220)fx.push({k:'b2imp',x:m.x,y:ulY(m),c:'#ff3a5a',s:1.2,t:.24,max:.24})})});
+L(D+2,()=>fx.push({k:'ppscis',x:W/2,y:GROUND-170,s:1.3,t:1.1,max:1.1}));
+for(let w=0;w<2;w++)L(D+2.3+w*.4,()=>{fx.push({k:'ppcut',n:6,t:.6,max:.6});T.forEach(m=>{if(!m.dying&&fx.length<230)fx.push({k:'boom2',x:m.x,y:ulY(m),c:'#ff3a5a',t:.4})});flash=1;shake=1.2;sfx('boom');ulAll(30)});L(D+.3,ulB20)};
 const ulHg=(m,x)=>ulH(m,x*1.6),ulHh=(m,x)=>ulH(m,x*1.5),ulHj=(m,x)=>ulH(m,x*1.8);
 function ultSkill(J,k,later){const X=jsk(k);if(!X)return;const col=job().color,scr=()=>mobs.filter(m=>!m.dying&&!locked(m)),near=(r)=>mobs.filter(m=>!m.dying&&!locked(m)&&Math.abs(m.x-P.x)<r&&Math.abs(plats[m.plat].y-P.y)<220),E=X.e;
 if(k==='k'&&ULT_K10[J]){try{ULT_K10[J](later,col,X)}catch(e){console.error(e)}return}
@@ -10392,6 +10409,7 @@ if(x==='tcx'){ixSend(T.u,'tcx',{tid:T.tid});return tradeEnd('교환을 취소했
 });
 /* ---------- 업데이트 소식 ---------- */
 const PATCH=[
+{id:'p20261207zy',d:'12월 7일',t:'🎎 인형술사 11·12차 연출',items:['🪢 11차 [실의 왕좌]: 모든 적 머리 위에 조종 십자가 달리고, 들어 올렸다 땅에 내리꽂는 충격파가 5번 터져요. (실 표식도 걸어요)','🧶 12차 [운명의 실]: 조종대 대신 <b>붉은 실타래</b>에서 뻗은 운명의 실이 모든 적을 하나로 엮고, 실을 따라 붉은 맥박이 흘러요. 마지막엔 <b>거대한 가위</b>가 나타나 실을 끊어요. (피해량은 그대로)']},
 {id:'p20261207zx',d:'12월 7일',t:'🎎 인형술사 리뉴얼',items:['🎎 인형술사의 인형이 <b>어두운 마리오네트</b>로 새로 그려졌어요. (도자기 가면 · 관절 나무 팔다리 · 실크햇 · 십자 조종대) 직업 색도 보라·진홍으로 바뀌었어요.','🎎 <b>동료 꼭두각시 둘</b>이 늘 곁에 떠 다녀요. [꼭두각시 찌르기]를 쓰면 인형이 직접 날아가 찌르고 돌아오고, 다른 인형이 실 걸린 적을 한 번 더 찔러요.','🧵 새 효과 <b>실 표식</b>: [실 걸기]·칼날 인형·실 감옥·꼭두각시 조종·춤추는 인형들이 적에게 은빛 실을 걸어요 (8~10초). 실 걸린 적은 내 공격에 <b>10% 더 아파요</b>. [인형극]은 실 걸린 적을 무대로 끌어오고, [실 절단]은 실 걸린 적에게 15% 더 들어가요.','🎎 4차 [거대 인형] → <b>[꼭두각시 조종]</b>: 하늘의 조종대에서 실이 내려와 가까운 적 6마리를 1.5초 꼭두각시로 만들어 서로 부딪히게 해요. (피해량은 그대로)','기본 피해량은 그대로예요. 실 표식 보너스만큼 조금 더 세졌어요.']},
 {id:'p20261207zw',d:'12월 7일',t:'🔔 알림 작게',items:['🔔 화면 위쪽 안내 알림을 <b>작고 짧게</b> 바꿨어요. (글씨 작게 · 2개까지 · 2초) 자동 분해처럼 저절로 생기는 기록은 이제 위에 뜨지 않고, 내가 누른 버튼의 결과와 경고만 떠요.']},
 {id:'p20261207zv',d:'12월 7일',t:'🔔 안내 문구 잘 보이게',items:['🔔 대장장이·상점 창이나 가방을 보고 있어서 아래 기록창이 가려져도, <b>경고 문구</b>(재료 부족 등)와 <b>방금 누른 버튼의 결과</b>가 화면 위쪽에 3초 동안 떠요.']},
@@ -11451,7 +11469,7 @@ addEventListener('pagehide',()=>{save();cloudSave(true)});addEventListener('befo
 }
 </script>
 <div id="verBar" hidden style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;background:#1c2140;border:1px solid #ffcf4a;color:#fff;border-radius:12px;padding:10px 14px;font:14px 'Noto Sans KR',sans-serif;box-shadow:0 8px 30px #0008">새 버전이 나왔어요. <button type="button" style="margin-left:8px;background:#ffcf4a;color:#1c0f05;border:0;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer" onclick="location.replace(location.pathname+'?v='+Date.now())">지금 업데이트</button></div>
-<script>(function(){var B='c79fbd3501d5';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
+<script>(function(){var B='17efb6cb4c78';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
 if(first&&!sessionStorage.getItem('upd_'+m[1])){sessionStorage.setItem('upd_'+m[1],'1');location.replace(location.pathname+'?v='+m[1]);return}document.getElementById('verBar').hidden=false}catch(e){}}
 setTimeout(function(){chk(true)},300);setInterval(function(){chk(false)},180000)})();</script>
 </body>
