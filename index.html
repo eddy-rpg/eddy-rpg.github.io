@@ -1481,7 +1481,14 @@ function mobTryJump(m,tg){const a=plats[m.plat];if(!a||plats.length<2)return fal
 for(let i=0;i<plats.length;i++){if(i===m.plat)continue;const b=plats[i],up=a.y-b.y;if(up>150||Math.abs(up)<20)continue;const lo=b.x+m.w/2,hi=b.x+b.w-m.w/2;if(hi<lo)continue;
 const x1=clamp(tg?tg.x:m.x,lo,hi),dx=Math.abs(x1-m.x);if(dx>270)continue;const sc=Math.abs(b.y-tg.y)+Math.abs(x1-tg.x)*.15+dx*.05;if(sc<bs){bs=sc;best=[i,x1]}}
 if(!best||bs>=cur-15)return false;mobJump(m,best[0],best[1]);return true}
-function log(html,c){const el=document.getElementById('log');const d=document.createElement('div');d.innerHTML=html;if(c)d.style.color=c;const keep=el.scrollTop>4,h0=el.scrollHeight;el.prepend(d);while(el.children.length>80)el.lastChild.remove();if(keep)el.scrollTop+=el.scrollHeight-h0}
+/* 🔔 안내 토스트: 기록창이 가려져 있어도 경고(빨강)나 방금 누른 버튼의 결과를 화면 위에 잠깐 보여 줘요 */
+var TOAST_IN=-1e9,TOAST_LAST={};try{for(const ev of ['pointerdown','keydown'])addEventListener(ev,()=>{TOAST_IN=performance.now()},{passive:true,capture:true})}catch(e){}
+function toast(html,c){try{if(typeof S!=='undefined'&&S&&S.toastOff)return;const now=performance.now(),key=String(html);if(TOAST_LAST[key]&&now-TOAST_LAST[key]<4000)return;TOAST_LAST[key]=now;
+let box=document.getElementById('toastBox');if(!box){box=document.createElement('div');box.id='toastBox';box.style.cssText='position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 10px);transform:translateX(-50%);z-index:90;display:flex;flex-direction:column;gap:6px;align-items:center;pointer-events:none;width:min(440px,92vw)'}
+{const fe=document.fullscreenElement||document.webkitFullscreenElement;const host=fe&&fe!==document.documentElement?fe:document.body;if(box.parentNode!==host)host.appendChild(box)}
+const d=document.createElement('div');d.innerHTML=html;d.style.cssText=`background:rgba(18,14,34,.96);border:1px solid ${c||'#9fe6ff'};color:${c||'#fff'};border-radius:12px;padding:8px 14px;font-size:14px;line-height:1.45;box-shadow:0 6px 22px #000a;text-align:center;transition:opacity .4s;max-width:100%;overflow-wrap:anywhere`;
+box.prepend(d);while(box.children.length>3)box.lastChild.remove();setTimeout(()=>{d.style.opacity='0';setTimeout(()=>d.remove(),450)},3200)}catch(e){}}
+function log(html,c){try{if(c==='#ff5d6c'||performance.now()-TOAST_IN<700)toast(html,c)}catch(e){}const el=document.getElementById('log');const d=document.createElement('div');d.innerHTML=html;if(c)d.style.color=c;const keep=el.scrollTop>4,h0=el.scrollHeight;el.prepend(d);while(el.children.length>80)el.lastChild.remove();if(keep)el.scrollTop+=el.scrollHeight-h0}
 function text(x,y,s,c,size,life){texts.push({x,y,s,c,size:size||18,t:life||1,max:life||1})}
 function sparks(x,y,c,n){for(let i=0;i<n;i++){const a=rnd()*Math.PI*2,v=80+rnd()*220;fx.push({k:'sp',x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-60,t:.5+rnd()*.3,c})}}
 /* ---------- 전투 ---------- */
@@ -10333,6 +10340,7 @@ if(x==='tcx'){ixSend(T.u,'tcx',{tid:T.tid});return tradeEnd('교환을 취소했
 });
 /* ---------- 업데이트 소식 ---------- */
 const PATCH=[
+{id:'p20261207zv',d:'12월 7일',t:'🔔 안내 문구 잘 보이게',items:['🔔 대장장이·상점 창이나 가방을 보고 있어서 아래 기록창이 가려져도, <b>경고 문구</b>(재료 부족 등)와 <b>방금 누른 버튼의 결과</b>가 화면 위쪽에 3초 동안 떠요.']},
 {id:'p20261207zu',d:'12월 7일',t:'🔱 신의 무구 봉인 해제 안내',items:['🔱 봉인 게이지가 덜 찼을 때 [봉인 해제] 버튼이 <b>「🔒 봉인 게이지 부족 (지금/필요)」</b>으로 바뀌고, 게이지 채우는 방법을 알려 줘요. (재료가 다 있어도 게이지를 채워야 풀 수 있어요)']},
 {id:'p20261207zt',d:'12월 7일',t:'👹 보스 자동소환 횟수 증가',items:['👹 보스 자동소환이 <b>평일 하루 200회 · 주말(토·일) 하루 300회</b>로 늘었어요. (기존 평일 100회 · 주말 200회 · 오늘 쓴 횟수는 그대로 이어져요)']},
 {id:'p20261207zs',d:'12월 7일',t:'🔄 새로고침 버튼 · 알림 겹침',items:['🔄 게임 화면 아래 버튼 줄에 <b>🔄 새로고침</b>이 생겼어요. 홈 화면 앱(전체화면)처럼 새로고침할 방법이 없을 때 눌러 주세요. 하던 곳에서 그대로 이어서 해요.','📣 강화 응원 알림이 <b>[지금 업데이트]</b> 알림과 겹치지 않도록 그 위로 올라가요.']},
@@ -11389,7 +11397,7 @@ addEventListener('pagehide',()=>{save();cloudSave(true)});addEventListener('befo
 }
 </script>
 <div id="verBar" hidden style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;background:#1c2140;border:1px solid #ffcf4a;color:#fff;border-radius:12px;padding:10px 14px;font:14px 'Noto Sans KR',sans-serif;box-shadow:0 8px 30px #0008">새 버전이 나왔어요. <button type="button" style="margin-left:8px;background:#ffcf4a;color:#1c0f05;border:0;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer" onclick="location.replace(location.pathname+'?v='+Date.now())">지금 업데이트</button></div>
-<script>(function(){var B='708c229106b5';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
+<script>(function(){var B='45b3627aeb4f';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
 if(first&&!sessionStorage.getItem('upd_'+m[1])){sessionStorage.setItem('upd_'+m[1],'1');location.replace(location.pathname+'?v='+m[1]);return}document.getElementById('verBar').hidden=false}catch(e){}}
 setTimeout(function(){chk(true)},300);setInterval(function(){chk(false)},180000)})();</script>
 </body>
