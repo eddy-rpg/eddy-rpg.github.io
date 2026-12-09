@@ -36,7 +36,7 @@ h1 b{color:var(--fire);font-weight:400}
 #emoBtn{position:absolute;left:.8%;bottom:1.2%;z-index:7;width:clamp(26px,3.6vw,36px);height:clamp(26px,3.6vw,36px);border-radius:50%;font-size:clamp(15px,2.1vw,21px);line-height:1;padding:0;background:rgba(12,14,30,.78);border:1.5px solid #ffcf4a99;cursor:pointer;box-shadow:0 2px 8px #0006}
 #emoBtn:active{transform:scale(.92)}
 #emoPick{position:absolute;left:.8%;bottom:calc(1.2% + clamp(26px,3.6vw,36px) + 6px);z-index:8;display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:6px;border-radius:12px;background:rgba(12,14,30,.9);border:1.5px solid #ffcf4a88;box-shadow:0 4px 14px #0008}
-#emoPick[hidden]{display:none}#cheerBox[hidden]{display:none!important}#omBox[hidden],#mgHub[hidden],#omMini[hidden],#mfMini[hidden]{display:none!important}#ixModal{z-index:96}#verBar:not([hidden])~#cheerBox{bottom:84px!important}
+#emoPick[hidden]{display:none}#cheerBox[hidden]{display:none!important}#omBox[hidden],#mgHub[hidden],#omMini[hidden],#mfMini[hidden],#gtMini[hidden]{display:none!important}#ixModal{z-index:96}#verBar:not([hidden])~#cheerBox{bottom:84px!important}
 #emoPick button{width:clamp(34px,4.6vw,46px);height:clamp(34px,4.6vw,46px);font-size:clamp(19px,2.7vw,27px);line-height:1;padding:0;border:0;border-radius:9px;background:rgba(255,255,255,.06);cursor:pointer}
 #emoPick button:hover,#emoPick button:active{background:rgba(255,207,74,.25)}
 #emoPick button.tx{font:400 clamp(13px,1.7vw,17px) Jua,sans-serif;width:auto}
@@ -1539,7 +1539,7 @@ m.lastBy=NET.uid||null;if(NET.uid){m.dmgBy=m.dmgBy||{};m.dmgBy[NET.uid]=(m.dmgBy
 if(m.hp<=0){if(isHost()||m.inv||m.wb)killMob(m);else if(m.boss){m.hp=1}else{m.dying=.5;m.hp=0}}
 }
 function killMob(m){
-m.dying=.5;m.hp=0;NET.killed.add(m.id);if(m.boss)boss=null;if(S.job==='storm'){try{if(stMarked(m))stDischarge(m);stGain(1)}catch(e){}}if(S.job==='tamer')try{tmTryTame(m)}catch(e){}try{dgLamp(m)}catch(e){}
+m.dying=.5;m.hp=0;NET.killed.add(m.id);if(m.boss)boss=null;if(S.job==='storm'){try{if(stMarked(m))stDischarge(m);stGain(1)}catch(e){}}if(S.job==='tamer')try{tmTryTame(m)}catch(e){}try{gtKill()}catch(e){}try{dgLamp(m)}catch(e){}
 let kb=m.lastBy||NET.uid||null;if(m.dmgBy){let bv=-1;for(const u in m.dmgBy)if(m.dmgBy[u]>bv&&(!m.boss||onTeam(m,u))){bv=m.dmgBy[u];kb=u}}
 if(m.inv){invKill(m);return}
 if(online()&&NET.mapRoom)NET.mapRoom.emit('kill',Object.assign({id:m.id,k:m.k,b:m.boss?1:0,by:kb},m.boss&&m.team?{tm:m.team}:{})).catch(()=>{});
@@ -1761,7 +1761,7 @@ try{if(!m.boss&&!S.town&&!S.raid&&!WB&&!DUEL&&!TOWER&&isHost())hbRoll()}catch(e)
 S.kills++;try{if((S.zone|0)<2)questKill(S.map,m.k,!!m.boss)}catch(e){}const t=S.map;sfx('kill');setTimeout(()=>sfx('coin'),60);
 const MT=mentorOf(),DR=evMul('drop'),g=Math.round(m.gold*(0.8+rnd()*0.4)*evMul('gold')*(performance.now()<GOLDB?2:1)*(MT.mentor?3:1)*(1+(petOpSum('gold')+titleEf('gold'))/100));S.gold+=g;if(MT.mentor&&!m.wb){S.mtk=(S.mtk|0)+1;if(S.mtk>=300)ttlGive('mentor');if(rnd()<.12){const ns=2+Math.floor(maxTier()/2);S.stones+=ns;text(m.x,mobY(m)-m.h-58,'🤝 멘토 보너스 강화석 +'+ns,'#7be08a',14,1.2)}}{const ml=areaReq(S.map,S.zone|0),noExp=!S.town&&noExpAt(S.lv,ml);
 if(noExp){text(m.x,mobY(m)-m.h-24,'경험치 없음 (레벨 차이)','#9aa1c4',13,1);if(expWarnMap!==S.map*4+(S.zone|0)){expWarnMap=S.map*4+(S.zone|0);log(`이곳 몬스터(Lv.${ml})와 레벨이 50 이상 차이 나서 <b>경험치를 받을 수 없어요.</b> 더 높은 사냥터로 가 보세요!`,'#ff8a3d')}}
-else gainExp(m.exp*partyMul()*evMul('exp')*catchMul()*(MT.mentee?1.3:1)*(1+(petOpSum('exp')+titleEf('exp')+mealEf('exp')+(marNear()?10:0))/100))}
+else gainExp(m.exp*partyMul()*evMul('exp')*catchMul()*(MT.mentee?1.6:1)*(1+(petOpSum('exp')+titleEf('exp')+mealEf('exp')+(marNear()?10:0))/100))}
 text(m.x,mobY(m)-m.h-40,'+'+fmt(g)+' G','#ffcf4a',15,1.1);
 if(m.boss){
 if(m.hid)try{hbReward(t)}catch(e){}
@@ -4751,7 +4751,7 @@ return I;
 }
 /* ---------- 따라잡기 · 오프라인 · 핫타임 ---------- */
 const CATCH_LV=1000,OFF_LV=999,OFF_MAX=12,OFF_KPH=2000;
-function catchMul(){try{if(S.lv>CATCH_LV||!NET.rank||!NET.rank.length)return 1;const L=NET.rank.filter(r=>!rankHidden(r)&&(+r.lv|0)>0).map(r=>+r.lv|0);if(L.length<3)return 1;const top=Math.max(...L),avg=L.reduce((a,b)=>a+b,0)/L.length;const r=S.lv/Math.max(1,top);return r<=.5||top-S.lv>=500?2:(r<=.8||S.lv<avg)?1.5:1}catch(e){return 1}}
+function catchMul(){try{if(S.lv>CATCH_LV||!NET.rank||!NET.rank.length)return 1;const L=NET.rank.filter(r=>!rankHidden(r)&&(+r.lv|0)>0).map(r=>+r.lv|0);if(L.length<3)return 1;const top=Math.max(...L),avg=L.reduce((a,b)=>a+b,0)/L.length;const r=S.lv/Math.max(1,top);return r<=.25||top-S.lv>=1500?3:r<=.5||top-S.lv>=500?2:(r<=.8||S.lv<avg)?1.5:1}catch(e){return 1}}
 const SEEN_K='rpg_seen';let OFF_T0=0,offDone=false;try{OFF_T0=+localStorage.getItem(SEEN_K)||0}catch(e){}const seenSet=()=>{if(!offDone)return;try{localStorage.setItem(SEEN_K,String(Date.now()))}catch(e){}};
 function offlineReward(){if(offDone)return;offDone=true;const t0=OFF_T0;seenSet();if(!t0||KICKED||S.lv>OFF_LV||S.lv<10)return;const h=Math.min(OFF_MAX,(Date.now()-t0)/3600e3);if(h<1/6)return;
 const st=mobStats0?mobStats(growTier(S.lv),0,false):null;if(!st)return;const k=Math.floor(h*OFF_KPH),ex=Math.round(st.exp*k),g=Math.round(st.gold*k);if(ex<=0)return;
@@ -4771,7 +4771,7 @@ const rkTt=u=>{const i=rkTopC().indexOf(u);return i>=0&&NET.rank.filter(r=>r&&!r
 let rkLast='';function rkWeekly(){if(!NET.uid||KICKED)return;const t=rkTt(NET.uid);if(t===rkLast)return;const was=rkLast;rkLast=t;ST=stats();dirty=1;try{NET.presSig=''}catch(e){}if(t){const T=TITLES[t];log(`<b style="color:${T.c}">랭킹 칭호 「${T.n}」</b> 획득! ${ttlTxt(t)} · 순위를 지키는 동안만 유지돼요.`,T.c);sfx('job');flash=.25}else if(was)log(`랭킹 순위가 내려가서 칭호 「${TITLES[was].n}」이(가) 사라졌어요. 다시 TOP 3에 도전해 보세요!`,'#cfd4e6')}
 function peerLv(u){const p=(NET.mapPeers||[]).find(x=>x.by===u);return p&&p.presence?(+p.presence.lv|0):0}
 function mentorOf(){const o={mentor:false,mentee:false};try{if(!IX.party||S.town||S.raid||WB||DUEL)return o;for(const m of IX.party.members){if(m.u===NET.uid)continue;const lv=peerLv(m.u);if(!lv)continue;if(S.lv-lv>=200&&lv<1000)o.mentor=true;if(lv-S.lv>=200&&S.lv<1000)o.mentee=true}}catch(e){}return o}
-let mtAnn='';function mentorTick(){try{rkWeekly()}catch(e){}const M=mentorOf(),k=(M.mentor?'a':'')+(M.mentee?'b':'');if(k!==mtAnn){if(M.mentor)log('🤝 <b style="color:#7be08a">멘토 보너스</b> 발동! 후배와 함께 사냥하는 동안 몬스터마다 12% 확률로 강화석 + 골드 3배','#7be08a');if(M.mentee)log('🤝 <b style="color:#7be08a">멘토와 함께 사냥 중!</b> 경험치 +30%','#7be08a');mtAnn=k}}
+let mtAnn='';function mentorTick(){try{rkWeekly()}catch(e){}const M=mentorOf(),k=(M.mentor?'a':'')+(M.mentee?'b':'');if(k!==mtAnn){if(M.mentor)log('🤝 <b style="color:#7be08a">멘토 보너스</b> 발동! 후배와 함께 사냥하는 동안 몬스터마다 12% 확률로 강화석 + 골드 3배','#7be08a');if(M.mentee)log('🤝 <b style="color:#7be08a">멘토와 함께 사냥 중!</b> 경험치 +60%','#7be08a');mtAnn=k}}
 setInterval(mentorTick,10000);setTimeout(mentorTick,12000);
 /* ---------- 잠재 옵션 · 강화 부적 · 광장 기부 ---------- */
 const POT_K={atk:{n:'공격력',u:'%',v:[3,5,8,12]},crit:{n:'치명타',u:'',v:[1,2,3,4]},boss:{n:'보스 피해',u:'%',v:[4,7,10,14]},cdmg:{n:'치명타 피해',u:'%',v:[5,9,14,20]},hp:{n:'최대 HP',u:'%',v:[4,6,9,12]},def:{n:'방어력',u:'%',v:[4,6,9,12]}};
@@ -5170,7 +5170,7 @@ try{if(wkEv()){const d=kstNow(),dd=d.getUTCDay(),sec=d.getUTCHours()*3600+d.getU
 try{const o=officeEv();if(o){const d=kstNow(),sec=d.getUTCHours()*3600+d.getUTCMinutes()*60+d.getUTCSeconds();L.push([o.ic,o.n+' '+o.d,o.end*60-sec,o.c])}}catch(e){}
 try{if(hotNow()){const d=kstNow(),sec=d.getUTCHours()*3600+d.getUTCMinutes()*60+d.getUTCSeconds();L.push(['🔥','강화 +'+HOT_ADD+'%',1290*60-sec,'#ff8a3d'])}}catch(e){}
 try{const c=catchMul();if(c>1)L.push(['🚀','경험치 +'+Math.round((c-1)*100)+'%',null,'#7be08a'])}catch(e){}
-try{const M=mentorOf();if(M.mentor)L.push(['🤝','멘토',null,'#7be08a']);if(M.mentee)L.push(['🤝','경험치 +30%',null,'#7be08a'])}catch(e){}
+try{const M=mentorOf();if(M.mentor)L.push(['🤝','멘토',null,'#7be08a']);if(M.mentee)L.push(['🤝','경험치 +60%',null,'#7be08a'])}catch(e){}
 try{const a=devLv('e'),b=devLv('d');if(a||b)L.push(['✨','광장 '+(a?'경험치+'+a+'% ':'')+(b?'드랍+'+b+'%':''),null,'#ffe08a'])}catch(e){}
 return L}
 function drawBuffs(){const L=buffList();if(!L.length)return;ctx.save();ctx.font='12px '+FONT;ctx.textAlign='left';const bs=!!(boss&&!boss.dying),x0=bs?292:auto?392:292,y0=bs?80:14;let x=x0,y=y0;const xm=W-250;
@@ -10097,7 +10097,7 @@ const lab={cp:'전투력',lv:'레벨',best:'최고 강화',boss:'보스 처치',
 return`<div class="sec">랭킹</div>${rankSort==='best'?hofCard():''}${TWB}${FB}<div class="seg">${Object.keys(lab).map(k=>`<button class="btn sm ${rankSort===k?'on':''}" data-a="rsort" data-id="${k}">${lab[k]}</button>`).join('')}</div>
 ${st==='loading'?'<div class="empty">불러오는 중…</div>':st==='slow'&&!rows.length?'<div class="empty">랭킹 서버에 아직 연결되지 않았어요.</div>':!rows.length?'<div class="empty">아직 등록된 기록이 없어요. 레벨을 올리면 자동으로 등록돼요.</div>':rows.map((r,i)=>{const J=JOBS[r.job]&&Object.hasOwn(JOBS,r.job)?JOBS[r.job]:JOBS.none,me=r.id===NET.uid,v=rankSort==='cp'?fmt(+r.cp||0):rankSort==='lv'?rebTag(clamp(+r.rb|0,0,REB_MAX))+'Lv.'+(r.lv|0):rankSort==='best'?'+'+(r.best|0):rankSort==='pvp'?(r.pw|0)+'승 '+(r.pl|0)+'패':fmt(+r.boss||0)+'회';
 return`<div class="rk ${me?'me':''}"><div class="n" style="${i<3?'color:'+['#ffcf4a','#d6dbe8','#e09a5a'][i]:''}">${i+1}</div><div><div class="nm">${esc(me?(S.nick||NET.me||'나')+' (나)':(validNick(r.nick)?r.nick:'모험가'))}</div><div class="st"><span style="color:${J.color}">${me?job().n:jobNameOf(r.job,r.jl)}</span> · ${rebTag(clamp(+r.rb|0,0,REB_MAX))}Lv.${r.lv|0} · 최고 +${r.best|0} · 보스 ${fmt(+r.boss||0)}회</div></div><div class="v">${v}${me?'':`<br><button class="btn sm" style="margin-top:4px;padding:2px 8px;font-size:12px" data-a="rkInfo" data-u="${esc(r.id)}">정보</button>`}</div></div>`}).join('')}
-<div class="note" style="border-color:#ffcf4a66">👑 <b>랭킹 칭호</b> · 랭킹의 전투력은 <b>랭킹 칭호 효과와 요리 버프를 뺀 값</b>으로 비교해요. (내 화면 전투력에는 포함돼요) · 전투력 랭킹 <b>1~3위</b>는 순위를 지키는 동안 칭호와 능력치를 받아요 (원래 칭호 효과와 함께 적용) · 1위 「👑 최강자」 공격력 +10% · 치명타 +5 / 2위 「🥈 강자」 공격력 +7% · 치명타 +3 / 3위 「🥉 도전자」 공격력 +5% · 치명타 +2 · <b>순위가 떨어지면 바로 사라져요</b></div><div class="note" style="border-color:#7be08a66">🤝 <b>멘토 보너스</b> · 나보다 200레벨 이상 낮은(Lv.1000 미만) 친구와 <b>같은 파티로 같은 사냥터</b>에서 사냥하면: 멘토는 몬스터마다 12% 확률로 강화석 + 골드 3배, 후배는 경험치 +30% · 300마리면 칭호 「든든한 멘토」</div>${NET.rankDenied?'<div class="note">지금은 내 기록을 랭킹에 올릴 수 없어요.</div>':'<div class="note">내 기록은 레벨업·전직 때와 20초마다 자동으로 올라가요.</div>'}`;
+<div class="note" style="border-color:#ffcf4a66">👑 <b>랭킹 칭호</b> · 랭킹의 전투력은 <b>랭킹 칭호 효과와 요리 버프를 뺀 값</b>으로 비교해요. (내 화면 전투력에는 포함돼요) · 전투력 랭킹 <b>1~3위</b>는 순위를 지키는 동안 칭호와 능력치를 받아요 (원래 칭호 효과와 함께 적용) · 1위 「👑 최강자」 공격력 +10% · 치명타 +5 / 2위 「🥈 강자」 공격력 +7% · 치명타 +3 / 3위 「🥉 도전자」 공격력 +5% · 치명타 +2 · <b>순위가 떨어지면 바로 사라져요</b></div><div class="note" style="border-color:#7be08a66">🤝 <b>멘토 보너스</b> · 나보다 200레벨 이상 낮은(Lv.1000 미만) 친구와 <b>같은 파티로 같은 사냥터</b>에서 사냥하면: 멘토는 몬스터마다 12% 확률로 강화석 + 골드 3배, 후배는 경험치 +60% · 300마리면 칭호 「든든한 멘토」</div>${NET.rankDenied?'<div class="note">지금은 내 기록을 랭킹에 올릴 수 없어요.</div>':'<div class="note">내 기록은 레벨업·전직 때와 20초마다 자동으로 올라가요.</div>'}`;
 }
 const errBox=(e,w)=>{loopErr(e,w);return'<div class="note" style="color:#ff8a96;border-color:#ff5d6c">⚠️ 이 부분을 그리다 오류가 났어요. 운영자에게 이 화면을 보여 주세요.<br><small style="color:#c8ccdd">'+esc(String(e&&e.message||e)).slice(0,160)+'</small></div>'};
 const sfH=(f,w)=>{try{return f()}catch(e){return errBox(e,w)}};
@@ -10345,6 +10345,7 @@ if(a==='mkSell'){const v=(document.getElementById('mkPrice')||{}).value;mkSell(+
 if(a==='mkBuy'){if(b.disabled)return;b.disabled=true;mkBuy(b.dataset.id);return}
 if(a==='mkCancel'){mkCancel(b.dataset.id);return}
 if(a==='rsort'){rankSort=b.dataset.id;render();return}
+if(a==='gtGo'){gtStart();return}
 if(a==='dlvDo'){dlvDo(id);return}
 if(a==='exDo'){exDo(id,false);return}
 if(a==='exAll'){exDo(id,true);return}
@@ -10607,6 +10608,7 @@ if(x==='tcx'){ixSend(T.u,'tcx',{tid:T.tid});return tradeEnd('교환을 취소했
 });
 /* ---------- 업데이트 소식 ---------- */
 const PATCH=[
+{id:'p20261209f',d:'12월 9일',t:'🚀 Lv.1000 미만 빠른 성장',items:['🏃 <b>성장의 시련</b>이 생겼어요! (Lv.1000 미만 · [퀘스트] 탭) 레벨에 맞는 사냥터에서 <b>2분 안에 몬스터 60마리</b>를 잡으면 <b>약 3레벨만큼의 경험치</b>와 강화석을 받아요. 하루 1번 성공할 수 있고, 실패하면 같은 날 다시 도전할 수 있어요.','🚀 <b>따라잡기 부스터</b>가 더 세졌어요! 최고 레벨 친구와 차이가 아주 크면 (최고 레벨의 1/4 이하 또는 1500레벨 이상 차이) 사냥 경험치 <b>×3</b>. (기존 ×2 · ×1.5 단계도 그대로)','🤝 멘토와 같은 파티로 함께 사냥할 때 후배가 받는 경험치 보너스가 <b>+30% → +60%</b>로 올랐어요.']},
 {id:'p20261209e',d:'12월 9일',t:'🐺 새 직업: 야수조련사',items:['🐺 새 직업 <b>야수조련사</b>가 나왔어요! 사냥터의 몬스터를 길들여 데리고 다니는 <b>사냥터 특화</b> 직업이에요. (보스전에서는 조금 약해요)','🐾 <b>길들이기</b>: 일반 몬스터를 잡으면 가끔 동료가 돼요 (최대 3마리, 30마리 안에 꼭 한 번). 동료는 저장되고, 1.2초마다 가까운 적을 물어요.','💪 <b>강한 사냥터에서 길들인 동료일수록 강해요.</b> 지금 사냥터보다 약한 곳에서 데려온 동료는 힘이 약해지니, 더 센 곳에서 새 동료를 길들여 보세요! (꽉 차 있으면 가장 약한 동료와 바뀌어요)','🎯 [사냥감 지정]으로 동료들이 노릴 적을 정할 수 있고, [야성 해방]으로 동료를 거대하게 만들 수 있어요.','🦴 1~13차 스킬 모두 새 스킬이에요: 채찍 휘두르기 · 사냥감 지정 · 무리 돌격 · 덫 놓기 · 야성 해방 · 대이동 · 야수왕의 부름 · 먹이 사슬 · 코뿔소 돌진 · 천둥발굽 · 야수왕 강림 · 백수의 행진 · 대지의 아가리 · 야생의 심판','🎫 출시 기념으로 모두에게 <b>직업 변경권 2장</b>을 더 드려요!']},
 {id:'p20261209d',d:'12월 9일',t:'🌩️ 새 직업: 폭풍술사',items:['🌩️ 새 직업 <b>폭풍술사</b>가 나왔어요! 바람과 번개를 다루는 <b>사냥터 특화</b> 직업이에요. (보스전에서는 조금 약해요)','🌩️ <b>폭풍 게이지</b>: 몬스터를 40마리 잡으면 자동으로 <b>폭풍 해방</b> · 화면의 모든 적에게 번개 3번 (각 120%). 캐릭터 머리 위 막대로 게이지를 볼 수 있어요.','⚡ <b>정전기 낙인</b>: 낙인 찍힌 적이 쓰러지면 가까운 적 2마리에게 전기가 튀어요. [우레 낙인 폭발]로 한꺼번에 터뜨릴 수도 있어요.','🔮 1~13차 스킬 모두 다른 직업과 겹치지 않는 새 스킬이에요: 돌풍 탄 · 정전기 낙인 · 뇌운 소환 · 하강 기류 · 폭풍 전선 · 볼 라이트닝 · 피뢰침 낙인 · 우박 폭풍 · 태풍의 왕관 · 슈퍼셀 · 하늘이 무너지는 날 · 세계 폭풍','🎫 출시 기념으로 모두에게 <b>직업 변경권 2장</b>을 드려요!']},
 {id:'p20261209c',d:'12월 9일',t:'🗺️ Lv.2000 이후 새 사냥터 6곳',items:['🗺️ Lv.2000 이후에 <b>새 사냥터 6곳</b>이 생겼어요! 이제 2000~2500 사이 사냥터가 훨씬 촘촘해져요.','☁️ <b>하늘 고래 항로</b> (Lv.2044) · 🔥 <b>용광로의 심장</b> (Lv.2169) · 🍖 <b>발할라 연회장</b> (Lv.2294)','🕳️ <b>블랙홀 해구</b> (Lv.2419) · 🎡 <b>한밤의 놀이공원</b> (Lv.2438) · ⏱️ <b>시간이 멈춘 정거장</b> (Lv.2488)','장비와 재료는 같은 지역 사냥터 것이 나와요. 각 사냥터마다 새 보스도 있어요!']},
@@ -11203,8 +11205,22 @@ const st=mineR?`<span style="color:#7be08a">🎓 내 멘티</span>`:mt?`멘토: 
 const prog=mt?` · 보상 ${MT_MS.map(m=>done.includes(m)||lv>=m?`<span style="color:#7be08a">✔${m}</span>`:`<span style="color:var(--muted)">${m}</span>`).join(' ')}`:'';
 return`<div class="st" style="padding:4px 0;border-top:1px solid rgba(255,255,255,.06)"><b style="color:${(JOBS[r.job]||JOBS.none).color}">${esc(r.nick)}</b> Lv.${lv} · ${st}${prog}${nx?` <span class="lab">다음 Lv.${nx}</span>`:''}</div>`}).join(''):'<div class="st" style="color:var(--muted)">지금은 Lv.1000 미만 친구가 없어요.</div>')+(S.lv>=MT_LV?'<div class="st" style="color:var(--muted);margin-top:4px">멘토는 멘티 쪽에서 정해요. 멘토가 없는 친구에게 나를 멘토로 정해 달라고 말해 보세요!</div>':'')+'</details>'}catch(e){}
 return h+'</div>'}
+/* 🏃 성장의 시련 (Lv.1000 미만 · 하루 1번 성공) */
+const GT_N=60,GT_SEC=120;
+function gtRec(){if(!S.gt||typeof S.gt!=='object')S.gt={d:'',st:''};return S.gt}
+const gtDone=()=>gtRec().d===kstDay()&&gtRec().st==='ok';
+function gtStart(){const G=gtRec();if(S.lv>=CATCH_LV)return log(`성장의 시련은 Lv.${CATCH_LV} 미만만 할 수 있어요.`,'#ff5d6c');if(gtDone())return log('오늘의 성장의 시련은 이미 성공했어요. 내일 또 만나요!','#9aa1c4');
+if(S.town||S.raid||WB||DUEL)return log('사냥터에서 시작해 주세요!','#ff5d6c');if(noExpAt(S.lv,areaReq(S.map,S.zone|0)))return log('레벨에 맞는 사냥터(경험치를 받는 곳)에서 시작해 주세요!','#ff5d6c');
+Object.assign(G,{st:'on',k:0,end:Date.now()+GT_SEC*1000,d:kstDay()});sfx('job');text(P.x,P.y-110,'🏃 성장의 시련 시작!','#7be08a',22,1.4);log(`🏃 <b style="color:#7be08a">성장의 시련</b> 시작! ${GT_SEC/60}분 안에 몬스터 <b>${GT_N}마리</b>를 잡으세요.`,'#7be08a');save();dirty=1}
+function gtKill(){const G=gtRec();if(G.st!=='on'||S.town)return;G.k=(G.k|0)+1;if(G.k>=GT_N){let need=0;for(let i=0;i<3;i++)need+=expNeed(S.lv+i);G.st='ok';G.d=kstDay();const st=10+maxTier()*4;S.stones+=st;log(`🏃 <b style="color:#ffcf4a">성장의 시련 성공!</b> 약 3레벨만큼의 경험치와 강화석 ${st}개를 받았어요!`,'#ffcf4a');text(P.x,P.y-120,'🎉 시련 성공!','#ffcf4a',26,1.6);sfx('levelup');gainExp(need);save();dirty=1}}
+function gtTick(){const G=gtRec();let el=document.getElementById('gtMini');const on=G.st==='on';if(on&&Date.now()>G.end){G.st='';log('⏰ 성장의 시련 시간이 끝났어요. 오늘 다시 도전할 수 있어요!','#ff8a3d');save();dirty=1}
+if(!el){if(!on)return;el=document.createElement('div');el.id='gtMini';el.style.cssText='position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 8px);z-index:61;font:400 15px Jua,sans-serif;padding:5px 14px;border-radius:12px;background:rgba(10,24,14,.88);border:1.5px solid #7be08a;color:#c8ffd8;pointer-events:none';document.body.appendChild(el)}
+el.hidden=!(G.st==='on');if(G.st==='on')el.textContent=`🏃 성장의 시련 · ${G.k|0}/${GT_N}마리 · ${Math.max(0,Math.ceil((G.end-Date.now())/1000))}초`}
+setInterval(()=>{try{gtTick()}catch(e){}},500);
+function gtCard(){if(S.lv>=CATCH_LV)return'';const G=gtRec(),done=gtDone(),on=G.st==='on',c=catchMul();
+return`<div class="card" style="margin-bottom:10px;border-color:#7be08a88"><div class="nm" style="color:#9ff0a0">🏃 성장의 시련 <span class="lab">Lv.${CATCH_LV} 미만 · 하루 1번</span></div><div class="st">레벨에 맞는 사냥터에서 <b>${GT_SEC/60}분 안에 몬스터 ${GT_N}마리</b>를 잡으면 <b>약 3레벨만큼의 경험치</b> + 강화석! 실패하면 같은 날 다시 도전할 수 있어요.</div>${c>1?`<div class="st" style="color:#7be08a;margin-top:4px">🚀 지금 따라잡기 부스터로 사냥 경험치 ×${c}</div>`:''}<div class="acts">${done?'<span class="st" style="color:#ffcf4a">✅ 오늘은 성공했어요! 내일 또 만나요</span>':on?`<span class="st">진행 중 · ${G.k|0}/${GT_N}마리</span>`:'<button class="btn primary sm" data-a="gtGo">시작하기</button>'}</div></div>`}
 function questTab(){ensureDaily();const q=qs(),E=epicCur();
-let h=dlvCard()+mtCard()+`<div class="sec">에픽 퀘스트 <span class="lab">${Math.min(q.ch,EPIC.length)}/${EPIC.length}장 완료</span></div>`;
+let h=gtCard()+dlvCard()+mtCard()+`<div class="sec">에픽 퀘스트 <span class="lab">${Math.min(q.ch,EPIC.length)}/${EPIC.length}장 완료</span></div>`;
 if(!E)h+=`<div class="card"><div class="nm" style="color:var(--gold)">🎉 모든 장을 끝냈어요!</div><div class="st">바람 마을에 평화가 돌아왔어요. 고마워요, 모험가님!</div></div>`;
 else{const lock=S.lv<MAPS[E.map].req;h+=`<div class="card" style="margin-bottom:10px"><div class="nm" style="color:var(--gold)">${E.t} <span class="lab">${q.ch+1}/${EPIC.length}</span></div>
 ${q.acc?`<div class="st" style="margin:6px 0">${E.intro.join('<br>')}</div><div class="nm" style="margin-top:6px">목표: ${objText(E,q.n)}</div>${E.obj.type==='boss'?'<div class="st">보스는 해당 사냥터의 [지도] 탭에서 소환할 수 있어요.</div>':''}<div class="st">보상: ${E.rw.title?`🏷️ 칭호 <b style="color:${TITLES[E.rw.title].c}">「${TITLES[E.rw.title].n}」</b> + `:''}${E.rw.epic?'⭐ 전설 「'+(E.rw.epic===2?'새벽':'바람')+'의 무기」 + ':''}경험치 ${fmt(E.rw.exp)} · ${fmt(E.rw.gold)} G · 강화석 ${E.rw.stones}${E.rw.protect?' · 파괴 방지 '+E.rw.protect:''}</div>
@@ -12082,7 +12098,7 @@ addEventListener('pagehide',()=>{save();cloudSave(true)});addEventListener('befo
 }
 </script>
 <div id="verBar" hidden style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;background:#1c2140;border:1px solid #ffcf4a;color:#fff;border-radius:12px;padding:10px 14px;font:14px 'Noto Sans KR',sans-serif;box-shadow:0 8px 30px #0008">새 버전이 나왔어요. <button type="button" style="margin-left:8px;background:#ffcf4a;color:#1c0f05;border:0;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer" onclick="location.replace(location.pathname+'?v='+Date.now())">지금 업데이트</button></div>
-<script>(function(){var B='c61c050b59d5';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
+<script>(function(){var B='767eb06ed638';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
 if(first&&!sessionStorage.getItem('upd_'+m[1])){sessionStorage.setItem('upd_'+m[1],'1');location.replace(location.pathname+'?v='+m[1]);return}document.getElementById('verBar').hidden=false}catch(e){}}
 setTimeout(function(){chk(true)},300);setInterval(function(){chk(false)},180000)})();</script>
 </body>
