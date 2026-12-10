@@ -1645,9 +1645,9 @@ const QZ_OX=[['고래는 물고기다',0],['펭귄은 날지 못한다',1],['지
 function qzShuf(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function qzMake(kind,id){const r=(x,y)=>x+Math.floor(Math.random()*(y-x+1));
 if(kind==='num'){const t=r(0,3);let s,a;if(t===0){const x=r(2,9),y=r(2,9),z=r(2,9);s=`${x} + ${y} × ${z} = ?`;a=x+y*z}else if(t===1){const x=r(2,9),y=r(2,9),z=r(2,6);s=`(${x} + ${y}) × ${z} = ?`;a=(x+y)*z}else if(t===2){const x=r(3,9),y=r(3,9),z=r(1,9);s=`${x} × ${y} − ${z} = ?`;a=x*y-z}else{const k=r(2,3);const q=[r(1,5)];for(let i=0;i<4;i++)q.push(q[q.length-1]*k);a=q.pop();s=`${q.join(', ')}, ?`}
-const o=new Set([a]);const dl=[-10,-5,-3,-2,-1,1,2,3,5,10];while(o.size<4){const v=a+dl[r(0,dl.length-1)];if(v>0)o.add(v)}const op=qzShuf([...o]);return{id,k:'num',s,o:op.map(String),a:op.indexOf(a),t:13,tm:13}}
+const o=new Set([a]);const dl=[-10,-5,-3,-2,-1,1,2,3,5,10];while(o.size<4){const v=a+dl[r(0,dl.length-1)];if(v>0)o.add(v)}const op=qzShuf([...o]);return{id,k:'num',s,o:op.map(String),a:op.indexOf(a),t:10,tm:10}}
 if(kind==='ox'){const q=QZ_OX[r(0,QZ_OX.length-1)];return{id,k:'ox',s:q[0],o:['⭕ 맞다','❌ 아니다'],a:q[1]?0:1,t:10,tm:10}}
-const q=QZ_TRI[r(0,QZ_TRI.length-1)],o=qzShuf(q[1].slice());return{id,k:'tri',s:q[0],o,a:o.indexOf(q[1][0]),t:11,tm:11}}
+const q=QZ_TRI[r(0,QZ_TRI.length-1)],o=qzShuf(q[1].slice());return{id,k:'tri',s:q[0],o,a:o.indexOf(q[1][0]),t:10,tm:10}}
 function qzPlates(k){const w=k>=4?170:k===3?210:260,xs=k>=4?[150,370,590,810]:k===3?[180,480,780]:k===2?[290,670]:[480];return xs.slice(0,k).map(x=>({x,w}))}
 function qzAt(x,y,k){if(!(y>=GROUND-12))return-1;const L=qzPlates(k);for(let i=0;i<L.length;i++)if(Math.abs(x-L[i].x)<=L[i].w/2)return i;return-1}
 function rfPeople(){const o=[];if(P.dead<=0)o.push({x:P.x,y:P.y});for(const p of NET.mapPeers){const R=NET.remotes[p.peer],pr=p.presence||{};if(!R||pr.dd)continue;o.push({x:+R.x,y:+R.y})}return o}
@@ -1672,17 +1672,18 @@ function rfApplyRes(r){const T=TOWER;if(!T||!r||(T.lr|0)>=r.id)return;T.lr=r.id;
 if(P.dead<=0){if(me!==r.a){P.hp=Math.max(1,P.hp-ST.hp*clamp(+r.dm||.25,0,.6));text(P.x,P.y-90,me<0?'❌ 발판 밖!':'❌ 오답!','#ff5d6c',22,1.2);sfx('hurt');shake=Math.max(shake,.25)}else{text(P.x,P.y-90,'⭕ 정답!','#5fe08a',22,1.2);sfx('enhOk')}}
 if(r.ok&&r.qz)T.bx=(T.bx||0)+.05;
 log(`${r.ok?'⭕':'❌'} 정답은 <b>${esc(r.s)}</b> — ${r.ok?'파티 과반이 맞혔어요!'+(r.qz?' (경험치 보너스 +0.05레벨분)':''):'과반이 못 맞혔어요…'}`,r.ok?'#5fe08a':'#ff8a8a')}
-function rfQzTick(dt,onRes){const T=TOWER,q=T.q;q.t-=dt;const v=qzVote(q.o.length),all=v.on===v.n&&v.c.some(x=>x===v.n);q.h=all?(q.h||0)+dt:0;
-if(q.t<=0||q.h>1.2){const ok=v.c[q.a]>=Math.ceil(v.n/2);const res={id:q.id,a:q.a,k:q.o.length,ok:ok?1:0,dm:T.ft==='lk'||T.ft==='r1'?.2:T.ft==='r3'?.35:.25,s:q.o[q.a],qz:T.ft==='qz'?1:0};T.q=null;T.res=res;rfApplyRes(res);T.qi=(T.qi|0)+1;onRes(ok);T.gap=T.ft==='r2'?6:T.ft==='r3'?8:1.8;rfSend()}}
+function rfQzTick(dt,onRes){const T=TOWER,q=T.q;q.t-=dt;const v=qzVote(q.o.length),all=v.on===v.n&&v.c.some(x=>x===v.n);q.h=0;
+if(q.t<=0){const ok=v.c[q.a]>=Math.ceil(v.n/2);const res={id:q.id,a:q.a,k:q.o.length,ok:ok?1:0,dm:T.ft==='lk'||T.ft==='r1'?.2:T.ft==='r3'?.35:.25,s:q.o[q.a],qz:T.ft==='qz'?1:0};T.q=null;T.res=res;rfApplyRes(res);T.qi=(T.qi|0)+1;onRes(ok);T.gap=T.ft==='r2'?6:T.ft==='r3'?8:1.8;rfSend()}}
 function rfQzLoop(dt,kinds,max,done,onRes){const T=TOWER;if(T.q){rfQzTick(dt,onRes);return false}T.gap=(T.gap==null?1.5:T.gap)-dt;if(T.gap>0)return false;if((T.qi|0)>=max||done())return true;
 T.qid=Math.max(T.qid|0,T.lr|0)+1;T.q=qzMake(kinds[(T.qi|0)%kinds.length],T.qid);sfx('step');rfSend();return false}
 function rfDoors(nf){if(nf===5||nf===10)return[{ft:'boss',mu:nf===10&&Math.random()<.5?rfRndMu():''}];const T=TOWER,W8=[['bat',3],['eli',2],['tre',T.tre?0:1.2],['qz',2],['lk',1.6],['df',1.6]].filter(x=>x[1]>0),n=Math.random()<.35?2:3,o=[];
 while(o.length<n&&W8.length){let s=0;for(const x of W8)s+=x[1];let r=Math.random()*s,i=0;for(;i<W8.length-1;i++){r-=W8[i][1];if(r<=0)break}o.push({ft:W8[i][0],mu:nf>=2&&Math.random()<.55?rfRndMu():''});W8.splice(i,1)}return o}
 function rfRndMu(){const k=Object.keys(RF_MU);return k[Math.floor(Math.random()*k.length)]}
-function rfSpawn(cnt,elite,edge){const T=TOWER,f=T.f,bs=(T.ft==='boss'||T.ft==='r3')&&cnt==null,mul=T.ru?1.5*Math.pow(1.2,f-1):.9*Math.pow(1.13,f-1),pn=clamp(1+NET.mapPeers.length,1,RF_PT);let n=cnt!=null?cnt:bs?1:elite?Math.min(4,2+Math.floor(f/4)):Math.min(12,6+Math.floor(f/3));if(cnt==null&&!bs&&T.mu==='haste')n=Math.round(n*1.5);
-for(let i=0;i<n;i++){let m;try{m=spawnMob(bs)}catch(e){continue}if(!m)continue;m.tw=1;m.team=null;let hm=(bs?mul*.55:mul)*(1+.75*(pn-1));if(elite){hm*=3.2;m.atk*=1.3;m.n='💀 정예 '+m.n}if(T.mu==='giant')hm*=1.4;
+function rfSpawn(cnt,elite,edge){const T=TOWER,f=T.f,bs=(T.ft==='boss'||T.ft==='r3')&&cnt==null,mul=T.ru?1.5*Math.pow(1.2,f-1):1.5*Math.pow(1.18,f-1),pn=clamp(1+NET.mapPeers.length,1,RF_PT);let n=cnt!=null?cnt:bs?1:elite?Math.min(4,2+Math.floor(f/4)):Math.min(12,6+Math.floor(f/3));if(cnt==null&&!bs&&T.mu==='haste')n=Math.round(n*1.5);
+for(let i=0;i<n;i++){let m;try{m=spawnMob(bs)}catch(e){continue}if(!m)continue;m.tw=1;m.team=null;let hm=(bs?mul*(T.ru?.55:1.1):mul)*(1+.75*(pn-1));if(elite){hm*=3.2;m.atk*=1.3;m.n='💀 정예 '+m.n}if(T.mu==='giant')hm*=1.4;
 m.maxhp=m.hp=Math.round(m.maxhp*hm);m.atk=Math.round(m.atk*Math.pow(mul,.85));m.def=Math.round(m.def*Math.pow(mul,.5));m.aggro=99;if(bs){m.n=T.ru?`🏛️ 유적의 수호자 ${m.n}`:`🌀 균열의 지배자 ${m.n}`;if(T.ru){m.maxhp=m.hp=Math.round(m.maxhp*2.5)}}if(edge){m.plat=0;m.x=i%2?W-30:30;m.aggro=0}}
 if(bs){log(T.ru?`<b style="color:#ff6a3d">🏛️ 유적의 수호자</b>가 깨어났다! 수호자가 내는 퀴즈를 맞히면 약점이 드러나요!`:`<b style="color:#ff6a3d">🌀 ${f}층 균열의 지배자</b>이(가) 나타났다!`);shake=.4}}
+function rfMini(){const T=TOWER,f=T.f,mul=1.5*Math.pow(1.18,f-1),pn=clamp(1+NET.mapPeers.length,1,RF_PT);let m;try{m=spawnMob(true)}catch(e){return}if(!m)return;m.tw=1;m.team=null;m.maxhp=m.hp=Math.round(m.maxhp*mul*.6*(1+.75*(pn-1))*(T.mu==='giant'?1.4:1));m.atk=Math.round(m.atk*Math.pow(mul,.85));m.def=Math.round(m.def*Math.pow(mul,.5));m.aggro=99;m.n=`👹 ${f}층 수문장 ${m.n}`;log(`<b style="color:#ff6a3d">👹 ${f}층 수문장</b>이(가) 나타났다!`);shake=Math.max(shake,.3)}
 function rfOnClear(f){const T=TOWER;if(!T||!T.rift||(T.cl|0)>=f)return;T.cl=f;if(T.cards)rfPick(0,1);if(T.ru){P.hp=Math.min(ST.hp,P.hp+ST.hp*.3);sfx('lvl');flash=Math.max(flash,.25);text(P.x,P.y-110,`🏛️ ${RU_NAME[f]||''} 돌파!`,RU_C,22,1.6);if(f<3)log(`🏛️ <b style="color:${RU_C}">${f}. ${RU_NAME[f]}</b> 돌파! 곧 다음 방으로 넘어가요.`,RU_C);rfEmitP();return}const ft=T.ft||'bat',fail=ft==='df'&&T.dff;
 if(!rfCur('dry'))P.hp=Math.min(ST.hp,P.hp+ST.hp*(ft==='tre'?1:.2));
 if(fail){P.hp=Math.max(1,P.hp-ST.hp*.3);text(P.x,P.y-110,'💔 봉인석이 깨졌어요','#ff5d6c',22,1.6);log('💔 봉인석이 깨졌어요… 이번 층은 파편 없이 넘어가요.','#ff8a8a');sfx('hurt')}
@@ -1699,12 +1700,12 @@ if(!isHost()){if(T.st==='fight'||T.st==='fork')T.t+=dt;else T.cd-=dt;if(T.q)T.q.
 T.sT=(T.sT||0)+dt;if(T.sT>.4){T.sT=0;rfSend()}
 const ft=T.ft||'bat',pn=clamp(1+NET.mapPeers.length,1,RF_PT);
 if(T.st==='cd'){T.cd-=dt;if(T.cd<=0){T.st='fight';T.t=+T.rt||0;T.rt=0;T.seen=0;T.ns=0;T.qi=0;T.qn=0;T.gap=1.5;T.sub='w';T.stn=1;T.dff=0;T.sp=0;T.q=null;
-if(ft==='bat'||ft==='boss')rfSpawn();else if(ft==='eli')rfSpawn(null,1);else if(ft==='lk')rfSpawn(3+pn);else if(ft==='r1')rfSpawn(5+2*pn);else if(ft==='r3')rfSpawn();rfSend()}return}
+if(ft==='bat'||ft==='boss')rfSpawn();else if(ft==='eli')rfSpawn(null,1);else if(ft==='lk')rfSpawn(3+pn);else if(ft==='r1')rfSpawn(5+2*pn);else if(ft==='r3')rfSpawn();T.qd=0;if(!T.ru&&['bat','eli','lk','qz','df'].includes(ft))rfMini();rfSend()}return}
 if(T.st==='fight'){T.t+=dt;const live=mobs.filter(m=>!m.dying&&m.hp>0&&!m.pv);if(live.length)T.seen=1;
 const clr=()=>{T.st='clr';T.cd=1.5;T.cw=0;T.q=null;rfOnClear(T.f);if(T.f>=rfMax()){T.ek='clear';T.st='end';rfSend();T.st='fight';twEnd('clear');return}rfSend()};
 if(ft==='bat'||ft==='eli'||ft==='boss'){if(!live.length&&!T.seen){T.ns+=dt;if(T.ns>4){T.ns=0;ft==='eli'?rfSpawn(null,1):rfSpawn()}}if(!live.length&&T.seen){clr();return}}
 else if(ft==='tre'){if(T.t>1.5){clr();return}}
-else if(ft==='qz'){if(rfQzLoop(dt,['tri','ox','tri'],3,()=>false,ok=>{if(!ok)rfSpawn(2)})){mobs=[];clr();return}}
+else if(ft==='qz'){if(T.qd||rfQzLoop(dt,['tri','ox','tri'],3,()=>false,ok=>{if(!ok)rfSpawn(2)})){T.qd=1;if(!live.length){clr();return}}}
 else if(ft==='lk'){if(T.sub==='w'){if(!live.length&&(T.seen||T.t>3)){T.sub='q';T.gap=1}}else if(rfQzLoop(dt,['num'],6,()=>(T.qn|0)>=3,ok=>{if(ok)T.qn=(T.qn|0)+1;else rfSpawn(2)})){mobs=[];clr();return}}
 else if(ft==='df'){T.sp-=dt;if(T.sp<=0){T.sp=3;if(live.length<4+2*pn)rfSpawn(2,0,1)}
 let near=0;for(const m of live){if(!(m.aggro>0)&&m.plat===0){const dx=480-m.x;if(Math.abs(dx)>36){const d=Math.sign(dx);m.x+=d*70*dt;m.dir=d}}if(m.plat===0&&Math.abs(m.x-480)<60)near++}
@@ -1720,8 +1721,8 @@ if(T.seen)rfQzLoop(dt,['tri','num','ox'],99,()=>false,ok=>{const B=live.find(m=>
 if(T.t>rfTimeFt()){T.ek='time';T.st='end';rfSend();T.st='fight';twEnd('time')}return}
 if(T.st==='clr'&&T.ru){T.cd-=dt;if(T.cd<=0){const ot=S.map;twSetFloor(T.f+1);if(S.map!==ot)setPlats();rfFloorIn('r'+T.f,'',T.f);T.st='cd';T.cd=2.5;rfSend()}return}
 if(T.st==='clr'){T.cd-=dt;T.cw=(T.cw||0)+dt;if(T.cd<=0&&(rfAllPicked()||T.cw>20)){T.st='fork';T.doors=rfDoors(T.f+1);T.t=0;T.fh=0;T.fv=null;mobs=[];rfSend();log(`🚪 <b>갈림길</b>! 가고 싶은 문 앞 발판에 서세요. ${IX.party&&IX.party.members.length>1?'가장 많이 선 문으로 가요.':''}`,RF_C)}return}
-if(T.st==='fork'){T.t+=dt;const D=T.doors||[{ft:'bat',mu:''}],v=qzVote(D.length),all=v.on===v.n&&v.c.some(x=>x===v.n);T.fv=v.c;T.fh=all?(T.fh||0)+dt:0;
-if(T.t>12||T.fh>1.2||(D.length===1&&T.t>3)){const mx=Math.max(...v.c),ids=v.c.map((x,i)=>x===mx?i:-1).filter(i=>i>=0),d=D[ids[Math.floor(Math.random()*ids.length)]];const ot=S.map;twSetFloor(T.f+1);if(S.map!==ot)setPlats();if(d.ft==='tre')T.tre=1;rfFloorIn(d.ft,d.mu,T.f);T.st='cd';T.cd=1.5;rfSend()}}}
+if(T.st==='fork'){T.t+=dt;const D=T.doors||[{ft:'bat',mu:''}],v=qzVote(D.length),all=v.on===v.n&&v.c.some(x=>x===v.n);T.fv=v.c;T.fh=0;
+if(T.t>10){const mx=Math.max(...v.c),ids=v.c.map((x,i)=>x===mx?i:-1).filter(i=>i>=0),d=D[ids[Math.floor(Math.random()*ids.length)]];const ot=S.map;twSetFloor(T.f+1);if(S.map!==ot)setPlats();if(d.ft==='tre')T.tre=1;rfFloorIn(d.ft,d.mu,T.f);T.st='cd';T.cd=1.5;rfSend()}}}
 function rfStone(){const T=TOWER;if(!T||!T.rift||S.town)return;ctx.save();if((T.ft==='df'||T.ft==='r2')&&T.st==='fight'){const x=480,y=GROUND,s=T.stn==null?1:T.stn,tt=performance.now()/500;ctx.shadowColor='#5fe08a';ctx.shadowBlur=18+6*Math.sin(tt);ctx.fillStyle=s>.3?'#5fe08a':'#ff8a5a';ctx.beginPath();ctx.moveTo(x,y-110);ctx.lineTo(x+26,y-55);ctx.lineTo(x,y);ctx.lineTo(x-26,y-55);ctx.closePath();ctx.fill();ctx.shadowBlur=0;ctx.fillStyle='rgba(255,255,255,.55)';ctx.beginPath();ctx.moveTo(x,y-100);ctx.lineTo(x+8,y-58);ctx.lineTo(x,y-20);ctx.closePath();ctx.fill();
 ctx.fillStyle='rgba(0,0,0,.6)';ctx.fillRect(x-40,y-128,80,9);ctx.fillStyle=s>.3?'#5fe08a':'#ff5d6c';ctx.fillRect(x-40,y-128,80*s,9);ctx.font='13px '+JUA;ctx.textAlign='center';ctx.fillStyle='#e8ffe8';ctx.fillText(`봉인석 ${Math.ceil(s*100)}%`,x,y-134)}ctx.restore()}
 function rfDrawWorld(){const T=TOWER;if(!T||!T.rift||S.town)return;rfStone();ctx.save();
@@ -1739,7 +1740,7 @@ function rfDark(){const T=TOWER;if(!T||!T.rift||S.town||T.mu!=='dark'||T.st==='f
 function rfHud(){const T=TOWER,ft=T.ft||'bat',F=RF_FT[ft];ctx.save();ctx.textAlign='center';ctx.fillStyle='rgba(16,10,34,.86)';rr(W/2-190,118,380,54,12);ctx.fill();ctx.strokeStyle=RF_C+'88';ctx.lineWidth=1.5;rr(W/2-190,118,380,54,12);ctx.stroke();
 ctx.font='18px '+JUA;{const a=T.ru?`🏛️ 협동 유적 ${T.f}/3 · `:`🌀 ${T.f}/${RF_MAXF}층 · `,b=F.n+(T.mu?' · '+RF_MU[T.mu].n:''),wa=ctx.measureText(a).width,wb=ctx.measureText(b).width,x0=W/2-(wa+wb)/2;ctx.textAlign='left';ctx.fillStyle=RF_C;ctx.fillText(a,x0,141);ctx.fillStyle=F.c;ctx.fillText(b,x0+wa,141);ctx.textAlign='center'}
 const live=mobs.filter(m=>!m.dying&&m.hp>0&&!m.pv).length,tl=Math.max(0,Math.ceil(rfTimeFt()-T.t)),pp=NET.mapPeers.length?` · 👥 ${1+NET.mapPeers.length}명`:'';let s='';
-if(T.st==='cd')s='곧 시작해요…';else if(T.st==='clr'&&T.ru)s='✨ 돌파! 다음 방으로 가요';else if(T.st==='clr')s=T.cards?'🌀 파편을 고르세요 (1·2·3·4)':'✨ 돌파! 모두 파편을 고르면 갈림길로';else if(T.st==='fork')s=`🚪 갈림길 — 가고 싶은 문 발판에 서세요 · ${Math.max(0,Math.ceil(12-T.t))}초`;else if(T.st==='end')s='도전 끝';
+if(T.st==='cd')s='곧 시작해요…';else if(T.st==='clr'&&T.ru)s='✨ 돌파! 다음 방으로 가요';else if(T.st==='clr')s=T.cards?'🌀 파편을 고르세요 (1·2·3·4)':'✨ 돌파! 모두 파편을 고르면 갈림길로';else if(T.st==='fork')s=`🚪 갈림길 — 가고 싶은 문 발판에 서세요 · ${Math.max(0,Math.ceil(10-T.t))}초`;else if(T.st==='end')s='도전 끝';
 else if(ft==='qz')s=`❓ 문제 ${Math.min(3,(T.qi|0)+(T.q?1:0))}/3 · 정답 발판에 서세요`;else if(ft==='lk')s=T.sub==='w'?`🔢 문지기를 쓰러뜨려요 · 남은 ${live} · ⏱ ${tl}초`:`🔢 자물쇠 ${T.qn|0}/3 · ⏱ ${tl}초`;else if(ft==='df')s=`🛡️ 봉인석 ${Math.ceil((T.stn==null?1:T.stn)*100)}% · 버티기 ${Math.max(0,Math.ceil(45-T.t))}초`;else if(ft==='tre')s='🎁 보물 상자를 열어요…';else if(ft==='r1')s=T.sub==='w'?`🗝️ 문지기를 쓰러뜨려요 · 남은 ${live} · ⏱ ${tl}초`:`🗝️ 자물쇠 ${T.qn|0}/3 · 정답 발판에 서세요 · ⏱ ${tl}초`;else if(ft==='r2')s=`🛡️ 봉인석 ${Math.ceil((T.stn==null?1:T.stn)*100)}% · 버티기 ${Math.max(0,Math.ceil(60-T.t))}초 · 퀴즈를 맞히면 봉인석 회복!`;else if(ft==='r3')s=`👹 수호자의 퀴즈를 맞혀 약점을 드러내요 · ⏱ ${tl}초`;else s=`남은 몬스터 ${live} · ⏱ ${tl}초`;
 ctx.font='13px '+FONT;ctx.fillStyle=T.st==='fight'&&tl<=15&&tl<900?'#ff5d6c':'#dde';ctx.fillText(s+pp,W/2,162);
 const cur=T.cur?Object.entries(T.cur).filter(([,v])=>v):[];if(cur.length){ctx.font='12px '+FONT;ctx.fillStyle='#ff8a8a';ctx.fillText(cur.map(([k,v])=>RF_CUR[k].n.split(' ')[0]+(v>1?'×'+v:'')).join(' ')+' 저주 중',W/2,186)}
@@ -4885,6 +4886,7 @@ cd[type]=S.raid?Math.max(POT_CD,3):POT_CD;dirty=1;sfx('potion');
 /* ---------- 자동 사냥 ---------- */
 const AT={id:null,t:0,prog:1e9,stuck:0,pl:null,plT:0,mv:false,esc:null,escT:0};
 function autoIntent(){
+if(TOWER&&!S.town&&(TOWER.q||TOWER.st==='fork'||TOWER.st==='clr'||TOWER.st==='cd'))return{};
 const I={},now=performance.now()/1000,ok=m=>m&&!m.dying&&!locked(m);
 const sc=m=>{const dy=plats[m.plat].y-P.y;return Math.abs(m.x-P.x)+Math.abs(dy)*1.6+(Math.abs(dy)>=40?220:0)-(m.boss?300:0)};
 let best=AT.id?mobs.find(m=>m.id===AT.id):null;if(!ok(best))best=null;
@@ -4894,7 +4896,7 @@ if(P.onG&&now>AT.escT&&P.dead<=0){const WL=P.x<130,WR=P.x>W-130;if(WL||WR){const
 if(!bk.length&&(fr.length>=5||fr.some(m=>m.boss&&(m.x-P.x)*d<220)||(fr.length>=3&&P.hp<ST.hp*.5))){const far=Math.max(...fr.map(m=>(m.x-P.x)*d+m.w/2));AT.esc={d,x:clamp(P.x+d*(far+70),60,W-60),t0:now,t:now+1.6};AT.escT=now+7;AT.id=null;I[d>0?'right':'left']=1;I.jump=1;return I}}}
 let cand=null,cs=1e9;for(const m of mobs){if(!ok(m))continue;const d=sc(m);if(d<cs){cs=d;cand=m}}
 // 주변에 몬스터가 없으면 화면 가운데로 돌아가 다음 몬스터를 기다려요
-if(!cand){AT.id=null;if(P.onG&&P.plat===0&&!S.town&&Math.abs(P.x-W/2)>110)I[P.x<W/2?'right':'left']=1;return I}
+if(!cand){AT.id=null;if(!TOWER&&P.onG&&P.plat===0&&!S.town&&Math.abs(P.x-W/2)>110)I[P.x<W/2?'right':'left']=1;return I}
 if(!best)best=cand;else if(cand!==best){const bs=sc(best);if(cs<bs*.55-30||now-AT.t>9)best=cand}
 if(best.id!==AT.id){AT.id=best.id;AT.t=now;AT.prog=1e9;AT.stuck=0;AT.pl=null}
 {const d=sc(best);if(d<AT.prog-20){AT.prog=d;AT.stuck=now}else if(now-AT.stuck>4){AT.id=null;AT.stuck=now;return I}}
@@ -10788,6 +10790,7 @@ if(x==='tcx'){ixSend(T.u,'tcx',{tid:T.tid});return tradeEnd('교환을 취소했
 });
 /* ---------- 업데이트 소식 ---------- */
 const PATCH=[
+{id:'p20261211e',d:'12월 11일',t:'🌀 차원 균열 난이도 상향',items:['👹 이제 차원 균열 <b>모든 층에 수문장(보스)</b>이 나와요! (보물 층 제외) 퀴즈 층은 문제를 다 풀고 수문장까지 쓰러뜨려야 돌파해요. 5층 · 10층 지배자도 훨씬 강해졌어요.','💪 균열 몬스터가 전체적으로 강해졌어요. 층이 올라갈수록 더 빠르게 강해져요.','⏱ 퀴즈 · 자물쇠 · 갈림길 발판 고르기가 이제 항상 <b>10초</b>예요. 발판에 서도 바로 결정되지 않으니 천천히 고르세요. (협동 유적도 똑같아요)','🔧 자동 사냥을 켜 두면 몬스터가 없을 때 혼자 화면 가운데로 걸어가던 문제를 고쳤어요. 균열 · 유적 · 탑에서 퀴즈나 갈림길이 나오면 자동 사냥이 멈춰 있어서 원하는 발판으로 갈 수 있어요.']},
 {id:'p20261211d',d:'12월 11일',t:'🏛️ 협동 유적',items:['🏛️ 새 던전 <b>협동 유적</b>이 열렸어요! (Lv.1500+ · 하루 3번 · 파티 최대 6명 · 탑지기 세레스에게 말을 걸어요)','🚪 방 3개를 차례로 돌파해요: <b>🗝️ 봉인된 문</b>(문지기를 쓰러뜨리고 숫자 자물쇠 3개 풀기) → <b>🛡️ 봉인석 방어</b>(60초 동안 지키기 · 퀴즈를 맞히면 봉인석 회복 + 몬스터 피해) → <b>👹 유적의 수호자</b>(수호자가 내는 퀴즈를 맞히면 약점이 드러나 큰 피해!).','❓ 문제가 나오면 <b>정답이 적힌 발판 위에 서세요</b>. 파티 과반이 맞히면 성공이고, 틀린 발판에 서 있으면 HP가 깎여요.','💪 쓰러져도 5초 뒤 다시 일어나요 (경험치 손실 없음). 봉인석이 깨지거나 시간이 지나면 실패.','🎁 모두 돌파하면 경험치 약 <b>1.5레벨분</b> + 파티원 1명마다 +10%. 실패해도 돌파한 방마다 0.3레벨분을 받아요.']},
 {id:'p20261211c',d:'12월 11일',t:'🌀 차원 균열 대개편',items:['🚪 <b>갈림길</b>: 층을 깨고 파편을 고르면 문 2~3개가 나타나요. 문 앞 발판에 서서 다음 층을 골라요 (파티는 가장 많이 선 문으로, 모두 같은 문에 서면 바로 출발).','🏰 층 종류: ⚔️ 전투 · 💀 정예(강한 몬스터 · 파편 2번 · 경험치 보너스) · 🎁 보물(싸움 없음 · HP 모두 회복 · 파편 2번) · ❓ 퀴즈(상식 퀴즈 3문제) · 🔢 자물쇠(숫자 문제 3개를 맞혀야 열려요) · 🛡️ 봉인석(45초 동안 봉인석 지키기). 5층 · 10층은 👹 지배자!','❓ 퀴즈는 <b>정답이 적힌 발판 위에 서서</b> 맞혀요. 파티 과반이 맞히면 성공! 틀린 발판에 서 있으면 HP가 깎이고 몬스터가 나와요. 퀴즈를 맞힐 때마다 경험치 보너스.','🌑 문마다 <b>변이</b>가 붙기도 해요: 어둠(시야 좁음) · 거대화 · 폭탄(쓰러진 몬스터가 터짐) · 저중력 · 질풍(빨라지지만 몬스터 1.5배).','😈 가끔 파편 고르기에 <b>저주 거래</b>가 나와요. 파편을 2개 받는 대신 저주(받는 피해 증가 · 최대 HP 감소 · 회복 감소 중 하나)를 같이 받아요.']},
 {id:'p20261211b',d:'12월 11일',t:'🧪 상점 개인 버프 비약',items:['🧪 소비 상점에 <b>개인 버프 비약 4종</b>이 들어왔어요! 마시면 바로 <b>30분</b> 동안 효과가 있어요.','💪 힘의 비약 — 공격력 +20% (2조 G) · 🛡️ 철벽의 비약 — 방어력 +30% (1조 G) · ⚡ 신속의 비약 — 기본 공격 속도 +25% · 스킬 재사용 대기시간 -10% (1.5조 G) · 💥 파괴의 비약 — 치명타 피해량 +40% (2조 G)','✨ 직업 버프와 <b>따로 곱해져서 중첩</b>돼요. 효과가 남아 있을 때 또 사면 30분이 더해져요 (최대 2시간). 비싸니까 버튼을 <b>두 번</b> 눌러야 구매돼요.','🏆 랭킹 전투력에는 비약 효과가 들어가지 않아요.']},
@@ -12286,7 +12289,7 @@ addEventListener('pagehide',()=>{save();cloudSave(true)});addEventListener('befo
 }
 </script>
 <div id="verBar" hidden style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;background:#1c2140;border:1px solid #ffcf4a;color:#fff;border-radius:12px;padding:10px 14px;font:14px 'Noto Sans KR',sans-serif;box-shadow:0 8px 30px #0008">새 버전이 나왔어요. <button type="button" style="margin-left:8px;background:#ffcf4a;color:#1c0f05;border:0;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer" onclick="location.replace(location.pathname+'?v='+Date.now())">지금 업데이트</button></div>
-<script>(function(){var B='749f89e004f1';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
+<script>(function(){var B='e44ac62eedce';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
 if(first&&!sessionStorage.getItem('upd_'+m[1])){sessionStorage.setItem('upd_'+m[1],'1');location.replace(location.pathname+'?v='+m[1]);return}document.getElementById('verBar').hidden=false}catch(e){}}
 setTimeout(function(){chk(true)},300);setInterval(function(){chk(false)},180000)})();</script>
 </body>
