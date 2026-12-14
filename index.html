@@ -1291,7 +1291,7 @@ db.collection('bans').onSnapshot(sn=>{CLOUD.bans={};sn.docs.forEach(d=>CLOUD.ban
 }
 // --- 운영 탭
 const tsKo=t=>t?new Date(+t).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}):'-';
-const ADM_F=[['lv','레벨',1,2500],['reb','환생 횟수',0,10],['raidBonus','레이드 추가 입장',0,99],['rUsed','오늘 쓴 레이드 입장 (0으로 하면 5번 다시)',0,99],['spBonus','추가 스탯 포인트',0,1e7],['spS','스탯: 힘',0,1e7],['spL','스탯: 행운',0,1e7],['spM','스탯: 지혜(MP)',0,1e7],['spC','스탯: 집중력',0,2000],['spA','스탯: 민첩',0,2000],['spP','스탯: 관통',0,2500],['xAtk','보너스 공격력 %',-90,1e5],['xDef','보너스 방어력 %',-90,1e5],['xHp','보너스 체력 %',-90,1e5],['xCrit','보너스 치명타 %p',-50,80],['gold','골드',0,1e12],['stones','강화석',0,1e9],['protect','파괴 방지',0,1e6],['prot18','파괴 방지 (18강용)',0,1e6],['jobTicket','직업 변경권',0,99],['hpPot','HP 물약',0,1e6],['mpPot','MP 물약',0,1e6],['hpPot2','고급 HP 물약',0,1e6],['mpPot2','고급 MP 물약',0,1e6],['curePot','상태이상 회복 물약',0,1e6],['petStone','펫 강화석',0,1e9],['rmatEss','유물 정수 (레이드)',0,1e7],['gcore','신의 핵',0,1e6],['gsh','신의 파편',0,1e7],['rbc','환생의 결정',0,1e7],['ingr','식재료 (요리사)',0,1e6],['xc15','경험치 1.5배 쿠폰 (30분)',0,999],['xc2','경험치 2배 쿠폰 (30분)',0,999],['xc15s','경험치 1.5배 쿠폰 (15분)',0,999],['xc2s','경험치 2배 쿠폰 (15분)',0,999]];
+const ADM_F=[['lv','레벨',1,2500],['reb','환생 횟수',0,10],['raidBonus','레이드 추가 입장',0,99],['rUsed','오늘 쓴 레이드 입장 (0으로 하면 5번 다시)',0,99],['spBonus','추가 스탯 포인트',0,1e7],['spS','스탯: 힘',0,1e7],['spL','스탯: 행운',0,1e7],['spM','스탯: 지혜(MP)',0,1e7],['spC','스탯: 집중력',0,2000],['spA','스탯: 민첩',0,2000],['spP','스탯: 관통',0,2500],['xAtk','보너스 공격력 %',-90,1e5],['xDef','보너스 방어력 %',-90,1e5],['xHp','보너스 체력 %',-90,1e5],['xCrit','보너스 치명타 %p',-50,80],['gold','골드',0,1e12],['stones','강화석',0,1e9],['protect','파괴 방지',0,1e6],['prot18','파괴 방지 (18강용)',0,1e6],['jobTicket','직업 변경권',0,99],['hpPot','HP 물약',0,1e6],['mpPot','MP 물약',0,1e6],['hpPot2','고급 HP 물약',0,1e6],['mpPot2','고급 MP 물약',0,1e6],['curePot','상태이상 회복 물약',0,1e6],['petStone','펫 강화석',0,1e9],['rmatEss','유물 정수 (레이드)',0,1e7],['gcore','신의 핵',0,1e6],['gsh','신의 파편',0,1e7],['rbc','환생의 결정',0,1e7],['ingr','식재료 (요리사)',0,1e6],['xc15','경험치 1.5배 쿠폰 (30분)',0,999],['xc2','경험치 2배 쿠폰 (30분)',0,999],['xc15s','경험치 1.5배 쿠폰 (15분)',0,999],['xc2s','경험치 2배 쿠폰 (15분)',0,999],['xc25','경험치 2.5배 쿠폰 (30분)',0,999]];
 const okItem=it=>it&&typeof it==='object'&&RAR[it.rar]&&SLOTS[it.slot]&&TIERS[it.tier]!=null&&Object.hasOwn(SLOTS,it.slot);
 function dItems(d){const out=[];for(const sl of SLOT_ORDER)if(d.equip&&okItem(d.equip[sl]))out.push([d.equip[sl],true]);for(const it of Array.isArray(d.inv)?d.inv:[])if(okItem(it))out.push([it,false]);return out}
 // 🚨 이상 수치 감시 (운영자 전용): 랭킹·세이브를 10분마다 기록해서 갑자기 튄 친구를 찾아요
@@ -1558,13 +1558,13 @@ function sgDrop(m){if(!XMAS||S.town||S.raid||WB||DUEL||TOWER||TRIAL)return;const
 const c=m.boss?3:rnd()<.07?1:0;if(!c)return;R.n=Math.min(SG_NEED,(R.n|0)+c);text(m.x,mobY(m)-m.h-90,`🎁 잃어버린 선물 +${c} (${R.n}/${SG_NEED})`,'#ff6a6a',15,1.4);
 if(R.n>=SG_NEED)log(`🎅 <b style="color:#ff4a4a">잃어버린 선물</b>을 ${SG_NEED}개 모두 찾았어요! 마을의 <b>산타클로스</b>에게 가져다주세요.`,'#ff6a6a');dirty=1}
 function sgClaim(){if(!XMAS)return;const R=sgRec();if(R.done)return log('이미 선물을 받았단다. 고맙구나, 모험가!','#ff8a8a');if((R.n|0)<SG_NEED)return log(`아직 선물이 ${SG_NEED-(R.n|0)}개 더 필요하단다.`,'#ff8a8a');
-R.done=1;S.xc2=(S.xc2|0)+SG_REW;sfx('lvl');flash=.4;log(`🎅 <b style="color:#ff4a4a">산타클로스</b>: 호, 호, 호! 덕분에 아이들에게 선물을 전할 수 있겠구나! 보답으로 <b style="color:#ffcf4a">경험치 2배 쿠폰 (30분) ${SG_REW}장</b>을 받으렴! [가방]에서 쓸 수 있어요.`,'#ff6a6a');save();renderNpc();dirty=1}
+R.done=1;S.xc25=(S.xc25|0)+SG_REW;sfx('lvl');flash=.4;log(`🎅 <b style="color:#ff4a4a">산타클로스</b>: 호, 호, 호! 덕분에 아이들에게 선물을 전할 수 있겠구나! 보답으로 <b style="color:#ff8ad8">경험치 2.5배 쿠폰 (30분) ${SG_REW}장</b>을 받으렴! [가방]에서 쓸 수 있어요.`,'#ff6a6a');save();renderNpc();dirty=1}
 function santaTab(){const R=sgRec(),n=R.n|0,pc=Math.min(100,n/SG_NEED*100);
 return`<div class="card" style="border-color:#ff4a4a66"><div class="nm" style="color:#ff6a6a">🎅 잃어버린 선물 <span class="lab">크리스마스 이벤트</span></div>
 <div class="st" style="margin-top:6px;line-height:1.7">“호, 호, 호… 이를 어쩌면 좋니! 썰매를 타고 날아오다가 <b>선물 자루에 구멍</b>이 나는 바람에, 아이들에게 줄 선물을 사냥터 여기저기에 몽땅 흘려버렸단다. 몬스터들이 그 선물을 주워 가 버렸지 뭐냐…<br>모험가야, 사냥터의 몬스터를 물리치고 <b>잃어버린 선물 ${SG_NEED}개</b>를 찾아 주겠니? 꼭 보답하마!”</div>
 <div class="st" style="margin-top:8px">🎁 모은 선물 <b>${n}/${SG_NEED}</b></div><div style="height:10px;border-radius:6px;background:#2a2f4a;margin-top:4px;overflow:hidden"><div style="height:100%;width:${pc}%;background:linear-gradient(90deg,#ff4a4a,#ffcf4a)"></div></div>
 <div class="st" style="margin-top:6px">사냥터 몬스터를 잡으면 가끔 떨어져요 (보스는 3개). 레벨 차이로 경험치를 못 받는 사냥터 · 레이드 · 탑 · 균열에서는 나오지 않아요.</div>
-<div class="st" style="margin-top:4px">🎁 보상: <b style="color:#ffcf4a">경험치 2배 쿠폰 (30분) ${SG_REW}장</b> (캐릭터당 한 번)</div>
+<div class="st" style="margin-top:4px">🎁 보상: <b style="color:#ff8ad8">경험치 2.5배 쿠폰 (30분) ${SG_REW}장</b> (캐릭터당 한 번)</div>
 <div class="acts">${R.done?'<span class="st" style="color:#5fe08a">✅ 선물을 전해 줬어요. 메리 크리스마스!</span>':`<button class="btn primary" data-a="sgClaim" ${n>=SG_NEED?'':'disabled'}>🎁 선물 ${SG_NEED}개 전해 주기</button>`}</div></div>`}
 /* ---------- 크리스마스 ---------- */
 function xmasGift(){if(!XMAS)return;const d=kstDay();if(S.xmasDay===d)return log('오늘 선물은 이미 받았어. 내일 또 와… 딱히 기다리는 건 아니지만.','#9fe0ff');
@@ -1912,7 +1912,7 @@ const EV_DEFAULT={on:true,name:'경험치·드랍·골드 1.5배 이벤트',msg:
 let EVENT=undefined;
 const evNow=()=>{const e=EVENT===undefined||EVENT===null?EV_DEFAULT:EVENT;return e&&e.on&&Date.now()>=(+e.from||0)&&Date.now()<(+e.until||0)?e:null};
 const evSoon=()=>{const e=EVENT===undefined||EVENT===null?null:EVENT;return e&&e.on&&Date.now()<(+e.from||0)&&(+e.from||0)<(+e.until||0)?e:null};
-var XC={xc15:{m:1.5,d:1800,n:'경험치 1.5배 쿠폰 (30분)',c:'#9be08a'},xc2:{m:2,d:1800,n:'경험치 2배 쿠폰 (30분)',c:'#ffcf4a'},xc15s:{m:1.5,d:900,n:'경험치 1.5배 쿠폰 (15분)',c:'#9be08a'},xc2s:{m:2,d:900,n:'경험치 2배 쿠폰 (15분)',c:'#ffcf4a'}},XC_T=1800;
+var XC={xc15:{m:1.5,d:1800,n:'경험치 1.5배 쿠폰 (30분)',c:'#9be08a'},xc2:{m:2,d:1800,n:'경험치 2배 쿠폰 (30분)',c:'#ffcf4a'},xc15s:{m:1.5,d:900,n:'경험치 1.5배 쿠폰 (15분)',c:'#9be08a'},xc2s:{m:2,d:900,n:'경험치 2배 쿠폰 (15분)',c:'#ffcf4a'},xc25:{m:2.5,d:1800,n:'경험치 2.5배 쿠폰 (30분)',c:'#ff8ad8'}},XC_T=1800;
 function xcMul(){try{const b=S.xcB;return b&&b.t>0?clamp(+b.m||1,1,3):1}catch(e){return 1}}
 function useXc(k){const X=XC[k];if(!X||(S[k]|0)<=0)return;const b=S.xcB&&S.xcB.t>0?S.xcB:null;if(b&&+b.m!==X.m)return log(`다른 경험치 쿠폰(×${b.m})이 아직 ${Math.ceil(b.t/60)}분 남아 있어요. 끝난 뒤에 써 주세요.`,'#ff5d6c');if(b&&b.t+X.d>4*3600)return log('쿠폰 시간은 최대 4시간까지 모아 둘 수 있어요.','#ff5d6c');
 S[k]=(S[k]|0)-1;S.xcB={m:X.m,t:(b?b.t:0)+X.d};save();sfx('job');log(`🎟️ <b style="color:${X.c}">${X.n}</b> 사용! 경험치 ×${X.m} · 남은 시간 ${Math.ceil(S.xcB.t/60)}분 (접속해 있는 동안만 줄어들어요)`+(evBase('exp')>=X.m?' · 지금은 경험치 이벤트가 더 커서 쿠폰 시간이 멈춰 있어요':''),X.c);dirty=1}
@@ -10832,6 +10832,7 @@ if(x==='tcx'){ixSend(T.u,'tcx',{tid:T.tid});return tradeEnd('교환을 취소했
 });
 /* ---------- 업데이트 소식 ---------- */
 const PATCH=[
+{id:'p20261214b',d:'12월 14일',t:'🎅 산타 보상 상향',items:['🎟️ 산타의 잃어버린 선물 보상이 <b>경험치 2.5배 쿠폰 (30분) 300장</b>으로 올라갔어요! (새 쿠폰 · [가방]에서 사용)','ℹ️ 다른 배율의 경험치 쿠폰을 쓰는 중이면 그 시간이 끝난 뒤에 쓸 수 있어요. 경험치 이벤트와는 겹치지 않고 더 큰 쪽만 적용돼요.']},
 {id:'p20261214a',d:'12월 14일',t:'🎅 산타의 잃어버린 선물',items:['🎅 마을 오른쪽(2번째 구역)에 <b>산타클로스</b>가 찾아왔어요! 썰매를 타고 오다 <b>선물 자루에 구멍</b>이 나서 선물을 몽땅 잃어버렸대요.','🎁 사냥터 몬스터를 잡으면 가끔 <b>잃어버린 선물</b>이 나와요 (보스는 3개). <b>200개</b>를 모아 산타에게 전해 주세요!','🎟️ 보상: <b>경험치 2배 쿠폰 (30분) 300장</b> (캐릭터당 한 번 · 크리스마스 기간 동안)','⚠️ 레벨 차이로 경험치를 못 받는 사냥터 · 레이드 · 탑 · 균열 · 유적에서는 선물이 나오지 않아요.']},
 {id:'p20261211f',d:'12월 11일',t:'🌀 균열 강화 · 🏛️ 유적 파티 개선',items:['👹 차원 균열 몬스터 · 수문장 · 지배자가 <b>내 전투력에 맞춰</b> 훨씬 단단하고 세졌어요. 강한 사람이 들어가도 쉽게 녹지 않아요! (파티는 가장 강한 파티원 기준 · 지배자 층 제한 시간 120초)','👾 차원 균열 몬스터 수가 늘었어요: 전투 층 <b>11~20마리</b> · 정예 층 4~7마리 · 자물쇠 문지기 · 봉인석 층 몬스터도 더 많이 와요.','👥 파티장이 균열 · 유적에 들어가면 파티원은 <b>자동으로 같은 맵에 따라 들어와요</b>. 파티원이 모두 모일 때까지 최대 20초 기다렸다가 시작해요.','🔧 협동 유적에서 파티원이 중간에 튕기던 문제와, 발판에 서자마자 넘어가거나 퀴즈가 연달아 나오던 문제를 고쳤어요. (진행은 이제 항상 파티장 기준으로 맞춰져요)']},
 {id:'p20261211e',d:'12월 11일',t:'🌀 차원 균열 난이도 상향',items:['👹 이제 차원 균열 <b>모든 층에 수문장(보스)</b>이 나와요! (보물 층 제외) 퀴즈 층은 문제를 다 풀고 수문장까지 쓰러뜨려야 돌파해요. 5층 · 10층 지배자도 훨씬 강해졌어요.','💪 균열 몬스터가 전체적으로 강해졌어요. 층이 올라갈수록 더 빠르게 강해져요.','⏱ 퀴즈 · 자물쇠 · 갈림길 발판 고르기가 이제 항상 <b>10초</b>예요. 발판에 서도 바로 결정되지 않으니 천천히 고르세요. (협동 유적도 똑같아요)','🔧 자동 사냥을 켜 두면 몬스터가 없을 때 혼자 화면 가운데로 걸어가던 문제를 고쳤어요. 균열 · 유적 · 탑에서 퀴즈나 갈림길이 나오면 자동 사냥이 멈춰 있어서 원하는 발판으로 갈 수 있어요.']},
@@ -12333,7 +12334,7 @@ addEventListener('pagehide',()=>{save();cloudSave(true)});addEventListener('befo
 }
 </script>
 <div id="verBar" hidden style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;background:#1c2140;border:1px solid #ffcf4a;color:#fff;border-radius:12px;padding:10px 14px;font:14px 'Noto Sans KR',sans-serif;box-shadow:0 8px 30px #0008">새 버전이 나왔어요. <button type="button" style="margin-left:8px;background:#ffcf4a;color:#1c0f05;border:0;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer" onclick="location.replace(location.pathname+'?v='+Date.now())">지금 업데이트</button></div>
-<script>(function(){var B='55685811b60b';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
+<script>(function(){var B='cf0b2cac5d15';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
 if(first&&!sessionStorage.getItem('upd_'+m[1])){sessionStorage.setItem('upd_'+m[1],'1');location.replace(location.pathname+'?v='+m[1]);return}document.getElementById('verBar').hidden=false}catch(e){}}
 setTimeout(function(){chk(true)},300);setInterval(function(){chk(false)},180000)})();</script>
 </body>
