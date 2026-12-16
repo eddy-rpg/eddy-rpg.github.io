@@ -10874,6 +10874,7 @@ if(x==='tcx'){ixSend(T.u,'tcx',{tid:T.tid});return tradeEnd('교환을 취소했
 });
 /* ---------- 업데이트 소식 ---------- */
 const PATCH=[
+{id:'p20261216f',d:'12월 16일',t:'🎰 시즌 뽑기 전설 7종 · 시즌 쿠폰',items:['🎰 시즌 뽑기에 <b>전설 치장이 7종</b>으로 늘었어요! (날개 3종 · 제왕의 망토 · 왕관 헤어 · 성역 오라 · 전설 칭호) 전설이 나오면 <b>아직 안 가진 것부터</b> 나와요.','♻️ 이미 가진 치장이 나오면 <b>자동으로 해체</b>돼서 <b>🎟️ 시즌 쿠폰</b>이 돼요. (전설 200장 · 영웅 40장 · 희귀 10장) 쿠폰을 모으면 원하는 치장을 살 수 있어요. 전설은 <b>1,500장</b>이에요.','🏷️ 다시 구할 수 없는 한정 치장은 이름 앞에 <b>[시즌26 겨울]</b>, <b>[경매 제1회]</b>처럼 표시가 붙어요.','🔹 지금까지 모은 한정 조각은 같은 수의 시즌 쿠폰으로 그대로 이어져요.']},
 {id:'p20261216e',d:'12월 16일',t:'👗 치장 상점 미리보기 개선',items:['👗 치장 상점의 <b>[👕 모두 벗고 보기]</b>는 이제 <b>미리보기에서만</b> 벗어요. 입고 있던 치장은 그대로예요. (진짜로 벗으려면 [가방 → 치장]의 모두 벗기를 쓰세요)','🪞 치장 상점에서 입어 보는 동안 마을에 있는 내 캐릭터는 원래 모습 그대로 보여요. 입어보기는 상점 안 미리보기 창에서만 바뀌어요.']},
 {id:'p20261216d',d:'12월 16일',t:'🎰 시즌 뽑기 전설 확률 조정',items:['🎰 시즌 뽑기 <b>전설 등급 확률</b>을 <b>2% → 0.2%</b>로 조정했어요. 줄어든 확률만큼 한정 조각이 나와요. (100번 안에 전설 확정은 그대로예요)']},
 {id:'p20261216c',d:'12월 16일',t:'🔨 주간 경매장 · 🎰 시즌 한정 뽑기 · 무기 외형 강화',items:['🔨 꾸밈사 루루의 치장 상점에 <b>[🔨 주간 경매]</b>가 생겼어요! 매주 단 하나뿐인 <b>경매 한정 치장</b>(날개+오라 · 헤어)이 올라오고, 가장 높게 부른 <b>한 사람만</b> 가질 수 있어요. 입찰한 골드는 맡겨 두었다가 <b>낙찰 못 하면 마감 뒤 전액 돌려받아요</b>. (월요일 0시 ~ 일요일 24시)','🎰 <b>[🎰 시즌 뽑기]</b>가 생겼어요! 시즌마다(겨울·봄·여름·가을) 그 시즌에만 나오는 <b>한정 날개 · 망토 · 오라 · 헤어 · 칭호</b>를 뽑을 수 있어요. 10회 뽑기는 1회 무료, <b>100번 안에 전설 확정</b>, 겹치거나 꽝이면 <b>한정 조각</b>을 모아 원하는 치장으로 교환할 수 있어요.','👗 치장 상점 확장: 보석빛 <b>헤어 12종 · 귀족 망토 12종 · 보석 오라 12종 · 황실 날개 12종</b>(날개와 오라가 함께 빛나요), 새 <b>칭호 이름표 24종</b>을 추가했어요.','⚔️ <b>전설 등급 이상 무기</b>가 더 고급스러워졌어요! 전설은 금장 장식과 보석, 유물은 금빛 날개 장식, 신화는 회전하는 룬 고리와 별빛까지 — 모든 직업 무기에 적용돼요.','💰 쓰러졌을 때 <b>골드 부활</b> 버튼이 생겼어요. 골드를 내면 마을로 가지 않고 <b>그 자리에서 바로 일어나고, 잃은 경험치도 돌려받아요</b>. (사냥터에서만 · 레벨에 따라 비용이 달라요)','🏪 거래소 판매 수수료가 <b>10%</b>로 바뀌고, 1:1 교환으로 <b>받는 골드에도 수수료 10%</b>가 붙어요.','🎨 치장 겹침 점검: 헤드폰이 정면에서 눈을 가리던 문제, 모자를 써도 뾰족한 머리카락이 모자 위로 튀어나오던 문제를 고쳤어요.']},
@@ -12144,20 +12145,29 @@ const seaIdx=t=>{const d=new Date((t||Date.now())+9*36e5);return Math.floor((d.g
 const seaQ=i=>((i%4)+4)%4,seaName=i=>`${Math.floor(i/4)-(seaQ(i)===0?1:0)} ${SEA_N[seaQ(i)]}`;
 const seaEnd=i=>{const m=(i+1)*3-1;return Date.UTC(Math.floor(m/12),m%12,1)-9*36e5};
 const SEA0=seaIdx(Date.UTC(2026,11,10));
-function seaGen(i){if(COSDB['ls'+i+'w'])return;const q=seaQ(i),TH=SEA_TH[q],e=SEA_E[q],nm=seaName(i),sn=SEA_N[q],A=TH[i%3],B=TH[(i+1)%3],C=TH[(i+2)%3],O={ev:1,lim:'s',si:i,p:0};
-COSDB['ls'+i+'w']=Object.assign({s:'wing',n:`${A[0]}의 ${sn} 날개`,ic:e,c:A[1],lr:3,d:`${nm} 시즌 뽑기 · 전설. 날개 둘레로 ${A[0]}빛 오라가 감돌아요.`,wt:SEA_WT[i%SEA_WT.length],wc:[A[1],A[2]],gl:A[3],sz:1.1,au:'orbit',sh:SEA_SH[q][0],ac:[A[1],A[3],A[2]]},O);
-COSDB['ls'+i+'c']=Object.assign({s:'cape',n:`${B[0]} 망토 · ${sn}`,ic:'🧣',c:B[1],lr:2,d:`${nm} 시즌 뽑기 · 영웅. ${B[0]}빛 무늬가 흐르는 망토.`,cg:[B[1],B[2]],pat:SEA_PAT[q][i%3]},O);
-COSDB['ls'+i+'a']=Object.assign({s:'wing',n:`${C[0]} 오라 · ${sn}`,ic:'✨',c:C[1],lr:2,d:`${nm} 시즌 뽑기 · 영웅. 몸 주위로 ${C[0]}빛이 피어올라요.`,au:['rise','fall','ring'][i%3],sh:SEA_SH[q][1],ac:[C[1],C[2],C[3]]},O);
-COSDB['ls'+i+'h']=Object.assign({s:'hair',n:`${A[0]} 헤어 · ${sn}`,ic:'💇',c:A[1],lr:2,d:`${nm} 시즌 뽑기 · 영웅. ${A[0]}빛으로 물든 머리.`,hs:SEA_HS[i%SEA_HS.length],hc:[A[1],A[2]]},O);
-COSDB['ls'+i+'t']=Object.assign({s:'ntag',n:`${nm} 한정 칭호`,ic:e,c:B[1],lr:1,d:`${nm} 시즌 뽑기 · 희귀. 닉네임 옆에 「${e} ${nm} 한정」 이름표가 붙어요.`,tg:{t:nm+' 한정',e,b:B[2]}},O);
-for(const s of'wcaht')COSDB['ls'+i+s].k='ls'+i+s}
+const seaTag=i=>`[시즌${String(Math.floor(i/4)-(seaQ(i)===0?1:0)).slice(-2)} ${SEA_N[seaQ(i)]}]`;
+const SEA_KEYS={3:['w','x','y','m','n','o','p'],2:['c','a','h'],1:['t']};
+function seaGen(i){if(COSDB['ls'+i+'p'])return;const q=seaQ(i),TH=SEA_TH[q],e=SEA_E[q],nm=seaName(i),sn=SEA_N[q],A=TH[i%3],B=TH[(i+1)%3],C=TH[(i+2)%3],O={ev:1,lim:'s',si:i,p:0},tg=seaTag(i)+' ',L3=`${nm} 시즌 뽑기 · 전설.`,L2=`${nm} 시즌 뽑기 · 영웅.`;
+const P={
+w:{s:'wing',n:`${A[0]}의 ${sn} 날개`,ic:e,c:A[1],lr:3,d:`${L3} 날개 둘레로 ${A[0]}빛 오라가 감돌아요.`,wt:SEA_WT[i%SEA_WT.length],wc:[A[1],A[2]],gl:A[3],sz:1.1,au:'orbit',sh:SEA_SH[q][0],ac:[A[1],A[3],A[2]]},
+x:{s:'wing',n:`${B[0]} 수호자의 날개`,ic:'🪽',c:B[1],lr:3,d:`${L3} 커다란 ${B[0]}빛 날개 아래로 빛 가루가 피어올라요.`,wt:SEA_WT[(i+2)%SEA_WT.length],wc:[B[1],B[2]],gl:B[3],sz:1.2,au:'rise',sh:SEA_SH[q][2],ac:[B[1],B[3],'#ffffff']},
+y:{s:'wing',n:`${C[0]} 여왕의 날개`,ic:'👑',c:C[1],lr:3,d:`${L3} 날개와 함께 발밑에 ${C[0]}빛 고리가 펼쳐져요.`,wt:SEA_WT[(i+4)%SEA_WT.length],wc:[C[1],C[2]],gl:C[3],sz:1.15,au:'ring',ac:[C[1],C[3],C[2],'#ffffff']},
+m:{s:'cape',n:`${A[0]} 제왕의 망토`,ic:'🧥',c:A[1],lr:3,d:`${L3} ${A[0]}빛 문양이 흐르는 제왕의 망토.`,cg:[A[3],A[1]],pat:SEA_PAT[q][(i+1)%3]},
+n:{s:'hair',n:`${B[0]} 왕관 헤어`,ic:'💇',c:B[1],lr:3,d:`${L3} ${B[0]}빛으로 빛나는 귀한 머리.`,hs:SEA_HS[(i+5)%SEA_HS.length],hc:[B[3],B[1]]},
+o:{s:'wing',n:`${C[0]} 성역 오라`,ic:'💫',c:C[1],lr:3,d:`${L3} 몸 주위를 ${C[0]}빛 성역이 감싸요.`,au:'orbit',sh:SEA_SH[q][2],ac:[C[1],C[2],C[3],'#ffffff']},
+p:{s:'ntag',n:`${nm} 전설 칭호`,ic:'🏆',c:'#ffcf4a',lr:3,d:`${L3} 닉네임 옆에 「🏆 ${nm} 전설」 이름표가 붙어요.`,tg:{t:nm+' 전설',e:'🏆',b:'#b8801a'}},
+c:{s:'cape',n:`${B[0]} 망토`,ic:'🧣',c:B[1],lr:2,d:`${L2} ${B[0]}빛 무늬가 흐르는 망토.`,cg:[B[1],B[2]],pat:SEA_PAT[q][i%3]},
+a:{s:'wing',n:`${C[0]} 오라`,ic:'✨',c:C[1],lr:2,d:`${L2} 몸 주위로 ${C[0]}빛이 피어올라요.`,au:['rise','fall','ring'][i%3],sh:SEA_SH[q][1],ac:[C[1],C[2],C[3]]},
+h:{s:'hair',n:`${A[0]} 헤어`,ic:'💇',c:A[1],lr:2,d:`${L2} ${A[0]}빛으로 물든 머리.`,hs:SEA_HS[i%SEA_HS.length],hc:[A[1],A[2]]},
+t:{s:'ntag',n:`${nm} 한정 칭호`,ic:e,c:B[1],lr:1,d:`${nm} 시즌 뽑기 · 희귀. 닉네임 옆에 「${e} ${nm} 한정」 이름표가 붙어요.`,tg:{t:nm+' 한정',e,b:B[2]}}};
+for(const s in P){const k='ls'+i+s;COSDB[k]=Object.assign(P[s],O,{k,n:tg+P[s].n})}}
 // 주간 경매 (월요일 0시 ~ 일요일 24시, 한국 시간)
 const AU_WK=6048e5,aucWk=t=>Math.floor(((t||Date.now())+9*36e5-4*864e5)/AU_WK),aucEnd=w=>(w+1)*AU_WK+4*864e5-9*36e5,AU_W0=aucWk(Date.UTC(2026,11,16));
 const AU_TH=[['불멸의 군주','#ff5d3d','#5a0a1a','#ffd0a0'],['창공의 왕','#8ad8ff','#2a4aff','#ffffff'],['심연의 여왕','#7a5aff','#0a0a3a','#d8c8ff'],['황금 제왕','#ffe066','#c8801a','#fffbe0'],['비취 용','#5fe08a','#0a5a3a','#e0ffe8'],['흑장미 공작','#ff3a6a','#2a0a1a','#ffc0d0'],['은하 방랑자','#c77dff','#1a1a5a','#f0e0ff'],['백야의 기사','#f0f4ff','#7a8ab8','#ffffff']];
 const AU_HS=['n_rapunzel','n_lion','n_galaxy','n_crownbraid','drill','n_viking','hime','flame'],AU_LOTS=['w','h'],AU_MIN={w:1e8,h:3e7};
 function aucGen(w){if(COSDB['au'+w+'w'])return;const T=AU_TH[((w%AU_TH.length)+AU_TH.length)%AU_TH.length],no=w-AU_W0+1,O={ev:1,lim:'a',aw:w,p:0,lr:4};
-COSDB['au'+w+'w']=Object.assign({s:'wing',n:`${T[0]}의 날개 · 제${no}회`,ic:'👑',c:T[1],d:`주간 경매 제${no}회 한정 · 단 한 명만 가질 수 있어요. 커다란 날개와 왕관 같은 빛 고리.`,wt:['bat','crystal','feather','mech'][w%4],wc:[T[1],T[2]],gl:T[3],sz:1.25,au:'ring',ac:[T[1],T[3],T[2],'#ffffff']},O);
-COSDB['au'+w+'h']=Object.assign({s:'hair',n:`${T[0]}의 머리 · 제${no}회`,ic:'💎',c:T[1],d:`주간 경매 제${no}회 한정 · 단 한 명만 가질 수 있어요.`,hs:AU_HS[w%AU_HS.length],hc:[T[1],T[2]]},O);
+COSDB['au'+w+'w']=Object.assign({s:'wing',n:`[경매 제${no}회] ${T[0]}의 날개`,ic:'👑',c:T[1],d:`주간 경매 제${no}회 한정 · 단 한 명만 가질 수 있어요. 커다란 날개와 왕관 같은 빛 고리.`,wt:['bat','crystal','feather','mech'][w%4],wc:[T[1],T[2]],gl:T[3],sz:1.25,au:'ring',ac:[T[1],T[3],T[2],'#ffffff']},O);
+COSDB['au'+w+'h']=Object.assign({s:'hair',n:`[경매 제${no}회] ${T[0]}의 머리`,ic:'💎',c:T[1],d:`주간 경매 제${no}회 한정 · 단 한 명만 가질 수 있어요.`,hs:AU_HS[w%AU_HS.length],hc:[T[1],T[2]]},O);
 for(const s of AU_LOTS)COSDB['au'+w+s].k='au'+w+s}
 // 상점 확장
 const SHX_C=[['루비','#ff4a6a','#8a0a2a','#ffd0d8'],['사파이어','#3a8aff','#0a2a8a','#d0e4ff'],['에메랄드','#2ad88a','#0a6a3a','#d0ffe8'],['자수정','#b86aff','#4a1a8a','#ecd8ff'],['호박','#ffb03a','#a85a0a','#fff0c8'],['진주','#f4f0f8','#b8a8c8','#ffffff'],['흑요석','#4a4a6a','#0a0a14','#a8a8d8'],['산호','#ff8a7a','#c83a4a','#ffe8e0'],['청록','#3ae0d8','#0a6a7a','#d8fffc'],['장밋빛 금','#ffb8a0','#c8706a','#fff0e8'],['라벤더','#c8b0ff','#7a5ac8','#f4eeff'],['자정','#3a4aa8','#0a0a3a','#b0b8ff']];
@@ -12170,30 +12180,31 @@ COSDB['x2a'+i]={s:'wing',n:`${c[0]} 보석 오라`,ic:'💠',c:c[1],p:300,d:`몸
 COSDB['x2w'+i]={s:'wing',n:`${c[0]} 황실 날개`,ic:'👑',c:c[1],p:600,d:`${c[0]}빛 날개와 오라가 함께 빛나는 최고급 날개.`,wt:['crystal','feather','bat','fairy','mech','feather'][i%6],wc:[c[1],c[2]],gl:c[3],sz:1.15,au:['ring','orbit','rise'][i%3],sh:SHX_SH[(i+3)%12],ac:[c[1],c[3],'#ffffff'],k:'x2w'+i}})}
 shxGen();for(let i=SEA0;i<=seaIdx()+1;i++)seaGen(i);for(let w=AU_W0;w<=aucWk()+1;w++)aucGen(w);
 // --- 시즌 뽑기
-const GA_P=[['w',.002],['c',.04],['a',.04],['h',.04],['t',.16]],GA_DUP={w:100,c:30,a:30,h:30,t:10},GA_SH={w:300,c:120,a:120,h:120,t:40},GA_PITY=100;
+const GA_P=[[3,.002],[2,.12],[1,.16]],GA_DUP={1:10,2:40,3:200},GA_SH={1:60,2:250,3:1500},GA_PITY=100;
 const gaCost=()=>Math.max(5000,Math.round(attGold(25)/100)*100);
 const gaRec=()=>{if(!S.ga||typeof S.ga!=='object')S.ga={};const R=S.ga;R.sh=Math.max(0,R.sh|0);R.pt=Math.max(0,R.pt|0);R.n=Math.max(0,R.n|0);return R};
 let gaLast=null;
-function gaGive(k){const D=COSDB[k];if(!D)return'';const sl=k.slice(-1);if(cosOwned(k)||(S.cosInv||[]).length>=COS_MAX){const g=GA_DUP[sl]||10;gaRec().sh+=g;return`${D.ic} <span style="color:${D.c}">${D.n}</span> <span class="lab">이미 있어서 조각 +${g}</span>`}
+const gaPick=(i,lr)=>{const ks=SEA_KEYS[lr].map(s=>'ls'+i+s),nw=ks.filter(k=>!cosOwned(k)),L=lr===3&&nw.length?nw:ks;return L[Math.floor(rnd()*L.length)]};
+function gaGive(k){const D=COSDB[k];if(!D)return'';if(cosOwned(k)||(S.cosInv||[]).length>=COS_MAX){const g=GA_DUP[D.lr]||10;gaRec().sh+=g;return`${D.ic} <span style="color:${D.c}">${D.n}</span> <span class="lab">중복 → 자동 해체 · 시즌 쿠폰 +${g}</span>`}
 if(!Array.isArray(S.cosInv))S.cosInv=[];S.cosInv.push({k,slot:D.s});cosNorm();return`${D.ic} <b style="color:${D.c}">${D.n}</b> <span class="lab" style="color:${LR_C[D.lr]}">${LR_N[D.lr]} · 새로 획득!</span>`}
 function gaPull(n){n=n>=10?10:1;const c=gaCost()*(n>=10?9:1);if(S.gold<c)return log(`골드가 부족해요. (${fmt(c)} G 필요)`,'#ff5d6c');const i=seaIdx();seaGen(i);S.gold-=c;const R=gaRec(),out=[];let sh=0,best=0;
-for(let j=0;j<n;j++){R.n++;R.pt++;let t=null;if(R.pt>=GA_PITY)t='w';else{let x=rnd();for(const[k,p]of GA_P){if(x<p){t=k;break}x-=p}}
-if(!t){const s=1+Math.floor(rnd()*3);R.sh+=s;sh+=s;continue}if(t==='w')R.pt=0;const D=COSDB['ls'+i+t];best=Math.max(best,D.lr);out.push(gaGive('ls'+i+t))}
-if(sh)out.push(`🔹 한정 조각 <b>+${sh}</b>`);gaLast={n,out,best};sfx(best>=3?'boss':best?'enhOk':'coin');
+for(let j=0;j<n;j++){R.n++;R.pt++;let lr=0;if(R.pt>=GA_PITY)lr=3;else{let x=rnd();for(const[l,p]of GA_P){if(x<p){lr=l;break}x-=p}}
+if(!lr){const s=1+Math.floor(rnd()*3);R.sh+=s;sh+=s;continue}if(lr===3)R.pt=0;const k=gaPick(i,lr);best=Math.max(best,lr);out.push(gaGive(k))}
+if(sh)out.push(`🎟️ 시즌 쿠폰 <b>+${sh}</b>`);gaLast={n,out,best};sfx(best>=3?'boss':best?'enhOk':'coin');
 if(best>=3){flash=.5;sparks(P.x,P.y-40,'#ffcf4a',40)}
 log(`🎰 시즌 뽑기 ${n}회 · ${out.join(' · ')}`,best>=3?'#ffcf4a':'#ff8ad8');save();cloudSave(true);if(npcOpen==='cos')renderNpc()}
-function gaEx(k){const D=COSDB[k];if(!D||D.lim!=='s'||D.si!==seaIdx())return;const R=gaRec(),c=GA_SH[k.slice(-1)];if(cosOwned(k))return log('이미 가지고 있어요.','#9aa1c4');if(R.sh<c)return log(`한정 조각이 부족해요. (${c}개 필요)`,'#ff5d6c');if((S.cosInv||[]).length>=COS_MAX)return log('치장 가방이 가득 찼어요.','#ff5d6c');R.sh-=c;if(k.slice(-1)==='w')R.pt=0;gaLast={n:0,out:[gaGive(k)],best:D.lr};sfx('enhOk');log(`🔹 한정 조각 ${c}개로 ${D.ic} <b style="color:${D.c}">${D.n}</b>을(를) 교환했어요!`,'#ff8ad8');save();cloudSave(true);renderNpc()}
+function gaEx(k){const D=COSDB[k];if(!D||D.lim!=='s'||D.si!==seaIdx())return;const R=gaRec(),c=GA_SH[D.lr];if(cosOwned(k))return log('이미 가지고 있어요.','#9aa1c4');if(R.sh<c)return log(`시즌 쿠폰이 부족해요. (${fmt(c)}장 필요)`,'#ff5d6c');if((S.cosInv||[]).length>=COS_MAX)return log('치장 가방이 가득 찼어요.','#ff5d6c');R.sh-=c;gaLast={n:0,out:[gaGive(k)],best:D.lr};sfx('enhOk');log(`🎟️ 시즌 쿠폰 ${fmt(c)}장으로 ${D.ic} <b style="color:${D.c}">${D.n}</b>을(를) 구매했어요!`,'#ff8ad8');save();cloudSave(true);renderNpc()}
 const limTile=(k,sub)=>{const D=COSDB[k],own=cosOwned(k),on=S.cos&&S.cos[D.s]&&S.cos[D.s].k===k,tr=cosTry[D.s]===k,sel=cosSel===k,lc=LR_C[D.lr]||D.c;
 return`<div data-a="cosTry" data-k="${k}" style="cursor:pointer;border:1px solid ${tr||on||sel?D.c:lc+'66'};${tr?'box-shadow:0 0 0 1px '+D.c+' inset;':''}background:${tr?D.c+'33':'linear-gradient(#1e2340,'+lc+'1a)'};border-radius:10px;padding:6px 4px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:92px"><div style="font-size:9px;color:${lc}">${LR_N[D.lr]}</div><div style="font-size:22px;line-height:1.2">${D.ic}</div><div style="font-size:11px;line-height:1.25;color:${D.c};word-break:keep-all">${D.n}</div><div style="font-size:10px;margin-top:auto;color:${on?'#5fe08a':own?'#9aa1c4':'#ffcf4a'}">${on?'착용 중':own?'보유 중':sub}</div></div>`};
-function gaTab(){const i=seaIdx();seaGen(i);const R=gaRec(),c=gaCost(),ks=['w','c','a','h','t'].map(s=>'ls'+i+s),left=Math.max(0,seaEnd(i)-Date.now()),dd=Math.floor(left/864e5),hh=Math.floor(left%864e5/36e5);
+function gaTab(){const i=seaIdx();seaGen(i);const R=gaRec(),c=gaCost(),ks=[3,2,1].flatMap(l=>SEA_KEYS[l].map(s=>'ls'+i+s)),left=Math.max(0,seaEnd(i)-Date.now()),dd=Math.floor(left/864e5),hh=Math.floor(left%864e5/36e5),own3=SEA_KEYS[3].filter(s=>cosOwned('ls'+i+s)).length;
 return`<div class="card" style="border-color:${LIM_C}66;margin-top:8px"><div class="nm" style="color:${LIM_C}">${SEA_E[seaQ(i)]} ${seaName(i)} 시즌 한정 뽑기 <span class="lab">남은 기간 ${dd}일 ${hh}시간</span></div>
-<div class="st" style="font-size:12px">이번 시즌에만 나오는 한정 치장이에요. 시즌이 끝나면 다시 구할 수 없어요.<br>확률 · <b style="color:${LR_C[3]}">전설 0.2%</b> · <b style="color:${LR_C[2]}">영웅 각 4%</b> · <b style="color:${LR_C[1]}">희귀 16%</b> · 나머지는 <b>한정 조각 1~3개</b><br>🍀 <b>${GA_PITY}번</b> 안에 전설이 꼭 나와요 (지금 <b>${R.pt}/${GA_PITY}</b>) · 이미 가진 치장은 조각으로 바뀌어요</div>
+<div class="st" style="font-size:12px">이번 시즌에만 나오는 한정 치장이에요. 시즌이 끝나면 다시 구할 수 없어요. 이름 앞에 <b>${seaTag(i)}</b> 표시가 붙어요.<br>확률 · <b style="color:${LR_C[3]}">전설 0.2%</b> (전설 ${SEA_KEYS[3].length}종 중 하나, 안 가진 것부터) · <b style="color:${LR_C[2]}">영웅 12%</b> · <b style="color:${LR_C[1]}">희귀 16%</b> · 나머지는 <b>시즌 쿠폰 1~3장</b><br>🍀 <b>${GA_PITY}번</b> 안에 전설이 꼭 나와요 (지금 <b>${R.pt}/${GA_PITY}</b>) · 내 전설 <b>${own3}/${SEA_KEYS[3].length}</b><br>♻️ 이미 가진 치장이 나오면 <b>자동으로 해체</b>돼서 시즌 쿠폰이 돼요 (전설 ${GA_DUP[3]}장 · 영웅 ${GA_DUP[2]}장 · 희귀 ${GA_DUP[1]}장)</div>
 <div class="acts" style="margin-top:6px"><button class="btn primary" data-a="gaPull" data-k="1" ${S.gold>=c?'':'disabled'}>🎰 1회 · ${fmt(c)} G</button><button class="btn primary" data-a="gaPull" data-k="10" ${S.gold>=c*9?'':'disabled'}>🎰 10회 · ${fmt(c*9)} G <span class="lab">1회 무료</span></button></div>
 ${gaLast?`<div class="st" style="margin-top:6px;padding:6px 8px;border-radius:8px;background:#0e1024;font-size:12px;line-height:1.6">${gaLast.out.join('<br>')}</div>`:''}
-<div class="st" style="margin-top:6px">🔹 보유 한정 조각 <b style="color:#8ad8ff">${fmt(R.sh)}</b>개 · 조각으로 원하는 치장을 바로 교환할 수 있어요.</div></div>
-<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:6px;margin-top:8px">${ks.map(k=>limTile(k,'조각 '+GA_SH[k.slice(-1)])).join('')}</div>
-${cosSel&&ks.includes(cosSel)&&!cosOwned(cosSel)?`<div class="acts" style="margin-top:6px"><button class="btn sm primary" data-a="gaEx" data-k="${cosSel}" ${R.sh>=GA_SH[cosSel.slice(-1)]?'':'disabled'}>🔹 조각 ${GA_SH[cosSel.slice(-1)]}개로 「${COSDB[cosSel].n}」 교환</button></div>`:''}
-<div class="note">뽑은 치장은 [가방 → 치장]에서 입을 수 있어요. 한정 조각은 다음 시즌에도 그대로 남아요. 치장 가방 ${(S.cosInv||[]).length}/${COS_MAX}</div>`}
+<div class="st" style="margin-top:6px">🎟️ 보유 시즌 쿠폰 <b style="color:#8ad8ff">${fmt(R.sh)}</b>장 · 쿠폰을 모으면 원하는 치장을 바로 살 수 있어요. (전설 ${fmt(GA_SH[3])}장)</div></div>
+<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:6px;margin-top:8px">${ks.map(k=>limTile(k,'쿠폰 '+fmt(GA_SH[COSDB[k].lr]))).join('')}</div>
+${cosSel&&ks.includes(cosSel)&&!cosOwned(cosSel)?`<div class="acts" style="margin-top:6px"><button class="btn sm primary" data-a="gaEx" data-k="${cosSel}" ${R.sh>=GA_SH[COSDB[cosSel].lr]?'':'disabled'}>🎟️ 쿠폰 ${fmt(GA_SH[COSDB[cosSel].lr])}장으로 「${COSDB[cosSel].n}」 구매</button></div>`:''}
+<div class="note">뽑은 치장은 [가방 → 치장]에서 입을 수 있어요. 시즌 쿠폰은 다음 시즌에도 그대로 남아요. 치장 가방 ${(S.cosInv||[]).length}/${COS_MAX}</div>`}
 // --- 주간 경매
 let AUC={b:{},at:0,busy:0,st:''},aucU={w:'억',h:'억'};
 const aucRec=()=>{if(!S.auc||typeof S.auc!=='object')S.auc={};return S.auc};
@@ -12478,7 +12489,7 @@ addEventListener('pagehide',()=>{save();cloudSave(true)});addEventListener('befo
 }
 </script>
 <div id="verBar" hidden style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;background:#1c2140;border:1px solid #ffcf4a;color:#fff;border-radius:12px;padding:10px 14px;font:14px 'Noto Sans KR',sans-serif;box-shadow:0 8px 30px #0008">새 버전이 나왔어요. <button type="button" style="margin-left:8px;background:#ffcf4a;color:#1c0f05;border:0;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer" onclick="location.replace(location.pathname+'?v='+Date.now())">지금 업데이트</button></div>
-<script>(function(){var B='2ade08a729b2';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
+<script>(function(){var B='1f79c733dfb2';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
 if(first&&!sessionStorage.getItem('upd_'+m[1])){sessionStorage.setItem('upd_'+m[1],'1');location.replace(location.pathname+'?v='+m[1]);return}document.getElementById('verBar').hidden=false}catch(e){}}
 setTimeout(function(){chk(true)},300);setInterval(function(){chk(false)},180000)})();</script>
 </body>
