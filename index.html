@@ -10873,6 +10873,7 @@ if(x==='tcx'){ixSend(T.u,'tcx',{tid:T.tid});return tradeEnd('교환을 취소했
 });
 /* ---------- 업데이트 소식 ---------- */
 const PATCH=[
+{id:'p20261216d',d:'12월 16일',t:'🎰 시즌 뽑기 전설 확률 조정',items:['🎰 시즌 뽑기 <b>전설 등급 확률</b>을 <b>2% → 0.2%</b>로 조정했어요. 줄어든 확률만큼 한정 조각이 나와요. (100번 안에 전설 확정은 그대로예요)']},
 {id:'p20261216c',d:'12월 16일',t:'🔨 주간 경매장 · 🎰 시즌 한정 뽑기 · 무기 외형 강화',items:['🔨 꾸밈사 루루의 치장 상점에 <b>[🔨 주간 경매]</b>가 생겼어요! 매주 단 하나뿐인 <b>경매 한정 치장</b>(날개+오라 · 헤어)이 올라오고, 가장 높게 부른 <b>한 사람만</b> 가질 수 있어요. 입찰한 골드는 맡겨 두었다가 <b>낙찰 못 하면 마감 뒤 전액 돌려받아요</b>. (월요일 0시 ~ 일요일 24시)','🎰 <b>[🎰 시즌 뽑기]</b>가 생겼어요! 시즌마다(겨울·봄·여름·가을) 그 시즌에만 나오는 <b>한정 날개 · 망토 · 오라 · 헤어 · 칭호</b>를 뽑을 수 있어요. 10회 뽑기는 1회 무료, <b>100번 안에 전설 확정</b>, 겹치거나 꽝이면 <b>한정 조각</b>을 모아 원하는 치장으로 교환할 수 있어요.','👗 치장 상점 확장: 보석빛 <b>헤어 12종 · 귀족 망토 12종 · 보석 오라 12종 · 황실 날개 12종</b>(날개와 오라가 함께 빛나요), 새 <b>칭호 이름표 24종</b>을 추가했어요.','⚔️ <b>전설 등급 이상 무기</b>가 더 고급스러워졌어요! 전설은 금장 장식과 보석, 유물은 금빛 날개 장식, 신화는 회전하는 룬 고리와 별빛까지 — 모든 직업 무기에 적용돼요.','💰 쓰러졌을 때 <b>골드 부활</b> 버튼이 생겼어요. 골드를 내면 마을로 가지 않고 <b>그 자리에서 바로 일어나고, 잃은 경험치도 돌려받아요</b>. (사냥터에서만 · 레벨에 따라 비용이 달라요)','🏪 거래소 판매 수수료가 <b>10%</b>로 바뀌고, 1:1 교환으로 <b>받는 골드에도 수수료 10%</b>가 붙어요.','🎨 치장 겹침 점검: 헤드폰이 정면에서 눈을 가리던 문제, 모자를 써도 뾰족한 머리카락이 모자 위로 튀어나오던 문제를 고쳤어요.']},
 {id:'p20261216b',d:'12월 16일',t:'👹 보스 여러 마리 버그 수정',items:['🔧 같은 사냥터에서 여럿이 <b>보스 자동소환</b>을 켜 두면, 다른 사람이 보스를 잡을 때마다 보스가 계속 새로 소환돼서 <b>보스가 여러 마리 쌓이던 버그</b>를 고쳤어요. 이제 사냥터에는 보스가 한 번에 한 마리만 나와요.']},
 {id:'p20261216a',d:'12월 16일',t:'📱 화면 확대 막기',items:['📱 휴대폰에서 화면을 여러 번 빠르게 누르거나 두 손가락으로 벌리면 <b>화면이 확대되던 문제</b>를 고쳤어요. 이미 확대된 상태라면 한 번 새로고침해 주세요.','🍎 아이폰 홈 화면 앱으로 쓰는 경우, 그래도 확대되면 홈 화면 아이콘을 지우고 다시 추가해 주세요.']},
@@ -12167,7 +12168,7 @@ COSDB['x2a'+i]={s:'wing',n:`${c[0]} 보석 오라`,ic:'💠',c:c[1],p:300,d:`몸
 COSDB['x2w'+i]={s:'wing',n:`${c[0]} 황실 날개`,ic:'👑',c:c[1],p:600,d:`${c[0]}빛 날개와 오라가 함께 빛나는 최고급 날개.`,wt:['crystal','feather','bat','fairy','mech','feather'][i%6],wc:[c[1],c[2]],gl:c[3],sz:1.15,au:['ring','orbit','rise'][i%3],sh:SHX_SH[(i+3)%12],ac:[c[1],c[3],'#ffffff'],k:'x2w'+i}})}
 shxGen();for(let i=SEA0;i<=seaIdx()+1;i++)seaGen(i);for(let w=AU_W0;w<=aucWk()+1;w++)aucGen(w);
 // --- 시즌 뽑기
-const GA_P=[['w',.02],['c',.04],['a',.04],['h',.04],['t',.16]],GA_DUP={w:100,c:30,a:30,h:30,t:10},GA_SH={w:300,c:120,a:120,h:120,t:40},GA_PITY=100;
+const GA_P=[['w',.002],['c',.04],['a',.04],['h',.04],['t',.16]],GA_DUP={w:100,c:30,a:30,h:30,t:10},GA_SH={w:300,c:120,a:120,h:120,t:40},GA_PITY=100;
 const gaCost=()=>Math.max(5000,Math.round(attGold(25)/100)*100);
 const gaRec=()=>{if(!S.ga||typeof S.ga!=='object')S.ga={};const R=S.ga;R.sh=Math.max(0,R.sh|0);R.pt=Math.max(0,R.pt|0);R.n=Math.max(0,R.n|0);return R};
 let gaLast=null;
@@ -12184,7 +12185,7 @@ const limTile=(k,sub)=>{const D=COSDB[k],own=cosOwned(k),on=S.cos&&S.cos[D.s]&&S
 return`<div data-a="cosTry" data-k="${k}" style="cursor:pointer;border:1px solid ${tr||on||sel?D.c:lc+'66'};${tr?'box-shadow:0 0 0 1px '+D.c+' inset;':''}background:${tr?D.c+'33':'linear-gradient(#1e2340,'+lc+'1a)'};border-radius:10px;padding:6px 4px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:92px"><div style="font-size:9px;color:${lc}">${LR_N[D.lr]}</div><div style="font-size:22px;line-height:1.2">${D.ic}</div><div style="font-size:11px;line-height:1.25;color:${D.c};word-break:keep-all">${D.n}</div><div style="font-size:10px;margin-top:auto;color:${on?'#5fe08a':own?'#9aa1c4':'#ffcf4a'}">${on?'착용 중':own?'보유 중':sub}</div></div>`};
 function gaTab(){const i=seaIdx();seaGen(i);const R=gaRec(),c=gaCost(),ks=['w','c','a','h','t'].map(s=>'ls'+i+s),left=Math.max(0,seaEnd(i)-Date.now()),dd=Math.floor(left/864e5),hh=Math.floor(left%864e5/36e5);
 return`<div class="card" style="border-color:${LIM_C}66;margin-top:8px"><div class="nm" style="color:${LIM_C}">${SEA_E[seaQ(i)]} ${seaName(i)} 시즌 한정 뽑기 <span class="lab">남은 기간 ${dd}일 ${hh}시간</span></div>
-<div class="st" style="font-size:12px">이번 시즌에만 나오는 한정 치장이에요. 시즌이 끝나면 다시 구할 수 없어요.<br>확률 · <b style="color:${LR_C[3]}">전설 2%</b> · <b style="color:${LR_C[2]}">영웅 각 4%</b> · <b style="color:${LR_C[1]}">희귀 16%</b> · 나머지는 <b>한정 조각 1~3개</b><br>🍀 <b>${GA_PITY}번</b> 안에 전설이 꼭 나와요 (지금 <b>${R.pt}/${GA_PITY}</b>) · 이미 가진 치장은 조각으로 바뀌어요</div>
+<div class="st" style="font-size:12px">이번 시즌에만 나오는 한정 치장이에요. 시즌이 끝나면 다시 구할 수 없어요.<br>확률 · <b style="color:${LR_C[3]}">전설 0.2%</b> · <b style="color:${LR_C[2]}">영웅 각 4%</b> · <b style="color:${LR_C[1]}">희귀 16%</b> · 나머지는 <b>한정 조각 1~3개</b><br>🍀 <b>${GA_PITY}번</b> 안에 전설이 꼭 나와요 (지금 <b>${R.pt}/${GA_PITY}</b>) · 이미 가진 치장은 조각으로 바뀌어요</div>
 <div class="acts" style="margin-top:6px"><button class="btn primary" data-a="gaPull" data-k="1" ${S.gold>=c?'':'disabled'}>🎰 1회 · ${fmt(c)} G</button><button class="btn primary" data-a="gaPull" data-k="10" ${S.gold>=c*9?'':'disabled'}>🎰 10회 · ${fmt(c*9)} G <span class="lab">1회 무료</span></button></div>
 ${gaLast?`<div class="st" style="margin-top:6px;padding:6px 8px;border-radius:8px;background:#0e1024;font-size:12px;line-height:1.6">${gaLast.out.join('<br>')}</div>`:''}
 <div class="st" style="margin-top:6px">🔹 보유 한정 조각 <b style="color:#8ad8ff">${fmt(R.sh)}</b>개 · 조각으로 원하는 치장을 바로 교환할 수 있어요.</div></div>
@@ -12475,7 +12476,7 @@ addEventListener('pagehide',()=>{save();cloudSave(true)});addEventListener('befo
 }
 </script>
 <div id="verBar" hidden style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;background:#1c2140;border:1px solid #ffcf4a;color:#fff;border-radius:12px;padding:10px 14px;font:14px 'Noto Sans KR',sans-serif;box-shadow:0 8px 30px #0008">새 버전이 나왔어요. <button type="button" style="margin-left:8px;background:#ffcf4a;color:#1c0f05;border:0;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer" onclick="location.replace(location.pathname+'?v='+Date.now())">지금 업데이트</button></div>
-<script>(function(){var B='0cf85380cb86';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
+<script>(function(){var B='faa831bf66b9';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
 if(first&&!sessionStorage.getItem('upd_'+m[1])){sessionStorage.setItem('upd_'+m[1],'1');location.replace(location.pathname+'?v='+m[1]);return}document.getElementById('verBar').hidden=false}catch(e){}}
 setTimeout(function(){chk(true)},300);setInterval(function(){chk(false)},180000)})();</script>
 </body>
