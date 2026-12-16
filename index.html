@@ -12207,8 +12207,8 @@ if(D.cg)X.cg=[col,sec];if(D.wc)X.wc=[col,sec];if(D.gl)X.gl=lt;if(D.ac)X.ac=D.ac.
 COSDB[dk]=X;return dk}
 function cosKeyOf(c){return c&&COSDB[c.k]?(c.dy||c.d2||c.fx?cosDyeKey(c.k,c.dy,c.d2,c.fx):c.k):null}
 /* ---------- 특수 염색 · 한정 염료 · 포인트 색 ---------- */
-const DYE_FX={neon:{n:'네온 맥동',ic:'💡',m:2,st:8,sp:5,d:'밝아졌다 어두워지며 은은하게 빛나요.'},twin:{n:'투톤 물결',ic:'🌗',m:3,st:8,sp:3.2,d:'메인 색과 포인트 색 사이를 물결치듯 오가요.'},gold:{n:'금박',ic:'🪙',m:4,st:6,sp:4,d:'금빛이 스며들고 반짝임이 흘러요.'},holo:{n:'홀로그램',ic:'🌈',m:5,st:12,sp:4,d:'보는 순간마다 무지개빛으로 색이 바뀌어요.'}};
-const DYE_LIM_SH=400,DYE_LIM_M=2;
+const DYE_FX={neon:{n:'네온 맥동',ic:'💡',m:4,st:8,sp:5,d:'밝아졌다 어두워지며 은은하게 빛나요.'},twin:{n:'투톤 물결',ic:'🌗',m:6,st:8,sp:3.2,d:'메인 색과 포인트 색 사이를 물결치듯 오가요.'},gold:{n:'금박',ic:'🪙',m:8,st:6,sp:4,d:'금빛이 스며들고 반짝임이 흘러요.'},holo:{n:'홀로그램',ic:'🌈',m:10,st:12,sp:4,d:'보는 순간마다 무지개빛으로 색이 바뀌어요.'}};
+const DYE_LIM_SH=600,DYE_LIM_M=4;
 const dyeLimDef=id=>{const m=/^L(\d+)([0-2])$/.exec(id||'');if(!m)return null;const i=+m[1],j=+m[2],T=SEA_TH[seaQ(i)][(i+j)%3];return{id,i,n:`${seaTag(i)} ${T[0]}빛 염료`,ic:'🧪',cols:[T[1],T[2],T[3]],m:DYE_LIM_M,st:9,sp:3,d:`${seaName(i)} 시즌에만 구할 수 있는 ${T[0]}빛 세 가지 색이 흘러요.`}};
 const dyeFxDef=fx=>DYE_FX[fx]||dyeLimDef(fx);
 const dyeFxOk=fx=>typeof fx==='string'&&!!dyeFxDef(fx);
@@ -12233,7 +12233,7 @@ S.cosMig2=1;if(g){S.gold+=g;setTimeout(()=>log(`🎨 정리된 치장 ${n}개의
 function cosNorm(){for(const c of S.cosInv||[]){if(!c.id)c.id=S.nextId++;const D=COSDB[c.k];if(D){c.n=D.n;c.ic=D.ic;c.c=D.c;c.d=D.d;c.slot=D.s}}if(S.cos)for(const sl in S.cos){const c=S.cos[sl],iv=c&&(S.cosInv||[]).find(q=>q.k===c.k);if(iv)S.cos[sl]=iv}}
 let dyeSel=null,dyeTry=null,dyeTry2,dyeFx,dyePart='main';
 function dyeNew(){const c=(S.cosInv||[]).find(q=>q.k===dyeSel);if(!c)return null;const C=dyeCur(c);return{dy:dyeTry?dyeCol(dyeTry):C.dy,d2:dyeTry2===undefined?C.d2:dyeCol(dyeTry2),fx:dyeFx===undefined?C.fx:(dyeFxOk(dyeFx)?dyeFx:'')}}
-function dyeQuote(){const c=(S.cosInv||[]).find(q=>q.k===dyeSel);if(!c)return null;const C=dyeCur(c),N=dyeNew(),b=dyeCost(dyeSel);let m=0;if(N.dy!==C.dy&&N.dy)m+=1;if(N.d2!==C.d2&&N.d2)m+=.5;if(N.fx!==C.fx&&N.fx)m+=dyeFxDef(N.fx).m;const ch=N.dy!==C.dy||N.d2!==C.d2||N.fx!==C.fx;return{C,N,ch,cost:ch?Math.round(b*m/100)*100:0}}
+function dyeQuote(){const c=(S.cosInv||[]).find(q=>q.k===dyeSel);if(!c)return null;const C=dyeCur(c),N=dyeNew(),b=dyeCost(dyeSel);let m=0;if(N.dy!==C.dy&&N.dy)m+=1;if(N.d2!==C.d2&&N.d2)m+=1;if(N.fx!==C.fx&&N.fx)m+=dyeFxDef(N.fx).m;const ch=N.dy!==C.dy||N.d2!==C.d2||N.fx!==C.fx;return{C,N,ch,cost:ch?Math.round(b*m/100)*100:0}}
 const dyeCost=k=>Math.max(1000,Math.round(cosPrice(k)*.2/100)*100,Math.round(petCost()*.01/100)*100);
 function dyeTab(){const L=[];const seen=new Set();for(const c of S.cosInv||[]){if(!dyeOk(c.k)||seen.has(c.k))continue;seen.add(c.k);L.push(c)}
 const lim=dyeLimTab();
@@ -12246,7 +12246,7 @@ const desc=x=>{if(!x)return'';const p=[];if(x.dy)p.push(`<b style="color:${x.dy}
 return lim+`<div class="sec" style="margin-top:0">🎨 염색 <span class="lab" style="color:#7affd8">메인 색 · 포인트 색 · 특수 효과 · 친구들에게도 보여요</span></div>
 <div style="display:flex;gap:10px;align-items:stretch;margin:6px 0 10px"><canvas id="cosPrev" width="150" height="190" style="width:150px;height:190px;border-radius:12px;border:1px solid #7affd866;flex:none"></canvas>
 <div class="grow">${c?`<div class="nm" style="color:${(N&&N.dy)||D.c}">${esc(D.n)}</div><div class="st">지금: ${desc(C)}${Q.ch?'<br>바꿀 모습: '+desc(N):''}</div>
-<div class="acts" style="margin:8px 0 4px;gap:4px"><button class="btn sm ${dyePart==='main'?'primary':''}" data-a="dyePart" data-p="main">🎨 메인 색</button><button class="btn sm ${dyePart==='acc'?'primary':''}" data-a="dyePart" data-p="acc">✏️ 포인트 색 <span class="lab">×0.5</span></button></div>
+<div class="acts" style="margin:8px 0 4px;gap:4px"><button class="btn sm ${dyePart==='main'?'primary':''}" data-a="dyePart" data-p="main">🎨 메인 색</button><button class="btn sm ${dyePart==='acc'?'primary':''}" data-a="dyePart" data-p="acc">✏️ 포인트 색 <span class="lab">×1</span></button></div>
 <div style="display:grid;grid-template-columns:repeat(8,1fr);gap:4px;margin:4px 0">${DYE_PAL.map(([n,h])=>sw(h,dyePart==='main'?(N&&N.dy)===h:(N&&N.d2)===h,dyePart==='main'?'dyePick':'dyePick2',n)).join('')}</div>
 <div class="acts" style="gap:6px;align-items:center"><label class="st" style="display:flex;align-items:center;gap:6px">🖌️ 직접 고르기 <input type="color" data-a="${dyePart==='main'?'dyeCustom':'dyeCustom2'}" value="${(dyePart==='main'?N&&N.dy:N&&N.d2)||dyeCol(D.c)||'#ffffff'}" style="width:44px;height:28px;border:none;background:none;padding:0"></label>${dyePart==='acc'&&N&&N.d2?'<button class="btn sm" data-a="dyeAccOff">포인트 색 빼기</button>':''}</div>
 <div class="st" style="margin-top:8px">✨ 특수 효과 <span class="lab">염색 값의 배수</span></div>
@@ -12334,8 +12334,8 @@ COSDB['x2a'+i]={s:'wing',n:`${c[0]} 보석 오라`,ic:'💠',c:c[1],p:300,d:`몸
 COSDB['x2w'+i]={s:'wing',n:`${c[0]} 황실 날개`,ic:'👑',c:c[1],p:600,d:`${c[0]}빛 날개와 오라가 함께 빛나는 최고급 날개.`,wt:['crystal','feather','bat','fairy','mech','feather'][i%6],wc:[c[1],c[2]],gl:c[3],sz:1.15,au:['ring','orbit','rise'][i%3],sh:SHX_SH[(i+3)%12],ac:[c[1],c[3],'#ffffff'],k:'x2w'+i}})}
 shxGen();for(let i=SEA0;i<=seaIdx()+1;i++)seaGen(i);for(let w=AU_W0;w<=aucWk()+1;w++)aucGen(w);
 // --- 시즌 뽑기
-const GA_P=[[3,.002],[2,.12],[1,.16]],GA_DUP={1:10,2:40,3:200},GA_SH={1:60,2:250,3:1500},GA_PITY=100;
-const gaCost=()=>Math.max(5000,Math.round(attGold(25)/100)*100);
+const GA_P=[[3,.001],[2,.08],[1,.12]],GA_DUP={1:10,2:40,3:200},GA_SH={1:60,2:250,3:1500},GA_PITY=150;
+const gaCost=()=>Math.max(10000,Math.round(attGold(50)/100)*100);
 const gaRec=()=>{if(!S.ga||typeof S.ga!=='object')S.ga={};const R=S.ga;R.sh=Math.max(0,R.sh|0);R.pt=Math.max(0,R.pt|0);R.n=Math.max(0,R.n|0);return R};
 let gaLast=null;
 const gaPick=(i,lr)=>{const ks=SEA_KEYS[lr].map(s=>'ls'+i+s),nw=ks.filter(k=>!cosOwned(k)),L=lr===3&&nw.length?nw:ks;return L[Math.floor(rnd()*L.length)]};
@@ -12352,7 +12352,7 @@ const limTile=(k,sub)=>{const D=COSDB[k],own=cosOwned(k),on=S.cos&&S.cos[D.s]&&S
 return`<div data-a="cosTry" data-k="${k}" style="cursor:pointer;border:1px solid ${tr||on||sel?D.c:lc+'66'};${tr?'box-shadow:0 0 0 1px '+D.c+' inset;':''}background:${tr?D.c+'33':'linear-gradient(#1e2340,'+lc+'1a)'};border-radius:10px;padding:6px 4px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:92px"><div style="font-size:9px;color:${lc}">${LR_N[D.lr]}</div><div style="font-size:22px;line-height:1.2">${D.ic}</div><div style="font-size:11px;line-height:1.25;color:${D.c};word-break:keep-all">${D.n}</div><div style="font-size:10px;margin-top:auto;color:${on?'#5fe08a':own?'#9aa1c4':'#ffcf4a'}">${on?'착용 중':own?'보유 중':sub}</div></div>`};
 function gaTab(){const i=seaIdx();seaGen(i);const R=gaRec(),c=gaCost(),ks=[3,2,1].flatMap(l=>SEA_KEYS[l].map(s=>'ls'+i+s)),left=Math.max(0,seaEnd(i)-Date.now()),dd=Math.floor(left/864e5),hh=Math.floor(left%864e5/36e5),own3=SEA_KEYS[3].filter(s=>cosOwned('ls'+i+s)).length;
 return`<div class="card" style="border-color:${LIM_C}66;margin-top:8px"><div class="nm" style="color:${LIM_C}">${SEA_E[seaQ(i)]} ${seaName(i)} 시즌 한정 뽑기 <span class="lab">남은 기간 ${dd}일 ${hh}시간</span></div>
-<div class="st" style="font-size:12px">이번 시즌에만 나오는 한정 치장이에요. 시즌이 끝나면 다시 구할 수 없어요. 이름 앞에 <b>${seaTag(i)}</b> 표시가 붙어요.<br>확률 · <b style="color:${LR_C[3]}">전설 0.2%</b> (전설 ${SEA_KEYS[3].length}종 중 하나, 안 가진 것부터) · <b style="color:${LR_C[2]}">영웅 12%</b> · <b style="color:${LR_C[1]}">희귀 16%</b> · 나머지는 <b>시즌 쿠폰 1~3장</b><br>🍀 <b>${GA_PITY}번</b> 안에 전설이 꼭 나와요 (지금 <b>${R.pt}/${GA_PITY}</b>) · 내 전설 <b>${own3}/${SEA_KEYS[3].length}</b><br>♻️ 이미 가진 치장이 나오면 <b>자동으로 해체</b>돼서 시즌 쿠폰이 돼요 (전설 ${GA_DUP[3]}장 · 영웅 ${GA_DUP[2]}장 · 희귀 ${GA_DUP[1]}장)</div>
+<div class="st" style="font-size:12px">이번 시즌에만 나오는 한정 치장이에요. 시즌이 끝나면 다시 구할 수 없어요. 이름 앞에 <b>${seaTag(i)}</b> 표시가 붙어요.<br>확률 · <b style="color:${LR_C[3]}">전설 ${+(GA_P[0][1]*100).toFixed(2)}%</b> (전설 ${SEA_KEYS[3].length}종 중 하나, 안 가진 것부터) · <b style="color:${LR_C[2]}">영웅 ${+(GA_P[1][1]*100).toFixed(2)}%</b> · <b style="color:${LR_C[1]}">희귀 ${+(GA_P[2][1]*100).toFixed(2)}%</b> · 나머지는 <b>시즌 쿠폰 1~3장</b><br>🍀 <b>${GA_PITY}번</b> 안에 전설이 꼭 나와요 (지금 <b>${R.pt}/${GA_PITY}</b>) · 내 전설 <b>${own3}/${SEA_KEYS[3].length}</b><br>♻️ 이미 가진 치장이 나오면 <b>자동으로 해체</b>돼서 시즌 쿠폰이 돼요 (전설 ${GA_DUP[3]}장 · 영웅 ${GA_DUP[2]}장 · 희귀 ${GA_DUP[1]}장)</div>
 <div class="acts" style="margin-top:6px"><button class="btn primary" data-a="gaPull" data-k="1" ${S.gold>=c?'':'disabled'}>🎰 1회 · ${fmt(c)} G</button><button class="btn primary" data-a="gaPull" data-k="10" ${S.gold>=c*9?'':'disabled'}>🎰 10회 · ${fmt(c*9)} G <span class="lab">1회 무료</span></button></div>
 ${gaLast?`<div class="st" style="margin-top:6px;padding:6px 8px;border-radius:8px;background:#0e1024;font-size:12px;line-height:1.6">${gaLast.out.join('<br>')}</div>`:''}
 <div class="st" style="margin-top:6px">🎟️ 보유 시즌 쿠폰 <b style="color:#8ad8ff">${fmt(R.sh)}</b>장 · 쿠폰을 모으면 원하는 치장을 바로 살 수 있어요. (전설 ${fmt(GA_SH[3])}장)</div></div>
@@ -12643,7 +12643,7 @@ addEventListener('pagehide',()=>{save();cloudSave(true)});addEventListener('befo
 }
 </script>
 <div id="verBar" hidden style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;background:#1c2140;border:1px solid #ffcf4a;color:#fff;border-radius:12px;padding:10px 14px;font:14px 'Noto Sans KR',sans-serif;box-shadow:0 8px 30px #0008">새 버전이 나왔어요. <button type="button" style="margin-left:8px;background:#ffcf4a;color:#1c0f05;border:0;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer" onclick="location.replace(location.pathname+'?v='+Date.now())">지금 업데이트</button></div>
-<script>(function(){var B='50f8b9f8b22a';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
+<script>(function(){var B='337a49cd8396';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
 if(first&&!sessionStorage.getItem('upd_'+m[1])){sessionStorage.setItem('upd_'+m[1],'1');location.replace(location.pathname+'?v='+m[1]);return}document.getElementById('verBar').hidden=false}catch(e){}}
 setTimeout(function(){chk(true)},300);setInterval(function(){chk(false)},180000)})();</script>
 </body>
