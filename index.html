@@ -1535,6 +1535,39 @@ for(let i=0;i<plats.length;i++){if(i===m.plat)continue;const b=plats[i],up=a.y-b
 const x1=clamp(tg?tg.x:m.x,lo,hi),dx=Math.abs(x1-m.x);if(dx>270)continue;const sc=Math.abs(b.y-tg.y)+Math.abs(x1-tg.x)*.15+dx*.05;if(sc<bs){bs=sc;best=[i,x1]}}
 if(!best||bs>=cur-15)return false;mobJump(m,best[0],best[1]);return true}
 /* 🔔 안내 토스트: 기록창이 가려져 있어도 경고(빨강)나 방금 누른 버튼의 결과를 화면 위에 잠깐 보여 줘요 */
+/* 입력 보호 (운영) */
+var AC_RATE=12,AC_KRATE=20,AC_N=40,AC_SD=10,AC_KSD=8;var AC={pt:[],kt:[],pi:[],ki:[],px:[],lp:0,lk:0,trust:-1e9,lock:0,drop:0,fx:0,fy:0};
+function acUi(t){return !!(t&&t.closest&&!t.closest('#acChk')&&t.closest('button,[data-a],[data-id],canvas,#touch'))}
+function acTyping(t){return !!(t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.tagName==='SELECT'||t.isContentEditable))}
+function acStop(e){try{e.preventDefault()}catch(x){}e.stopImmediatePropagation()}
+function acRate(a,now,lim){while(a.length&&now-a[0]>1000)a.shift();a.push(now);return a.length>lim}
+function acStat(a){let m=0;for(const v of a)m+=v;m/=a.length;let q=0;for(const v of a)q+=(v-m)*(v-m);return[m,Math.sqrt(q/a.length)]}
+function acShow(){let el=document.getElementById('acChk');if(!el){el=document.createElement('div');el.id='acChk';document.body.appendChild(el)}
+const l=8+Math.random()*64,t=38+Math.random()*42;
+el.style.cssText='position:fixed;inset:0;z-index:99999;background:rgba(10,12,24,.84)';
+el.innerHTML='<div style="position:absolute;left:50%;top:10%;transform:translateX(-50%);width:min(340px,88vw);background:#1e2236;border:2px solid #ffd166;border-radius:14px;padding:14px 16px;color:#fff;text-align:center;font-size:15px;line-height:1.55"><b>🖐️ 잠깐! 직접 플레이 중인지 확인할게요</b><br><span style="font-size:13px;color:#cfd3e6">같은 입력이 기계처럼 일정하게 반복되고 있어요.<br>화면 어딘가에 있는 <b style="color:#ffd166">[✅ 확인]</b> 버튼을 직접 눌러 주세요.</span></div><button id="acOk" style="position:absolute;left:'+l.toFixed(1)+'%;top:'+t.toFixed(1)+'%;padding:10px 18px;font-size:15px;font-weight:700;border-radius:10px;border:0;background:#ffd166;color:#222;cursor:pointer">✅ 확인</button>';
+el.querySelector('#acOk').addEventListener('click',e=>{if(!e.isTrusted||!e.detail)return;if(AC.fx&&Math.abs(e.screenX-AC.fx)+Math.abs(e.screenY-AC.fy)<8)return;AC.lock=0;AC.pi=[];AC.px=[];AC.ki=[];AC.lp=AC.lk=0;try{S.acLock=0;save()}catch(x){}el.remove()})}
+function acFlag(x,y){AC.lock=1;AC.fx=x||0;AC.fy=y||0;AC.pi=[];AC.px=[];AC.ki=[];AC.lp=AC.lk=0;try{S.acN=(S.acN|0)+1;S.acT=Date.now();S.acLock=1;save()}catch(e){}try{keys&&Object.keys(keys).forEach(k=>keys[k]=false)}catch(e){}acShow()}
+try{
+addEventListener('pointerdown',e=>{const t=e.target;if(t&&t.closest&&t.closest('#acChk'))return;const now=performance.now();
+if(!e.isTrusted){if(acUi(t)&&now-AC.trust>300)acStop(e);return}
+AC.trust=now;AC.drop=0;if(!acUi(t))return;if(AC.lock){AC.drop=1;return acStop(e)}
+if(acRate(AC.pt,now,AC_RATE)){AC.drop=1;return acStop(e)}
+if(AC.lp)AC.pi.push(now-AC.lp);AC.lp=now;AC.px.push([e.screenX,e.screenY]);if(AC.pi.length>AC_N)AC.pi.shift();if(AC.px.length>AC_N)AC.px.shift();
+if(AC.pi.length>=AC_N&&AC.px.length>=AC_N){const s=acStat(AC.pi),p0=AC.px[0];if(s[0]<1500&&s[1]<AC_SD&&AC.px.every(p=>Math.abs(p[0]-p0[0])<=1&&Math.abs(p[1]-p0[1])<=1)){AC.drop=1;acStop(e);acFlag(p0[0],p0[1])}}},{capture:true});
+addEventListener('click',e=>{const t=e.target;if(t&&t.closest&&t.closest('#acChk'))return;const now=performance.now();
+if(!e.isTrusted){if(acUi(t)&&now-AC.trust>300)acStop(e);return}
+AC.trust=now;if(!acUi(t)){AC.drop=0;return}
+if(e.detail){if(AC.drop||AC.lock){AC.drop=0;acStop(e)}return}
+if(AC.lock||acRate(AC.pt,now,AC_RATE))acStop(e)},{capture:true});
+addEventListener('keydown',e=>{const t=e.target,now=performance.now();if(e.isTrusted)AC.trust=now;if(acTyping(t)||(t&&t.closest&&t.closest('#acChk')))return;
+if(!e.isTrusted){if(now-AC.trust>300)acStop(e);return}
+if(AC.lock)return acStop(e);if(e.repeat)return;
+if(acRate(AC.kt,now,AC_KRATE))return acStop(e);
+if(AC.lk)AC.ki.push(now-AC.lk);AC.lk=now;if(AC.ki.length>AC_N)AC.ki.shift();
+if(AC.ki.length>=AC_N){const s=acStat(AC.ki);if(s[0]<1500&&s[1]<AC_KSD){acStop(e);acFlag(0,0)}}},{capture:true});
+setTimeout(()=>{try{if(typeof S!=='undefined'&&S.acLock){AC.lock=1;acShow()}}catch(e){}},2500);
+}catch(e){}
 var TOAST_IN=-1e9,TOAST_LAST={};try{addEventListener('pointerdown',e=>{try{if(e.target&&e.target.closest&&e.target.closest('[data-a],[data-id],.modal button,#npcBox button'))TOAST_IN=performance.now()}catch(x){}},{passive:true,capture:true})}catch(e){}
 function toast(html,c){try{if(typeof S!=='undefined'&&S&&S.toastOff)return;const now=performance.now(),key=String(html);if(TOAST_LAST[key]&&now-TOAST_LAST[key]<4000)return;TOAST_LAST[key]=now;
 let box=document.getElementById('toastBox');if(!box){box=document.createElement('div');box.id='toastBox';box.style.cssText='position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 6px);transform:translateX(-50%);z-index:90;display:flex;flex-direction:column;gap:3px;align-items:center;pointer-events:none;width:min(320px,80vw)'}
@@ -12710,7 +12743,7 @@ addEventListener('pagehide',()=>{save();cloudSave(true)});addEventListener('befo
 }
 </script>
 <div id="verBar" hidden style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;background:#1c2140;border:1px solid #ffcf4a;color:#fff;border-radius:12px;padding:10px 14px;font:14px 'Noto Sans KR',sans-serif;box-shadow:0 8px 30px #0008">새 버전이 나왔어요. <button type="button" style="margin-left:8px;background:#ffcf4a;color:#1c0f05;border:0;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer" onclick="location.replace(location.pathname+'?v='+Date.now())">지금 업데이트</button></div>
-<script>(function(){var B='81d6236044dc';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
+<script>(function(){var B='1ce8e8f06f4d';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
 if(first&&!sessionStorage.getItem('upd_'+m[1])){sessionStorage.setItem('upd_'+m[1],'1');location.replace(location.pathname+'?v='+m[1]);return}document.getElementById('verBar').hidden=false}catch(e){}}
 setTimeout(function(){chk(true)},300);setInterval(function(){chk(false)},180000)})();</script>
 </body>
