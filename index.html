@@ -1542,12 +1542,17 @@ function acTyping(t){return !!(t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'||
 function acStop(e){try{e.preventDefault()}catch(x){}e.stopImmediatePropagation()}
 function acRate(a,now,lim){while(a.length&&now-a[0]>1000)a.shift();a.push(now);return a.length>lim}
 function acStat(a){let m=0;for(const v of a)m+=v;m/=a.length;let q=0;for(const v of a)q+=(v-m)*(v-m);return[m,Math.sqrt(q/a.length)]}
-function acShow(){let el=document.getElementById('acChk');if(!el){el=document.createElement('div');el.id='acChk';document.body.appendChild(el)}
+var AC_TOWN=30;function acShow(){if(!AC.t0)AC.t0=Date.now();AC.mv=0;let el=document.getElementById('acChk');if(!el){el=document.createElement('div');el.id='acChk';document.body.appendChild(el)}
 const l=8+Math.random()*64,t=38+Math.random()*42;
 el.style.cssText='position:fixed;inset:0;z-index:99999;background:rgba(10,12,24,.84)';
-el.innerHTML='<div style="position:absolute;left:50%;top:10%;transform:translateX(-50%);width:min(340px,88vw);background:#1e2236;border:2px solid #ffd166;border-radius:14px;padding:14px 16px;color:#fff;text-align:center;font-size:15px;line-height:1.55"><b>🖐️ 잠깐! 직접 플레이 중인지 확인할게요</b><br><span style="font-size:13px;color:#cfd3e6">같은 입력이 기계처럼 일정하게 반복되고 있어요.<br>화면 어딘가에 있는 <b style="color:#ffd166">[✅ 확인]</b> 버튼을 직접 눌러 주세요.</span></div><button id="acOk" style="position:absolute;left:'+l.toFixed(1)+'%;top:'+t.toFixed(1)+'%;padding:10px 18px;font-size:15px;font-weight:700;border-radius:10px;border:0;background:#ffd166;color:#222;cursor:pointer">✅ 확인</button>';
-el.querySelector('#acOk').addEventListener('click',e=>{if(!e.isTrusted||!e.detail)return;if(AC.fx&&Math.abs(e.screenX-AC.fx)+Math.abs(e.screenY-AC.fy)<8)return;AC.lock=0;AC.pi=[];AC.px=[];AC.ki=[];AC.lp=AC.lk=0;try{S.acLock=0;save()}catch(x){}el.remove()})}
-function acFlag(x,y){AC.lock=1;AC.fx=x||0;AC.fy=y||0;AC.pi=[];AC.px=[];AC.ki=[];AC.lp=AC.lk=0;try{S.acN=(S.acN|0)+1;S.acT=Date.now();S.acLock=1;save()}catch(e){}try{keys&&Object.keys(keys).forEach(k=>keys[k]=false)}catch(e){}acShow()}
+el.innerHTML='<div style="position:absolute;left:50%;top:10%;transform:translateX(-50%);width:min(340px,88vw);background:#1e2236;border:2px solid #ffd166;border-radius:14px;padding:14px 16px;color:#fff;text-align:center;font-size:15px;line-height:1.55"><b>🖐️ 잠깐! 직접 플레이 중인지 확인할게요</b><br><span style="font-size:13px;color:#cfd3e6">같은 입력이 기계처럼 일정하게 반복되고 있어요.<br>화면 어딘가에 있는 <b style="color:#ffd166">[✅ 확인]</b> 버튼을 직접 눌러 주세요.</span><br><span id="acCd" style="font-size:13px;color:#ff8a3d;font-weight:700"></span></div><button id="acOk" style="position:absolute;left:'+l.toFixed(1)+'%;top:'+t.toFixed(1)+'%;padding:10px 18px;font-size:15px;font-weight:700;border-radius:10px;border:0;background:#ffd166;color:#222;cursor:pointer">✅ 확인</button>';
+el.querySelector('#acOk').addEventListener('click',e=>{if(!e.isTrusted||!e.detail)return;if(AC.fx&&Math.abs(e.screenX-AC.fx)+Math.abs(e.screenY-AC.fy)<8)return;AC.lock=0;AC.t0=0;AC.pi=[];AC.px=[];AC.ki=[];AC.lp=AC.lk=0;try{S.acLock=0;save()}catch(x){}el.remove()});acTick()}
+/* 확인창에 30초 동안 답이 없으면 마을로 이동 */
+function acTick(){if(!AC.lock)return;const left=Math.max(0,AC_TOWN-Math.floor((Date.now()-(AC.t0||Date.now()))/1000)),cd=document.getElementById('acCd');
+if(!AC.mv&&left<=0){try{if(typeof S!=='undefined'&&!S.town&&!(TOWER)&&!(S.raid&&!S.raid.done)&&!(P.dead>0)){if(typeof auto!=='undefined'&&auto)toggleAuto();if(DUEL)duelQuit();else goTown();log('🖐️ 확인 응답이 없어서 <b>바람 마을</b>로 이동했어요.','#ff8a3d')}if(S.town)AC.mv=1}catch(e){}}
+if(cd)cd.textContent=AC.mv?'응답이 없어서 마을로 이동했어요.':left>0?`${left}초 안에 누르지 않으면 마을로 이동해요`:'곧 마을로 이동해요…'}
+try{setInterval(acTick,1000)}catch(e){}
+function acFlag(x,y){AC.lock=1;AC.t0=0;AC.fx=x||0;AC.fy=y||0;AC.pi=[];AC.px=[];AC.ki=[];AC.lp=AC.lk=0;try{S.acN=(S.acN|0)+1;S.acT=Date.now();S.acLock=1;save()}catch(e){}try{keys&&Object.keys(keys).forEach(k=>keys[k]=false)}catch(e){}acShow()}
 try{
 addEventListener('pointerdown',e=>{const t=e.target;if(t&&t.closest&&t.closest('#acChk'))return;const now=performance.now();
 if(!e.isTrusted){if(acUi(t)&&now-AC.trust>300)acStop(e);return}
@@ -12753,7 +12758,7 @@ addEventListener('pagehide',()=>{save();cloudSave(true)});addEventListener('befo
 }
 </script>
 <div id="verBar" hidden style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;background:#1c2140;border:1px solid #ffcf4a;color:#fff;border-radius:12px;padding:10px 14px;font:14px 'Noto Sans KR',sans-serif;box-shadow:0 8px 30px #0008">새 버전이 나왔어요. <button type="button" style="margin-left:8px;background:#ffcf4a;color:#1c0f05;border:0;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer" onclick="location.replace(location.pathname+'?v='+Date.now())">지금 업데이트</button></div>
-<script>(function(){var B='82672e5fd66d';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
+<script>(function(){var B='5d08bae42ae3';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
 if(first&&!sessionStorage.getItem('upd_'+m[1])){sessionStorage.setItem('upd_'+m[1],'1');location.replace(location.pathname+'?v='+m[1]);return}document.getElementById('verBar').hidden=false}catch(e){}}
 setTimeout(function(){chk(true)},300);setInterval(function(){chk(false)},180000)})();</script>
 </body>
