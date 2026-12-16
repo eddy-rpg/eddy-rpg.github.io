@@ -294,7 +294,7 @@ uid:async()=>{const u=await ready;return u?u.uid:null}};
 <button data-k="s13" id="tS13" hidden>13차</button><button data-k="s12" id="tS12" hidden>12차</button><button data-k="s11" id="tS11" hidden>11차</button><button data-k="s10" id="tS10" hidden>10차</button><button data-k="s9" id="tS9" hidden>9차</button><button data-k="s8" id="tS8" hidden>8차</button><button data-k="s7" id="tS7" hidden>7차</button><button data-k="s6" id="tS6" hidden>5차</button><button data-k="s5" id="tS5" hidden>4차</button><button data-k="s4" id="tS4" hidden>3차</button><button data-k="s3" id="tS3" hidden>2차</button><button data-k="s2" id="tS2">스킬2</button><button data-k="s1" id="tS1">스킬1</button><button data-k="jump" id="tJump">점프</button><button data-k="attack" id="tAtk">공격</button>
 </div>
 <div class="bar">
-<button class="btn" id="autoBtn">자동 사냥 OFF</button><button class="btn" id="abBtn" title="보스 자동소환 (평일 하루 200회 · 주말 300회)" style="border-color:#ff8a3d;color:#ff8a3d;white-space:nowrap;padding-left:2px;padding-right:2px;font-size:.84em;letter-spacing:-.3px">👹 자동소환 OFF</button><button class="btn" id="ptyBtn" style="border-color:#7be08a;color:#7be08a">🤝 파티</button><button class="btn on" id="sndBtn">소리 켜짐</button><button class="btn" id="mkBtn" style="border-color:#c8a0ff;color:#c8a0ff">🏪 거래소</button><button class="btn" id="todoBtn" style="border-color:#ff8ad8;color:#ff8ad8">📝 할 일</button><button class="btn" id="evBoardBtn" style="border-color:#ffb347;color:#ffb347">📅 이벤트 일정</button><button class="btn" id="attBtn" style="border-color:#5fe08a;color:#5fe08a">✅ 출석 체크</button><button class="btn" id="mailBtn" style="border-color:#ffd84a;color:#ffd84a">📮 우편함</button><button class="btn" id="patchBtn" style="border-color:#9fe6ff;color:#9fe6ff">📜 업데이트 소식</button><button class="btn" id="cdBtn" hidden style="border-color:#ffcf4a;color:#ffcf4a">⏱️ 스킬 초기화</button><button class="btn" id="fsBtn" type="button" style="border-color:#c3c7d6;color:#c3c7d6">⛶ 전체화면</button><button class="btn" id="rldBtn" type="button" style="border-color:#c3c7d6;color:#c3c7d6">🔄 새로고침</button>
+<button class="btn" id="autoBtn">자동 사냥 OFF</button><button class="btn" id="abBtn" title="보스 자동소환 (평일 하루 200회 · 주말 300회)" style="border-color:#ff8a3d;color:#ff8a3d;white-space:nowrap;padding-left:2px;padding-right:2px;font-size:.84em;letter-spacing:-.3px">👹 자동소환 OFF</button><button class="btn" id="ptyBtn" style="border-color:#7be08a;color:#7be08a">🤝 파티</button><button class="btn on" id="sndBtn">소리 켜짐</button><button class="btn" id="mkBtn" style="border-color:#c8a0ff;color:#c8a0ff">🏪 거래소</button><button class="btn" id="todoBtn" style="border-color:#ff8ad8;color:#ff8ad8">📝 할 일</button><button class="btn" id="evBoardBtn" style="border-color:#ffb347;color:#ffb347">📅 이벤트 일정</button><button class="btn" id="attBtn" style="border-color:#5fe08a;color:#5fe08a">✅ 출석 체크</button><button class="btn" id="achBtn" style="border-color:#ffcf4a;color:#ffcf4a">🏆 업적</button><button class="btn" id="mailBtn" style="border-color:#ffd84a;color:#ffd84a">📮 우편함</button><button class="btn" id="patchBtn" style="border-color:#9fe6ff;color:#9fe6ff">📜 업데이트 소식</button><button class="btn" id="cdBtn" hidden style="border-color:#ffcf4a;color:#ffcf4a">⏱️ 스킬 초기화</button><button class="btn" id="fsBtn" type="button" style="border-color:#c3c7d6;color:#c3c7d6">⛶ 전체화면</button><button class="btn" id="rldBtn" type="button" style="border-color:#c3c7d6;color:#c3c7d6">🔄 새로고침</button>
 <span class="keys"><kbd>←</kbd><kbd>→</kbd> 이동 · <kbd>Space</kbd> 점프 · <kbd>↓</kbd>+<kbd>Space</kbd> 내려가기 · <kbd>Z</kbd> 공격 · <kbd>T</kbd> 감정 표현 · <kbd>X</kbd> 스킬 1 · <kbd>C</kbd> 스킬 2 · <kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><kbd>F</kbd> 상위 전직 스킬 · <kbd>G</kbd><kbd>H</kbd><kbd>J</kbd><kbd>K</kbd> 7~10차 스킬 · <kbd>L</kbd><kbd>V</kbd><kbd>N</kbd> 11·12·13차 스킬 · <kbd>1</kbd><kbd>2</kbd> 물약 · <kbd>4</kbd> 상태이상 해제 · <kbd>E</kbd> 대화·포털 · <kbd>Q</kbd> 자동 · <kbd>B</kbd> 보스 소환 · <kbd>W</kbd> 월드 보스 · <kbd>M</kbd> 소리</span>
 </div>
 <div id="log"></div>
@@ -513,6 +513,18 @@ duel100:{n:'무패의 투신',c:'#ff2a4a',ef:{atk:9,hp:6,crit:2},how:'대련 100
 wb10:{n:'월드 보스 헌터',c:'#ff8a3d',ef:{atk:4,hp:4},how:'월드 보스 10번 격파'},
 wbmvp:{n:'세계의 영웅',c:'#ffcf4a',ef:{atk:6,hp:6,crit:1},how:'월드 보스 기여도 1위 5번'},
 raidhell:{n:'지옥의 레이더',c:'#ff2a4a',ef:{atk:7,hp:5,crit:2},how:'헬 난이도 레이드 5번 클리어'},
+ach_slayer:{n:'학살자',c:'#ff5d6c',ef:{atk:5,crit:1},how:'업적 「몬스터 사냥꾼 V」'},
+ach_boss:{n:'보스 사냥의 달인',c:'#ff8a3d',ef:{atk:4,hp:4},how:'업적 「보스 헌터 V」'},
+ach_never:{n:'포기를 모르는',c:'#9fe6ff',ef:{def:5,hp:5},how:'업적 「불굴의 의지 III」'},
+ach_raid:{n:'레이드의 신',c:'#ff6a3d',ef:{atk:6,hp:6},how:'업적 「레이드 정복자 IV」'},
+ach_tour:{n:'던전 여행가',c:'#8ad8ff',ef:{atk:3,hp:3},how:'업적 「만렙 던전 투어」'},
+ach_fashion:{n:'패션 아이콘',c:'#ff8ad8',ef:{hp:5,def:5},how:'업적 「패셔니스타 V」'},
+ach_party:{n:'든든한 동료',c:'#5fe08a',ef:{hp:6,def:3},how:'업적 「든든한 파티원 IV」'},
+ach_trade:{n:'큰손',c:'#ffcf4a',ef:{hp:4,def:4},how:'업적 「거래의 달인 IV」'},
+ach_top:{n:'정점에 선 자',c:'#fff0a0',ef:{atk:6,hp:6},how:'업적 「성장의 길 VI」'},
+ach_att:{n:'개근왕',c:'#7be08a',ef:{exp:5},how:'업적 「개근상 IV」'},
+ach_pt1:{n:'업적 사냥꾼',c:'#ffd84a',ef:{atk:3,hp:3,exp:3},how:'업적 점수 1,000점'},
+ach_pt2:{n:'전설의 업적가',c:'#ffb347',ef:{atk:6,hp:6,crit:1},how:'업적 점수 2,500점'},
 rk1:{n:'👑 최강자',c:'#ffcf4a',ef:{atk:10,crit:5},how:'전투력 랭킹 1위 유지 (순위가 떨어지면 사라져요)',rk:1},
 rk2:{n:'🥈 강자',c:'#dfe6f5',ef:{atk:7,crit:3},how:'전투력 랭킹 2위 유지 (순위가 떨어지면 사라져요)',rk:1},
 rk3:{n:'🥉 도전자',c:'#e09a5a',ef:{atk:5,crit:2},how:'전투력 랭킹 3위 유지 (순위가 떨어지면 사라져요)',rk:1},
@@ -798,10 +810,10 @@ const MAIL_MAX=100,MAIL_DAYS=30;
 function mailL(){if(!Array.isArray(S.mail))S.mail=[];const now=Date.now();S.mail=S.mail.filter(m=>m&&typeof m==='object'&&now-(+m.t||0)<MAIL_DAYS*864e5&&!(m.got&&now-(+m.t||0)>7*864e5));if(S.mail.length>MAIL_MAX)S.mail.length=MAIL_MAX;return S.mail}
 function mailAdd(ic,ti,tx,rw){const L=mailL();L.unshift({id:'m'+Date.now().toString(36)+Math.floor(Math.random()*1e4),t:Date.now(),ic:ic||'📮',ti:String(ti||'우편'),tx:String(tx||''),rw:rw||null,got:rw?0:1});if(L.length>MAIL_MAX)L.length=MAIL_MAX;try{mailBtnUpd()}catch(e){}}
 const mailN=()=>mailL().filter(m=>!m.got).length;
-function mailRwTxt(rw){if(!rw)return'';const o=[];if(rw.gold)o.push(`💰 ${fmt(rw.gold)} G`);if(rw.jobTicket)o.push(`🎫 직업 변경권 ${rw.jobTicket}장`);if(rw.cos&&COSDB[rw.cos])o.push(`${COSDB[rw.cos].ic} ${esc(COSDB[rw.cos].n)}`);if(rw.sh)o.push(`🎟️ 시즌 쿠폰 ${fmt(rw.sh)}장`);return o.join(' · ')}
+function mailRwTxt(rw){if(!rw)return'';const o=[];if(rw.gold)o.push(`💰 ${fmt(rw.gold)} G`);if(rw.jobTicket)o.push(`🎫 직업 변경권 ${rw.jobTicket}장`);if(rw.cos&&COSDB[rw.cos])o.push(`${COSDB[rw.cos].ic} ${esc(COSDB[rw.cos].n)}`);if(rw.sh)o.push(`🎟️ 시즌 쿠폰 ${fmt(rw.sh)}장`);if(rw.st)o.push(`💎 강화석 ${fmt(rw.st)}`);if(rw.pr)o.push(`🛡️ 파괴 방지 ${fmt(rw.pr)}장`);if(rw.ps)o.push(`🐾 펫 강화석 ${fmt(rw.ps)}`);return o.join(' · ')}
 function mailGet(id,quiet){const m=mailL().find(x=>x.id===id);if(!m||m.got)return false;const rw=m.rw||{};
 if(rw.cos){const D=COSDB[rw.cos];if(D&&!cosOwned(rw.cos)){if(!Array.isArray(S.cosInv))S.cosInv=[];if(S.cosInv.length>=COS_MAX){if(!quiet)log('치장 가방이 가득 찼어요. 자리를 비우고 받아 주세요.','#ff5d6c');return false}S.cosInv.push({k:rw.cos,slot:D.s});cosNorm()}}
-if(rw.gold)S.gold+=Math.floor(+rw.gold||0);if(rw.jobTicket)S.jobTicket=(S.jobTicket|0)+(rw.jobTicket|0);if(rw.sh)gaRec().sh+=rw.sh|0;
+if(rw.gold)S.gold+=Math.floor(+rw.gold||0);if(rw.jobTicket)S.jobTicket=(S.jobTicket|0)+(rw.jobTicket|0);if(rw.sh)gaRec().sh+=rw.sh|0;if(rw.st)S.stones=(S.stones|0)+Math.floor(+rw.st||0);if(rw.pr)S.protect=(S.protect|0)+Math.floor(+rw.pr||0);if(rw.ps)S.petStone=(S.petStone|0)+Math.floor(+rw.ps||0);
 m.got=1;if(!quiet){sfx('coin');log(`📮 우편 받기: ${mailRwTxt(rw)}`,'#ffd84a')}return true}
 function mailAll(){let n=0;for(const m of mailL())if(!m.got&&mailGet(m.id,true))n++;if(n){sfx('coin');log(`📮 우편 <b>${n}통</b>을 모두 받았어요!`,'#ffd84a');save();cloudSave(true)}mailOpen()}
 function mailHTML(){const L=mailL(),n=mailN();const d=t=>{const x=new Date(t);return`${x.getMonth()+1}/${x.getDate()} ${String(x.getHours()).padStart(2,'0')}:${String(x.getMinutes()).padStart(2,'0')}`};
@@ -810,6 +822,87 @@ ${n>1?`<div style="text-align:center;margin-bottom:8px"><button class="btn prima
 <div style="max-height:55vh;overflow:auto;text-align:left">${L.length?L.map(m=>`<div class="item" style="${m.got?'opacity:.55':''}"><div class="ico" style="font-size:20px">${m.ic}</div><div class="grow"><div class="nm">${esc(m.ti)} <span class="lab">${d(m.t)}</span></div><div class="st">${m.tx}</div>${m.rw?`<div class="st" style="color:#ffd84a">${mailRwTxt(m.rw)}</div>`:''}</div><div class="acts">${m.rw?(m.got?'<span class="lab">받음</span>':`<button class="btn sm primary" data-ml="${m.id}">받기</button>`):''}</div></div>`).join(''):'<div class="empty">우편이 없어요.</div>'}</div>`}
 function mailOpen(){showModal(mailHTML());const md=document.getElementById('msgModal');if(md)md.querySelectorAll('[data-ml]').forEach(x=>x.onclick=e=>{e.stopPropagation();const v=x.dataset.ml;if(v==='all'){mailAll();return}if(mailGet(v)){save();cloudSave(true)}mailOpen()});mailBtnUpd()}
 function mailBtnUpd(){const b=document.getElementById('mailBtn');if(!b)return;const n=mailN();const h='📮 우편함'+(n?` <b style="background:#ff4d5e;color:#fff;border-radius:9px;padding:0 6px;font-size:11px">${n}</b>`:'');if(b.innerHTML!==h)b.innerHTML=h}
+/* ---------- 🏆 업적 ---------- */
+const ACH_CAT=[['all','전체','🏆'],['hunt','사냥','⚔️'],['enh','강화','🔨'],['raid','레이드·던전','🐉'],['col','수집','👗'],['tog','함께','🤝'],['grow','성장','🌱']],ACH_ROM=['I','II','III','IV','V','VI'];
+const achRec=()=>{if(!S.ach||typeof S.ach!=='object')S.ach={};const A=S.ach;for(const k of ['c','g','mv','mz','nt','pg'])if(!A[k]||typeof A[k]!=='object')A[k]={};return A};
+function achC(k,n){try{const c=achRec().c;c[k]=(+c[k]||0)+(n||1)}catch(e){}}
+const achCos=f=>{try{return(S.cosInv||[]).filter(x=>x&&COSDB[x.k]&&f(COSDB[x.k])).length}catch(e){return 0}};
+const achDgx=()=>{const i=MAPS.findIndex(m=>m&&m.dgx);return i};
+const ACH=[
+{id:'kill',c:'hunt',ic:'⚔️',n:'몬스터 사냥꾼',d:n=>`몬스터 ${fmt(n)}마리 처치`,v:()=>S.kills|0,T:[1e3,1e4,1e5,1e6,5e6],t:'ach_slayer'},
+{id:'boss',c:'hunt',ic:'👹',n:'보스 헌터',d:n=>`보스 ${fmt(n)}마리 처치`,v:()=>S.bossKills|0,T:[10,100,1000,5000,20000],t:'ach_boss'},
+{id:'wb',c:'hunt',ic:'🌍',n:'월드 보스 토벌대',d:n=>`월드 보스 ${fmt(n)}번 격파`,v:()=>{try{return wbRec().k|0}catch(e){return 0}},T:[1,10,50,200]},
+{id:'maps',c:'hunt',ic:'🗺️',n:'세계 탐험가',d:n=>`사냥터 ${n}곳 가 보기`,v:()=>Object.keys(achRec().mv).length,T:[5,10,20,30]},
+{id:'try',c:'enh',ic:'🔨',n:'강화 중독',d:n=>`강화 ${fmt(n)}번 시도`,v:()=>S.enhTry|0,T:[100,1000,10000,50000,200000]},
+{id:'best',c:'enh',ic:'✨',n:'강화의 정점',d:n=>`+${n} 강화 달성`,v:()=>S.bestEnh|0,T:[10,15,20,25,30]},
+{id:'e15',c:'enh',ic:'⚒️',n:'강화의 달인',d:n=>`+15 이상 강화 성공 ${fmt(n)}번`,v:()=>achRec().c.e15|0,T:[1,10,50,200]},
+{id:'ef',c:'enh',ic:'💢',n:'불굴의 의지',d:n=>`강화 실패 ${fmt(n)}번`,v:()=>achRec().c.ef|0,T:[100,1000,10000],t:'ach_never'},
+{id:'des',c:'enh',ic:'💥',n:'산산조각',d:n=>`장비 파괴 ${fmt(n)}번`,v:()=>S.destroyed|0,T:[10,100,500]},
+{id:'raid',c:'raid',ic:'🐉',n:'레이드 정복자',d:n=>`레이드 클리어 ${fmt(n)}번`,v:()=>S.raidClears|0,T:[1,10,100,500],t:'ach_raid'},
+{id:'tw',c:'raid',ic:'🗼',n:'탑을 오르는 자',d:n=>`무한의 탑 최고 ${n}층`,v:()=>{try{return twRec().b|0}catch(e){return 0}},T:[10,30,50,100]},
+{id:'rift',c:'raid',ic:'🌀',n:'균열 탐험가',d:n=>`차원 균열 최고 ${n}층`,v:()=>{try{return rfRec().b|0}catch(e){return 0}},T:[3,6,10]},
+{id:'ruin',c:'raid',ic:'🏛️',n:'유적 수호자',d:n=>`협동 유적 클리어 ${fmt(n)}번`,v:()=>{try{return ruRec().c|0}catch(e){return 0}},T:[1,10,50]},
+{id:'dgx',c:'raid',ic:'🕳️',n:'만렙 던전 투어',d:n=>`만렙 던전 ${n}곳 모두 가 보기`,v:()=>{const i=achDgx(),z=achRec().mz;if(i<0)return 0;let n=0;for(let k=3;k<zonesOf(i);k++)if(z[i+':'+k])n++;return n},T:[6],t:'ach_tour'},
+{id:'cos',c:'col',ic:'👗',n:'패셔니스타',d:n=>`치장 ${fmt(n)}개 모으기`,v:()=>(S.cosInv||[]).length,T:[10,30,60,100,200],t:'ach_fashion'},
+{id:'leg',c:'col',ic:'🌟',n:'전설 수집가',d:n=>`시즌 전설 치장 ${n}개 모으기`,v:()=>achCos(D=>D.lim&&D.lr===3),T:[1,3,10]},
+{id:'pet',c:'col',ic:'🐾',n:'동물 친구들',d:n=>`펫 ${fmt(n)}마리 모으기`,v:()=>(S.pets||[]).length,T:[3,10,30,100]},
+{id:'ttl',c:'col',ic:'🏷️',n:'칭호 수집가',d:n=>`칭호 ${n}개 모으기`,v:()=>Object.keys(ttlOwn()).length,T:[5,10,20,30]},
+{id:'pk',c:'tog',ic:'🤝',n:'든든한 파티원',d:n=>`파티로 몬스터 ${fmt(n)}마리 처치`,v:()=>achRec().c.pk|0,T:[1000,10000,50000,200000],t:'ach_party'},
+{id:'duel',c:'tog',ic:'⚔️',n:'결투의 즐거움',d:n=>`대련 ${fmt(n)}승`,v:()=>{try{return pvpRec().w|0}catch(e){return 0}},T:[1,10,50,100]},
+{id:'trade',c:'tog',ic:'🏪',n:'거래의 달인',d:n=>`거래소 거래 ${fmt(n)}번`,v:()=>achRec().c.tr|0,T:[1,10,50,100],t:'ach_trade'},
+{id:'lv',c:'grow',ic:'🌱',n:'성장의 길',d:n=>`Lv.${fmt(n)} 달성`,v:()=>(S.reb|0)>0?MAX_LV:S.lv|0,T:[100,500,1000,1650,2000,2500],t:'ach_top'},
+{id:'att',c:'grow',ic:'📅',n:'개근상',d:n=>`출석 ${fmt(n)}일`,v:()=>{try{return attRec().tot|0}catch(e){return 0}},T:[7,30,100,365],t:'ach_att'},
+{id:'reb',c:'grow',ic:'♻️',n:'다시 태어난 자',d:n=>`환생 ${n}번`,v:()=>{try{return rebN()}catch(e){return 0}},T:[1,3,5,10]}
+];
+const ACH_RW=[{st:300},{st:1000,sh:10},{pr:2,sh:30},{pr:4,sh:60,ps:30},{pr:6,sh:100,ps:60},{pr:8,sh:150,ps:80}];
+const ACH_PT=[[100,{st:500}],[300,{pr:3}],[600,{sh:50}],[1000,{sh:80,t:'ach_pt1'}],[1600,{pr:8,sh:120}],[2500,{sh:200,t:'ach_pt2'}]];
+const achPt=i=>(i+1)*10;
+function achRw(a,i){const r=Object.assign({},ACH_RW[Math.min(i,ACH_RW.length-1)]);if(i===a.T.length-1&&a.t&&TITLES[a.t])r.t=a.t;return r}
+function achRwTxt(r){const o=[];if(r.st)o.push(`강화석 ${fmt(r.st)}`);if(r.pr)o.push(`🛡️ 파괴 방지 ${r.pr}`);if(r.ps)o.push(`🐾 펫 강화석 ${fmt(r.ps)}`);if(r.sh)o.push(`🎟️ 시즌 쿠폰 ${fmt(r.sh)}`);if(r.t&&TITLES[r.t])o.push(`🏷️ 칭호 <b style="color:${TITLES[r.t].c}">「${esc(TITLES[r.t].n)}」</b>`);return o.join(' · ')}
+function achGive(r){if(r.st)S.stones=(S.stones|0)+r.st;if(r.pr)S.protect=(S.protect|0)+r.pr;if(r.ps)S.petStone=(S.petStone|0)+r.ps;if(r.sh)try{gaRec().sh+=r.sh}catch(e){}if(r.t)ttlGive(r.t)}
+const achTier=a=>Math.min(achRec().g[a.id]|0,a.T.length);
+const achCan=a=>{const i=achTier(a);if(i>=a.T.length)return false;let v=0;try{v=+a.v()||0}catch(e){}return v>=a.T[i]};
+function achScore(){let p=0;for(const a of ACH){const g=achTier(a);for(let i=0;i<g;i++)p+=achPt(i)}return p}
+const achPtNext=()=>{const P=achRec().pg;for(let i=0;i<ACH_PT.length;i++)if(!P[i])return i;return -1};
+const achPtCan=()=>{const i=achPtNext();return i>=0&&achScore()>=ACH_PT[i][0]};
+const achN=()=>ACH.filter(achCan).length+(achPtCan()?1:0);
+function achGet(id,quiet){const a=ACH.find(x=>x.id===id);if(!a||!achCan(a))return false;const i=achTier(a),r=achRw(a,i);achRec().g[a.id]=i+1;achGive(r);if(!quiet){sfx('coin');log(`🏆 업적 <b style="color:#ffcf4a">「${esc(a.n)} ${ACH_ROM[i]||''}」</b> 보상: ${achRwTxt(r)}`,'#ffcf4a')}return true}
+function achPtGet(){const i=achPtNext();if(i<0||!achPtCan())return false;achRec().pg[i]=1;const r=ACH_PT[i][1];achGive(r);sfx('job');log(`🎖️ 업적 점수 ${fmt(ACH_PT[i][0])}점 보상: ${achRwTxt(r)}`,'#ffcf4a');return true}
+var ACH_TAB='all';
+function achHTML(){const A=achRec(),tot=ACH.reduce((s,a)=>s+a.T.length,0),got=ACH.reduce((s,a)=>s+achTier(a),0),sc=achScore(),n=achN();
+const bar=(v,m)=>{const p=Math.max(0,Math.min(1,v/Math.max(1,m)));return`<div style="height:7px;border-radius:5px;background:#1a1d36;margin-top:4px;overflow:hidden"><div style="height:100%;width:${(p*100).toFixed(1)}%;background:${p>=1?'#5fe08a':'linear-gradient(90deg,#ffb347,#ffd84a)'}"></div></div>`};
+let h=`<h2 style="margin:0 0 4px;color:#ffcf4a">🏆 업적</h2><div class="st">달성 <b>${got} / ${tot}</b> · 업적 점수 <b style="color:#ffd84a">${fmt(sc)}</b></div>
+<div style="display:flex;flex-wrap:wrap;gap:4px;margin:8px 0">${ACH_CAT.map(([k,t,ic])=>{const m=k==='all'?ACH.filter(achCan).length:ACH.filter(a=>a.c===k&&achCan(a)).length;return`<button class="btn sm ${ACH_TAB===k?'primary':''}" data-ach-tab="${k}">${k==='all'?'':ic+' '}${t}${m?` <b style="color:#ff4d5e">●</b>`:''}</button>`}).join('')}</div>`;
+{const i=achPtNext();h+=`<div class="card" style="margin-bottom:8px;border-color:#ffd84a88;padding:8px 10px"><div class="nm">🎖️ 업적 점수 보상</div>`+(i<0?`<div class="st">모든 점수 보상을 받았어요! 🎉</div>`:`<div class="st">다음: <b style="color:#ffd84a">${fmt(ACH_PT[i][0])}점</b> — ${achRwTxt(ACH_PT[i][1])}</div>${bar(sc,ACH_PT[i][0])}${sc>=ACH_PT[i][0]?`<div style="text-align:right;margin-top:6px"><button class="btn sm primary" data-ach-pt="1">보상 받기</button></div>`:''}`)+`</div>`}
+if(n>1)h+=`<div style="text-align:right;margin:0 0 6px"><button class="btn sm primary" data-ach-all="1">🎁 모두 받기 (${n})</button></div>`;
+const cats=ACH_TAB==='all'?ACH_CAT.slice(1):ACH_CAT.filter(c=>c[0]===ACH_TAB);
+for(const [k,t,ic] of cats){const L=ACH.filter(a=>a.c===k);if(!L.length)continue;h+=`<div class="sec" style="margin:10px 0 4px">${ic} ${t}</div>`;
+L.sort((a,b)=>(achCan(b)?1:0)-(achCan(a)?1:0));
+for(const a of L){const i=achTier(a),done=i>=a.T.length,ti=done?a.T.length-1:i,tg=a.T[ti];let v=0;try{v=+a.v()||0}catch(e){}const can=achCan(a),r=achRw(a,ti);
+h+=`<div class="item" style="padding:8px;${done?'opacity:.55':''};${can?'border-color:#5fe08a88':''}"><div class="ico" style="font-size:20px">${can||done?'🏆':a.ic}</div><div class="grow" style="min-width:0"><div class="nm">${esc(a.n)} ${a.T.length>1?ACH_ROM[ti]:''} ${done?'<span class="lab">완료</span>':''}</div><div class="st">${a.d(tg)} · <b>${fmt(Math.min(v,tg))} / ${fmt(tg)}</b></div>${bar(v,tg)}<div class="st" style="color:#ffd84a;margin-top:3px">🎁 ${achRwTxt(r)} · ⭐${achPt(ti)}</div></div><div class="acts">${can?`<button class="btn sm primary" data-ach-get="${a.id}">보상 받기</button>`:''}</div></div>`}}
+return h}
+function achOpen(){achTick(true);showModal(achHTML());const md=document.getElementById('msgModal');if(!md)return;const box=md.querySelector('.mbox');if(box){box.style.maxWidth='480px'}
+md.querySelectorAll('[data-ach-tab]').forEach(x=>x.onclick=e=>{e.stopPropagation();ACH_TAB=x.dataset.achTab;achOpen()});
+md.querySelectorAll('[data-ach-get]').forEach(x=>x.onclick=e=>{e.stopPropagation();if(achGet(x.dataset.achGet)){save();cloudSave(true)}achOpen()});
+md.querySelectorAll('[data-ach-pt]').forEach(x=>x.onclick=e=>{e.stopPropagation();if(achPtGet()){save();cloudSave(true)}achOpen()});
+md.querySelectorAll('[data-ach-all]').forEach(x=>x.onclick=e=>{e.stopPropagation();let k=0,g=true;while(g&&k<200){g=false;for(const a of ACH)if(achGet(a.id,true)){g=true;k++}if(achPtGet()){g=true;k++}}if(k){sfx('coin');log(`🏆 업적 보상 <b>${k}개</b>를 모두 받았어요!`,'#ffcf4a');save();cloudSave(true)}achOpen()});
+achBtnUpd()}
+function achBtnUpd(){const b=document.getElementById('achBtn');if(!b)return;const n=achN();const h='🏆 업적'+(n?` <b style="background:#ff4d5e;color:#fff;border-radius:9px;padding:0 6px;font-size:11px">${n}</b>`:'');if(b.innerHTML!==h)b.innerHTML=h}
+let ACH_T=0;
+function achTick(force){const now=performance.now();if(!force&&now-ACH_T<2000)return;ACH_T=now;try{const A=achRec();
+if(!S.town&&!S.raid&&!TOWER&&!WB&&!DUEL&&MAPS[S.map]){A.mv[S.map]=1;A.mz[S.map+':'+(S.zone|0)]=1}
+const fresh=!A.init;let nw=[];for(const a of ACH){if(!achCan(a))continue;const k=a.id+':'+achTier(a);if(!A.nt[k]){A.nt[k]=1;nw.push(a)}}
+if(fresh){A.init=1;const n=achN();if(n)log(`🏆 <b>업적</b>이 생겼어요! 지금 받을 수 있는 보상 <b>${n}개</b> — [🏆 업적] 버튼을 눌러 보세요.`,'#ffcf4a')}
+else if(nw.length){sfx('job');if(nw.length>2)log(`🏆 업적 <b>${nw.length}개</b> 달성! [🏆 업적]에서 보상을 받아 주세요.`,'#ffcf4a');else for(const a of nw)log(`🏆 업적 달성! <b style="color:#ffcf4a">「${esc(a.n)} ${a.T.length>1?ACH_ROM[achTier(a)]:''}」</b> — [🏆 업적]에서 보상을 받아 주세요.`,'#ffcf4a');try{text(P.x,P.y-96,'🏆 업적 달성!','#ffcf4a',16,1.6)}catch(e){}}
+achBtnUpd()}catch(e){}}
+try{setInterval(()=>{try{if(typeof S!=='undefined'&&S&&validNick(S.nick))achTick()}catch(e){}},2500)}catch(e){}
+/* ---------- 📮 운영자 우편 (admin/mail) ---------- */
+const AM_KEEP=14*864e5,AM_MAX=40;var AM_DOC=null;
+const amClean=rw=>{if(!rw||typeof rw!=='object')return null;const n=(x,m)=>Math.max(0,Math.min(m,Math.floor(+x||0))),o={};const g=n(rw.gold,1e15),st=n(rw.st,1e9),pr=n(rw.pr,1e6),ps=n(rw.ps,1e9),sh=n(rw.sh,1e7),jt=n(rw.jobTicket,100);if(g)o.gold=g;if(st)o.st=st;if(pr)o.pr=pr;if(ps)o.ps=ps;if(sh)o.sh=sh;if(jt)o.jobTicket=jt;if(typeof rw.cos==='string'&&COSDB[rw.cos])o.cos=rw.cos;return Object.keys(o).length?o:null};
+function amRecv(d){AM_DOC=d||null;try{if(CLOUD&&CLOUD.owner)dirty=1}catch(e){}try{if(!d||!d.m||typeof d.m!=='object'||!NET.uid)return;if(!S.amRx||typeof S.amRx!=='object')S.amRx={};const now=Date.now();let n=0;
+for(const id in d.m){const m=d.m[id];if(!m||S.amRx[id])continue;if(!(+m.at>now-AM_KEEP))continue;if(m.to!=='*'&&m.to!==NET.uid)continue;S.amRx[id]=+m.at||now;mailAdd('📮',String(m.ti||'운영자 우편').slice(0,30),String(m.tx||'').slice(0,200),amClean(m.rw));n++}
+for(const id in S.amRx)if(!(+S.amRx[id]>now-AM_KEEP-864e5))delete S.amRx[id];
+if(n){save();cloudSave(true);sfx('coin');log(`📮 운영자 우편 <b>${n}통</b>이 도착했어요! [📮 우편함]을 열어 보세요.`,'#ffd84a');dirty=1}}catch(e){}}
 function applyGrants(){if(!S.gr||typeof S.gr!=='object')S.gr={};const out=[];{const m=tk500();if(m)out.push(m)}{const m=dailyXc();if(m)out.push(m)}for(const g of GRANTS){if(S.gr[g.id])continue;S.gr[g.id]=1;if((S.born|0)&&S.born>=g.before)continue;if(g.jobTicket){mailAdd('🎫','운영자 보상',g.msg,{jobTicket:g.jobTicket});out.push(g.msg+' 📮 우편함에서 받아 주세요.')}else out.push(g.msg)}return out}
 try{const d=fixArr(JSON.parse(localStorage.getItem(KEY)||'null'));if(d&&d.lv){S=Object.assign(defState(),d);S.equip=Object.assign(defState().equip,d.equip||{});}}catch(e){}
 applyGrants().forEach(t=>setTimeout(()=>{try{log('<b style="color:#ffcf4a">'+t+'</b>','#ffcf4a');save()}catch(e){}},1500));
@@ -1298,6 +1391,7 @@ if(d.id!==S.seenNotice){const fresh=CLOUD.noticeId!==d.id;CLOUD.noticeId=d.id;ba
 async function cloudInit(){
 const db=NET.db,uid=NET.uid;
 try{db.doc('admin/notice').onSnapshot(sn=>showNotice(sn.exists?sn.data():null),()=>{})}catch(e){}
+try{db.doc('admin/mail').onSnapshot(sn=>amRecv(sn.exists?sn.data():null),()=>{})}catch(e){}
 try{const es=await db.doc('edits/'+uid).get();if(es.exists){const d=es.data()||{},rev=+d.rev||0;if(rev>(+S.adminRev||0))adoptEdit(d,rev)}}catch(e){}
 try{const sn=await db.doc('saves/'+uid).get();
 if(sn.exists){const d=sn.data();if(d&&d.data&&typeof d.data==='object'){const ck=+(d.k!=null?d.k:d.data.kills)||0,lk=S.kills|0,newer=(+d.at||0)>(+S.savedAt||0)+1000;if(ck>lk||(ck===lk&&newer)||(newer&&!(S.lv>1)))adoptSave(d.data,'서버에 저장된 캐릭터를 불러왔어요.')}}
@@ -1331,6 +1425,19 @@ const L=W[r.id]||[];const old=L.find(x=>now-x[0]<=3600000*1.2&&now-x[0]>=1800000
 if(why.length)flags.push(`<div class="st" style="padding:4px 0;border-top:1px dashed #ffffff22;color:var(--ink)">🚩 <b>${esc(nk)}</b> <span style="color:var(--muted)">Lv.${r.lv|0} · 전투력 ${fmt(+r.cp||0)}</span><br>${why.join(' · ')}</div>`)}
 const n=Object.keys(W).filter(k=>k!=='_t').length;
 return`<div class="card" style="margin-bottom:12px;border-color:${flags.length?'#ff5d6c':'#7be08a'}88"><div class="nm">🚨 이상 수치 감시 ${flags.length?`<span class="lab" style="color:#ff5d6c">의심 ${flags.length}명</span>`:'<span class="lab" style="color:#7be08a">이상 없음</span>'}</div><div class="st" style="margin:2px 0 4px;color:var(--muted)">랭킹·세이브를 운영자 접속 중 10분마다 기록해요 (${n}명 기록 중). 비슷한 레벨보다 전투력 4배↑ · 1시간 새 전투력 3배↑ · 레벨 +80↑ · 골드 20배↑ · 최대치 초과를 표시해요. 주말 이벤트·신규 장비 직후엔 정상이어도 뜰 수 있어요.</div>${flags.join('')||''}</div>`}
+function amCard(){const F=CLOUD.mailF||(CLOUD.mailF={}),v=k=>esc(String(F[k]==null?'':F[k]));const ppl=(CLOUD.saves||[]).filter(r=>r&&r.data).map(r=>({id:r.id,nk:String(r.nick||(r.data&&r.data.nick)||r.id)})).sort((a,b)=>a.nk.localeCompare(b.nk));
+const to=F.amTo||'*',inp=(id,ph)=>`<label class="st" style="display:flex;align-items:center;gap:4px;white-space:nowrap">${ph}<input id="${id}" type="number" min="0" class="txt" style="width:92px;padding:3px 6px" value="${v(id)}"></label>`;
+const M=AM_DOC&&AM_DOC.m&&typeof AM_DOC.m==='object'?Object.entries(AM_DOC.m).map(([id,m])=>Object.assign({id},m||{})).filter(m=>+m.at>Date.now()-AM_KEEP).sort((a,b)=>b.at-a.at).slice(0,6):[];
+const nk=u=>{const r=ppl.find(x=>x.id===u);return r?r.nk:u};
+return`<div class="card" style="margin-bottom:12px;border-color:#ffd84a66"><div class="nm">📮 우편 보내기</div><div class="st" style="margin:2px 0 6px">받는 사람의 📮 우편함으로 들어가요. 접속 중이면 바로, 아니면 다음 접속 때 받아요 (${AM_KEEP/864e5}일 보관). [우편 보내기] → [정말 보내기] 두 번 눌러야 보내져요.</div>
+<div style="display:flex;flex-direction:column;gap:5px">
+<select id="amTo" class="txt">${[`<option value="*"${to==='*'?' selected':''}>👥 모든 플레이어</option>`].concat(ppl.map(r=>`<option value="${esc(r.id)}"${to===r.id?' selected':''}>${esc(r.nk)}</option>`)).join('')}</select>
+<input id="amTi" class="txt" maxlength="30" placeholder="제목 (예: 운영자 선물)" value="${v('amTi')}">
+<textarea id="amTx" class="txt" maxlength="200" rows="2" placeholder="내용 (200자)">${v('amTx')}</textarea>
+<div style="display:flex;flex-wrap:wrap;gap:6px">${inp('amG','💰 골드')}${inp('amSt','💎 강화석')}${inp('amPr','🛡️ 파괴 방지')}${inp('amPs','🐾 펫 강화석')}${inp('amSh','🎟️ 시즌 쿠폰')}${inp('amJt','🎫 직업 변경권')}</div>
+<input id="amCos" class="txt" placeholder="치장 코드 (선택 · 예: pb_princess)" value="${v('amCos')}">
+</div><div class="acts"><button class="btn sm primary" data-a="admMail">📮 ${CLOUD.armMail?'정말 보내기':'우편 보내기'}</button>${CLOUD.armMail?'<button class="btn sm" data-a="admMailNo">취소</button>':''}</div>
+${M.length?`<div class="st" style="margin-top:8px;font-weight:700">최근 보낸 우편</div>`+M.map(m=>`<div class="st" style="display:flex;justify-content:space-between;gap:6px;align-items:center;margin-top:3px"><span>${new Date(+m.at).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})} · ${m.to==='*'?'👥 모두':esc(nk(m.to))} · ${esc(m.ti||'')} ${mailRwTxt(amClean(m.rw))}</span><button class="btn sm" data-a="admMailDel" data-k="${esc(m.id)}">보내기 취소</button></div>`).join(''):''}</div>`}
 function adminTab(){
 if(!CLOUD.owner)return'<div class="empty">운영자만 볼 수 있어요.</div>';
 const sel=CLOUD.sel&&CLOUD.saves.find(x=>x.id===CLOUD.sel);if(sel&&CLOUD.draft)return adminDetail(sel);
@@ -1341,6 +1448,7 @@ return`<div class="sec">운영 · 마스터 도구</div>${watchCard()}
 <div class="card" style="margin-bottom:12px"><div class="nm">전체 공지</div><div class="st" style="margin:2px 0 6px">${n?'현재 공지: '+esc(n):'게시 중인 공지가 없어요.'}</div>
 <textarea id="admNotice" class="txt" maxlength="200" rows="2" placeholder="모든 플레이어 화면에 띄울 공지 (200자)"></textarea>
 <div class="acts"><button class="btn sm primary" data-a="admNotice">공지 보내기</button>${n?'<button class="btn sm" data-a="admNoticeOff">공지 내리기</button>':''}</div></div>
+${(()=>{try{return amCard()}catch(e){return''}})()}
 ${(()=>{const e=evNow(),src=EVENT===undefined||EVENT===null?EV_DEFAULT:EVENT,u=new Date(+src.until||Date.now()+864e5),pad=x=>String(x).padStart(2,'0'),dl=`${u.getFullYear()}-${pad(u.getMonth()+1)}-${pad(u.getDate())}T${pad(u.getHours())}:${pad(u.getMinutes())}`;
 return`<div class="card" style="margin-bottom:12px"><div class="nm">이벤트 관리</div><div class="st" style="margin:2px 0 8px">${e?`<b style="color:#5fe08a">진행 중</b> · ${esc(e.name||'')} · ${evTxt(e)} · ${evEndTxt(e)}까지${EVENT==null?' (기본 이벤트)':''}`:evSoon()?`<b style="color:#ffcf4a">예정</b> · ${esc(evSoon().name||'')} · ${evTxt(evSoon())} · ${evStartTxt(evSoon())} 시작`:'진행 중인 이벤트가 없어요.'}</div>
 <div class="st">이벤트 이름</div><input id="evName" class="txt" maxlength="40" value="${esc(EVD.evName!=null?EVD.evName:(src.name||''))}" style="width:100%;margin-bottom:6px">
@@ -1485,6 +1593,19 @@ await NET.db.doc('xfer/'+code).set({from:NET.uid,nk:d.nick||'',lv:d.lv|0,exp,at:
 if(validNick(d.nick)){const oo=await nickOwner(d.nick);if(!oo||oo===uid)await NET.db.doc('nicks/'+d.nick).delete().catch(()=>{})}await NET.db.doc('ranking/'+uid).delete().catch(()=>{});
 await admBanSet(uid,{xc:{code,exp}});log(`'${esc(validNick(d.nick)?d.nick:'(이름 없음)')}' 캐릭터의 기기 이동 코드: <b style="color:#ffcf4a">${code}</b> (24시간 유효)`,'#5fe08a')}
 else if(a==='admXferDel'){const xc=CLOUD.bans[uid]&&CLOUD.bans[uid].xc;if(xc&&xc.code)await NET.db.doc('xfer/'+xc.code).delete().catch(()=>{});await admBanSet(uid,{xc:null});log('기기 이동 코드를 취소했어요.','#9aa1c4')}
+else if(a==='admMailNo'){CLOUD.armMail=null}
+else if(a==='admMail'){const F=CLOUD.mailF||{},g=id=>{const el=document.getElementById(id);return el?el.value:(F[id]||'')},n=id=>Math.max(0,Math.floor(+g(id)||0));const to=g('amTo')||'*',ti=(g('amTi')||'').trim().slice(0,30)||'운영자 우편',tx=(g('amTx')||'').trim().slice(0,200),cs=(g('amCos')||'').trim();
+if(cs&&!COSDB[cs]){log('그런 치장 코드가 없어요: '+esc(cs),'#ff5d6c');return}
+const rw=amClean({gold:n('amG'),st:n('amSt'),pr:n('amPr'),ps:n('amPs'),sh:n('amSh'),jobTicket:n('amJt'),cos:cs||''});
+if(!tx&&!rw){log('내용이나 보상을 하나 이상 넣어 주세요.','#ff5d6c');return}
+const who=to==='*'?'모든 플레이어':String((CLOUD.saves.find(r=>r.id===to)||{}).nick||to),sig=JSON.stringify([to,ti,tx,rw]);
+if(CLOUD.armMail!==sig){CLOUD.armMail=sig;log(`📮 <b>${esc(who)}</b>에게 「${esc(ti)}」 ${rw?mailRwTxt(rw):'(보상 없음)'} — [정말 보내기]를 누르면 보내져요.`,'#ffd84a')}
+else{CLOUD.armMail=null;const sn=await NET.db.doc('admin/mail').get();const cur=sn.exists?(sn.data()||{}):{},now=Date.now(),m={};
+if(cur.m&&typeof cur.m==='object')for(const k in cur.m){const x=cur.m[k];if(x&&+x.at>now-AM_KEEP)m[k]=x}
+const ks=Object.keys(m).sort((x,y)=>m[x].at-m[y].at);while(ks.length>=AM_MAX)delete m[ks.shift()];
+const id='a'+now.toString(36)+Math.floor(Math.random()*1e3);m[id]={to,ti,tx,at:now};if(rw)m[id].rw=rw;
+await NET.db.doc('admin/mail').set({m,at:now});CLOUD.mailF={};log(`📮 우편을 보냈어요! (${esc(who)})`,'#5fe08a')}}
+else if(a==='admMailDel'){const k=b.dataset.k;const sn=await NET.db.doc('admin/mail').get();const cur=sn.exists?(sn.data()||{}):{};const m=Object.assign({},cur.m||{});if(m[k]){delete m[k];await NET.db.doc('admin/mail').set({m,at:Date.now()});log('보내기를 취소했어요. (이미 받은 사람은 그대로예요)','#9aa1c4')}}
 else if(a==='admRank'){const b0=CLOUD.bans[uid]||{};await admBanSet(uid,{noRank:!b0.noRank})}
 else if(a==='admBan'){const b0=CLOUD.bans[uid]||{},reason=document.getElementById('admReason').value.trim().slice(0,100);await admBanSet(uid,{banned:!b0.banned,reason})}
 }catch(e){log('운영 작업에 실패했어요. ('+esc(e&&e.code||'error')+')','#ff5d6c')}
@@ -2012,7 +2133,7 @@ if(m.boss&&S.raid&&!S.town){raidClear(m);return}
 if(S.job==='necro'&&!m.boss&&rnd()<.2)necroRaise(m.x,mobY(m));if(rpOn('necro')&&P.dead<=0)P.hp=Math.min(ST.hp,P.hp+ST.hp*rpV()/100);
 if(S.job==='cook'&&m.boss){const n=3;S.ingr=(S.ingr|0)+n;text(m.x,mobY(m)-m.h-74,'🥕 식재료 +'+n,'#ffb35a',14,1.1)}
 try{if(!m.boss&&!S.town&&!S.raid&&!WB&&!DUEL&&!TOWER&&isHost())hbRoll()}catch(e){}
-S.kills++;try{if((S.zone|0)<2)questKill(S.map,m.k,!!m.boss)}catch(e){}try{sgDrop(m)}catch(e){}const t=S.map;sfx('kill');setTimeout(()=>sfx('coin'),60);
+S.kills++;try{if(IX.party)achC('pk')}catch(e){}try{if((S.zone|0)<2)questKill(S.map,m.k,!!m.boss)}catch(e){}try{sgDrop(m)}catch(e){}const t=S.map;sfx('kill');setTimeout(()=>sfx('coin'),60);
 const MT=mentorOf(),DR=evMul('drop'),g=Math.round(m.gold*(0.8+rnd()*0.4)*evMul('gold')*(performance.now()<GOLDB?1.3:1)*(MT.mentor?1.5:1)*(1+(petOpSum('gold')+titleEf('gold'))*GOLD_NERF/100));S.gold+=g;if(MT.mentor&&!m.wb){S.mtk=(S.mtk|0)+1;if(S.mtk>=300)ttlGive('mentor');if(rnd()<.12){const ns=2+Math.floor(maxTier()/2);S.stones+=ns;text(m.x,mobY(m)-m.h-58,'🤝 멘토 보너스 강화석 +'+ns,'#7be08a',14,1.2)}}{const ml=areaReq(S.map,S.zone|0),noExp=!S.town&&noExpAt(S.lv,ml);
 if(noExp){text(m.x,mobY(m)-m.h-24,'경험치 없음 (레벨 차이)','#9aa1c4',13,1);if(expWarnMap!==S.map*4+(S.zone|0)){expWarnMap=S.map*4+(S.zone|0);log(`이곳 몬스터(Lv.${ml})와 레벨이 50 이상 차이 나서 <b>경험치를 받을 수 없어요.</b> 더 높은 사냥터로 가 보세요!`,'#ff8a3d')}}
 else gainExp(m.exp*partyMul()*evMul('exp')*catchMul()*(MT.mentee?1.6:1)*(1+(petOpSum('exp')+titleEf('exp')+mealEf('exp')+(marNear()?10:0))/100))}
@@ -10115,7 +10236,7 @@ function todoGo(k){if(k==='att'){attShow();setTimeout(barBtnUpd,300);return}if(k
 var TODO_SEEN=0;function todoOpen(){TODO_SEEN=1;showModal(`<div style="max-height:70vh;overflow:auto">${todoHTML()}</div>`);const md=document.getElementById('msgModal');if(md)md.querySelectorAll('[data-tg]').forEach(x=>x.onclick=()=>{md.hidden=true;todoGo(x.dataset.tg)})}
 function todoBtnUpd(){const b=document.getElementById('todoBtn');if(!b)return;const n=todoN();b.innerHTML=`📝 할 일${n?` <b style="background:#ff4d5e;color:#fff;border-radius:9px;padding:0 6px;font-size:11px">${n}</b>`:' ✔'}`;b.style.opacity=n?'1':'.75'}
 function barBtnUpd(){try{const a=document.getElementById('attBtn');if(a){const done=attToday();a.innerHTML=done?'✅ 출석 완료':'✅ 출석 체크 <b style="background:#ff4d5e;color:#fff;border-radius:9px;padding:0 6px;font-size:11px">!</b>';a.style.opacity=done?'.75':'1'}const p=document.getElementById('patchBtn');if(p){const nw=S.seenPatch!==PATCH[0].id;p.innerHTML='📜 업데이트 소식'+(nw?' <b style="background:#ff4d5e;color:#fff;border-radius:9px;padding:0 6px;font-size:11px">N</b>':'')}}catch(e){}}
-setTimeout(()=>{const b=document.getElementById('evBoardBtn');if(b)b.addEventListener('click',evbOpen);const td=document.getElementById('todoBtn');if(td)td.addEventListener('click',todoOpen);const mk=document.getElementById('mkBtn');if(mk)mk.addEventListener('click',()=>{bagSub='mk';setTab('bag');try{if(innerWidth<900)document.getElementById('tabs').scrollIntoView({behavior:'smooth',block:'start'})}catch(e){}});const a=document.getElementById('attBtn');if(a)a.addEventListener('click',()=>{attShow();setTimeout(barBtnUpd,300)});const p=document.getElementById('patchBtn');if(p)p.addEventListener('click',()=>{showPatch(true);setTimeout(barBtnUpd,300)});const ml=document.getElementById('mailBtn');if(ml)ml.addEventListener('click',mailOpen);mailBtnUpd();try{fsInit()}catch(e){}evbBtnUpd();barBtnUpd();const pb=document.getElementById('ptyBtn');if(pb)pb.addEventListener('click',()=>{setTab('party');try{if(innerWidth<900)document.getElementById('tabs').scrollIntoView({behavior:'smooth',block:'start'})}catch(e){}});ptyBtnUpd();setInterval(()=>{evbBtnUpd();barBtnUpd();todoBtnUpd();mailBtnUpd()},5000);setTimeout(todoBtnUpd,1500);setInterval(ptyBtnUpd,1500)},0);
+setTimeout(()=>{const b=document.getElementById('evBoardBtn');if(b)b.addEventListener('click',evbOpen);const td=document.getElementById('todoBtn');if(td)td.addEventListener('click',todoOpen);const mk=document.getElementById('mkBtn');if(mk)mk.addEventListener('click',()=>{bagSub='mk';setTab('bag');try{if(innerWidth<900)document.getElementById('tabs').scrollIntoView({behavior:'smooth',block:'start'})}catch(e){}});const a=document.getElementById('attBtn');if(a)a.addEventListener('click',()=>{attShow();setTimeout(barBtnUpd,300)});const p=document.getElementById('patchBtn');if(p)p.addEventListener('click',()=>{showPatch(true);setTimeout(barBtnUpd,300)});const ml=document.getElementById('mailBtn');if(ml)ml.addEventListener('click',mailOpen);mailBtnUpd();const acb=document.getElementById('achBtn');if(acb)acb.addEventListener('click',achOpen);achBtnUpd();try{fsInit()}catch(e){}evbBtnUpd();barBtnUpd();const pb=document.getElementById('ptyBtn');if(pb)pb.addEventListener('click',()=>{setTab('party');try{if(innerWidth<900)document.getElementById('tabs').scrollIntoView({behavior:'smooth',block:'start'})}catch(e){}});ptyBtnUpd();setInterval(()=>{evbBtnUpd();barBtnUpd();todoBtnUpd();mailBtnUpd()},5000);setTimeout(todoBtnUpd,1500);setInterval(ptyBtnUpd,1500)},0);
 function ptyBtnUpd(){const b=document.getElementById('ptyBtn');if(!b)return;const P0=IX.party,h=P0?`🤝 파티 <b style="background:#2a9a4a;color:#fff;border-radius:9px;padding:0 6px;font-size:11px">${P0.members.length}${P0.wb?'':'/4'}</b>`:'🤝 파티';if(b.innerHTML!==h)b.innerHTML=h}
 function rnDrop(m,n){if(!rnOn()||S.rnDone||S.town)return;S.rn=(S.rn|0)+n;text(m.x,mobY(m)-m.h-126,'🔴 반짝이는 코 +'+n,'#ff4d5e',15,1.2);if(S.rn>=RN_NEED&&!S.rnTold){S.rnTold=1;log('🔴 반짝이는 코를 <b>'+RN_NEED+'개</b> 모았어요! 마을의 <b style="color:#ffb347">피자촌장</b>에게 가져다주세요.','#ff4d5e')}}
 function rnClaim(){if(S.rnDone||(S.rn|0)<RN_NEED)return;if(!Array.isArray(S.cosInv))S.cosInv=[];if(S.cosInv.length>=COS_MAX){log('치장 가방이 가득 찼어요.','#ff8a3d');return}
@@ -10644,6 +10765,7 @@ else if(r<RT+DE&&!prot){if(e>=20)brkAdd(it,e);removeItem(it.id);S.destroyed++;sf
 else if(e>=10&&e<20&&CH.keep){it.fs=(it.fs|0)+1;sfx('enhFail');lastRes={fresh:1,t:'실패 (🛡️ 부적으로 하락 방지!)',c:'#9fe6ff'}}
 else if(e>=10&&e<20){it.fs=(it.fs|0)+1;it.enh--;sfx('enhDown');lastRes={fresh:1,t:(prot&&r<RT+DE?'파괴 방지! ':'')+'실패 (하락) +'+it.enh,c:'#c77dff'}}
 else{if(e>=10)it.fs=(it.fs|0)+1;sfx('enhFail');lastRes={fresh:1,t:'실패 (유지)',c:'#cfd4e6'}}
+if(r<RT){if(it.enh>=15)achC('e15')}else achC('ef');
 if(e>=19&&findItem(it.id))chrSend(it.enh>e?it.enh:e+1,it.enh>e,it);
 save();render();
 }
@@ -10837,6 +10959,7 @@ if(a==='reset'){if(!resetArm){resetArm=1;render();setTimeout(()=>{resetArm=0;if(
 ST=stats();save();render();
 };
 panel.addEventListener('click',onUiClick);
+{const amIn=e=>{const t=e.target;if(t&&t.id&&/^am[A-Z]/.test(t.id)){CLOUD.mailF=CLOUD.mailF||{};CLOUD.mailF[t.id]=t.value;if(CLOUD.armMail){CLOUD.armMail=null}}};panel.addEventListener('input',amIn);panel.addEventListener('change',amIn)}
 const onUiChange=e=>{const a=e.target.dataset.a;if(a==='subSel'){const k=e.target.dataset.k;if(k==='potMat'||k==='chmMat'){S[k]=+e.target.value|0;save();renderNpc()}return}if(a==='chmSelS'){chmSel=+e.target.value|0;renderNpc();return}if(a==='chmKeep'){chmKeep=e.target.checked;renderNpc();return}if(a==='chmHalf'){chmHalf=e.target.checked;renderNpc();return}if(a==='potSelS'){potSel=+e.target.value;potArm=false;AP.arm=false;renderNpc();return}if(a==='apG'||a==='apCk'||a==='apCv'||a==='apMax'){const c=apCfg(),i=clamp(+e.target.dataset.i|0,0,2);if(a==='apG')c.g=clamp(+e.target.value|0,0,3);else if(a==='apCk'){const k=POT_K[e.target.value]?e.target.value:'';c.c[i]={k,v:0}}else if(a==='apCv')c.c[i].v=Math.max(0,+e.target.value|0);else c.max=+e.target.value|0;apCfg();AP.arm=false;AP.msg='';save();renderNpc();return}if(a==='dnTierS'){dnTier=+e.target.value|0;renderNpc();return}if(a==='mkSel'){MK.sel=+e.target.value||null;render();return}if(a==='mkPSel'){MK.psel=+e.target.value||null;render();return}if(a==='mkSlot'){mkSlot=e.target.value;render();return}if(a==='mkSort'){mkSort=e.target.value;render();return}if(a==='inhSrc'){inhSrc=+e.target.value;inhDst=null;inhArm=false;renderNpc();return}if(a==='inhDst'){inhDst=+e.target.value;inhArm=false;renderNpc();return}if(a==='feedMaxS'){feedMax=clamp(+e.target.value|0,0,4);feedArm=null;renderNpc();return}if(a==='raidSelS'){raidSel=clamp(+e.target.value|0,0,RAIDS.length-1);raidArm=null;renderNpc();return}if(a==='raidPickS'){raidPick=clamp(+e.target.value|0,0,RAIDS.length-1);renderNpc();return}if(a==='cTier'){craftTier=clamp(+e.target.value|0,0,maxTier());craftArm=null;renderNpc();return}if(a==='admAutoBak'){try{localStorage.setItem(BK_AUTO,e.target.checked?'on':'off')}catch(_){}return}if(a==='gTier'){gearTier=clamp(+e.target.value|0,0,maxTier());renderNpc();return}if(a==='sel'){selId=+e.target.value;lastRes=null;AE.msg='';AE.arm=false;if(AE.on)aeEnd('다른 장비를 골라서 자동 강화를 멈췄어요.');render()}if(a==='aeTgt'){AE.tgt=clamp(+e.target.value|0,1,MAX_ENH);AE.arm=false;renderNpc();return}if(a==='aeDes'){AE.stopDes=e.target.checked;AE.arm=false;renderNpc();return}if(a==='ptfSrc'||a==='ptfDst'){const v=+e.target.value|0;if(a==='ptfSrc'){PTF.s=v;PTF.d=0}else PTF.d=v;PTF.arm=0;render();return}if(a==='bgO'||a==='bgR'||a==='bgS'){const G=bgCfg(),v=e.target.value;if(a==='bgO')G.o=v;else if(a==='bgR')G.r=+v|0;else G.s=v;bagLim=60;bgCfg();save();render();return}if(a==='autoDis'){S.autoDis=clamp(+e.target.value|0,0,3);save();render()}if(a==='autoPot'){S.autoPot=e.target.checked;save()}if(a==='autoCure'){S.autoCure=e.target.checked;save()}if(a==='autoMp'){S.autoMp=e.target.checked;save()}if(a==='potHp'||a==='potMp'){save()}if(a==='prot')useProt=e.target.checked;if(a==='showSk'){S.showSk=e.target.checked;save();return}if(a==='loginAl'){S.loginAl=!!e.target.checked;save();return}if(a==='eco'){S.eco=!!e.target.checked;GFX.wt=0;GFX.want=0;save();log(S.eco?'🔋 절전 모드를 켰어요.':'🔋 절전 모드를 껐어요.','#9be08a');dirty=1;return}if(a==='gq'){S.gq=clamp(+e.target.value|0,0,2);GFX.auto=2;GFX.wt=0;GFX.slow=0;save();return}if(a==='sfxOn'||a==='bgmOn'){S[a]=e.target.checked;audioInit();applyVol();updSnd();save()}if(a==='vol'){save()}};
 panel.addEventListener('change',onUiChange);
 function updTouch(){const a=document.getElementById('tS1'),b=document.getElementById('tS2');if(a)a.textContent=jsk('x').a;if(b)b.textContent=jsk('c')?jsk('c').a:'잠김';let any=false;let any2=false;let any3=false;[['a','tS3'],['s','tS4'],['d','tS5'],['f','tS6'],['g','tS7'],['h','tS8'],['j','tS9'],['k','tS10'],['l','tS11'],['v','tS12'],['n','tS13']].forEach(([k,id])=>{const e=document.getElementById(id);if(!e)return;const sk=jsk(k);e.hidden=!sk;if(sk){e.textContent=sk.a;any=true;if('ghjklvn'.includes(k))any2=true;if('lvn'.includes(k))any3=true}});const T=document.getElementById('touch');if(T){T.classList.toggle('adv',any);T.classList.toggle('adv2',any2);T.classList.toggle('adv3',any3);T.classList.toggle('adv4',!!jsk('n'))}}
@@ -12568,11 +12691,11 @@ let x;try{const sn=await NET.db.doc('xfer/'+k).get();x=sn.exists?sn.data():null}
 if(!x||x.from!==L.u||x.to||+x.exp<=Date.now()){MK.list=MK.list.filter(y=>y.id!==k);render();return log('이미 팔렸거나 내려간 물건이에요.','#ff5d6c')}
 const pr=Math.floor(+x.pr||0),pt=x.pt?mkCleanPet(x.pt):null,it=x.pt?null:ixCleanItem(x.it);if((!it&&!pt)||!(pr>0))return log('잘못된 물건이에요.','#ff5d6c');if(pr!==L.pr)return log('가격이 바뀌었어요. 목록을 새로고침해 주세요.','#ff5d6c');if(S.gold<pr)return log('골드가 부족해요.','#ff5d6c');
 S.gold-=pr;save();try{await NET.db.doc('xfer/'+k+'/to').set(NET.uid)}catch(e){S.gold+=pr;save();MK.list=MK.list.filter(y=>y.id!==k);render();return log('다른 사람이 먼저 샀어요!','#ff5d6c')}
-if(pt){pt.id=S.nextId++;if(!Array.isArray(S.pets))S.pets=[];S.pets.push(pt)}else{it.id=S.nextId++;S.inv.push(it)}MK.list=MK.list.filter(y=>y.id!==k);sfx('enhOk');
+if(pt){pt.id=S.nextId++;if(!Array.isArray(S.pets))S.pets=[];S.pets.push(pt)}else{it.id=S.nextId++;S.inv.push(it)}MK.list=MK.list.filter(y=>y.id!==k);sfx('enhOk');achC('tr');
 log(`🏪 <b>${esc(x.nk||'')}</b>님의 ${pt?'펫 ':''}<b>${mkName(pt?{pt}:{it})}</b>을(를) <b style="color:#ffcf4a">${fmt(pr)} G</b>에 샀어요! ${pt?'[가방] → [펫]':'가방'}을 확인해 보세요.`,'#5fe08a');
 ixSend(L.u,'msold',{k});save();cloudSave(true);render()}
 let mkChecking=0;async function mkCheck(){const M=mkMine(),ks=Object.keys(M);if(!ks.length||!mkOn()||mkChecking)return;mkChecking=1;try{for(const k of ks){const m=M[k];if(!m)continue;let x;try{const sn=await NET.db.doc('xfer/'+k).get();x=sn.exists?sn.data():null}catch(e){continue}
-if(x&&x.to&&x.to!==NET.uid){if(!M[k])continue;delete M[k];const g=Math.floor(m.pr*(1-MK_FEE));S.gold+=g;save();cloudSave(true);sfx('coin');log(`💰 거래소에서 <b>${mkName(m)}</b>이(가) 팔렸어요! <b style="color:#ffcf4a">+${fmt(g)} G</b> (수수료 10% 제외)`,'#ffcf4a');mkDel(k);continue}
+if(x&&x.to&&x.to!==NET.uid){if(!M[k])continue;delete M[k];const g=Math.floor(m.pr*(1-MK_FEE));S.gold+=g;achC('tr');save();cloudSave(true);sfx('coin');log(`💰 거래소에서 <b>${mkName(m)}</b>이(가) 팔렸어요! <b style="color:#ffcf4a">+${fmt(g)} G</b> (수수료 10% 제외)`,'#ffcf4a');mkDel(k);continue}
 if(!x||+x.exp<=Date.now()){if(!M[k])continue;delete M[k];if(m.pt){m.pt.id=S.nextId++;if(!Array.isArray(S.pets))S.pets=[];S.pets.push(m.pt)}else{m.it.id=S.nextId++;S.inv.push(m.it)}save();log(`🏪 <b>${mkName(m)}</b>이(가) ${x?'기간이 끝나':'거래소에서 내려가'} ${m.pt?'펫 목록':'가방'}으로 돌아왔어요.`,'#9aa1c4');mkDel(k)}}}finally{mkChecking=0;dirty=1}}
 function mkDel(k){NET.db.doc('xfer/'+k).delete().catch(()=>{});NET.db.doc('rooms/market/p/'+k).delete().catch(()=>{});MK.list=MK.list.filter(y=>y.id!==k)}
 async function mkCancel(k){const m=mkMine()[k];if(!m||!mkOn())return;try{await NET.db.doc('xfer/'+k).update({exp:1})}catch(e){return log('지금은 내릴 수 없어요. 잠시 후 다시 시도해 주세요.','#ff5d6c')}await mkCheck();render()}
@@ -12758,7 +12881,7 @@ addEventListener('pagehide',()=>{save();cloudSave(true)});addEventListener('befo
 }
 </script>
 <div id="verBar" hidden style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;background:#1c2140;border:1px solid #ffcf4a;color:#fff;border-radius:12px;padding:10px 14px;font:14px 'Noto Sans KR',sans-serif;box-shadow:0 8px 30px #0008">새 버전이 나왔어요. <button type="button" style="margin-left:8px;background:#ffcf4a;color:#1c0f05;border:0;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer" onclick="location.replace(location.pathname+'?v='+Date.now())">지금 업데이트</button></div>
-<script>(function(){var B='5d08bae42ae3';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
+<script>(function(){var B='ee901225adfd';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
 if(first&&!sessionStorage.getItem('upd_'+m[1])){sessionStorage.setItem('upd_'+m[1],'1');location.replace(location.pathname+'?v='+m[1]);return}document.getElementById('verBar').hidden=false}catch(e){}}
 setTimeout(function(){chk(true)},300);setInterval(function(){chk(false)},180000)})();</script>
 </body>
