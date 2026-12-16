@@ -7195,6 +7195,17 @@ else if(D.au==='fall'){for(let i=0;i<6;i++){const ph=(t*.35+i/6)%1,px=x-22+((i*4
 else if(D.au==='ring'){for(let i=0;i<C.length;i++){ctx.strokeStyle=C[i];ctx.globalAlpha=.55;ctx.lineWidth=1.6;ctx.beginPath();ctx.ellipse(x,y-1,21-i*2.6,5.5-i*.7,0,t*2+i,t*2+i+4.6);ctx.stroke()}}
 else if(D.au==='ground'){ctx.fillStyle=C[0];for(let i=0;i<6;i++){const bx=x-16+i*6.4,by=y+1+Math.sin(t*2+i)*1.2;ctx.globalAlpha=.9;ctx.beginPath();ctx.arc(bx,by,5+(i%2)*1.5,0,7);ctx.fill()}ctx.fillStyle='rgba(200,220,255,.5)';ctx.beginPath();ctx.ellipse(x,y+4,20,2.5,0,0,7);ctx.fill()}
 ctx.restore()}
+function fairyWing(t,back,c0,c1,sc){const fl=Math.sin(t*9)*.12;ctx.save();ctx.scale(sc,sc);ctx.rotate(fl);ctx.globalAlpha*=back?.7:.85;
+const wing=(a,L,w)=>{ctx.save();ctx.rotate(a);const g=ctx.createLinearGradient(0,0,-L,0);g.addColorStop(0,c1);g.addColorStop(.45,c0);g.addColorStop(1,'rgba(255,255,255,.85)');ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(0,0);ctx.bezierCurveTo(-L*.3,-w*1.3,-L*.8,-w*1.1,-L,-w*.15);ctx.bezierCurveTo(-L*.85,w*.7,-L*.35,w*.8,0,0);ctx.closePath();ctx.fill();
+ctx.strokeStyle='rgba(255,255,255,.9)';ctx.lineWidth=.7;ctx.stroke();ctx.strokeStyle='rgba(255,255,255,.45)';ctx.lineWidth=.45;ctx.beginPath();ctx.moveTo(-1,0);ctx.quadraticCurveTo(-L*.5,-w*.35,-L*.92,-w*.2);ctx.moveTo(-L*.35,-w*.1);ctx.lineTo(-L*.55,-w*.8);ctx.moveTo(-L*.55,-w*.25);ctx.lineTo(-L*.8,w*.35);ctx.stroke();ctx.restore()};
+wing(.55,30,7);wing(-.35,21,5);
+if(!back){ctx.fillStyle='#ffffff';for(let i=0;i<3;i++){const k=(t*.7+i/3)%1;ctx.globalAlpha=(1-k)*.9;ctx.beginPath();ctx.arc(-10-i*7-k*4,6+k*10-i*6,.9,0,7);ctx.fill()}}ctx.restore()}
+function bflyWing(t,back,C){const fl=Math.abs(Math.sin(t*4))*.35;ctx.save();ctx.scale(1-fl*.5,1);ctx.globalAlpha*=back?.8:1;
+ctx.fillStyle=C[0];ctx.strokeStyle='#2a1a3a';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(0,-1);ctx.bezierCurveTo(-6,-22,-22,-26,-30,-20);ctx.quadraticCurveTo(-33,-14,-28,-11);ctx.quadraticCurveTo(-30,-6,-24,-4);ctx.quadraticCurveTo(-12,-2,0,0);ctx.closePath();ctx.fill();ctx.stroke();
+ctx.fillStyle=C[1];ctx.beginPath();ctx.moveTo(0,1);ctx.bezierCurveTo(-10,3,-20,8,-19,15);ctx.quadraticCurveTo(-17,21,-12,22);ctx.lineTo(-10,26);ctx.lineTo(-8,21);ctx.quadraticCurveTo(-3,14,0,2);ctx.closePath();ctx.fill();ctx.stroke();
+ctx.fillStyle='rgba(255,255,255,.85)';for(const[x,y,r]of[[-24,-17,2.2],[-27,-12,1.3],[-14,-14,1.6],[-13,13,1.6]]){ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill()}
+ctx.fillStyle=C[2];ctx.beginPath();ctx.arc(-18,-12,2.6,0,7);ctx.fill();ctx.fillStyle=C[3];ctx.beginPath();ctx.arc(-11,8,2,0,7);ctx.fill();
+ctx.strokeStyle='rgba(42,26,58,.45)';ctx.lineWidth=.5;ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(-26,-18);ctx.moveTo(0,0);ctx.lineTo(-22,-6);ctx.moveTo(0,1);ctx.lineTo(-16,15);ctx.stroke();ctx.restore()}
 function batWing(t,back,C){const m=C[0],m2=C[1],bn=C[2],hl=C[3],fl=Math.sin(t*3.2)*.07,arm=[-15,-21],tips=[[-41,-27],[-47,-10],[-43,6],[-31,17]];ctx.save();ctx.rotate(fl);ctx.lineJoin='round';
 const gr=ctx.createLinearGradient(0,0,-46,-6);gr.addColorStop(0,m2);gr.addColorStop(.6,m);gr.addColorStop(1,m2);ctx.fillStyle=gr;ctx.beginPath();ctx.moveTo(-1,1);ctx.lineTo(arm[0],arm[1]);ctx.lineTo(tips[0][0],tips[0][1]);
 for(let i=1;i<tips.length;i++){const a=tips[i-1],b=tips[i],mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2;ctx.quadraticCurveTo(mx+(arm[0]-mx)*.38,my+(arm[1]-my)*.38,b[0],b[1])}
@@ -7221,8 +7232,8 @@ for(const sd of[1,.7]){ctx.save();ctx.scale(sd,1);ctx.rotate(LX?-.3+f*.4:-.5+f*(
 if(LX){if(sd!==1)ctx.globalAlpha*=.88;luxWing(D,t,wt==='feather'?'luxf':wt,sd!==1,wt==='feather')}else if(wt==='feather'){ctx.fillStyle=col;for(let i=0;i<5;i++){ctx.beginPath();ctx.ellipse(-12-i*4.6,-7+i*4.4,16-i*1.8,4.6,-.55,0,7);ctx.fill()}if((D.base||D.k)==='phoenix'){ctx.fillStyle='#ffe066';ctx.globalAlpha=.6+.4*Math.sin(t*8);ctx.beginPath();ctx.ellipse(-26,-14,6,2,-.6,0,7);ctx.fill();ctx.globalAlpha=1}}
 else if(wt==='bat'){ctx.rotate(.25);ctx.shadowBlur=0;batWing(t,sd!==1,[col,pcHex2(col,.55),pcHex2(col,.32),pcHex2(col,1.6)])}
 else if(wt==='crystal'){ctx.fillStyle=col;for(let i=0;i<4;i++){ctx.beginPath();ctx.moveTo(-2,-2+i*3);ctx.lineTo(-30+i*4,-18+i*9);ctx.lineTo(-18+i*3,-6+i*6);ctx.closePath();ctx.fill()}}
-else if(wt==='fairy'){ctx.fillStyle=col;ctx.strokeStyle='rgba(255,255,255,.8)';ctx.lineWidth=.8;ctx.beginPath();ctx.ellipse(-16,-12,16,4.6,-.75,0,7);ctx.fill();ctx.stroke();ctx.beginPath();ctx.ellipse(-12,5,11,3.3,.45,0,7);ctx.fill();ctx.stroke()}
-else if(wt==='bee'){ctx.fillStyle=col;ctx.strokeStyle='rgba(120,150,190,.7)';ctx.lineWidth=.7;ctx.beginPath();ctx.ellipse(-8,-8,9,5,-.7,0,7);ctx.fill();ctx.stroke();ctx.beginPath();ctx.ellipse(-6,2,6,3.5,.3,0,7);ctx.fill();ctx.stroke()}
+else if(wt==='fairy'){ctx.rotate(.15);fairyWing(t,sd!==1,col,sd===1?c[1]:c[0],1)}
+else if(wt==='bee'){ctx.rotate(.2);fairyWing(t,sd!==1,col,'#ffffff',.62)}
 else if(wt==='mech'){ctx.fillStyle=col;for(let i=0;i<4;i++){ctx.save();ctx.rotate(i*.34);rr(-31,-1.6,29,3.2,1.6);ctx.fill();ctx.restore()}ctx.shadowBlur=0;ctx.fillStyle=D.gl;ctx.globalAlpha=.6+.4*Math.sin(t*6);for(let i=0;i<4;i++){ctx.save();ctx.rotate(i*.34);ctx.fillRect(-29,-1,4,2);ctx.restore()}ctx.globalAlpha=1;if(D.gl){ctx.shadowColor=D.gl;ctx.shadowBlur=4}}
 ctx.restore()}ctx.shadowBlur=0;ctx.restore()}
 function cosCapeG(D,t,walk){const wv=Math.sin(t*3+walk)*3,c=D.cg,pat=D.pat;ctx.save();
@@ -9142,7 +9153,7 @@ if(w==='angel'||w==='devil'||w==='butterfly'){const f=Math.sin(t*5)*.25;ctx.save
 for(const sd of[1,.7]){ctx.save();ctx.scale(sd,1);ctx.rotate(-.5+f*(sd===1?1:.6));
 if(w==='angel'){ctx.rotate(.2);ctx.shadowColor='#fff8d0';ctx.shadowBlur=3;if(sd!==1)ctx.globalAlpha*=.9;luxWing({wc:['#ffffff','#b8c8e8']},t,'luxf',sd!==1,1)}
 else if(w==='devil'){ctx.rotate(.3);if(sd!==1)ctx.globalAlpha*=.9;batWing(t,sd!==1,sd===1?['#9a1a40','#3a0820','#24060f','#e0587a']:['#6a1230','#2a0618','#1a040b','#b8405e'])}
-else{ctx.globalAlpha=.85;ctx.fillStyle=sd===1?'#5ad8ff':'#c77dff';ctx.strokeStyle='rgba(40,30,80,.5)';ctx.lineWidth=.8;ctx.beginPath();ctx.ellipse(-16,-11,15,6.2,-.65,0,7);ctx.fill();ctx.stroke();ctx.fillStyle=sd===1?'#ff9ad8':'#ffcf4a';ctx.beginPath();ctx.ellipse(-12,7,10,4.4,.45,0,7);ctx.fill();ctx.stroke();ctx.globalAlpha=1;ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(-18,-13,3,0,7);ctx.fill()}
+else{ctx.rotate(.15);bflyWing(t,sd!==1,['#5ad8ff','#c77dff','#ff9ad8','#ffcf4a'])}
 ctx.restore()}ctx.shadowBlur=0;ctx.restore()}
 if(cp&&COSDB[cp]&&(COSDB[cp].cg||COSDB[cp].bk))cosCapeG(COSDB[cp],t,walk);
 else if(cp&&!(COSDB[cp]&&COSDB[cp].sc)){const wv=Math.sin(t*3+walk)*3;ctx.save();
@@ -10906,6 +10917,7 @@ if(x==='tcx'){ixSend(T.u,'tcx',{tid:T.tid});return tradeEnd('교환을 취소했
 });
 /* ---------- 업데이트 소식 ---------- */
 const PATCH=[
+{id:'p20261216m',d:'12월 16일',t:'🧚 둥근 날개 새 디자인',items:['🧚 동글동글하던 <b>요정 날개 24종</b>을 끝이 뾰족한 잠자리형 날개로 새로 그렸어요. 반투명한 그라데이션에 하얀 테두리와 날개맥이 들어가고, 반짝이 가루가 떨어져요.','🐝 <b>꿀벌 날개 21종</b>도 작고 날렵한 투명 날개로 바꿨어요.','🦋 <b>나비 날개</b>는 물결 테두리 윗날개와 꼬리 달린 아랫날개, 점무늬로 진짜 나비처럼 바뀌었어요.']},
 {id:'p20261216l',d:'12월 16일',t:'😈 악마 · 박쥐 날개 새 디자인',items:['😈 <b>악마 날개</b>와 <b>박쥐형 날개 24종</b>(용의 날개 · 푸른 박쥐 날개 등)을 새로 그렸어요. 뼈대 4개 사이로 물결치듯 펼쳐진 날개막, 관절 발톱, 끝마디 발톱, 은은한 핏줄 무늬까지 들어가요.']},
 {id:'p20261216k',d:'12월 16일',t:'🎰 시즌 뽑기 옷 · 무기 · 헤어 추가 · 💾 치장 프리셋',items:['🎰 시즌 뽑기에 <b>옷 · 무기 · 헤어</b>가 추가됐어요! 전설 <b>시즌 의상 · 시즌 무기</b>, 영웅 <b>의상 · 무기 · 물결 헤어</b>, 희귀 <b>무기</b>까지 — 이제 한 시즌에 <b>17종</b>이에요. (무기 치장은 무기 모습만 바뀌어요)','💾 <b>치장 프리셋</b>이 생겼어요! [가방 → 치장]과 치장 상점 위쪽에서 지금 입은 치장을 1~5번에 저장하고, 버튼 한 번으로 갈아입을 수 있어요.']},
 {id:'p20261216j',d:'12월 16일',t:'🎨 새 얼굴에 맞춰 치장 전체 조정',items:['👓 얼굴 치장(안경 · 선글라스 · 고글 · 안대 · 하트 안경 등)이 새 눈 위치에 딱 맞게 옮겨졌어요. 렌즈 너머로 보이는 안경은 새 눈이 그대로 보이고, 선글라스 · 고글은 눈을 가려요.','😊 성형(표정) 치장 30종이 새 눈과 섞여 보이던 문제를 막았어요. 성형을 하면 그 표정 눈으로 깔끔하게 바뀌어요.','💇 헤어 치장 70여 종 · 모자 70여 종을 정면 · 옆모습으로 모두 확인했어요. 머리카락이 새 눈을 가리지 않아요.']},
@@ -12536,7 +12548,7 @@ addEventListener('pagehide',()=>{save();cloudSave(true)});addEventListener('befo
 }
 </script>
 <div id="verBar" hidden style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;background:#1c2140;border:1px solid #ffcf4a;color:#fff;border-radius:12px;padding:10px 14px;font:14px 'Noto Sans KR',sans-serif;box-shadow:0 8px 30px #0008">새 버전이 나왔어요. <button type="button" style="margin-left:8px;background:#ffcf4a;color:#1c0f05;border:0;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer" onclick="location.replace(location.pathname+'?v='+Date.now())">지금 업데이트</button></div>
-<script>(function(){var B='e3f926ce4cd8';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
+<script>(function(){var B='52fbd7d0cd32';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
 if(first&&!sessionStorage.getItem('upd_'+m[1])){sessionStorage.setItem('upd_'+m[1],'1');location.replace(location.pathname+'?v='+m[1]);return}document.getElementById('verBar').hidden=false}catch(e){}}
 setTimeout(function(){chk(true)},300);setInterval(function(){chk(false)},180000)})();</script>
 </body>
