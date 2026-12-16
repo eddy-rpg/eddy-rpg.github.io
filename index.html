@@ -7195,15 +7195,26 @@ else if(D.au==='fall'){for(let i=0;i<6;i++){const ph=(t*.35+i/6)%1,px=x-22+((i*4
 else if(D.au==='ring'){for(let i=0;i<C.length;i++){ctx.strokeStyle=C[i];ctx.globalAlpha=.55;ctx.lineWidth=1.6;ctx.beginPath();ctx.ellipse(x,y-1,21-i*2.6,5.5-i*.7,0,t*2+i,t*2+i+4.6);ctx.stroke()}}
 else if(D.au==='ground'){ctx.fillStyle=C[0];for(let i=0;i<6;i++){const bx=x-16+i*6.4,by=y+1+Math.sin(t*2+i)*1.2;ctx.globalAlpha=.9;ctx.beginPath();ctx.arc(bx,by,5+(i%2)*1.5,0,7);ctx.fill()}ctx.fillStyle='rgba(200,220,255,.5)';ctx.beginPath();ctx.ellipse(x,y+4,20,2.5,0,0,7);ctx.fill()}
 ctx.restore()}
+function luxWing(D,t,v,back,pl){const c=D.wc,G='#ffe08a',GD='#a8741a',fl=Math.sin(t*2.2)*.05,tips=[];ctx.lineJoin='round';
+if(v==='luxd'){const gr=ctx.createLinearGradient(0,0,-42,-10);gr.addColorStop(0,c[1]);gr.addColorStop(.6,c[0]);gr.addColorStop(1,'#ffffff');ctx.save();ctx.rotate(fl);ctx.fillStyle=gr;ctx.beginPath();ctx.moveTo(0,0);ctx.quadraticCurveTo(-16,-30,-40,-27);ctx.lineTo(-35,-15);ctx.quadraticCurveTo(-40,-10,-44,-3);ctx.lineTo(-33,1);ctx.quadraticCurveTo(-36,9,-38,16);ctx.lineTo(-24,9);ctx.quadraticCurveTo(-14,11,-6,6);ctx.closePath();ctx.fill();ctx.strokeStyle='rgba(0,0,0,.35)';ctx.lineWidth=.8;ctx.stroke();
+ctx.lineCap='round';ctx.strokeStyle=GD;ctx.lineWidth=2.6;ctx.beginPath();ctx.moveTo(0,0);ctx.quadraticCurveTo(-16,-30,-40,-27);ctx.moveTo(-19,-17);ctx.lineTo(-44,-3);ctx.moveTo(-15,-8);ctx.lineTo(-38,16);ctx.stroke();ctx.strokeStyle=G;ctx.lineWidth=1.3;ctx.stroke();tips.push([-40,-27],[-44,-3],[-38,16]);ctx.restore()}
+else{const N=7,cr=v==='luxc';for(let i=N-1;i>=0;i--){const a=.95-i*.26+fl*(N-i)*.4,L=(cr?36:40)-Math.abs(i-1.5)*3.4,w=cr?3.6:4.4;ctx.save();ctx.rotate(a);const gr=ctx.createLinearGradient(0,0,-L,0);gr.addColorStop(0,c[1]);gr.addColorStop(.55,c[0]);gr.addColorStop(1,'#ffffff');ctx.fillStyle=gr;ctx.beginPath();
+if(cr){ctx.moveTo(0,-1);ctx.lineTo(-L*.62,-w);ctx.lineTo(-L,0);ctx.lineTo(-L*.62,w);ctx.lineTo(0,1)}else{ctx.moveTo(0,-1);ctx.quadraticCurveTo(-L*.55,-w*1.25,-L,-.5);ctx.quadraticCurveTo(-L*.98,1.2,-L*.9,1.4);ctx.quadraticCurveTo(-L*.5,w,0,1)}ctx.closePath();ctx.fill();ctx.strokeStyle='rgba(0,0,0,.32)';ctx.lineWidth=.7;ctx.stroke();
+ctx.strokeStyle='rgba(255,255,255,.55)';ctx.lineWidth=.6;ctx.beginPath();ctx.moveTo(-3,0);ctx.lineTo(-L*.85,0);ctx.stroke();if(cr){ctx.fillStyle='rgba(255,255,255,.35)';ctx.beginPath();ctx.moveTo(-L*.62,-w);ctx.lineTo(-L,0);ctx.lineTo(-L*.62,0);ctx.closePath();ctx.fill()}
+tips.push([-Math.cos(a)*L,-Math.sin(a)*L]);ctx.restore()}
+for(let i=0;i<4;i++){const a=.75-i*.42+fl,L=15-i;ctx.save();ctx.rotate(a);ctx.fillStyle=c[0];ctx.beginPath();ctx.ellipse(-L*.55,0,L*.55,3.4,0,0,7);ctx.fill();ctx.strokeStyle='rgba(0,0,0,.25)';ctx.lineWidth=.6;ctx.stroke();ctx.restore()}
+if(!pl){ctx.save();ctx.rotate(.95+fl*2.8);ctx.lineCap='round';ctx.strokeStyle=GD;ctx.lineWidth=2.6;ctx.beginPath();ctx.moveTo(-1,-1.6);ctx.quadraticCurveTo(-18,-4.5,-31,-2.4);ctx.stroke();ctx.strokeStyle=G;ctx.lineWidth=1.3;ctx.stroke();ctx.restore()}}
+if(!back&&!pl){ctx.save();ctx.shadowBlur=0;ctx.fillStyle='#7a4a0a';ctx.beginPath();ctx.arc(-1,0,3.4,0,7);ctx.fill();ctx.fillStyle=G;ctx.beginPath();ctx.arc(-1,0,2.6,0,7);ctx.fill();ctx.fillStyle=D.gl||c[0];ctx.beginPath();ctx.moveTo(-1,-2);ctx.lineTo(.8,0);ctx.lineTo(-1,2);ctx.lineTo(-2.8,0);ctx.closePath();ctx.fill();
+ctx.fillStyle='#ffffff';tips.forEach(([x,y],j)=>{const k=(Math.sin(t*3+j*1.7)+1)/2;if(k<.35)return;ctx.globalAlpha=k;const r=1+k*1.4;ctx.beginPath();ctx.moveTo(x,y-r*1.8);ctx.lineTo(x+r*.5,y);ctx.lineTo(x,y+r*1.8);ctx.lineTo(x-r*.5,y);ctx.closePath();ctx.fill();ctx.beginPath();ctx.moveTo(x-r*1.8,y);ctx.lineTo(x,y+r*.5);ctx.lineTo(x+r*1.8,y);ctx.lineTo(x,y-r*.5);ctx.closePath();ctx.fill()});ctx.globalAlpha=1;ctx.restore()}}
 function cosWingG(D,t){const wt=D.wt,c=D.wc,sz=D.sz||1,f=Math.sin(t*(wt==='bee'?40:5))*(wt==='bee'?.35:.25);ctx.save();ctx.translate(-6,-34);ctx.scale(sz,sz);
-if(D.gl){ctx.shadowColor=D.gl;ctx.shadowBlur=10}
-for(const sd of[1,.7]){ctx.save();ctx.scale(sd,1);ctx.rotate(-.5+f*(sd===1?1:.6));const col=sd===1?c[0]:c[1];
-if(wt==='feather'){ctx.fillStyle=col;for(let i=0;i<5;i++){ctx.beginPath();ctx.ellipse(-12-i*4.6,-7+i*4.4,16-i*1.8,4.6,-.55,0,7);ctx.fill()}if((D.base||D.k)==='phoenix'){ctx.fillStyle='#ffe066';ctx.globalAlpha=.6+.4*Math.sin(t*8);ctx.beginPath();ctx.ellipse(-26,-14,6,2,-.6,0,7);ctx.fill();ctx.globalAlpha=1}}
+const LX=/^lux/.test(wt||'')||wt==='feather';if(D.gl){ctx.shadowColor=D.gl;ctx.shadowBlur=4}
+for(const sd of[1,.7]){ctx.save();ctx.scale(sd,1);ctx.rotate(LX?-.3+f*.4:-.5+f*(sd===1?1:.6));const col=sd===1?c[0]:c[1];
+if(LX){if(sd!==1)ctx.globalAlpha*=.88;luxWing(D,t,wt==='feather'?'luxf':wt,sd!==1,wt==='feather')}else if(wt==='feather'){ctx.fillStyle=col;for(let i=0;i<5;i++){ctx.beginPath();ctx.ellipse(-12-i*4.6,-7+i*4.4,16-i*1.8,4.6,-.55,0,7);ctx.fill()}if((D.base||D.k)==='phoenix'){ctx.fillStyle='#ffe066';ctx.globalAlpha=.6+.4*Math.sin(t*8);ctx.beginPath();ctx.ellipse(-26,-14,6,2,-.6,0,7);ctx.fill();ctx.globalAlpha=1}}
 else if(wt==='bat'){ctx.fillStyle=col;ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(-30,-24);ctx.lineTo(-25,-10);ctx.lineTo(-36,-6);ctx.lineTo(-24,2);ctx.lineTo(-31,13);ctx.lineTo(-14,6);ctx.closePath();ctx.fill();ctx.strokeStyle='rgba(0,0,0,.3)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(-25,-10);ctx.moveTo(0,0);ctx.lineTo(-24,2);ctx.stroke()}
 else if(wt==='crystal'){ctx.fillStyle=col;for(let i=0;i<4;i++){ctx.beginPath();ctx.moveTo(-2,-2+i*3);ctx.lineTo(-30+i*4,-18+i*9);ctx.lineTo(-18+i*3,-6+i*6);ctx.closePath();ctx.fill()}}
-else if(wt==='fairy'){ctx.fillStyle=col;ctx.strokeStyle='rgba(255,255,255,.8)';ctx.lineWidth=.8;ctx.beginPath();ctx.ellipse(-15,-13,15,7,-.8,0,7);ctx.fill();ctx.stroke();ctx.beginPath();ctx.ellipse(-12,6,10,5,.5,0,7);ctx.fill();ctx.stroke()}
+else if(wt==='fairy'){ctx.fillStyle=col;ctx.strokeStyle='rgba(255,255,255,.8)';ctx.lineWidth=.8;ctx.beginPath();ctx.ellipse(-16,-12,16,4.6,-.75,0,7);ctx.fill();ctx.stroke();ctx.beginPath();ctx.ellipse(-12,5,11,3.3,.45,0,7);ctx.fill();ctx.stroke()}
 else if(wt==='bee'){ctx.fillStyle=col;ctx.strokeStyle='rgba(120,150,190,.7)';ctx.lineWidth=.7;ctx.beginPath();ctx.ellipse(-8,-8,9,5,-.7,0,7);ctx.fill();ctx.stroke();ctx.beginPath();ctx.ellipse(-6,2,6,3.5,.3,0,7);ctx.fill();ctx.stroke()}
-else if(wt==='mech'){ctx.fillStyle=col;for(let i=0;i<4;i++){ctx.save();ctx.rotate(i*.28);rr(-30,-3,28,6,2);ctx.fill();ctx.restore()}ctx.shadowBlur=0;ctx.fillStyle=D.gl;ctx.globalAlpha=.6+.4*Math.sin(t*6);for(let i=0;i<4;i++){ctx.save();ctx.rotate(i*.28);ctx.fillRect(-28,-1,4,2);ctx.restore()}ctx.globalAlpha=1;if(D.gl){ctx.shadowColor=D.gl;ctx.shadowBlur=10}}
+else if(wt==='mech'){ctx.fillStyle=col;for(let i=0;i<4;i++){ctx.save();ctx.rotate(i*.34);rr(-31,-1.6,29,3.2,1.6);ctx.fill();ctx.restore()}ctx.shadowBlur=0;ctx.fillStyle=D.gl;ctx.globalAlpha=.6+.4*Math.sin(t*6);for(let i=0;i<4;i++){ctx.save();ctx.rotate(i*.34);ctx.fillRect(-29,-1,4,2);ctx.restore()}ctx.globalAlpha=1;if(D.gl){ctx.shadowColor=D.gl;ctx.shadowBlur=4}}
 ctx.restore()}ctx.shadowBlur=0;ctx.restore()}
 function cosCapeG(D,t,walk){const wv=Math.sin(t*3+walk)*3,c=D.cg,pat=D.pat;ctx.save();
 if(D.bk==='bag'){ctx.fillStyle='#d42a3a';rr(-19,-38,10,18,3);ctx.fill();ctx.fillStyle='#a81a2a';rr(-19,-38,10,7,3);ctx.fill();ctx.fillStyle='#ffcf4a';ctx.fillRect(-15,-32,2,2);ctx.restore();return}
@@ -9120,9 +9131,9 @@ const cosFromNet=a=>{const o={};if(Array.isArray(a))COS_SLOTS.forEach(([sl],i)=>
 function cosBehind(cs,t,walk){if(pxcIs(cs.wing)||pxcIs(cs.cape)){if(pxcIs(cs.wing))pxcWing(cs.wing,PXC_FR,t);if(pxcIs(cs.cape))pxcCape(cs.cape,PXC_FR,0);cs=Object.assign({},cs,{wing:pxcIs(cs.wing)?0:cs.wing,cape:pxcIs(cs.cape)?0:cs.cape})}const w=cs.wing,cp=cs.cape;if(COSDB[w]&&COSDB[w].wt)cosWingG(COSDB[w],t);
 if(w==='angel'||w==='devil'||w==='butterfly'){const f=Math.sin(t*5)*.25;ctx.save();ctx.translate(-6,-34);
 for(const sd of[1,.7]){ctx.save();ctx.scale(sd,1);ctx.rotate(-.5+f*(sd===1?1:.6));
-if(w==='angel'){ctx.fillStyle=sd===1?'#ffffff':'#e8eef8';ctx.shadowColor='#fff8d0';ctx.shadowBlur=10;for(let i=0;i<4;i++){ctx.beginPath();ctx.ellipse(-12-i*5,-6+i*5,16-i*2,5,-.5,0,7);ctx.fill()}}
+if(w==='angel'){ctx.rotate(.2);ctx.shadowColor='#fff8d0';ctx.shadowBlur=3;if(sd!==1)ctx.globalAlpha*=.9;luxWing({wc:['#ffffff','#b8c8e8']},t,'luxf',sd!==1,1)}
 else if(w==='devil'){ctx.fillStyle=sd===1?'#5a1a3a':'#3a0a2a';ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(-30,-22);ctx.lineTo(-24,-8);ctx.lineTo(-34,-4);ctx.lineTo(-22,4);ctx.lineTo(-28,14);ctx.closePath();ctx.fill()}
-else{ctx.globalAlpha=.85;ctx.fillStyle=sd===1?'#5ad8ff':'#c77dff';ctx.beginPath();ctx.ellipse(-16,-12,15,10,-.6,0,7);ctx.fill();ctx.fillStyle=sd===1?'#ff9ad8':'#ffcf4a';ctx.beginPath();ctx.ellipse(-12,8,10,7,.4,0,7);ctx.fill();ctx.globalAlpha=1;ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(-18,-13,3,0,7);ctx.fill()}
+else{ctx.globalAlpha=.85;ctx.fillStyle=sd===1?'#5ad8ff':'#c77dff';ctx.strokeStyle='rgba(40,30,80,.5)';ctx.lineWidth=.8;ctx.beginPath();ctx.ellipse(-16,-11,15,6.2,-.65,0,7);ctx.fill();ctx.stroke();ctx.fillStyle=sd===1?'#ff9ad8':'#ffcf4a';ctx.beginPath();ctx.ellipse(-12,7,10,4.4,.45,0,7);ctx.fill();ctx.stroke();ctx.globalAlpha=1;ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(-18,-13,3,0,7);ctx.fill()}
 ctx.restore()}ctx.shadowBlur=0;ctx.restore()}
 if(cp&&COSDB[cp]&&(COSDB[cp].cg||COSDB[cp].bk))cosCapeG(COSDB[cp],t,walk);
 else if(cp&&!(COSDB[cp]&&COSDB[cp].sc)){const wv=Math.sin(t*3+walk)*3;ctx.save();
@@ -9154,6 +9165,9 @@ else if(k==='horns'){ctx.fillStyle='#d42a3a';for(const sx of[-1,1]){ctx.beginPat
 else if(k==='flower'){const C=['#ff6aa8','#ffcf4a','#5ad8ff','#ff8a3d','#c77dff'];for(let i=0;i<7;i++){const a=Math.PI*(1.05+i*.15);ctx.fillStyle=C[i%5];ctx.beginPath();ctx.arc(Math.cos(a)*12.5,-52+Math.sin(a)*12.5,3.4,0,7);ctx.fill();ctx.fillStyle='#fff8';ctx.beginPath();ctx.arc(Math.cos(a)*12.5,-52+Math.sin(a)*12.5,1.2,0,7);ctx.fill()}}
 else if(k==='beanie'){ctx.fillStyle='#4a8ae8';ctx.beginPath();ctx.arc(0,-55,13.5,Math.PI,0);ctx.fill();ctx.fillStyle='#3a6ac8';ctx.fillRect(-14,-57,28,5);ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(0,-70,4.5,0,7);ctx.fill()}
 ctx.restore()}
+const FACE_COVER=new Set(['sunglass','eyepatch','vrgoggle','skigoggle']);let FACE_EYE='#1a1a2a';
+function cosFaceSide(k,t){ctx.save();if(k!=='beard'){ctx.beginPath();ctx.rect(-1.5,-80,60,70);ctx.clip()}cosFace(k,t);ctx.restore();if(!FACE_COVER.has(k)&&!(COSDB[k]&&COSDB[k].cover)){ctx.fillStyle=FACE_EYE;ctx.fillRect(5,-51,3,4)}}
+function cosFaceFrontE(k,t){cosFaceFront(k,t);if(!FACE_COVER.has(k)&&!(COSDB[k]&&COSDB[k].cover)){ctx.fillStyle=FACE_EYE;ctx.fillRect(2.5,-51,3,4);ctx.fillRect(-5.5,-51,3,4)}}
 function cosFace(k,t){ctx.save();if(COSX[k]){COSX[k](t);ctx.restore();return}
 if(k==='rnose')drawRNose();
 else if(k==='sunglass'){ctx.fillStyle='#14141c';rr(1,-54,11,6,2);ctx.fill();ctx.fillRect(-10,-53,12,1.6);ctx.fillStyle='rgba(255,255,255,.5)';ctx.fillRect(3,-53,3,1.5)}
@@ -9481,7 +9495,7 @@ else if(J==='fallen'){ctx.strokeStyle='#c8244a';ctx.lineWidth=2.5;ctx.shadowColo
 else if(J==='priest'){ctx.fillStyle=hc||'#f4efe0';ctx.beginPath();ctx.arc(0,-52,14.5,Math.PI*.9,Math.PI*2.1);ctx.lineTo(-14,-42);ctx.fill();ctx.strokeStyle='#ffd84a';ctx.lineWidth=2.5;ctx.shadowColor='#ffe08a';ctx.shadowBlur=10;ctx.beginPath();ctx.ellipse(0,-72,11,3.5,0,0,7);ctx.stroke();ctx.shadowBlur=0}
 else if(J==='gunner'){ctx.fillStyle=hc||'#6a4a2a';ctx.beginPath();ctx.ellipse(0,-60,21,4.5,0,0,7);ctx.fill();rr(-11,-74,22,15,6);ctx.fill();ctx.fillStyle='#3a2a1e';ctx.fillRect(-11,-63,22,3)}
 else if(hc||J==='warrior'){ctx.fillStyle=hc||'#aab3c8';ctx.beginPath();ctx.arc(0,-53,13.5,Math.PI,0);ctx.fill();ctx.fillRect(-14,-54,28,4);if(J==='warrior'){ctx.fillRect(-2,-70,4,8)}}
-ctx.fillStyle=J==='thief'?'#ff5d6c':'#1a1a2a';if(FR){ctx.fillRect(2.5,-51,3,4);ctx.fillRect(-5.5,-51,3,4);if(cs.face)cosFaceFront(cs.face,T);else if(c.cf==='rnose')cosFaceFront('rnose',T)}else{ctx.fillRect(5,-51,3,4);if(cs.face)cosFace(cs.face,T);else if(c.cf==='rnose')drawRNose()}
+ctx.fillStyle=J==='thief'?'#ff5d6c':'#1a1a2a';FACE_EYE=ctx.fillStyle;if(FR){ctx.fillRect(2.5,-51,3,4);ctx.fillRect(-5.5,-51,3,4);if(cs.face)cosFaceFrontE(cs.face,T);else if(c.cf==='rnose')cosFaceFront('rnose',T)}else{ctx.fillRect(5,-51,3,4);if(cs.face)cosFaceSide(cs.face,T);else if(c.cf==='rnose')drawRNose()}
 }
 function pcClipBody(base,e,br){const cv=document.createElement('canvas');cv.width=base.cv.width;cv.height=base.cv.height;const gx=cv.getContext('2d');gx.drawImage(base.cv,0,0);const im=gx.getImageData(0,0,cv.width,cv.height),D=im.data,sd=e.getContext('2d').getImageData(0,0,e.width,e.height).data,ox=base.ax-12,oy=base.ay-e.height-(br?1:0);
 for(let v=0;v<cv.height;v++)for(let u=0;u<cv.width;u++){const q=(v*cv.width+u)*4;if(!D[q+3])continue;const i=u-ox,j=v-oy;let keep=false;if(i>=0&&j>=0&&i<e.width&&j<e.height){const s2=(j*e.width+i)*4;keep=sd[s2+3]>0&&!(sd[s2]<45&&sd[s2+1]<35&&sd[s2+2]<55)}if(!keep)D[q+3]=0}
@@ -9566,7 +9580,7 @@ if(cs.cape&&COSDB[cs.cape]&&COSDB[cs.cape].sc){if(br)ctx.translate(0,2);pxDraw(p
 if(cs.hair&&!(CH&&CH.hs)){const kh='fh|'+cs.hair+'|'+kp+'|'+tq;let hz=PCS[kh];if(!hz){const base=pxSpriteC('fh0|'+(FRP?'F':'S')+cs.hair+'|'+tq,()=>{PXHAIR=true;try{if(FRP)mirror2(()=>cosHair(cs.hair,Tq));else{ctx.translate(-3,0);cosHair(cs.hair,Tq)}}finally{PXHAIR=false}});const cv=document.createElement('canvas');cv.width=base.cv.width;cv.height=base.cv.height;const gx=cv.getContext('2d');gx.drawImage(base.cv,0,0);const sd=e.getContext('2d').getImageData(0,0,e.width,e.height).data,ox=base.ax-12,oy=base.ay-e.height;for(let jy=0;jy<e.height;jy++)for(let jx=0;jx<e.width;jx++){const q=(jy*e.width+jx)*4;if(!sd[q+3])continue;const r=sd[q],g2=sd[q+1],b=sd[q+2];if(jy>=11&&jy<=17&&jx>=(FRP?5:9)&&jx<=18&&((r>200&&g2>140&&b>100&&r-b>40)||(r<45&&g2<35&&b<55)))gx.clearRect(jx+ox,jy+oy,1,1)}hz=PCS[kh]={cv,ax:base.ax,ay:base.ay};PCS_N++}if(br)ctx.translate(0,2);pxDraw(hz);if(br)ctx.translate(0,-2)}
 if(br)ctx.translate(0,2);
 if(cs.hat&&pxcIs(cs.hat))pxcHat(cs.hat,FRP,T);else if(cs.hat){const kt='ft|'+(FRP?'F':'')+cs.hat+'|'+tq;pxDraw(pxSpriteC(kt,()=>{if(FRP&&cs.hat==='headphone')hpFront(Tq);else{if(!FRP)ctx.translate(-3,0);cosHat(cs.hat,Tq)}}))}
-if(cs.face&&pxcIs(cs.face))pxcFace(cs.face,FRP,T);else if(cs.face||c.cf==='rnose'){const kc='fc|'+(FRP?'F':'')+(cs.face||c.cf)+'|'+tq;pxDraw(pxSpriteC(kc,()=>{if(FRP){if(cs.face)cosFaceFront(cs.face,Tq);else cosFaceFront('rnose',Tq)}else if(cs.face)cosFace(cs.face,Tq);else drawRNose()},'f'))}
+if(cs.face&&pxcIs(cs.face))pxcFace(cs.face,FRP,T);else if(cs.face||c.cf==='rnose'){const kc='fc|'+(FRP?'F':'')+(cs.face||c.cf)+'|'+(J==='thief'?'t':'')+tq;pxDraw(pxSpriteC(kc,()=>{FACE_EYE=J==='thief'?'#ff5d6c':'#1a1a2a';if(FRP){if(cs.face)cosFaceFrontE(cs.face,Tq);else cosFaceFront('rnose',Tq)}else if(cs.face)cosFaceSide(cs.face,Tq);else drawRNose()},'f'))}
 if(J==='fallen'&&!cs.hat)try{fallenHalo(T)}catch(e){}if(br)ctx.translate(0,-2);if(J==='grav')try{gravOrbit(0,T)}catch(e){}if(J==='puppet')try{ppMini(T,c)}catch(e){}if(J==='storm')try{stAura(T,c)}catch(e){}if(cs.shoe&&pxcIs(cs.shoe))pxcShoeFx(cs.shoe,T,c.mv)}
 else{PXC_FR=FR;if(J==='fallen'&&!cs.wing)try{fallenWing(FR,T)}catch(e){}if(J==='grav')try{gravOrbit(1,T)}catch(e){}charBodyArt(c,J,JB,cs,T,FR);if(J==='grav')try{gravOrbit(0,T)}catch(e){}if(J==='puppet')try{ppMini(T,c)}catch(e){}if(J==='storm')try{stAura(T,c)}catch(e){}}
 // 무기
@@ -10874,6 +10888,7 @@ if(x==='tcx'){ixSend(T.u,'tcx',{tid:T.tid});return tradeEnd('교환을 취소했
 });
 /* ---------- 업데이트 소식 ---------- */
 const PATCH=[
+{id:'p20261216g',d:'12월 16일',t:'🪽 날개 디자인 개편 · 얼굴 치장 자연스럽게',items:['🪽 뚱뚱하게 뭉쳐 보이던 날개들을 다시 디자인했어요. <b>깃털 날개 · 천사 날개</b>는 깃털이 한 장씩 펼쳐진 날렵한 모양으로, <b>요정 · 나비 · 기계 날개</b>는 더 얇고 가볍게 바꿨어요. 날개 빛 번짐도 줄였어요.','👑 <b>시즌 전설 날개 · 경매 날개</b>는 전용 디자인이 생겼어요. 깃털 · 수정 · 비막 3가지 모양에 <b>금장 테두리 · 보석 · 반짝이는 깃털 끝</b>이 붙어요.','🙂 얼굴 치장을 옆에서 볼 때 눈이 사라지던 문제를 고쳤어요. 안경 · 하트 안경 · 별 안경처럼 눈이 보여야 하는 치장은 눈이 그대로 보이고, 선글라스 · 안대 · 고글은 눈을 가려요. 옆모습에서 얼굴 치장이 뒷머리 위로 삐져나오지 않게 했어요.']},
 {id:'p20261216f',d:'12월 16일',t:'🎰 시즌 뽑기 전설 7종 · 시즌 쿠폰',items:['🎰 시즌 뽑기에 <b>전설 치장이 7종</b>으로 늘었어요! (날개 3종 · 제왕의 망토 · 왕관 헤어 · 성역 오라 · 전설 칭호) 전설이 나오면 <b>아직 안 가진 것부터</b> 나와요.','♻️ 이미 가진 치장이 나오면 <b>자동으로 해체</b>돼서 <b>🎟️ 시즌 쿠폰</b>이 돼요. (전설 200장 · 영웅 40장 · 희귀 10장) 쿠폰을 모으면 원하는 치장을 살 수 있어요. 전설은 <b>1,500장</b>이에요.','🏷️ 다시 구할 수 없는 한정 치장은 이름 앞에 <b>[시즌26 겨울]</b>, <b>[경매 제1회]</b>처럼 표시가 붙어요.','🔹 지금까지 모은 한정 조각은 같은 수의 시즌 쿠폰으로 그대로 이어져요.']},
 {id:'p20261216e',d:'12월 16일',t:'👗 치장 상점 미리보기 개선',items:['👗 치장 상점의 <b>[👕 모두 벗고 보기]</b>는 이제 <b>미리보기에서만</b> 벗어요. 입고 있던 치장은 그대로예요. (진짜로 벗으려면 [가방 → 치장]의 모두 벗기를 쓰세요)','🪞 치장 상점에서 입어 보는 동안 마을에 있는 내 캐릭터는 원래 모습 그대로 보여요. 입어보기는 상점 안 미리보기 창에서만 바뀌어요.']},
 {id:'p20261216d',d:'12월 16일',t:'🎰 시즌 뽑기 전설 확률 조정',items:['🎰 시즌 뽑기 <b>전설 등급 확률</b>을 <b>2% → 0.2%</b>로 조정했어요. 줄어든 확률만큼 한정 조각이 나와요. (100번 안에 전설 확정은 그대로예요)']},
@@ -12149,9 +12164,9 @@ const seaTag=i=>`[시즌${String(Math.floor(i/4)-(seaQ(i)===0?1:0)).slice(-2)} $
 const SEA_KEYS={3:['w','x','y','m','n','o','p'],2:['c','a','h'],1:['t']};
 function seaGen(i){if(COSDB['ls'+i+'p'])return;const q=seaQ(i),TH=SEA_TH[q],e=SEA_E[q],nm=seaName(i),sn=SEA_N[q],A=TH[i%3],B=TH[(i+1)%3],C=TH[(i+2)%3],O={ev:1,lim:'s',si:i,p:0},tg=seaTag(i)+' ',L3=`${nm} 시즌 뽑기 · 전설.`,L2=`${nm} 시즌 뽑기 · 영웅.`;
 const P={
-w:{s:'wing',n:`${A[0]}의 ${sn} 날개`,ic:e,c:A[1],lr:3,d:`${L3} 날개 둘레로 ${A[0]}빛 오라가 감돌아요.`,wt:SEA_WT[i%SEA_WT.length],wc:[A[1],A[2]],gl:A[3],sz:1.1,au:'orbit',sh:SEA_SH[q][0],ac:[A[1],A[3],A[2]]},
-x:{s:'wing',n:`${B[0]} 수호자의 날개`,ic:'🪽',c:B[1],lr:3,d:`${L3} 커다란 ${B[0]}빛 날개 아래로 빛 가루가 피어올라요.`,wt:SEA_WT[(i+2)%SEA_WT.length],wc:[B[1],B[2]],gl:B[3],sz:1.2,au:'rise',sh:SEA_SH[q][2],ac:[B[1],B[3],'#ffffff']},
-y:{s:'wing',n:`${C[0]} 여왕의 날개`,ic:'👑',c:C[1],lr:3,d:`${L3} 날개와 함께 발밑에 ${C[0]}빛 고리가 펼쳐져요.`,wt:SEA_WT[(i+4)%SEA_WT.length],wc:[C[1],C[2]],gl:C[3],sz:1.15,au:'ring',ac:[C[1],C[3],C[2],'#ffffff']},
+w:{s:'wing',n:`${A[0]}의 ${sn} 날개`,ic:e,c:A[1],lr:3,d:`${L3} 날개 둘레로 ${A[0]}빛 오라가 감돌아요.`,wt:'luxf',wc:[A[1],A[2]],gl:A[3],sz:1,au:'orbit',sh:SEA_SH[q][0],ac:[A[1],A[3],A[2]]},
+x:{s:'wing',n:`${B[0]} 수호자의 날개`,ic:'🪽',c:B[1],lr:3,d:`${L3} 커다란 ${B[0]}빛 날개 아래로 빛 가루가 피어올라요.`,wt:'luxc',wc:[B[1],B[2]],gl:B[3],sz:1.05,au:'rise',sh:SEA_SH[q][2],ac:[B[1],B[3],'#ffffff']},
+y:{s:'wing',n:`${C[0]} 여왕의 날개`,ic:'👑',c:C[1],lr:3,d:`${L3} 날개와 함께 발밑에 ${C[0]}빛 고리가 펼쳐져요.`,wt:'luxd',wc:[C[1],C[2]],gl:C[3],sz:1,au:'ring',ac:[C[1],C[3],C[2],'#ffffff']},
 m:{s:'cape',n:`${A[0]} 제왕의 망토`,ic:'🧥',c:A[1],lr:3,d:`${L3} ${A[0]}빛 문양이 흐르는 제왕의 망토.`,cg:[A[3],A[1]],pat:SEA_PAT[q][(i+1)%3]},
 n:{s:'hair',n:`${B[0]} 왕관 헤어`,ic:'💇',c:B[1],lr:3,d:`${L3} ${B[0]}빛으로 빛나는 귀한 머리.`,hs:SEA_HS[(i+5)%SEA_HS.length],hc:[B[3],B[1]]},
 o:{s:'wing',n:`${C[0]} 성역 오라`,ic:'💫',c:C[1],lr:3,d:`${L3} 몸 주위를 ${C[0]}빛 성역이 감싸요.`,au:'orbit',sh:SEA_SH[q][2],ac:[C[1],C[2],C[3],'#ffffff']},
@@ -12166,7 +12181,7 @@ const AU_WK=6048e5,aucWk=t=>Math.floor(((t||Date.now())+9*36e5-4*864e5)/AU_WK),a
 const AU_TH=[['불멸의 군주','#ff5d3d','#5a0a1a','#ffd0a0'],['창공의 왕','#8ad8ff','#2a4aff','#ffffff'],['심연의 여왕','#7a5aff','#0a0a3a','#d8c8ff'],['황금 제왕','#ffe066','#c8801a','#fffbe0'],['비취 용','#5fe08a','#0a5a3a','#e0ffe8'],['흑장미 공작','#ff3a6a','#2a0a1a','#ffc0d0'],['은하 방랑자','#c77dff','#1a1a5a','#f0e0ff'],['백야의 기사','#f0f4ff','#7a8ab8','#ffffff']];
 const AU_HS=['n_rapunzel','n_lion','n_galaxy','n_crownbraid','drill','n_viking','hime','flame'],AU_LOTS=['w','h'],AU_MIN={w:1e8,h:3e7};
 function aucGen(w){if(COSDB['au'+w+'w'])return;const T=AU_TH[((w%AU_TH.length)+AU_TH.length)%AU_TH.length],no=w-AU_W0+1,O={ev:1,lim:'a',aw:w,p:0,lr:4};
-COSDB['au'+w+'w']=Object.assign({s:'wing',n:`[경매 제${no}회] ${T[0]}의 날개`,ic:'👑',c:T[1],d:`주간 경매 제${no}회 한정 · 단 한 명만 가질 수 있어요. 커다란 날개와 왕관 같은 빛 고리.`,wt:['bat','crystal','feather','mech'][w%4],wc:[T[1],T[2]],gl:T[3],sz:1.25,au:'ring',ac:[T[1],T[3],T[2],'#ffffff']},O);
+COSDB['au'+w+'w']=Object.assign({s:'wing',n:`[경매 제${no}회] ${T[0]}의 날개`,ic:'👑',c:T[1],d:`주간 경매 제${no}회 한정 · 단 한 명만 가질 수 있어요. 커다란 날개와 왕관 같은 빛 고리.`,wt:['luxd','luxf','luxc'][w%3],wc:[T[1],T[2]],gl:T[3],sz:1.1,au:'ring',ac:[T[1],T[3],T[2],'#ffffff']},O);
 COSDB['au'+w+'h']=Object.assign({s:'hair',n:`[경매 제${no}회] ${T[0]}의 머리`,ic:'💎',c:T[1],d:`주간 경매 제${no}회 한정 · 단 한 명만 가질 수 있어요.`,hs:AU_HS[w%AU_HS.length],hc:[T[1],T[2]]},O);
 for(const s of AU_LOTS)COSDB['au'+w+s].k='au'+w+s}
 // 상점 확장
@@ -12489,7 +12504,7 @@ addEventListener('pagehide',()=>{save();cloudSave(true)});addEventListener('befo
 }
 </script>
 <div id="verBar" hidden style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;background:#1c2140;border:1px solid #ffcf4a;color:#fff;border-radius:12px;padding:10px 14px;font:14px 'Noto Sans KR',sans-serif;box-shadow:0 8px 30px #0008">새 버전이 나왔어요. <button type="button" style="margin-left:8px;background:#ffcf4a;color:#1c0f05;border:0;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer" onclick="location.replace(location.pathname+'?v='+Date.now())">지금 업데이트</button></div>
-<script>(function(){var B='1f79c733dfb2';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
+<script>(function(){var B='0e43c005ac89';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
 if(first&&!sessionStorage.getItem('upd_'+m[1])){sessionStorage.setItem('upd_'+m[1],'1');location.replace(location.pathname+'?v='+m[1]);return}document.getElementById('verBar').hidden=false}catch(e){}}
 setTimeout(function(){chk(true)},300);setInterval(function(){chk(false)},180000)})();</script>
 </body>
