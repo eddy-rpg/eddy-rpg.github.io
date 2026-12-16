@@ -9213,25 +9213,25 @@ head:[
 "....khHhhbhhhhhbhhhk....",
 "...khhhhbhhhhhhbhhhk....",
 "...khhhbhhhhhhhhbhk.....",
-"...khhhhSssssEssEk......",
-"...khhhhSssssEssEk......",
-"...khhhhSssssssssk......",
-"...khhhhSssssssssk......",
+"...khhhhSssskksskk......",
+"...khhhhSssswEswEk......",
+"...khhhhSsssIIsIIk......",
+"...khhhhSssssccssk......",
 "....khhSssssssscsk......",
-".....khkSssssssSk.......",
+".....khkSssssuSSk.......",
 "......k.kkSSSSkk........",
 "........kSSSSk.........."],
 tunic:[
 "......kkgwwwwgkk........",//0 (19)
 ".....kRRggwwggGGk.......",//1
-"....kRRRgGggggGgk.......",//2
-"....kRRkgGgggggGgk......",//3
-"....kRRkgGggggggrrk.....",//4  r=앞팔 소매
-"....kqqkgGggggggrrk.....",//5  q=뒤손
-"....kkkkdgggggggrrk.....",//6
-".....kooooooyoooqqk.....",//7  앞손
-".....kdggggggggdkk......",//8
-"......kdddddddddk......."],//9
+"....kRRRgGggyggGgk......",//2
+"....kRRkgGgdgggGgk......",//3
+"....kRRkgGggyggdrrk.....",//4  r=앞팔 소매
+"....kqqkgGgdgggdrrk.....",//5  q=뒤손
+"....kkkkdgggggggRRk.....",//6
+".....kOooooyyooOqqk.....",//7  앞손
+".....kdgGgggggGdkk......",//8
+"......kddddyddddk......."],//9
 robe:[
 "......kkgwwwwgkk........",
 ".....kRRggwwggGGk.......",
@@ -9239,15 +9239,15 @@ robe:[
 "....kRRkgGgggggGgk......",
 "....kRRkgGggggggrrk.....",
 "....kqqkgGggggggrrk.....",
-"....kkkkdgggggggrrk.....",
-".....kooooooyoooqqk.....",
+"....kkkkdgggggggRRk.....",
+".....kOooooyyooOqqk.....",
 "....kgGgggggggggGkk.....",
 "....kgGggggggggggGk.....",
 "...kgGggggggggggggGk....",
-"...kgGgggggggggggggk....",
+"...kgGggggdggggggggk....",
 "...kgGggggggggggggGgk...",
-"..kgGgggggggggggggggk...",
-"..kdddddddddddddddddk...",
+"..kgGggggdgggggdggggk...",
+"..kdydddydddydddydddk...",
 "...kkkkkkkkkkkkkkkkk...."],
 legs:[[
 "......kpPppkpPppk.......",
@@ -9255,7 +9255,7 @@ legs:[[
 "......kpPpk.kpPpk.......",
 "......kpppk.kpppk.......",
 "......kDDDk.kDDDk.......",
-".....kbBbbk.kbBbbk......",
+".....kbBwbk.kbBwbk......",
 ".....kbbbbBkkbbbbBk.....",
 ".....kkkkkkkkkkkkkk....."],[
 "......kpPppkpPppk.......",
@@ -9263,7 +9263,7 @@ legs:[[
 "....kpPppk...kpPpk......",
 "....kpppk.....kpppk.....",
 "...kDDDk......kDDDk.....",
-"..kbBbbk.....kbBbbk.....",
+"..kbBwbk.....kbBwbk.....",
 "..kbbbbBk....kbbbbBk....",
 "..kkkkkkk....kkkkkkk...."],[
 "......kpPppkpPppk.......",
@@ -9271,7 +9271,7 @@ legs:[[
 ".......kpPkkpPk.........",
 "........kpkkpk..........",
 "........kDkDDk..........",
-".......kbBbbbBk.........",
+".......kbBwbwBk.........",
 ".......kbbbbbbBk........",
 ".......kkkkkkkkk........"]],
 robeFeet:[[
@@ -9353,8 +9353,9 @@ for(let y=0;y<hp.back.length;y++){const Y=y+off;if(Y<0||Y>=all.length)continue;c
 return all}
 function hairPxSparkle(all,off,br){const P=[[5,8],[3,14],[10,6],[2,20],[13,7],[4,24],[19,12],[20,22]];P.forEach(([x,y],i)=>{if((i+br)%2)return;const Y=y+off;if(Y>=all.length)return;const r=all[Y];if(r&&'hb'.includes(r[x]))all[Y]=r.slice(0,x)+'w'+r.slice(x+1)})}
 function hairPal(D,y){const c=D.hc[0];if(c==='rainbow'){const RB=['#ff5d6c','#ff9a4a','#ffd84a','#5fe08a','#5aa9ff','#9a7aff','#ff8ad8'];return RB[Math.max(0,Math.floor(y/3))%7]}if(c==='galaxy')return'#4a3aa8';return/^#[0-9a-f]{6}$/i.test(c)?c:(D.c||'#4a2c1c')}
+const PC_IRIS={warrior:'#b8742a',archer:'#2a9a52',mage:'#8a4ad8',priest:'#c89a1a',gunner:'#2a7ad8',summoner:'#a83ad8',necro:'#5ac83a',mech:'#1ab8c8',cook:'#c8701a',thief:'#c8304a',dknight:'#a8203a',samurai:'#a85a3a',bard:'#d0489a',fallen:'#d8b82a',grav:'#5a4aff',puppet:'#b85ad8',storm:'#2ab0f0',tamer:'#8a6a22'};
 function pcBuild2(o){const J=PCJ2[o.job]||PCJ2.none,st=o.ob&&o.ob.st||J.st,g=o.armor||J.g,m=o.hat||J.m,sh=o.shoe||'#6a4630',hair=o.hD?hairPal(o.hD,0):(o.hairC||J.h||'#4a2c1c');
-const pal={X:'#1a1622',k:'#140f1a',h:hair,H:pcHex2(hair,1.55),b:pcHex2(hair,.7),s:'#ffdcb8',S:'#e7a984',c:'#ffb4a4',u:'#c8786a',E:J.E||'#1c1426',w:'#f4f2f8',g:g,G:pcHex2(g,1.32),d:pcHex2(g,.66),r:pcHex2(g,.86),R:pcHex2(g,.55),q:'#e7a984',o:J.o,O:pcHex2(J.o,.6),y:J.y,p:J.p,P:pcHex2(J.p,1.45),D:pcHex2(J.p,.65),B:pcHex2(sh,1.4),m:m,M:pcHex2(m,1.4),n:pcHex2(m,.62),a:J.a,A:J.A};
+const pal={X:'#1a1622',k:'#140f1a',h:hair,H:pcHex2(hair,1.55),b:pcHex2(hair,.7),s:'#ffdcb8',S:'#e7a984',c:'#ffb4a4',u:'#c8786a',E:J.E||'#1c1426',I:J.I||PC_IRIS[o.job]||'#3a4ab8',w:'#f4f2f8',g:g,G:pcHex2(g,1.32),d:pcHex2(g,.66),r:pcHex2(g,.86),R:pcHex2(g,.55),q:'#e7a984',o:J.o,O:pcHex2(J.o,.6),y:J.y,p:J.p,P:pcHex2(J.p,1.45),D:pcHex2(J.p,.65),B:pcHex2(sh,1.4),m:m,M:pcHex2(m,1.4),n:pcHex2(m,.62),a:J.a,A:J.A};
 pal.bb=pal.b;pal.b2=sh;if(o.ob)pxcBodyPal(pal,o.ob);
 let head=PCB2.head.slice();const HJ=PCH2[o.job]||{};if(!o.noHat){if(HJ.hood)head=head.map(r=>r.replace(/h/g,'m').replace(/H/g,'M'));head=pcOver(head,HJ)}
 if(o.lk){head=lookApply(head,o.lk,false);lookPal(pal,o.lk)}
@@ -9374,13 +9375,13 @@ all.forEach((r,y)=>{const isLeg=y>=head.length+body.length;for(let i=0;i<r.lengt
 const AM=pcArmMask(all,head.length+(o.br?1:0),body.length-(o.br?1:0),true);pcPolish(x,W,Hh);c.arm=pcArmCv(c,AM);return c}
 // ---- 정면 (가만히 있을 때) ----
 const PCF={head:["........................","........................","........................","........................",
-"........kkkk","......kkhhHH",".....khhhHHh","....khhHhhhh","....khHhhhhh","...khhhhhhhh","...khhsshhss","...khssssEss","...khssssEss","...khSssssss","...kkSscssss","....kSsssssu",".....kkSssss",".......kkkSS",".........kSs"],
-legs:["......kpPppp","......kpPppk","......kpPpk.","......kpppk.","......kDDDk.",".....kbBbbk.",".....kbbbbk.",".....kkkkkk."],
+"........kkkk","......kkhhHH",".....khhHHhb","....khbHhhbh","....khHhhbhh","...khbhhhbhh","...khhsskkss","...khssswEss","...khsssIIss","...khSccssss","...kkSssssss","....kSsssssu",".....kkSssss",".......kkkSS",".........kSs"],
+legs:["......kpPppp","......kpPppk","......kpPpk.","......kpppk.","......kDDDk.",".....kbBwbk.",".....kbbbbk.",".....kkkkkk."],
 robeFeet:["......kbBbbk","......kkkkkk"]};
 function pcMir(r){r=(r||'').padEnd(24,'.');const L=r.slice(0,12).split('');return L.join('')+L.slice().reverse().join('')}
 function pcMirR(r){r=(r||'').padEnd(24,'.');const R=r.slice(12).split('');return R.slice().reverse().join('')+R.join('')}
 function pcFront(o){const J=PCJ2[o.job]||PCJ2.none,st=o.ob&&o.ob.st||J.st,g=o.armor||J.g,m=o.hat||J.m,sh=o.shoe||'#6a4630',hair=o.hD?hairPal(o.hD,0):(o.hairC||J.h||'#4a2c1c');
-const pal={X:'#1a1622',k:'#140f1a',h:hair,H:pcHex2(hair,1.55),b:pcHex2(hair,.7),s:'#ffdcb8',S:'#e7a984',c:'#ffb4a4',u:'#c8786a',E:J.E||'#1c1426',w:'#f4f2f8',g:g,G:pcHex2(g,1.32),d:pcHex2(g,.66),r:pcHex2(g,.86),R:pcHex2(g,.55),q:'#e7a984',o:J.o,O:pcHex2(J.o,.6),y:J.y,p:J.p,P:pcHex2(J.p,1.45),D:pcHex2(J.p,.65),B:pcHex2(sh,1.4),m:m,M:pcHex2(m,1.4),n:pcHex2(m,.62),a:J.a,A:J.A};if(o.ob)pxcBodyPal(pal,o.ob);
+const pal={X:'#1a1622',k:'#140f1a',h:hair,H:pcHex2(hair,1.55),b:pcHex2(hair,.7),s:'#ffdcb8',S:'#e7a984',c:'#ffb4a4',u:'#c8786a',E:J.E||'#1c1426',I:J.I||PC_IRIS[o.job]||'#3a4ab8',w:'#f4f2f8',g:g,G:pcHex2(g,1.32),d:pcHex2(g,.66),r:pcHex2(g,.86),R:pcHex2(g,.55),q:'#e7a984',o:J.o,O:pcHex2(J.o,.6),y:J.y,p:J.p,P:pcHex2(J.p,1.45),D:pcHex2(J.p,.65),B:pcHex2(sh,1.4),m:m,M:pcHex2(m,1.4),n:pcHex2(m,.62),a:J.a,A:J.A};if(o.ob)pxcBodyPal(pal,o.ob);
 let head=PCF.head.map(pcMir);const HJ=PCH2[o.job]||{};
 if(!o.noHat){if(HJ.hood)head=head.map((r,i)=>i>=4?r.replace(/h/g,'m').replace(/H/g,'M'):r);const ov={};for(const k in HJ){if(isNaN(+k))continue;const i=+k;if(i>=11)continue;const r=HJ[k].padEnd(24,'.');let a=-1,b=-1;for(let j=0;j<24;j++)if(r[j]!=='.'){if(a<0)a=j;b=j}if(i<=4&&a>=0&&b-a<10){const sh=Math.round(11.5-(a+b)/2);let t='';for(let j=0;j<24;j++){const q=j-sh;t+=q>=0&&q<24?r[q]:'.'}ov[i]=t}else ov[i]=pcMirR(r)}
 if(o.job==='thief'){ov[11]=pcMir("...kXXXXXEXX");ov[12]=pcMir("...kXXXXXXXX")}
@@ -10888,6 +10889,7 @@ if(x==='tcx'){ixSend(T.u,'tcx',{tid:T.tid});return tradeEnd('교환을 취소했
 });
 /* ---------- 업데이트 소식 ---------- */
 const PATCH=[
+{id:'p20261216i',d:'12월 16일',t:'✨ 캐릭터 디테일 업그레이드',items:['👀 모든 캐릭터의 눈이 커지고 <b>반짝임 · 속눈썹 · 눈동자 색</b>이 생겼어요. 눈동자 색은 직업마다 달라요. (전사 호박색 · 마법사 보라 · 궁수 초록 · 사제 금색 · 거너 파랑 …)','💇 앞머리에 머리카락 결과 빛 반사가 생기고, 볼터치가 눈 아래로 옮겨져 표정이 살아났어요. 옆모습에는 작은 입도 생겼어요.','👕 옷에 <b>단추 · 주름 · 버클 달린 허리띠 · 소매 커프스</b>가 생겼어요. 로브 직업은 밑단에 금색 장식이 붙어요.','👟 신발에 흰 신발 끈이 생겼어요.']},
 {id:'p20261216h',d:'12월 16일',t:'🙂 얼굴 치장 · 스티커 위치 정리',items:['🙂 <b>하트 · 별 스티커, 볼터치, 호랑이 무늬, 무지개 스티커</b> 같은 얼굴 치장이 옆모습에서 얼굴 밖으로 삐져나오던 문제를 고쳤어요. 이제 얼굴 안쪽 볼 자리에 딱 붙어요.','👓 옆모습에서 얼굴 치장이 조금씩 앞으로 밀려 보이던 위치를 바로잡았어요. 코 · 수염 · 사탕 · 파이프처럼 얼굴 밖으로 나와야 하는 치장은 그대로 보여요.']},
 {id:'p20261216g',d:'12월 16일',t:'🪽 날개 디자인 개편 · 얼굴 치장 자연스럽게',items:['🪽 뚱뚱하게 뭉쳐 보이던 날개들을 다시 디자인했어요. <b>깃털 날개 · 천사 날개</b>는 깃털이 한 장씩 펼쳐진 날렵한 모양으로, <b>요정 · 나비 · 기계 날개</b>는 더 얇고 가볍게 바꿨어요. 날개 빛 번짐도 줄였어요.','👑 <b>시즌 전설 날개 · 경매 날개</b>는 전용 디자인이 생겼어요. 깃털 · 수정 · 비막 3가지 모양에 <b>금장 테두리 · 보석 · 반짝이는 깃털 끝</b>이 붙어요.','🙂 얼굴 치장을 옆에서 볼 때 눈이 사라지던 문제를 고쳤어요. 안경 · 하트 안경 · 별 안경처럼 눈이 보여야 하는 치장은 눈이 그대로 보이고, 선글라스 · 안대 · 고글은 눈을 가려요. 옆모습에서 얼굴 치장이 뒷머리 위로 삐져나오지 않게 했어요.']},
 {id:'p20261216f',d:'12월 16일',t:'🎰 시즌 뽑기 전설 7종 · 시즌 쿠폰',items:['🎰 시즌 뽑기에 <b>전설 치장이 7종</b>으로 늘었어요! (날개 3종 · 제왕의 망토 · 왕관 헤어 · 성역 오라 · 전설 칭호) 전설이 나오면 <b>아직 안 가진 것부터</b> 나와요.','♻️ 이미 가진 치장이 나오면 <b>자동으로 해체</b>돼서 <b>🎟️ 시즌 쿠폰</b>이 돼요. (전설 200장 · 영웅 40장 · 희귀 10장) 쿠폰을 모으면 원하는 치장을 살 수 있어요. 전설은 <b>1,500장</b>이에요.','🏷️ 다시 구할 수 없는 한정 치장은 이름 앞에 <b>[시즌26 겨울]</b>, <b>[경매 제1회]</b>처럼 표시가 붙어요.','🔹 지금까지 모은 한정 조각은 같은 수의 시즌 쿠폰으로 그대로 이어져요.']},
@@ -12505,7 +12507,7 @@ addEventListener('pagehide',()=>{save();cloudSave(true)});addEventListener('befo
 }
 </script>
 <div id="verBar" hidden style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;background:#1c2140;border:1px solid #ffcf4a;color:#fff;border-radius:12px;padding:10px 14px;font:14px 'Noto Sans KR',sans-serif;box-shadow:0 8px 30px #0008">새 버전이 나왔어요. <button type="button" style="margin-left:8px;background:#ffcf4a;color:#1c0f05;border:0;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer" onclick="location.replace(location.pathname+'?v='+Date.now())">지금 업데이트</button></div>
-<script>(function(){var B='9d8e10127d8f';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
+<script>(function(){var B='8530117908b6';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
 if(first&&!sessionStorage.getItem('upd_'+m[1])){sessionStorage.setItem('upd_'+m[1],'1');location.replace(location.pathname+'?v='+m[1]);return}document.getElementById('verBar').hidden=false}catch(e){}}
 setTimeout(function(){chk(true)},300);setInterval(function(){chk(false)},180000)})();</script>
 </body>
