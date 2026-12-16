@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
@@ -11,7 +11,8 @@
 <title>강화의 길 RPG</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
-<style>@media (pointer:coarse){input,select,textarea{font-size:16px!important}}
+<style>html,body{touch-action:manipulation;-webkit-text-size-adjust:100%}button,canvas,.btn{touch-action:manipulation}
+@media (pointer:coarse){input,select,textarea{font-size:16px!important}}
 /*
 VOICE: 밤의 모험 — 따뜻한 등불 아래 게임기 케이스
 IDEA: 대장간 모루와 사냥터 — 왼쪽은 필드, 오른쪽은 대장간 장부
@@ -306,6 +307,7 @@ uid:async()=>{const u=await ready;return u?u.uid:null}};
 </div>
 </div>
 <script>
+try{const nz=e=>{e.preventDefault()};document.addEventListener('gesturestart',nz,{passive:false});document.addEventListener('gesturechange',nz,{passive:false});document.addEventListener('gestureend',nz,{passive:false});document.addEventListener('touchmove',e=>{if(e.touches&&e.touches.length>1)e.preventDefault()},{passive:false});document.addEventListener('dblclick',e=>{e.preventDefault()},{passive:false})}catch(e){}
 {
 const W=960,H=540,GROUND=470,KEY='enhance_road_rpg_v1';
 const cv=document.getElementById('cv');let ctx=cv.getContext('2d');
@@ -10832,6 +10834,7 @@ if(x==='tcx'){ixSend(T.u,'tcx',{tid:T.tid});return tradeEnd('교환을 취소했
 });
 /* ---------- 업데이트 소식 ---------- */
 const PATCH=[
+{id:'p20261216a',d:'12월 16일',t:'📱 화면 확대 막기',items:['📱 휴대폰에서 화면을 여러 번 빠르게 누르거나 두 손가락으로 벌리면 <b>화면이 확대되던 문제</b>를 고쳤어요. 이미 확대된 상태라면 한 번 새로고침해 주세요.','🍎 아이폰 홈 화면 앱으로 쓰는 경우, 그래도 확대되면 홈 화면 아이콘을 지우고 다시 추가해 주세요.']},
 {id:'p20261214b',d:'12월 14일',t:'🎅 산타 보상 상향',items:['🎟️ 산타의 잃어버린 선물 보상이 <b>경험치 2.5배 쿠폰 (30분) 300장</b>으로 올라갔어요! (새 쿠폰 · [가방]에서 사용)','ℹ️ 다른 배율의 경험치 쿠폰을 쓰는 중이면 그 시간이 끝난 뒤에 쓸 수 있어요. 경험치 이벤트와는 겹치지 않고 더 큰 쪽만 적용돼요.']},
 {id:'p20261214a',d:'12월 14일',t:'🎅 산타의 잃어버린 선물',items:['🎅 마을 오른쪽(2번째 구역)에 <b>산타클로스</b>가 찾아왔어요! 썰매를 타고 오다 <b>선물 자루에 구멍</b>이 나서 선물을 몽땅 잃어버렸대요.','🎁 사냥터 몬스터를 잡으면 가끔 <b>잃어버린 선물</b>이 나와요 (보스는 3개). <b>200개</b>를 모아 산타에게 전해 주세요!','🎟️ 보상: <b>경험치 2배 쿠폰 (30분) 300장</b> (캐릭터당 한 번 · 크리스마스 기간 동안)','⚠️ 레벨 차이로 경험치를 못 받는 사냥터 · 레이드 · 탑 · 균열 · 유적에서는 선물이 나오지 않아요.']},
 {id:'p20261211f',d:'12월 11일',t:'🌀 균열 강화 · 🏛️ 유적 파티 개선',items:['👹 차원 균열 몬스터 · 수문장 · 지배자가 <b>내 전투력에 맞춰</b> 훨씬 단단하고 세졌어요. 강한 사람이 들어가도 쉽게 녹지 않아요! (파티는 가장 강한 파티원 기준 · 지배자 층 제한 시간 120초)','👾 차원 균열 몬스터 수가 늘었어요: 전투 층 <b>11~20마리</b> · 정예 층 4~7마리 · 자물쇠 문지기 · 봉인석 층 몬스터도 더 많이 와요.','👥 파티장이 균열 · 유적에 들어가면 파티원은 <b>자동으로 같은 맵에 따라 들어와요</b>. 파티원이 모두 모일 때까지 최대 20초 기다렸다가 시작해요.','🔧 협동 유적에서 파티원이 중간에 튕기던 문제와, 발판에 서자마자 넘어가거나 퀴즈가 연달아 나오던 문제를 고쳤어요. (진행은 이제 항상 파티장 기준으로 맞춰져요)']},
@@ -12334,7 +12337,7 @@ addEventListener('pagehide',()=>{save();cloudSave(true)});addEventListener('befo
 }
 </script>
 <div id="verBar" hidden style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;background:#1c2140;border:1px solid #ffcf4a;color:#fff;border-radius:12px;padding:10px 14px;font:14px 'Noto Sans KR',sans-serif;box-shadow:0 8px 30px #0008">새 버전이 나왔어요. <button type="button" style="margin-left:8px;background:#ffcf4a;color:#1c0f05;border:0;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer" onclick="location.replace(location.pathname+'?v='+Date.now())">지금 업데이트</button></div>
-<script>(function(){var B='cf0b2cac5d15';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
+<script>(function(){var B='7531c073884f';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
 if(first&&!sessionStorage.getItem('upd_'+m[1])){sessionStorage.setItem('upd_'+m[1],'1');location.replace(location.pathname+'?v='+m[1]);return}document.getElementById('verBar').hidden=false}catch(e){}}
 setTimeout(function(){chk(true)},300);setInterval(function(){chk(false)},180000)})();</script>
 </body>
