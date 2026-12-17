@@ -1658,6 +1658,15 @@ if(np<2||!(yIn>0)||!(supply>0))return;CLOUD.ecoBusy=d;const r=(yIn-yOut)/supply,
 if(r>ECO_TGT*1.2)m=m0*Math.max(.8,ECO_TGT/r);else if(r<ECO_TGT*.5)m=m0*1.05;m=Math.round(Math.max(ECO_MIN,Math.min(ECO_MAX,m))*1000)/1000;
 const H=(ECO_DOC&&Array.isArray(ECO_DOC.h)?ECO_DOC.h:[]).slice(-13).concat([[d,m,Math.round(r*1e4)/1e4,np]]);
 NET.db.doc('admin/eco').set({m,d,r,h:H,at:Date.now()}).then(()=>log(`💰 골드 자동 조절: 어제 순증 ${(r*100).toFixed(1)}% (목표 ${ECO_TGT*100}%) → 골드 배율 ×${m0} → ×${m}`,'#ffcf4a')).catch(()=>{CLOUD.ecoBusy=null})}catch(e){}}
+function acCard(){const now=Date.now(),w7=now-7*864e5;
+const L=(CLOUD.saves||[]).filter(r=>r&&r.data&&(r.data.acN|0)>0).map(r=>{const d=r.data,H=Array.isArray(d.acH)?d.acH.filter(h=>Array.isArray(h)):[];return{id:r.id,nk:validNick(d.nick)?d.nick:'(이름 없음)',lv:d.lv|0,n:d.acN|0,t:+d.acT||0,lk:!!d.acLock,H,w:H.filter(h=>+h[0]>w7).length}}).sort((a,b)=>b.t-a.t);
+const tot=L.reduce((a,p)=>a+p.n,0),wk=L.reduce((a,p)=>a+p.w,0),lk=L.filter(p=>p.lk).length;
+const rs=v=>v==null?'<span style="opacity:.6">응답 기다리는 중</span>':v<0?'<b style="color:#ff5d6c">무응답 → 마을로 보냄</b>':`<span style="color:#5fe08a">${v}초 만에 직접 확인</span>`;
+const one=h=>`<div class="st" style="margin:2px 0">· ${tsKo(h[0])} · ${h[1]==='k'?'⌨️ 키보드':'🖱️ 클릭/터치'} · 간격 약 ${(+h[2]/1000).toFixed(2)}초${h[3]?' · '+esc(String(h[3])):''} · ${rs(h[4])}</div>`;
+return`<div class="card" style="margin-bottom:12px"><div class="nm">🖐️ 오토클릭 감지 <span class="lab">운영자만 보여요</span></div>
+<div class="st" style="margin:2px 0 6px">${L.length?`감지된 플레이어 <b style="color:var(--ink)">${L.length}명</b> · 총 <b style="color:var(--ink)">${tot}회</b> · 최근 7일 <b style="color:#ff8a3d">${wk}회</b>${lk?` · 지금 확인창 대기 <b style="color:#ff5d6c">${lk}명</b>`:''}`:'아직 감지된 플레이어가 없어요.'}</div>
+${L.length?`<details${L.length<=5?' open':''}><summary style="cursor:pointer" class="st">목록 보기 (마지막 감지 순)</summary>${L.slice(0,60).map(p=>{const last=p.H.length?p.H[p.H.length-1]:null,rest=p.H.slice(0,-1).slice(-9).reverse();return`<div class="item" style="margin:6px 0;align-items:flex-start"><div class="grow"><div class="nm">${esc(p.nk)} <span class="lab">Lv.${p.lv}</span>${p.lk?' <span class="tag bad">확인창 대기 중</span>':''}</div><div class="st">감지 <b style="color:#ff8a3d">${p.n}회</b>${p.w?` (최근 7일 ${p.w}회)`:''} · 마지막 ${tsKo(p.t)}</div>${last?one(last):'<div class="st" style="opacity:.6">자세한 기록 없음 (이전 버전에서 감지됨)</div>'}${rest.length?`<details><summary class="st" style="cursor:pointer">이전 기록 ${rest.length}개</summary>${rest.map(one).join('')}</details>`:''}</div><button class="btn sm" data-a="admSel" data-id="${esc(p.id)}">관리</button></div>`}).join('')}</details>`:''}
+<div class="note">같은 자리를 일정한 간격으로 40번 누르거나, 키를 일정한 간격으로 40번 누르면 감지돼요. 확인창에 30초 안에 답하지 않으면 마을로 보내요. 응답 시간이 짧으면 사람이 직접 하고 있었을 가능성이 커요.</div></div>`}
 function gmCard(){const L=(CLOUD.saves||[]).filter(r=>r&&r.data).map(r=>{const d=r.data,R=d.gst&&typeof d.gst==='object'?d.gst:{},td=R.d===kstDay()?R.t||{}:{},yd=R.d===kstDay()?R.y||{}:(R.t||{});let ti=0,to=0;for(const k in td){if(k[0]==='_')continue;if(k[0]==='-')to+=+td[k]||0;else if(k!=='refund')ti+=+td[k]||0}return{nk:String(r.nick||d.nick||r.id),lv:d.lv|0,reb:d.reb|0,g:+d.gold||0,td,yd,a:R.a||{},ti,to,s:+td._s||0}});
 if(!L.length)return'';const sum=(key)=>{const o={};for(const p of L){const T=p[key];for(const k in T){if(k[0]==='_')continue;o[k]=(o[k]||0)+(+T[k]||0)}}return o};
 const supply=L.reduce((s,p)=>s+p.g,0),T=sum('td'),Y=sum('yd'),A=sum('a'),since=Math.min(...L.map(p=>+p.a._since||Infinity));
@@ -1704,6 +1713,7 @@ return`<div class="sec">운영 · 마스터 도구</div>${watchCard()}
 <div class="acts"><button class="btn sm primary" data-a="admNotice">공지 보내기</button>${n?'<button class="btn sm" data-a="admNoticeOff">공지 내리기</button>':''}</div></div>
 ${(()=>{try{return amCard()}catch(e){return''}})()}
 ${(()=>{try{return gmCard()}catch(e){return'<div class="st">골드 모니터 오류: '+esc(String(e))+'</div>'}})()}
+${(()=>{try{return acCard()}catch(e){return'<div class="st">오토클릭 감지 오류: '+esc(String(e))+'</div>'}})()}
 ${(()=>{const e=evNow(),src=EVENT===undefined||EVENT===null?EV_DEFAULT:EVENT,u=new Date(+src.until||Date.now()+864e5),pad=x=>String(x).padStart(2,'0'),dl=`${u.getFullYear()}-${pad(u.getMonth()+1)}-${pad(u.getDate())}T${pad(u.getHours())}:${pad(u.getMinutes())}`;
 return`<div class="card" style="margin-bottom:12px"><div class="nm">이벤트 관리</div><div class="st" style="margin:2px 0 8px">${e?`<b style="color:#5fe08a">진행 중</b> · ${esc(e.name||'')} · ${evTxt(e)} · ${evEndTxt(e)}까지${EVENT==null?' (기본 이벤트)':''}`:evSoon()?`<b style="color:#ffcf4a">예정</b> · ${esc(evSoon().name||'')} · ${evTxt(evSoon())} · ${evStartTxt(evSoon())} 시작`:'진행 중인 이벤트가 없어요.'}</div>
 <div class="st">이벤트 이름</div><input id="evName" class="txt" maxlength="40" value="${esc(EVD.evName!=null?EVD.evName:(src.name||''))}" style="width:100%;margin-bottom:6px">
@@ -1717,7 +1727,7 @@ ${backupCard()}
 <div class="mapc"><div class="sec" style="margin:0">플레이어 ${rows.length}명</div></div>
 <input id="admSearch" class="txt" style="margin:8px 0" placeholder="닉네임 검색" value="${esc(CLOUD.search)}" autocomplete="off">
 ${CLOUD.savesState==='loading'?'<div class="empty">불러오는 중…</div>':CLOUD.savesState==='error'?'<div class="empty">플레이어 목록을 불러오지 못했어요.</div>':!rows.length?'<div class="empty">아직 서버에 저장된 플레이어가 없어요.</div>':rows.map(r=>{const d=r.data,J=JOBS[d.job]&&Object.hasOwn(JOBS,d.job)?JOBS[d.job]:JOBS.none,b=CLOUD.bans[r.id]||{};
-return`<div class="item"><div class="grow"><div class="nm">${esc(validNick(d.nick)?d.nick:'(이름 없음)')}${r.id===NET.uid?' <span class="lab">나</span>':''}${b.banned?' <span class="tag bad">차단</span>':''}${b.noRank?' <span class="tag">랭킹 제외</span>':''}</div><div class="st">Lv.${d.lv|0} <span style="color:${J.color}">${J.n}</span> · ${fmt(+d.gold||0)} G · 전투력 ${fmt(cpOfState(d)||+r.cp||0)} · 최고 +${d.bestEnh|0} · 최근 ${tsKo(r.at)}</div></div><button class="btn sm" data-a="admSel" data-id="${esc(r.id)}">관리</button></div>`}).join('')}
+return`<div class="item"><div class="grow"><div class="nm">${esc(validNick(d.nick)?d.nick:'(이름 없음)')}${r.id===NET.uid?' <span class="lab">나</span>':''}${b.banned?' <span class="tag bad">차단</span>':''}${b.noRank?' <span class="tag">랭킹 제외</span>':''}${(d.acN|0)>0?` <span class="tag" style="color:#ff8a3d;border-color:#ff8a3d88" title="오토클릭 감지 횟수">🖐️ ${d.acN|0}</span>`:''}</div><div class="st">Lv.${d.lv|0} <span style="color:${J.color}">${J.n}</span> · ${fmt(+d.gold||0)} G · 전투력 ${fmt(cpOfState(d)||+r.cp||0)} · 최고 +${d.bestEnh|0} · 최근 ${tsKo(r.at)}</div></div><button class="btn sm" data-a="admSel" data-id="${esc(r.id)}">관리</button></div>`}).join('')}
 <div class="note">플레이어가 한 번 이상 접속하면 이 목록에 나타나요.</div>`;
 }
 const BK_AUTO='enhance_road_autobak';
@@ -2057,20 +2067,22 @@ var AC_TOWN=30;function acShow(){if(!AC.t0)AC.t0=Date.now();AC.mv=0;let el=docum
 const l=8+Math.random()*64,t=38+Math.random()*42;
 el.style.cssText='position:fixed;inset:0;z-index:99999;background:rgba(10,12,24,.84)';
 el.innerHTML='<div style="position:absolute;left:50%;top:10%;transform:translateX(-50%);width:min(340px,88vw);background:#1e2236;border:2px solid #ffd166;border-radius:14px;padding:14px 16px;color:#fff;text-align:center;font-size:15px;line-height:1.55"><b>🖐️ 잠깐! 직접 플레이 중인지 확인할게요</b><br><span style="font-size:13px;color:#cfd3e6">같은 입력이 기계처럼 일정하게 반복되고 있어요.<br>화면 어딘가에 있는 <b style="color:#ffd166">[✅ 확인]</b> 버튼을 직접 눌러 주세요.</span><br><span id="acCd" style="font-size:13px;color:#ff8a3d;font-weight:700"></span></div><button id="acOk" style="position:absolute;left:'+l.toFixed(1)+'%;top:'+t.toFixed(1)+'%;padding:10px 18px;font-size:15px;font-weight:700;border-radius:10px;border:0;background:#ffd166;color:#222;cursor:pointer">✅ 확인</button>';
-el.querySelector('#acOk').addEventListener('click',e=>{if(!e.isTrusted||!e.detail)return;if(AC.fx&&Math.abs(e.screenX-AC.fx)+Math.abs(e.screenY-AC.fy)<8)return;AC.lock=0;AC.t0=0;AC.pi=[];AC.px=[];AC.ki=[];AC.lp=AC.lk=0;try{S.acLock=0;save()}catch(x){}el.remove()});acTick()}
+el.querySelector('#acOk').addEventListener('click',e=>{if(!e.isTrusted||!e.detail)return;if(AC.fx&&Math.abs(e.screenX-AC.fx)+Math.abs(e.screenY-AC.fy)<8)return;try{acHR(Math.max(1,Math.round((Date.now()-(AC.t0||Date.now()))/1000)))}catch(x){}AC.lock=0;AC.t0=0;AC.pi=[];AC.px=[];AC.ki=[];AC.lp=AC.lk=0;try{S.acLock=0;save()}catch(x){}el.remove()});acTick()}
 /* 확인창에 30초 동안 답이 없으면 마을로 이동 */
 function acTick(){if(!AC.lock)return;const left=Math.max(0,AC_TOWN-Math.floor((Date.now()-(AC.t0||Date.now()))/1000)),cd=document.getElementById('acCd');
-if(!AC.mv&&left<=0){try{if(typeof S!=='undefined'&&!S.town&&!(TOWER)&&!(S.raid&&!S.raid.done)&&!(P.dead>0)){if(typeof auto!=='undefined'&&auto)toggleAuto();if(DUEL)duelQuit();else goTown();log('🖐️ 확인 응답이 없어서 <b>바람 마을</b>로 이동했어요.','#ff8a3d')}if(S.town)AC.mv=1}catch(e){}}
+if(!AC.mv&&left<=0){try{if(typeof S!=='undefined'&&!S.town&&!(TOWER)&&!(S.raid&&!S.raid.done)&&!(P.dead>0)){if(typeof auto!=='undefined'&&auto)toggleAuto();if(DUEL)duelQuit();else goTown();log('🖐️ 확인 응답이 없어서 <b>바람 마을</b>로 이동했어요.','#ff8a3d');acHR(-1);try{save()}catch(x){}}if(S.town)AC.mv=1}catch(e){}}
 if(cd)cd.textContent=AC.mv?'응답이 없어서 마을로 이동했어요.':left>0?`${left}초 안에 누르지 않으면 마을로 이동해요`:'곧 마을로 이동해요…'}
 try{setInterval(acTick,1000)}catch(e){}
-function acFlag(x,y){AC.lock=1;AC.t0=0;AC.fx=x||0;AC.fy=y||0;AC.pi=[];AC.px=[];AC.ki=[];AC.lp=AC.lk=0;try{S.acN=(S.acN|0)+1;S.acT=Date.now();S.acLock=1;save()}catch(e){}try{keys&&Object.keys(keys).forEach(k=>keys[k]=false)}catch(e){}acShow()}
+function acWhere(){try{return String(DUEL?'⚔️ 대련장':WB?'🌍 월드 보스':TOWER?(TOWER.rift?'🌀 차원 균열':'🗼 무한의 탑 '+(TOWER.f|0)+'층'):curName()).slice(0,24)}catch(e){return''}}
+function acHR(v){try{const H=S.acH;if(Array.isArray(H)&&H.length){const e=H[H.length-1];if(e&&e[4]==null)e[4]=v}}catch(x){}}
+function acFlag(x,y,k,iv){AC.lock=1;AC.t0=0;AC.fx=x||0;AC.fy=y||0;AC.pi=[];AC.px=[];AC.ki=[];AC.lp=AC.lk=0;try{S.acN=(S.acN|0)+1;S.acT=Date.now();S.acLock=1;S.acH=(Array.isArray(S.acH)?S.acH:[]).slice(-19).concat([[Date.now(),k||'p',Math.round(+iv||0),acWhere(),null]]);save()}catch(e){}try{keys&&Object.keys(keys).forEach(k=>keys[k]=false)}catch(e){}acShow()}
 try{
 addEventListener('pointerdown',e=>{const t=e.target;if(t&&t.closest&&t.closest('#acChk'))return;const now=performance.now();
 if(!e.isTrusted){if(acUi(t)&&now-AC.trust>300)acStop(e);return}
 AC.trust=now;AC.drop=0;if(!acUi(t))return;if(AC.lock){AC.drop=1;return acStop(e)}
 if(acRate(AC.pt,now,AC_RATE)){AC.drop=1;return acStop(e)}
 if(AC.lp)AC.pi.push(now-AC.lp);AC.lp=now;AC.px.push([e.screenX,e.screenY]);if(AC.pi.length>AC_N)AC.pi.shift();if(AC.px.length>AC_N)AC.px.shift();
-if(AC.pi.length>=AC_N&&AC.px.length>=AC_N){const s=acStat(AC.pi),p0=AC.px[0];if(s[0]<1500&&s[1]<AC_SD&&AC.px.every(p=>Math.abs(p[0]-p0[0])<=1&&Math.abs(p[1]-p0[1])<=1)){AC.drop=1;acStop(e);acFlag(p0[0],p0[1])}}},{capture:true});
+if(AC.pi.length>=AC_N&&AC.px.length>=AC_N){const s=acStat(AC.pi),p0=AC.px[0];if(s[0]<1500&&s[1]<AC_SD&&AC.px.every(p=>Math.abs(p[0]-p0[0])<=1&&Math.abs(p[1]-p0[1])<=1)){AC.drop=1;acStop(e);acFlag(p0[0],p0[1],'p',s[0])}}},{capture:true});
 addEventListener('click',e=>{const t=e.target;if(t&&t.closest&&t.closest('#acChk'))return;const now=performance.now();
 if(!e.isTrusted){if(acUi(t)&&now-AC.trust>300)acStop(e);return}
 AC.trust=now;if(!acUi(t)){AC.drop=0;return}
@@ -2081,7 +2093,7 @@ if(!e.isTrusted){if(now-AC.trust>300)acStop(e);return}
 if(AC.lock)return acStop(e);if(e.repeat)return;
 if(acRate(AC.kt,now,AC_KRATE))return acStop(e);
 if(AC.lk)AC.ki.push(now-AC.lk);AC.lk=now;if(AC.ki.length>AC_N)AC.ki.shift();
-if(AC.ki.length>=AC_N){const s=acStat(AC.ki);if(s[0]<1500&&s[1]<AC_KSD){acStop(e);acFlag(0,0)}}},{capture:true});
+if(AC.ki.length>=AC_N){const s=acStat(AC.ki);if(s[0]<1500&&s[1]<AC_KSD){acStop(e);acFlag(0,0,'k',s[0])}}},{capture:true});
 setTimeout(()=>{try{if(typeof S!=='undefined'&&S.acLock){AC.lock=1;acShow()}}catch(e){}},2500);
 }catch(e){}
 var TOAST_IN=-1e9,TOAST_LAST={};try{addEventListener('pointerdown',e=>{try{if(e.target&&e.target.closest&&e.target.closest('[data-a],[data-id],.modal button,#npcBox button'))TOAST_IN=performance.now()}catch(x){}},{passive:true,capture:true})}catch(e){}
@@ -13429,7 +13441,7 @@ addEventListener('pagehide',()=>{save();cloudSave(true)});addEventListener('befo
 }
 </script>
 <div id="verBar" hidden style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;background:#1c2140;border:1px solid #ffcf4a;color:#fff;border-radius:12px;padding:10px 14px;font:14px 'Noto Sans KR',sans-serif;box-shadow:0 8px 30px #0008">새 버전이 나왔어요. <button type="button" style="margin-left:8px;background:#ffcf4a;color:#1c0f05;border:0;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer" onclick="location.replace(location.pathname+'?v='+Date.now())">지금 업데이트</button></div>
-<script>(function(){var B='014ff07ac3ae';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
+<script>(function(){var B='9b90e8189eb5';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
 if(first&&!sessionStorage.getItem('upd_'+m[1])){sessionStorage.setItem('upd_'+m[1],'1');location.replace(location.pathname+'?v='+m[1]);return}document.getElementById('verBar').hidden=false}catch(e){}}
 setTimeout(function(){chk(true)},300);setInterval(function(){chk(false)},180000)})();</script>
 </body>
