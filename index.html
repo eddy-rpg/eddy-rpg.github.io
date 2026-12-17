@@ -1392,6 +1392,7 @@ async function cloudInit(){
 const db=NET.db,uid=NET.uid;
 try{db.doc('admin/notice').onSnapshot(sn=>showNotice(sn.exists?sn.data():null),()=>{})}catch(e){}
 try{db.doc('admin/mail').onSnapshot(sn=>amRecv(sn.exists?sn.data():null),()=>{})}catch(e){}
+try{db.doc('admin/eco').onSnapshot(sn=>{const d=sn.exists?sn.data():null;ECO_DOC=d;const m=d?+d.m:1;ECO_M=isFinite(m)?Math.max(ECO_MIN,Math.min(ECO_MAX,m)):1;try{if(CLOUD.owner)dirty=1}catch(e){}},()=>{})}catch(e){}
 try{const es=await db.doc('edits/'+uid).get();if(es.exists){const d=es.data()||{},rev=+d.rev||0;if(rev>(+S.adminRev||0))adoptEdit(d,rev)}}catch(e){}
 try{const sn=await db.doc('saves/'+uid).get();
 if(sn.exists){const d=sn.data();if(d&&d.data&&typeof d.data==='object'){const ck=+(d.k!=null?d.k:d.data.kills)||0,lk=S.kills|0,newer=(+d.at||0)>(+S.savedAt||0)+1000;if(ck>lk||(ck===lk&&newer)||(newer&&!(S.lv>1)))adoptSave(d.data,'서버에 저장된 캐릭터를 불러왔어요.')}}
@@ -1426,18 +1427,25 @@ if(why.length)flags.push(`<div class="st" style="padding:4px 0;border-top:1px da
 const n=Object.keys(W).filter(k=>k!=='_t').length;
 return`<div class="card" style="margin-bottom:12px;border-color:${flags.length?'#ff5d6c':'#7be08a'}88"><div class="nm">🚨 이상 수치 감시 ${flags.length?`<span class="lab" style="color:#ff5d6c">의심 ${flags.length}명</span>`:'<span class="lab" style="color:#7be08a">이상 없음</span>'}</div><div class="st" style="margin:2px 0 4px;color:var(--muted)">랭킹·세이브를 운영자 접속 중 10분마다 기록해요 (${n}명 기록 중). 비슷한 레벨보다 전투력 4배↑ · 1시간 새 전투력 3배↑ · 레벨 +80↑ · 골드 20배↑ · 최대치 초과를 표시해요. 주말 이벤트·신규 장비 직후엔 정상이어도 뜰 수 있어요.</div>${flags.join('')||''}</div>`}
 const GM_N={hunt:'🗡️ 사냥',boss:'👹 보스',off:'🌙 오프라인',dis:'🔨 자동/분해',sell:'🏪 상점 판매',wb:'🌍 월드 보스',att:'📅 출석',quest:'📜 퀘스트',event:'🎉 이벤트',raid:'🐉 레이드',hidden:'🌟 히든 보스',fish:'🎣 낚시',mini:'🎲 미니게임',market:'🏪 거래소',trade:'🤝 거래',mail:'📮 우편',mentor:'🎓 멘토',newbie:'🌱 신규 보상',pet:'🐾 펫 놓아주기',refund:'↩️ 환불',enh:'⚒️ 강화',shop:'🛒 상점',gacha:'🎰 시즌 뽑기',cos:'👗 치장·염색',god:'✨ 신의 무구',relic:'🏺 유물',craft:'🔧 제작',warp:'🌀 이동',job:'🎓 전직',boss_:'👹 보스 소환',auction:'🔨 경매',repair:'🛠️ 수리',restore:'♻️ 되살리기',revive:'💖 부활',etc:'기타'};
+function ecoAuto(L,Y,supply){try{if(!CLOUD.owner||!NET.db)return;const d=kstDay();if(ECO_DOC&&ECO_DOC.d===d)return;if(CLOUD.ecoBusy===d)return;
+const yIn=Object.entries(Y).filter(([k])=>k[0]!=='-'&&k!=='refund').reduce((s,[,v])=>s+v,0),yOut=Object.entries(Y).filter(([k])=>k[0]==='-').reduce((s,[,v])=>s+v,0),np=L.filter(p=>Object.keys(p.yd).some(k=>k[0]!=='_')).length;
+if(np<2||!(yIn>0)||!(supply>0))return;CLOUD.ecoBusy=d;const r=(yIn-yOut)/supply,m0=ECO_DOC&&isFinite(+ECO_DOC.m)?+ECO_DOC.m:1;let m=m0;
+if(r>ECO_TGT*1.2)m=m0*Math.max(.8,ECO_TGT/r);else if(r<ECO_TGT*.5)m=m0*1.05;m=Math.round(Math.max(ECO_MIN,Math.min(ECO_MAX,m))*1000)/1000;
+const H=(ECO_DOC&&Array.isArray(ECO_DOC.h)?ECO_DOC.h:[]).slice(-13).concat([[d,m,Math.round(r*1e4)/1e4,np]]);
+NET.db.doc('admin/eco').set({m,d,r,h:H,at:Date.now()}).then(()=>log(`💰 골드 자동 조절: 어제 순증 ${(r*100).toFixed(1)}% (목표 ${ECO_TGT*100}%) → 골드 배율 ×${m0} → ×${m}`,'#ffcf4a')).catch(()=>{CLOUD.ecoBusy=null})}catch(e){}}
 function gmCard(){const L=(CLOUD.saves||[]).filter(r=>r&&r.data).map(r=>{const d=r.data,R=d.gst&&typeof d.gst==='object'?d.gst:{},td=R.d===kstDay()?R.t||{}:{},yd=R.d===kstDay()?R.y||{}:(R.t||{});let ti=0,to=0;for(const k in td){if(k[0]==='_')continue;if(k[0]==='-')to+=+td[k]||0;else if(k!=='refund')ti+=+td[k]||0}return{nk:String(r.nick||d.nick||r.id),lv:d.lv|0,reb:d.reb|0,g:+d.gold||0,td,yd,a:R.a||{},ti,to,s:+td._s||0}});
 if(!L.length)return'';const sum=(key)=>{const o={};for(const p of L){const T=p[key];for(const k in T){if(k[0]==='_')continue;o[k]=(o[k]||0)+(+T[k]||0)}}return o};
 const supply=L.reduce((s,p)=>s+p.g,0),T=sum('td'),Y=sum('yd'),A=sum('a'),since=Math.min(...L.map(p=>+p.a._since||Infinity));
 const nm=k=>k==='boss'&&false?'':(GM_N[k]||k);
 const bars=(O,neg)=>{const E=Object.entries(O).filter(([k,v])=>(neg?k[0]==='-':k[0]!=='-'&&k!=='refund')&&v>0).map(([k,v])=>[neg?k.slice(1):k,v]).sort((a,b)=>b[1]-a[1]);const tot=E.reduce((s,x)=>s+x[1],0);if(!tot)return'<div class="st">아직 기록이 없어요.</div>';return`<div class="st" style="margin:2px 0">합계 <b>${fmt(tot)} G</b></div>`+E.map(([k,v])=>{const p=v/tot*100;return`<div style="display:flex;align-items:center;gap:6px;font-size:12px;margin:2px 0"><span style="width:92px;white-space:nowrap">${nm(neg&&k==='boss'?'boss_':k)}</span><div style="flex:1;height:9px;background:#1a1d36;border-radius:5px;overflow:hidden"><div style="height:100%;width:${p.toFixed(1)}%;background:${neg?'#ff6b6b':'#ffcf4a'}"></div></div><span style="width:110px;text-align:right">${fmt(v)} · ${p<1?p.toFixed(1):Math.round(p)}%</span></div>`}).join('')};
 const ins=O=>Object.entries(O).filter(([k])=>k[0]!=='-'&&k!=='refund').reduce((s,[,v])=>s+v,0),outs=O=>Object.entries(O).filter(([k])=>k[0]==='-').reduce((s,[,v])=>s+v,0);
-const tIn=ins(T),tOut=outs(T),yIn=ins(Y),yOut=outs(Y);
+const tIn=ins(T),tOut=outs(T),yIn=ins(Y),yOut=outs(Y);ecoAuto(L,Y,supply);
 const view=CLOUD.gmV||'t',O=view==='y'?Y:view==='a'?A:T;
 const top=L.slice().sort((a,b)=>b.g-a.g).slice(0,12);
 return`<div class="card" style="margin-bottom:12px;border-color:#ffcf4a66"><div class="nm">💰 골드 모니터</div>
 <div class="st" style="margin:2px 0 6px">플레이어 ${L.length}명 저장 기준 · 기록 시작 ${isFinite(since)?new Date(since).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}):'-'} (기록은 각자 다음 접속부터 쌓여요)</div>
 <div class="st">전체 보유 골드 <b style="color:#ffcf4a">${fmt(supply)} G</b></div>
+<div class="st">🤖 자동 조절 골드 배율 <b style="color:#9fe6ff">×${ECO_M}</b> · 목표 하루 순증 ${ECO_TGT*100}% · 범위 ×${ECO_MIN}~×${ECO_MAX}${ECO_DOC&&ECO_DOC.d?` · 마지막 조절 ${esc(ECO_DOC.d)} (그날 순증 ${(+ECO_DOC.r*100).toFixed(1)}%)`:' · 아직 조절 전 (어제 데이터가 2명 이상 쌓이면 시작)'}</div>
 <div class="st">오늘 들어옴 <b style="color:#ffcf4a">${fmt(tIn)}</b> · 나감 <b style="color:#ff6b6b">${fmt(tOut)}</b> · 순증 <b>${fmt(tIn-tOut)}</b>${supply>0?` (보유량의 ${((tIn-tOut)/supply*100).toFixed(1)}%)`:''}</div>
 <div class="st">어제 들어옴 ${fmt(yIn)} · 나감 ${fmt(yOut)} · 순증 ${fmt(yIn-yOut)} · 쓰는 비율 ${yIn?Math.round(yOut/yIn*100):0}%</div>
 <div class="acts" style="margin:6px 0">${[['t','오늘'],['y','어제'],['a','누적']].map(([k,t])=>`<button class="btn sm ${view===k?'primary':''}" data-a="admGm" data-k="${k}">${t}</button>`).join('')}</div>
@@ -1655,7 +1663,10 @@ const MOB_DX=[1,1,1,1,1,1.26,1.56,1.95,2.45,2.92,3.34,3.83,4.4,5.1,5.91,6.86,7.9
 const PBUF=t=>Math.min(1,t/12);
 // 관통이 체감되도록 Lv.1050+ 사냥터 몬스터 방어력을 단계적으로 올려요 (일반 최대 ×2.3 · 보스 최대 ×1.6)
 const DEFB=(t,b)=>{const r=Math.max(0,Math.min(1,(t-18)/14));return 1+(b?.6:1.3)*r};
-function mobStats0(t,k,b){const z=S.town||S.raid?0:(S.zone|0),zh=[1,1.7,2.4,3.2][z]||1,za=[1,1.3,1.6,1.95][z]||1,zr=[1,1.5,2,3][z]||1,pb=PBUF(t),ph=1+pb*(b?.18:.1),pa=1+pb*.1;return{hp:Math.round(40*TP(3,t)*(1+k*.35)*(b?28:1)*zh*ph),atk:Math.round(34*TP(1.8,t)*(t?1:.75)*(1+k*.25)*(b?1.8:1)*za*pa),def:Math.round(2*TP(2.4,t)*(b?2:1)*za*DEFB(t,b)),exp:Math.round((MEXP[t]||10)*(1+k*.3)*(b?35:1)*zr),gold:Math.round(6*TP(2.7,t)*(1+k*.3)*(b?40:1)*zr*GOLD_NERF)}}
+/* 운영: 몬스터 골드 고티어 증가율(5티어 이후 티어당 ×GTP_HI, 원래 2.02) · ECO_M = 자동 조절 배율(admin/eco) */
+var GTP_HI=1.87,ECO_M=1,ECO_DOC=null,ECO_TGT=.05,ECO_MIN=.3,ECO_MAX=1;
+function GTP(t){return Math.pow(2.7,Math.min(t,5))*Math.pow(GTP_HI,Math.max(0,t-5))}
+function mobStats0(t,k,b){const z=S.town||S.raid?0:(S.zone|0),zh=[1,1.7,2.4,3.2][z]||1,za=[1,1.3,1.6,1.95][z]||1,zr=[1,1.5,2,3][z]||1,pb=PBUF(t),ph=1+pb*(b?.18:.1),pa=1+pb*.1;return{hp:Math.round(40*TP(3,t)*(1+k*.35)*(b?28:1)*zh*ph),atk:Math.round(34*TP(1.8,t)*(t?1:.75)*(1+k*.25)*(b?1.8:1)*za*pa),def:Math.round(2*TP(2.4,t)*(b?2:1)*za*DEFB(t,b)),exp:Math.round((MEXP[t]||10)*(1+k*.3)*(b?35:1)*zr),gold:Math.round(6*GTP(t)*(1+k*.3)*(b?40:1)*zr*GOLD_NERF*ECO_M)}}
 function spawnMob(isBoss,team){
 const M=curMap();let def,k,pi;
 if(isBoss){def=bossDef();k=2;pi=S.raid?0:0}else{k=Math.floor(rnd()*3);if(M.dark&&k===1&&rnd()<.8)k=rnd()<.5?0:2;def=M.mobs[k];pi=Math.floor(rnd()*plats.length)}
@@ -12909,7 +12920,7 @@ addEventListener('pagehide',()=>{save();cloudSave(true)});addEventListener('befo
 }
 </script>
 <div id="verBar" hidden style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;background:#1c2140;border:1px solid #ffcf4a;color:#fff;border-radius:12px;padding:10px 14px;font:14px 'Noto Sans KR',sans-serif;box-shadow:0 8px 30px #0008">새 버전이 나왔어요. <button type="button" style="margin-left:8px;background:#ffcf4a;color:#1c0f05;border:0;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer" onclick="location.replace(location.pathname+'?v='+Date.now())">지금 업데이트</button></div>
-<script>(function(){var B='610908fb2d0b';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
+<script>(function(){var B='1cb671ca23e2';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
 if(first&&!sessionStorage.getItem('upd_'+m[1])){sessionStorage.setItem('upd_'+m[1],'1');location.replace(location.pathname+'?v='+m[1]);return}document.getElementById('verBar').hidden=false}catch(e){}}
 setTimeout(function(){chk(true)},300);setInterval(function(){chk(false)},180000)})();</script>
 </body>
