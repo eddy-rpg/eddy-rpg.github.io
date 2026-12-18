@@ -2641,9 +2641,10 @@ return true;
 function targetsFront(range,n){return mobs.filter(m=>!m.dying&&!locked(m)&&Math.abs(plats[m.plat].y-P.y)<70&&(m.x-P.x)*P.dir>-m.w/2-12&&(m.x-P.x)*P.dir<range+m.w/2).sort((a,b)=>Math.abs(a.x-P.x)-Math.abs(b.x-P.x)).slice(0,n)}
 function shoot(kind,mult,pierce,speed,range,yo){projs.push({kind,x:P.x+P.dir*18,y:P.y-32+(yo||0),py:P.y,vx:P.dir*speed,dist:0,range,mult,pierce,hit:new Set(),dir:P.dir,spin:0})}
 const nearMobs=(cx,rx,ry,n)=>mobs.filter(m=>!m.dying&&!locked(m)&&Math.abs(m.x-cx)<rx+m.w/2&&Math.abs(plats[m.plat].y-P.y)<ry).sort((a,b)=>Math.abs(a.x-cx)-Math.abs(b.x-cx)).slice(0,n||99);
+function skMp(k){if(k==='z')return 0;let m=1;try{m=((specOf()||{}).mpc)||1}catch(e){}return Math.round(mpCost(k)*m)}
 function attack(k){if(k==='z'&&fsOn()){fsThrow();return}
 if(cd[k]>0||P.dead>0)return;const sk=jsk(k);if(!sk)return;
-if(k!=='z'){const c=Math.round(mpCost(k)*(((specOf()||{}).mpc)||1));if(P.mp<c)return;P.mp-=c;if(rpOn('mage'))P.mp=Math.min(ST.mp,P.mp+ST.mp*rpV()/100)}
+if(k!=='z'){const c=skMp(k);if(P.mp<c)return;P.mp-=c;if(rpOn('mage'))P.mp=Math.min(ST.mp,P.mp+ST.mp*rpV()/100)}
 cd[k]=sk.cd*(sbOn('spd')&&!TRIAL?(k==='z'?.8:.9):1)*(k==='z'?1/(1+spAs(S.spA)/100):(1-.04*Math.max(0,Math.min(8,(S.jobLv|0)-5)))*(1-spCdr(S.spC)/100)*(rpOn('mech')?1-rpV()/100:1));cd[k]*=specCd(k);P.swing=.25;P.sk=k;NET.swingN++;sfx((CAST[S.job]||CAST.none)[ADV_NEED[k]?'c':k]);const J=S.job,later=(t,fn)=>queue.push({t,fn});try{specCast(k,later)}catch(e){}
 if(k!=='z'&&k!=='x')try{skBcast(k)}catch(e){}
 if(ADV_NEED[k]){if('ghjklvn'.includes(k)){ultSkill(J,k,later);return}advSkill(J,k,later);return}
@@ -5513,9 +5514,9 @@ if(Math.abs(dy)<40){
 const far=Math.abs(dx)>rg*(AT.mv?.6:.9);AT.mv=far;
 if(far)I[dx>0?'right':'left']=1;else{if(Math.abs(dx)>8||P.dir===0)P.dir=dx>0?1:-1;I.attack=1}
 const near=mobs.filter(m=>!m.dying&&!locked(m)&&Math.abs(m.x-P.x)<Math.max(280,rg)&&Math.abs(plats[m.plat].y-P.y)<120).length;
-{const dd=Math.abs(dx)<Math.max(260,rg);for(const [kk,ik] of [['n','s13'],['v','s12'],['l','s11'],['k','s10'],['j','s9'],['h','s8'],['g','s7'],['f','s6'],['d','s5'],['s','s4'],['a','s3']])if(dd&&jsk(kk)&&cd[kk]<=0&&P.mp>=mpCost(kk)&&(near>=2||best.boss)){P.dir=dx>0?1:-1;I[ik]=1;break}}
-if(I.s3||I.s4||I.s5||I.s6||I.s7||I.s8||I.s9||I.s10||I.s11||I.s12||I.s13){}else if(jsk('c')&&(near>=3||best.boss)&&P.mp>=mpCost('c')&&cd.c<=0&&Math.abs(dx)<Math.max(260,rg)){P.dir=dx>0?1:-1;I.s2=1}
-else if(Math.abs(dx)<Math.max(160,rg)&&P.mp>=mpCost('x')+mpCost('c')*.5&&cd.x<=0){P.dir=dx>0?1:-1;I.s1=1}
+{const dd=Math.abs(dx)<Math.max(260,rg);for(const [kk,ik] of [['n','s13'],['v','s12'],['l','s11'],['k','s10'],['j','s9'],['h','s8'],['g','s7'],['f','s6'],['d','s5'],['s','s4'],['a','s3']])if(dd&&jsk(kk)&&cd[kk]<=0&&P.mp>=skMp(kk)&&(near>=2||best.boss)){P.dir=dx>0?1:-1;I[ik]=1;break}}
+if(I.s3||I.s4||I.s5||I.s6||I.s7||I.s8||I.s9||I.s10||I.s11||I.s12||I.s13){}else if(jsk('c')&&(near>=3||best.boss)&&P.mp>=skMp('c')&&cd.c<=0&&Math.abs(dx)<Math.max(260,rg)){P.dir=dx>0?1:-1;I.s2=1}
+else if(Math.abs(dx)<Math.max(160,rg)&&P.mp>=skMp('x')+skMp('c')*.5&&cd.x<=0){P.dir=dx>0?1:-1;I.s1=1}
 AT.pl=null;
 }else if(dy<0){
 if(!P.onG){const tx=AT.pl?clamp(best.x,AT.pl.x+30,AT.pl.x+AT.pl.w-30):best.x;if(Math.abs(tx-P.x)>12)I[tx>P.x?'right':'left']=1;return I}
@@ -5968,7 +5969,7 @@ const man={left:keys.ArrowLeft||tkeys.left,right:keys.ArrowRight||tkeys.right,do
 const anyMan=man.left||man.right||man.jump||man.attack||man.s1||man.s2||man.down;
 P.ail=P.ail||{po:0,sl:0,stn:0};for(const k in P.ail)P.ail[k]=Math.max(0,P.ail[k]-dt);
 if(ailing()&&S.autoCure!==false&&(S.curePot|0)>0&&cd.cure<=0&&(P.ail.stn>0||P.ail.po>0||P.ail.sl>.5))useCure(true);
-let I=auto&&!anyMan?autoIntent():man;if(P.ail.stn>0)I={};
+let I=auto&&!anyMan?autoIntent():man;if(I!==man)for(const q of ['s3','s4','s5','s6','s7','s8','s9','s10','s11','s12','s13'])if(man[q])I[q]=1;if(P.ail.stn>0)I={};
 let mv=(I.right?1:0)-(I.left?1:0);if(P.ail.sl>0)mv*=.5;
 if(P.swing>0&&P.onG)mv*=.35;
 if(mv)P.dir=mv>0?1:-1;P.vx=mv*235*(job().mod.spd||1)*(1+spAgi(S.spA)/100)*(rfMuOn('haste')?1.3:1);
@@ -13441,7 +13442,7 @@ addEventListener('pagehide',()=>{save();cloudSave(true)});addEventListener('befo
 }
 </script>
 <div id="verBar" hidden style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;background:#1c2140;border:1px solid #ffcf4a;color:#fff;border-radius:12px;padding:10px 14px;font:14px 'Noto Sans KR',sans-serif;box-shadow:0 8px 30px #0008">새 버전이 나왔어요. <button type="button" style="margin-left:8px;background:#ffcf4a;color:#1c0f05;border:0;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer" onclick="location.replace(location.pathname+'?v='+Date.now())">지금 업데이트</button></div>
-<script>(function(){var B='9b90e8189eb5';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
+<script>(function(){var B='ab871b68a208';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
 if(first&&!sessionStorage.getItem('upd_'+m[1])){sessionStorage.setItem('upd_'+m[1],'1');location.replace(location.pathname+'?v='+m[1]);return}document.getElementById('verBar').hidden=false}catch(e){}}
 setTimeout(function(){chk(true)},300);setInterval(function(){chk(false)},180000)})();</script>
 </body>
