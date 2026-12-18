@@ -2644,7 +2644,7 @@ const nearMobs=(cx,rx,ry,n)=>mobs.filter(m=>!m.dying&&!locked(m)&&Math.abs(m.x-c
 function skMp(k){if(k==='z')return 0;let m=1;try{m=((specOf()||{}).mpc)||1}catch(e){}return Math.round(mpCost(k)*m)}
 function attack(k){if(k==='z'&&fsOn()){fsThrow();return}
 if(cd[k]>0||P.dead>0)return;const sk=jsk(k);if(!sk)return;
-if(k!=='z'){const c=skMp(k);if(P.mp<c)return;P.mp-=c;if(rpOn('mage'))P.mp=Math.min(ST.mp,P.mp+ST.mp*rpV()/100)}
+if(k!=='z'){const c=skMp(k);if(P.mp<c){mpLack();return}P.mp-=c;if(rpOn('mage'))P.mp=Math.min(ST.mp,P.mp+ST.mp*rpV()/100)}
 cd[k]=sk.cd*(sbOn('spd')&&!TRIAL?(k==='z'?.8:.9):1)*(k==='z'?1/(1+spAs(S.spA)/100):(1-.04*Math.max(0,Math.min(8,(S.jobLv|0)-5)))*(1-spCdr(S.spC)/100)*(rpOn('mech')?1-rpV()/100:1));cd[k]*=specCd(k);P.swing=.25;P.sk=k;NET.swingN++;sfx((CAST[S.job]||CAST.none)[ADV_NEED[k]?'c':k]);const J=S.job,later=(t,fn)=>queue.push({t,fn});try{specCast(k,later)}catch(e){}
 if(k!=='z'&&k!=='x')try{skBcast(k)}catch(e){}
 if(ADV_NEED[k]){if('ghjklvn'.includes(k)){ultSkill(J,k,later);return}advSkill(J,k,later);return}
@@ -5485,11 +5485,16 @@ function ail(k,t){if(P.dead>0||!AIL[k])return;P.ail=P.ail||{po:0,sl:0,stn:0};con
 function ailClear(){P.ail={po:0,sl:0,stn:0}}
 function useCure(silent){if(P.dead>0||cd.cure>0)return;if(!ailing()){if(!silent)text(P.x,P.y-80,'걸린 상태이상이 없어요','#fff',14,1);return}if((S.curePot|0)<=0){if(!silent)log('상태이상 회복 물약이 없어요. 상인 나래에게 살 수 있어요.','#ff5d6c');return}
 S.curePot--;ailClear();cd.cure=2;text(P.x,P.y-80,'✨ 상태이상 회복','#c8ffb0',16);sparks(P.x,P.y-40,'#c8ffb0',14);sfx('potion');dirty=1}
-let potMsgT=0;function usePot(type,force){if(DUEL){const n=performance.now();if(n-potMsgT>1500){potMsgT=n;text(P.x,P.y-80,'대련 중에는 물약을 쓸 수 없어요','#ff8a3d',14,1)}return}
+let potMsgT=0;const POT_OUT={hp:-1e9,mp:-1e9,lk:-1e9};
+function potLeft(t){return t==='hp'?(S.hpPot|0)+(S.hpPot2|0):(S.mpPot|0)+(S.mpPot2|0)}
+function potOutNote(t){const n=performance.now();if(n-POT_OUT[t]<30000)return;POT_OUT[t]=n;const hp=t==='hp',c=hp?'#ff5d7a':'#5a9cff',m=hp?'❤️ HP 물약이 다 떨어졌어요!':'💧 MP 물약이 다 떨어졌어요!';
+try{text(P.x,P.y-104,m,c,16,1.8)}catch(e){}try{toast(`<b>${m}</b><br><span style="font-size:12px">마을 상점에서 살 수 있어요 · 3번 키 = 마을 귀환 주문서</span>`,c)}catch(e){}try{log(m+' 마을 상점에서 살 수 있어요.',c)}catch(e){}try{sfx('enhFail')}catch(e){}}
+function mpLack(){const n=performance.now();if(n-POT_OUT.lk<1500)return;POT_OUT.lk=n;if(potLeft('mp')<=0)potOutNote('mp');else text(P.x,P.y-88,'💧 MP 부족','#7fb2ff',14,.8)}
+function usePot(type,force){if(DUEL){const n=performance.now();if(n-potMsgT>1500){potMsgT=n;text(P.x,P.y-80,'대련 중에는 물약을 쓸 수 없어요','#ff8a3d',14,1)}return}
 if(P.dead>0||cd[type]>0)return;
-if(type==='hp'){if((S.hpPot<=0&&(S.hpPot2|0)<=0)||P.hp>=ST.hp)return;const big=(S.hpPot2|0)>0&&(S.hpPot<=0||force==='big');if(force==='small'&&S.hpPot<=0)return;if(big&&force!=='small'){S.hpPot2--;P.hp=Math.min(ST.hp,P.hp+ST.hp*.7);text(P.x,P.y-80,'+HP 70%','#ff5d7a',17)}else{S.hpPot--;P.hp=Math.min(ST.hp,P.hp+ST.hp*.3);text(P.x,P.y-80,'+HP','#ff8a96',16)}}
-else{if((S.mpPot<=0&&(S.mpPot2|0)<=0)||P.mp>=ST.mp)return;const big=(S.mpPot2|0)>0&&(S.mpPot<=0||force==='big');if(force==='small'&&S.mpPot<=0)return;if(big&&force!=='small'){S.mpPot2--;P.mp=Math.min(ST.mp,P.mp+ST.mp*.7);text(P.x,P.y-80,'+MP 70%','#5a9cff',17)}else{S.mpPot--;P.mp=Math.min(ST.mp,P.mp+ST.mp*.4);text(P.x,P.y-80,'+MP','#7fb2ff',16)}}
-cd[type]=S.raid?Math.max(POT_CD,3):POT_CD;dirty=1;sfx('potion');
+if(type==='hp'){if(P.hp<ST.hp&&potLeft('hp')<=0&&!S.town)potOutNote('hp');if((S.hpPot<=0&&(S.hpPot2|0)<=0)||P.hp>=ST.hp)return;const big=(S.hpPot2|0)>0&&(S.hpPot<=0||force==='big');if(force==='small'&&S.hpPot<=0)return;if(big&&force!=='small'){S.hpPot2--;P.hp=Math.min(ST.hp,P.hp+ST.hp*.7);text(P.x,P.y-80,'+HP 70%','#ff5d7a',17)}else{S.hpPot--;P.hp=Math.min(ST.hp,P.hp+ST.hp*.3);text(P.x,P.y-80,'+HP','#ff8a96',16)}}
+else{if(P.mp<ST.mp&&potLeft('mp')<=0&&!S.town)potOutNote('mp');if((S.mpPot<=0&&(S.mpPot2|0)<=0)||P.mp>=ST.mp)return;const big=(S.mpPot2|0)>0&&(S.mpPot<=0||force==='big');if(force==='small'&&S.mpPot<=0)return;if(big&&force!=='small'){S.mpPot2--;P.mp=Math.min(ST.mp,P.mp+ST.mp*.7);text(P.x,P.y-80,'+MP 70%','#5a9cff',17)}else{S.mpPot--;P.mp=Math.min(ST.mp,P.mp+ST.mp*.4);text(P.x,P.y-80,'+MP','#7fb2ff',16)}}
+cd[type]=S.raid?Math.max(POT_CD,3):POT_CD;dirty=1;sfx('potion');if(potLeft(type)<=0)setTimeout(()=>potOutNote(type),400);
 }
 /* ---------- 자동 사냥 ---------- */
 const AT={id:null,t:0,prog:1e9,stuck:0,pl:null,plT:0,mv:false,esc:null,escT:0};
@@ -13442,7 +13447,7 @@ addEventListener('pagehide',()=>{save();cloudSave(true)});addEventListener('befo
 }
 </script>
 <div id="verBar" hidden style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;background:#1c2140;border:1px solid #ffcf4a;color:#fff;border-radius:12px;padding:10px 14px;font:14px 'Noto Sans KR',sans-serif;box-shadow:0 8px 30px #0008">새 버전이 나왔어요. <button type="button" style="margin-left:8px;background:#ffcf4a;color:#1c0f05;border:0;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer" onclick="location.replace(location.pathname+'?v='+Date.now())">지금 업데이트</button></div>
-<script>(function(){var B='ab871b68a208';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
+<script>(function(){var B='1aa17fc834e1';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
 if(first&&!sessionStorage.getItem('upd_'+m[1])){sessionStorage.setItem('upd_'+m[1],'1');location.replace(location.pathname+'?v='+m[1]);return}document.getElementById('verBar').hidden=false}catch(e){}}
 setTimeout(function(){chk(true)},300);setInterval(function(){chk(false)},180000)})();</script>
 </body>
