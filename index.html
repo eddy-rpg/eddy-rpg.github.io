@@ -587,7 +587,7 @@ function growBase(slot,lv,gr,gs,ga,rv,gt){const t=growTier(lv),m=(gs!=null?GOD_M
 if(slot==='weapon')b.atk=8*g*m;else if(slot==='gloves'){b.atk=3*g*m;b.crit=1.2*m}else if(slot==='helmet'){b.def=3*g*m;b.hp=15*g*m}else if(slot==='armor'){b.hp=45*g*m;b.def=2*g*m}else if(slot==='shoes'){b.def=2*g*m;b.atk=1.5*g*m}else{b.crit=(2+t*.8)*m;b.atk=2*g*m}
 for(const k in b)b[k]=k==='crit'?Math.round(b[k]*10)/10:Math.max(1,Math.round(b[k]));return{t,b}}
 /* GOD: 신의 무구 */
-const WB_CORE=.3,GOD_LV=1650,GOD_C='#ff5ab4',GSH_CAP=100,GCORE_PITY=1500;
+const WB_CORE=.3,GOD_LV=1650,GOD_C='#ff5ab4',GSH_CAP=200,GCORE_PITY=1500;
 const GSH_COST=[100,150,200,250,300],GG_NEED=[400,700,1000,1400,1800],GES_RIT=20,GES_COST=[10,15,20,25,30],GES_AWK=40,GCO_COST=[1,3,5,7,9],GCO_AWK=15,GCO_RIT=3;
 // ✦ 초월 ★1~5: 각성한 신의 무구를 더 강하게 (★마다 능력치 +4%) · 신의 파편·핵·정수를 계속 쓰는 곳
 const TR_MAX=5,TR_P=.04,TR_SH=[400,500,600,800,1000],TR_CO=[10,15,20,25,30],TR_ES=[20,25,30,35,40];
@@ -11728,6 +11728,7 @@ if(x==='tcx'){ixSend(T.u,'tcx',{tid:T.tid});return tradeEnd('교환을 취소했
 });
 /* ---------- 업데이트 소식 ---------- */
 const PATCH=[
+{id:'p20261220a',d:'12월 20일',t:'💠 신의 파편 2배 · 🔧 편의·버그 수정',items:['💠 <b>신의 파편</b>을 하루에 <b>200개</b>까지 모을 수 있어요. (기존 100개)','🖐️ 자동 사냥 중에도 <b>A~N 스킬을 직접 누르면 바로 나가요.</b> (휴대폰 스킬 버튼 포함)','🔮 마법사 「대마법사」 특성으로 자동 사냥할 때 스킬이 멈추던 문제를 고쳤어요.','💧 스킬을 썼는데 MP가 모자라면 <b>💧 MP 부족</b>, 물약이 다 떨어지면 <b>물약 소진 알림</b>이 떠요. (HP 물약도)','🏆 휴대폰에서 업적 창이 길어 닫을 수 없던 문제 → 오른쪽 위 <b>✕ 닫기</b> 버튼이 생겼어요.','🗺️ 집이나 눈꽃 축제 광장에서 [지도] 탭을 열면 오류가 나던 문제를 고쳤어요.']},
 {id:'p20261218a',d:'12월 18일',t:'❄️ 시즌 1 · 겨울 대축제',items:['❄️ <b>시즌 1 겨울 대축제</b>가 시작됐어요! (12월 18일 ~ 1월 31일) 화면 아래 <b>[❄️ 시즌 패스]</b> 버튼을 눌러 보세요.','🎟️ <b>시즌 패스</b> — 매일 미션 4개 + 출석, 매주 미션 4개로 시즌 경험치를 모아 <b>50단계</b>까지! 5단계마다 한정 가구 · 한정 치장을 받아요. 50단계에는 <b>👑 얼음 왕관 + 칭호 「겨울의 전설」</b>!','❄️ <b>눈꽃</b> — 경험치를 받는 사냥터 몬스터(하루 300개까지) · 레이드 · 월드 보스 · 무한의 탑 · 균열에서 모아요. <b>축제 상점</b>에서 한정 치장(루돌프 뿔 · 눈꽃 목도리 · 함박눈 오라)과 한정 가구, 재료를 살 수 있어요.','🎪 <b>눈꽃 축제 광장</b> — [지도] 탭이나 시즌 패스 창에서 가요. 🎄 소원 트리(하루 한 번 눈꽃) · 시즌 게시판 · 눈꽃 상점 · ⛸️ 스케이트장이 있고, 모두 함께 모이는 곳이에요!','⛄ <b>눈싸움</b> — 축제 광장에서 <b>Z</b>를 누르면 눈덩이를 던져요. 친구를 5번 맞힐 때마다 눈꽃 5개 (하루 60개까지)!','🎅 시즌 동안 <b>3시간마다</b>(0 · 3 · 6 · 9 · 12 · 15 · 18 · 21시) 월드 보스가 <b>심술궂은 산타 크람푸스</b>로 바뀌어요. 참여하면 눈꽃 70개!','🎅 사냥터에 가끔 <b>산타 모자를 쓴 축제 몬스터</b>가 나와요. 잡으면 눈꽃 3개!']},
 {id:'p20261218b',d:'12월 18일',t:'🔨 생활 · 제작',items:['🌿 사냥터마다 <b>광석 · 약초 · 나무</b>가 3곳씩 생겼어요. 가까이 가서 <b>E</b>를 누르면 재료를 모아요. (45초 뒤 다시 자라요)','⛏️ <b>채광 · 채집 · 벌목</b> 숙련도가 오를수록 한 번에 더 많이, 희귀 재료(💠 보석 원석 · ✨ 빛나는 약초 · 🌳 고대 목재)도 더 잘 나와요. (최대 Lv.30)','⚒️ 화면 아래 <b>[🔨 생활·제작]</b>에서 물약 · 강화석 · 펫 강화석 · 파괴 방지 주문서(주 3개) · 가구를 만들 수 있어요.','🏠 제작 전용 가구 <b>작업대 · 대장간 화로 · 약초 건조대 · 광석 진열장</b>! 집에 작업대를 놓으면 E로 바로 제작할 수 있어요.']},
 {id:'p20261218c',d:'12월 18일',t:'🧬 직업 특성',items:['🧬 Lv.300부터 <b>[전직] 탭</b>에서 직업마다 <b>두 갈래 특성</b> 중 하나를 고를 수 있어요. (18직업 × 2 = 36가지)','한쪽이 더 센 게 아니라 <b>장단점</b>이 달라요. 예) 전사 🛡️ 수호자(받는 피해 -25% · 반격) / 🪓 광전사(체력이 낮을수록 강해짐 · 흡혈)','특성마다 <b>반격 · 흡혈 · 연쇄 공격 · N번째 공격 강타 · C 스킬 충격파 · 보스/일반 몬스터 특화 · 쿨타임 변화</b> 같은 효과가 붙어요.','처음 고를 때는 무료, 바꿀 때는 골드가 들어요.']},
@@ -13447,7 +13448,7 @@ addEventListener('pagehide',()=>{save();cloudSave(true)});addEventListener('befo
 }
 </script>
 <div id="verBar" hidden style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;background:#1c2140;border:1px solid #ffcf4a;color:#fff;border-radius:12px;padding:10px 14px;font:14px 'Noto Sans KR',sans-serif;box-shadow:0 8px 30px #0008">새 버전이 나왔어요. <button type="button" style="margin-left:8px;background:#ffcf4a;color:#1c0f05;border:0;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer" onclick="location.replace(location.pathname+'?v='+Date.now())">지금 업데이트</button></div>
-<script>(function(){var B='e7656d9f60c0';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
+<script>(function(){var B='cfa72a8f42b1';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
 if(first&&!sessionStorage.getItem('upd_'+m[1])){sessionStorage.setItem('upd_'+m[1],'1');location.replace(location.pathname+'?v='+m[1]);return}document.getElementById('verBar').hidden=false}catch(e){}}
 setTimeout(function(){chk(true)},300);setInterval(function(){chk(false)},180000)})();</script>
 </body>
