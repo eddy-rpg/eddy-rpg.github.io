@@ -1025,8 +1025,9 @@ const MAIL_MAX=100,MAIL_DAYS=30;
 function mailL(){if(!Array.isArray(S.mail))S.mail=[];const now=Date.now();S.mail=S.mail.filter(m=>m&&typeof m==='object'&&now-(+m.t||0)<MAIL_DAYS*864e5&&!(m.got&&now-(+m.t||0)>7*864e5));if(S.mail.length>MAIL_MAX)S.mail.length=MAIL_MAX;return S.mail}
 function mailAdd(ic,ti,tx,rw){const L=mailL();L.unshift({id:'m'+Date.now().toString(36)+Math.floor(Math.random()*1e4),t:Date.now(),ic:ic||'📮',ti:String(ti||'우편'),tx:String(tx||''),rw:rw||null,got:rw?0:1});if(L.length>MAIL_MAX)L.length=MAIL_MAX;try{mailBtnUpd()}catch(e){}}
 const mailN=()=>mailL().filter(m=>!m.got).length;
-function mailRwTxt(rw){if(!rw)return'';const o=[];if(rw.gold)o.push(`💰 ${fmt(rw.gold)} G`);if(rw.jobTicket)o.push(`🎫 직업 변경권 ${rw.jobTicket}장`);if(rw.cos&&COSDB[rw.cos])o.push(`${COSDB[rw.cos].ic} ${esc(COSDB[rw.cos].n)}`);if(rw.sh)o.push(`🎟️ 시즌 쿠폰 ${fmt(rw.sh)}장`);if(rw.st)o.push(`💎 강화석 ${fmt(rw.st)}`);if(rw.pr)o.push(`🛡️ 파괴 방지 ${fmt(rw.pr)}장`);if(rw.ps)o.push(`🐾 펫 강화석 ${fmt(rw.ps)}`);return o.join(' · ')}
+function mailRwTxt(rw){if(!rw)return'';const o=[];if(rw.it&&rw.it.slot)try{o.push(`🗡️ ${iname(rw.it)}`)}catch(e){}if(rw.gold)o.push(`💰 ${fmt(rw.gold)} G`);if(rw.jobTicket)o.push(`🎫 직업 변경권 ${rw.jobTicket}장`);if(rw.cos&&COSDB[rw.cos])o.push(`${COSDB[rw.cos].ic} ${esc(COSDB[rw.cos].n)}`);if(rw.sh)o.push(`🎟️ 시즌 쿠폰 ${fmt(rw.sh)}장`);if(rw.st)o.push(`💎 강화석 ${fmt(rw.st)}`);if(rw.pr)o.push(`🛡️ 파괴 방지 ${fmt(rw.pr)}장`);if(rw.ps)o.push(`🐾 펫 강화석 ${fmt(rw.ps)}`);return o.join(' · ')}
 function mailGet(id,quiet){const m=mailL().find(x=>x.id===id);if(!m||m.got)return false;const rw=m.rw||{};
+if(rw.it){const it=aiItem(rw.it);if(it){if(S.inv.length>=BAG){if(!quiet)log('가방이 가득 찼어요. 자리를 비우고 받아 주세요.','#ff5d6c');return false}it.id=S.nextId++;S.inv.push(it)}}
 if(rw.cos){const D=COSDB[rw.cos];if(D&&!cosOwned(rw.cos)){if(!Array.isArray(S.cosInv))S.cosInv=[];if(S.cosInv.length>=COS_MAX){if(!quiet)log('치장 가방이 가득 찼어요. 자리를 비우고 받아 주세요.','#ff5d6c');return false}S.cosInv.push({k:rw.cos,slot:D.s});cosNorm()}}
 if(rw.gold)S.gold+=gI('mail',Math.floor(+rw.gold||0));if(rw.jobTicket)S.jobTicket=(S.jobTicket|0)+(rw.jobTicket|0);if(rw.sh)gaRec().sh+=rw.sh|0;if(rw.st)S.stones=(S.stones|0)+Math.floor(+rw.st||0);if(rw.pr)S.protect=(S.protect|0)+Math.floor(+rw.pr||0);if(rw.ps)S.petStone=(S.petStone|0)+Math.floor(+rw.ps||0);
 m.got=1;if(!quiet){sfx('coin');log(`📮 우편 받기: ${mailRwTxt(rw)}`,'#ffd84a')}return true}
@@ -1114,6 +1115,15 @@ try{setInterval(()=>{try{if(typeof S!=='undefined'&&S&&validNick(S.nick))achTick
 /* ---------- 📮 운영자 우편 (admin/mail) ---------- */
 const AM_KEEP=14*864e5,AM_MAX=40;var AM_DOC=null;
 const amClean=rw=>{if(!rw||typeof rw!=='object')return null;const n=(x,m)=>Math.max(0,Math.min(m,Math.floor(+x||0))),o={};const g=n(rw.gold,1e15),st=n(rw.st,1e9),pr=n(rw.pr,1e6),ps=n(rw.ps,1e9),sh=n(rw.sh,1e7),jt=n(rw.jobTicket,100);if(g)o.gold=g;if(st)o.st=st;if(pr)o.pr=pr;if(ps)o.ps=ps;if(sh)o.sh=sh;if(jt)o.jobTicket=jt;if(typeof rw.cos==='string'&&COSDB[rw.cos])o.cos=rw.cos;return Object.keys(o).length?o:null};
+/* 🔧 운영자 장비 반환 (admin/items) — 옛 버전은 이 문서를 안 읽어서 장비가 사라지지 않음 */
+var AI_DOC=null;
+function aiItem(o){try{if(!o||typeof o!=='object')return null;const it=JSON.parse(JSON.stringify(o));if(!SLOT_ORDER.includes(it.slot)||!RAR[it.rar|0])return null;it.enh=Math.max(0,Math.min(MAX_ENH,it.enh|0));delete it.lk;it.fs=0;return it}catch(e){return null}}
+function aiRecv(d){AI_DOC=d||null;try{if(CLOUD&&CLOUD.owner)dirty=1}catch(e){}try{if(!d||!d.m||typeof d.m!=='object'||!NET.uid)return;if(!S.aiRx||typeof S.aiRx!=='object')S.aiRx={};const now=Date.now();let n=0;
+for(const id in d.m){const m=d.m[id];if(!m||S.aiRx[id]||m.to!==NET.uid)continue;if(!(+m.at>now-AM_KEEP))continue;const it=aiItem(m.it);S.aiRx[id]=+m.at||now;if(!it)continue;
+try{const L=brkList();const j=L.findIndex(b=>+b.at===+m.bk);if(j>=0)L.splice(j,1)}catch(e){}
+mailAdd('🔧','부서진 장비 반환',String(m.tx||'파괴된 장비를 운영자가 돌려드려요. 받기를 누르면 가방으로 들어가요.').slice(0,200),{it});n++}
+for(const id in S.aiRx)if(!(+S.aiRx[id]>now-AM_KEEP-864e5))delete S.aiRx[id];
+if(n){save();cloudSave(true);sfx('coin');log(`🔧 운영자가 부서진 장비 <b>${n}개</b>를 돌려줬어요! [📮 우편함]에서 받아 주세요.`,'#5fe08a');dirty=1}}catch(e){}}
 function amRecv(d){AM_DOC=d||null;try{if(CLOUD&&CLOUD.owner)dirty=1}catch(e){}try{if(!d||!d.m||typeof d.m!=='object'||!NET.uid)return;if(!S.amRx||typeof S.amRx!=='object')S.amRx={};const now=Date.now();let n=0;
 for(const id in d.m){const m=d.m[id];if(!m||S.amRx[id])continue;if(!(+m.at>now-AM_KEEP))continue;if(m.to!=='*'&&m.to!==NET.uid)continue;S.amRx[id]=+m.at||now;mailAdd('📮',String(m.ti||'운영자 우편').slice(0,30),String(m.tx||'').slice(0,200),amClean(m.rw));n++}
 for(const id in S.amRx)if(!(+S.amRx[id]>now-AM_KEEP-864e5))delete S.amRx[id];
@@ -1617,6 +1627,7 @@ async function cloudInit(){
 const db=NET.db,uid=NET.uid;
 try{db.doc('admin/notice').onSnapshot(sn=>showNotice(sn.exists?sn.data():null),()=>{})}catch(e){}
 try{db.doc('admin/mail').onSnapshot(sn=>amRecv(sn.exists?sn.data():null),()=>{})}catch(e){}
+try{db.doc('admin/items').onSnapshot(sn=>aiRecv(sn.exists?sn.data():null),()=>{})}catch(e){}
 try{db.doc('admin/eco').onSnapshot(sn=>{const d=sn.exists?sn.data():null;ECO_DOC=d;const m=d?+d.m:1;ECO_M=isFinite(m)?Math.max(ECO_MIN,Math.min(ECO_MAX,m)):1;try{if(CLOUD.owner)dirty=1}catch(e){}},()=>{})}catch(e){}
 try{const es=await db.doc('edits/'+uid).get();if(es.exists){const d=es.data()||{},rev=+d.rev||0;if(rev>(+S.adminRev||0))adoptEdit(d,rev)}}catch(e){}
 try{const sn=await db.doc('saves/'+uid).get();
@@ -1658,6 +1669,14 @@ if(np<2||!(yIn>0)||!(supply>0))return;CLOUD.ecoBusy=d;const r=(yIn-yOut)/supply,
 if(r>ECO_TGT*1.2)m=m0*Math.max(.8,ECO_TGT/r);else if(r<ECO_TGT*.5)m=m0*1.05;m=Math.round(Math.max(ECO_MIN,Math.min(ECO_MAX,m))*1000)/1000;
 const H=(ECO_DOC&&Array.isArray(ECO_DOC.h)?ECO_DOC.h:[]).slice(-13).concat([[d,m,Math.round(r*1e4)/1e4,np]]);
 NET.db.doc('admin/eco').set({m,d,r,h:H,at:Date.now()}).then(()=>log(`💰 골드 자동 조절: 어제 순증 ${(r*100).toFixed(1)}% (목표 ${ECO_TGT*100}%) → 골드 배율 ×${m0} → ×${m}`,'#ffcf4a')).catch(()=>{CLOUD.ecoBusy=null})}catch(e){}}
+function brkCard(){const now=Date.now(),D=AI_DOC&&AI_DOC.m&&typeof AI_DOC.m==='object'?AI_DOC.m:{};const sent=new Set(Object.values(D).filter(m=>m&&+m.at>now-AM_KEEP).map(m=>m.to+'|'+m.bk));
+const L=(CLOUD.saves||[]).filter(r=>r&&r.data&&Array.isArray(r.data.brk)&&r.data.brk.length).map(r=>({id:r.id,d:r.data,nk:validNick(r.data.nick)?r.data.nick:'(이름 없음)'})).sort((a,b)=>a.nk.localeCompare(b.nk));
+const why=(d,b,c)=>{const o=[];if((+d.gold||0)<c.g)o.push(`골드 부족 (${fmt(+d.gold||0)} / ${fmt(c.g)})`);if((d.stones|0)<c.st)o.push(`강화석 부족 (${fmt(d.stones|0)} / ${fmt(c.st)})`);if(Array.isArray(d.inv)&&d.inv.length>=BAG)o.push('가방 가득 참');return o.length?`<span style="color:#ff8a3d">복원 못 함: ${o.join(' · ')}</span>`:'<span style="color:#5fe08a">지금 직접 복원 가능</span>'};
+return`<div class="card" style="margin-bottom:12px;border-color:#9fe6ff66"><div class="nm">💔 부서진 장비 돌려주기 <span class="lab">운영자만 보여요</span></div>
+<div class="st" style="margin:2px 0 6px">+20 이상에서 파괴돼 「부서진 장비 복원」 목록에 남은 장비예요. [돌려주기]를 두 번 누르면 그 친구 📮 우편함으로 가요. 받으면 복원 목록에서는 빠져요. (최신 버전에서만 받을 수 있어요)</div>
+${L.length?L.map(p=>`<div style="margin:8px 0 2px"><b>${esc(p.nk)}</b> <span class="lab">Lv.${p.d.lv|0}</span> <span class="st">· 골드 ${fmt(+p.d.gold||0)} · 가방 ${(p.d.inv||[]).length}/${BAG}</span></div>`+p.d.brk.map((b,i)=>{if(!b||!b.it)return'';let c={g:0,st:0};try{c=brkCost(b)}catch(e){}const k=p.id+'|'+b.at,done=sent.has(k),arm=CLOUD.armBrk===k,e=b.e|0,e2=Math.max(0,e-BRK_DOWN);
+return`<div class="item" style="margin:4px 0;align-items:flex-start"><div class="grow"><div class="nm"><span style="opacity:.6">💔 +${e}</span> <span style="color:${(RAR[b.it.rar|0]||RAR[0]).c}">${esc(nm(b.it))}</span></div><div class="st">${tsKo(+b.at||0)} 파괴 · 복원 비용 ${fmt(c.g)} G · 강화석 ${fmt(c.st)}</div><div class="st">${why(p.d,b,c)}</div></div>
+<div style="display:flex;flex-direction:column;gap:4px">${done?'<span class="tag" style="color:#5fe08a;border-color:#5fe08a88">보냄</span>':`<button class="btn sm ${arm&&CLOUD.armBrkE===e?'primary':''}" data-a="admBrkRet" data-u="${esc(p.id)}" data-i="${i}" data-e="${e}">${arm&&CLOUD.armBrkE===e?'정말 보내기':`📮 +${e} 그대로`}</button><button class="btn sm ${arm&&CLOUD.armBrkE===e2?'primary':''}" data-a="admBrkRet" data-u="${esc(p.id)}" data-i="${i}" data-e="${e2}">${arm&&CLOUD.armBrkE===e2?'정말 보내기':`📮 +${e2}로`}</button>`}</div></div>`}).join('')).join(''):'<div class="st">복원 목록에 남은 장비가 있는 친구가 없어요.</div>'}</div>`}
 function acCard(){const now=Date.now(),w7=now-7*864e5;
 const L=(CLOUD.saves||[]).filter(r=>r&&r.data&&(r.data.acN|0)>0).map(r=>{const d=r.data,H=Array.isArray(d.acH)?d.acH.filter(h=>Array.isArray(h)):[];return{id:r.id,nk:validNick(d.nick)?d.nick:'(이름 없음)',lv:d.lv|0,n:d.acN|0,t:+d.acT||0,lk:!!d.acLock,H,w:H.filter(h=>+h[0]>w7).length}}).sort((a,b)=>b.t-a.t);
 const tot=L.reduce((a,p)=>a+p.n,0),wk=L.reduce((a,p)=>a+p.w,0),lk=L.filter(p=>p.lk).length;
@@ -1714,6 +1733,7 @@ return`<div class="sec">운영 · 마스터 도구</div>${watchCard()}
 ${(()=>{try{return amCard()}catch(e){return''}})()}
 ${(()=>{try{return gmCard()}catch(e){return'<div class="st">골드 모니터 오류: '+esc(String(e))+'</div>'}})()}
 ${(()=>{try{return acCard()}catch(e){return'<div class="st">오토클릭 감지 오류: '+esc(String(e))+'</div>'}})()}
+${(()=>{try{return brkCard()}catch(e){return'<div class="st">부서진 장비 카드 오류: '+esc(String(e))+'</div>'}})()}
 ${(()=>{const e=evNow(),src=EVENT===undefined||EVENT===null?EV_DEFAULT:EVENT,u=new Date(+src.until||Date.now()+864e5),pad=x=>String(x).padStart(2,'0'),dl=`${u.getFullYear()}-${pad(u.getMonth()+1)}-${pad(u.getDate())}T${pad(u.getHours())}:${pad(u.getMinutes())}`;
 return`<div class="card" style="margin-bottom:12px"><div class="nm">이벤트 관리</div><div class="st" style="margin:2px 0 8px">${e?`<b style="color:#5fe08a">진행 중</b> · ${esc(e.name||'')} · ${evTxt(e)} · ${evEndTxt(e)}까지${EVENT==null?' (기본 이벤트)':''}`:evSoon()?`<b style="color:#ffcf4a">예정</b> · ${esc(evSoon().name||'')} · ${evTxt(evSoon())} · ${evStartTxt(evSoon())} 시작`:'진행 중인 이벤트가 없어요.'}</div>
 <div class="st">이벤트 이름</div><input id="evName" class="txt" maxlength="40" value="${esc(EVD.evName!=null?EVD.evName:(src.name||''))}" style="width:100%;margin-bottom:6px">
@@ -1871,6 +1891,13 @@ if(cur.m&&typeof cur.m==='object')for(const k in cur.m){const x=cur.m[k];if(x&&+
 const ks=Object.keys(m).sort((x,y)=>m[x].at-m[y].at);while(ks.length>=AM_MAX)delete m[ks.shift()];
 const id='a'+now.toString(36)+Math.floor(Math.random()*1e3);m[id]={to,ti,tx,at:now};if(rw)m[id].rw=rw;
 await NET.db.doc('admin/mail').set({m,at:now});CLOUD.mailF={};log(`📮 우편을 보냈어요! (${esc(who)})`,'#5fe08a')}}
+else if(a==='admBrkRet'){const u=b.dataset.u,i=+b.dataset.i|0,e=+b.dataset.e|0;const r=(CLOUD.saves||[]).find(x=>x.id===u),bk=r&&r.data&&Array.isArray(r.data.brk)?r.data.brk[i]:null;if(!bk||!bk.it){log('그 장비를 찾지 못했어요. 목록을 새로 불러와 주세요.','#ff5d6c');return}
+const k=u+'|'+bk.at;if(CLOUD.armBrk!==k||CLOUD.armBrkE!==e){CLOUD.armBrk=k;CLOUD.armBrkE=e;render();setTimeout(()=>{if(CLOUD.armBrk===k){CLOUD.armBrk=null;dirty=1}},4000);return}CLOUD.armBrk=null;
+const it=aiItem(bk.it);if(!it){log('장비 정보가 이상해서 보낼 수 없어요.','#ff5d6c');return}it.enh=Math.max(0,Math.min(MAX_ENH,e));
+const sn=await NET.db.doc('admin/items').get();const cur=sn.exists?(sn.data()||{}):{},now=Date.now(),m={};if(cur.m&&typeof cur.m==='object')for(const q in cur.m){const x=cur.m[q];if(x&&+x.at>now-AM_KEEP)m[q]=x}
+if(Object.values(m).some(x=>x.to===u&&+x.bk===+bk.at)){log('이미 보낸 장비예요.','#ff8a3d');return}
+const id='i'+now.toString(36)+Math.floor(Math.random()*1e3);m[id]={to:u,it,bk:+bk.at||0,at:now,tx:`+${bk.e|0}에서 파괴된 ${String(nm(it)).slice(0,30)}을(를) 돌려드려요. (+${it.enh})`};
+await NET.db.doc('admin/items').set({m,at:now});AI_DOC={m,at:now};log(`📮 <b>${esc(validNick(r.data.nick)?r.data.nick:u)}</b>님에게 ${iname(it)}을(를) 보냈어요!`,'#5fe08a')}
 else if(a==='admMailDel'){const k=b.dataset.k;const sn=await NET.db.doc('admin/mail').get();const cur=sn.exists?(sn.data()||{}):{};const m=Object.assign({},cur.m||{});if(m[k]){delete m[k];await NET.db.doc('admin/mail').set({m,at:Date.now()});log('보내기를 취소했어요. (이미 받은 사람은 그대로예요)','#9aa1c4')}}
 else if(a==='admRank'){const b0=CLOUD.bans[uid]||{};await admBanSet(uid,{noRank:!b0.noRank})}
 else if(a==='admBan'){const b0=CLOUD.bans[uid]||{},reason=document.getElementById('admReason').value.trim().slice(0,100);await admBanSet(uid,{banned:!b0.banned,reason})}
@@ -13448,7 +13475,7 @@ addEventListener('pagehide',()=>{save();cloudSave(true)});addEventListener('befo
 }
 </script>
 <div id="verBar" hidden style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;background:#1c2140;border:1px solid #ffcf4a;color:#fff;border-radius:12px;padding:10px 14px;font:14px 'Noto Sans KR',sans-serif;box-shadow:0 8px 30px #0008">새 버전이 나왔어요. <button type="button" style="margin-left:8px;background:#ffcf4a;color:#1c0f05;border:0;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer" onclick="location.replace(location.pathname+'?v='+Date.now())">지금 업데이트</button></div>
-<script>(function(){var B='cfa72a8f42b1';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
+<script>(function(){var B='dec80a5e171e';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
 if(first&&!sessionStorage.getItem('upd_'+m[1])){sessionStorage.setItem('upd_'+m[1],'1');location.replace(location.pathname+'?v='+m[1]);return}document.getElementById('verBar').hidden=false}catch(e){}}
 setTimeout(function(){chk(true)},300);setInterval(function(){chk(false)},180000)})();</script>
 </body>
