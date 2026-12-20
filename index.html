@@ -12235,6 +12235,7 @@ if(x==='tcx'){ixSend(T.u,'tcx',{tid:T.tid});return tradeEnd('교환을 취소했
 });
 /* ---------- 업데이트 소식 ---------- */
 const PATCH=[
+{id:'p20261220w',d:'12월 20일',t:'🎉 천공의 거신 오픈 기념 · 하루 5번',items:['🎉 <b>천공의 거신</b> 오픈 기념! <b>12월 21일(월) 오전 6시(베트남) · 오전 8시(한국)</b>까지 거신 도전 횟수가 <b>하루 2번 → 5번</b>으로 늘어나요.','⏰ 한국 시간 자정이 지나면 횟수가 다시 채워져요. 이벤트가 끝나면 원래대로 하루 2번이에요.']},
 {id:'p20261220v',d:'12월 20일',t:'☁️ 천공의 거신 입장 Lv.1650부터',items:['☁️ <b>천공의 거신</b> 레이드를 이제 <b>Lv.1650</b>부터 도전할 수 있어요! (환생한 캐릭터는 지금처럼 레벨과 상관없이 입장)','👥 파티 <b>2~10명</b> · 하루 <b>2번</b> 등 나머지 규칙은 그대로예요. 레이드 NPC → 거신 카드에서 확인하세요.']},
 {id:'p20261220u',d:'12월 20일',t:'🏪 거래소 가격 한글 표시',items:['🏪 거래소 <b>[팔기]</b>에서 가격을 적으면 바로 아래에 <b>한글 금액</b>이 나와요. (예: 1000000000 → <b>10억 G</b>)','💰 팔렸을 때 수수료를 빼고 <b>실제로 받는 금액</b>도 함께 보여 줘요.','⚠️ 올릴 수 있는 최대 가격(10조 G)을 넘으면 빨간색으로 알려 줘요.']},
 {id:'p20261220t',d:'12월 20일',t:'☁️ 천공의 거신 새 외형',items:['☁️ <b>천공의 거신</b>이 새 모습으로 바뀌었어요! 거대한 골렘 거신이 배경을 꽉 채우고, 몸에서 <b>하늘빛 번개</b>가 물결처럼 흘러요.','🔥 체력 50% 아래로 분노하면 거신이 <b>용암빛</b>으로 타올라요. 그로기 때는 어두워지며 주저앉아요.','⚡ 내려치기 · 쓸어내기 · 박수 때는 거신에게서 <b>빛나는 번개 손</b>이 나와요. (패턴 · 판정 · 보상은 그대로예요)','🎨 거신 도트: Viachaslau Vaitsenok/VoyPix (OpenGameArt · CC-BY 4.0) · 색 변경']},
@@ -13976,7 +13977,7 @@ addEventListener('pagehide',()=>{save();cloudSave(true)});addEventListener('befo
 }
 </script>
 <div id="verBar" hidden style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;background:#1c2140;border:1px solid #ffcf4a;color:#fff;border-radius:12px;padding:10px 14px;font:14px 'Noto Sans KR',sans-serif;box-shadow:0 8px 30px #0008">새 버전이 나왔어요. <button type="button" style="margin-left:8px;background:#ffcf4a;color:#1c0f05;border:0;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer" onclick="location.replace(location.pathname+'?v='+Date.now())">지금 업데이트</button></div>
-<script>(function(){var B='8325ff253243';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
+<script>(function(){var B='42507cbee947';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
 if(first&&!sessionStorage.getItem('upd_'+m[1])){sessionStorage.setItem('upd_'+m[1],'1');location.replace(location.pathname+'?v='+m[1]);return}document.getElementById('verBar').hidden=false}catch(e){}}
 setTimeout(function(){chk(true)},300);setInterval(function(){chk(false)},180000)})();</script>
 </body>
