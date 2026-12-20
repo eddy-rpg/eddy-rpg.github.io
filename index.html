@@ -2193,7 +2193,7 @@ function specCard(){const L=SPECS[S.job];if(!L)return'';const cur=specRec()[S.jo
 return`<div class="card" style="margin-bottom:10px;border-color:${job().color}88"><div class="nm" style="color:${job().color}">🧬 ${job().n} 특성 <span class="lab">${lock?`Lv.${SPEC_LV}부터`:cur?'바꾸려면 '+fmt(cost)+' G':'처음 한 번은 무료'}</span></div><div class="st" style="margin:4px 0 6px">같은 직업이라도 싸우는 방식을 골라요. 한쪽이 더 센 게 아니라 <b>장단점</b>이 달라요.</div>
 <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">${['A','B'].map(k=>{const s=L[k],on=cur===k,arm=SPEC_ARM===k;return`<div class="mapc" style="display:block;border-color:${on?s.c:'rgba(255,255,255,.12)'};${on?`background:${s.c}18`:''}"><div class="nm" style="color:${s.c}">${s.ic} ${s.n}${on?' ✅':''}</div><div class="st" style="margin:4px 0 6px;min-height:48px">${s.d}</div><button class="btn sm${on?'':arm?' danger':' primary'}" style="width:100%" data-a="specSet" data-k="${k}" ${on||lock?'disabled':''}>${on?'사용 중':arm?'한 번 더 누르면 변경':'이 특성 고르기'}</button></div>`}).join('')}</div></div>`}
 /* 운영: 몬스터 골드 고티어 증가율(5티어 이후 티어당 ×GTP_HI, 원래 2.02) · ECO_M = 자동 조절 배율(admin/eco) */
-var ME_MARK=1,GTP_HI=1.87,HUNT_GB=1.25/* 운영: 사냥 골드 +25% (12/20) */,ECO_M=1,ECO_DOC=null,ECO_TGT=.05,ECO_MIN=.3,ECO_MAX=1;
+var BSUM=null,BOSS_RET=1.12,ME_MARK=1,GTP_HI=1.87,HUNT_GB=1.25/* 운영: 사냥 골드 +25% (12/20) */,ECO_M=1,ECO_DOC=null,ECO_TGT=.05,ECO_MIN=.3,ECO_MAX=1;
 function GTP(t){return Math.pow(2.7,Math.min(t,5))*Math.pow(GTP_HI,Math.max(0,t-5))}
 function mobStats0(t,k,b){const z=S.town||S.raid?0:(S.zone|0),DXT=z>=4&&MAPS[S.map]&&MAPS[S.map].dgx?DGX_T[z-4]:null,zh=DXT?3.2*DXT.h:[1,1.7,2.4,3.2][z]||1,za=DXT?1.95*DXT.a:[1,1.3,1.6,1.95][z]||1,zr=DXT?3*DXT.r:[1,1.5,2,3][z]||1,zd=DXT?1.95*(1+(DXT.a-1)*.5):za,pb=PBUF(t),ph=1+pb*(b?.18:.1),pa=1+pb*.1;return{hp:Math.round(40*TP(3,t)*(1+k*.35)*(b?28:1)*zh*ph),atk:Math.round(34*TP(1.8,t)*(t?1:.75)*(1+k*.25)*(b?1.8:1)*za*pa),def:Math.round(2*TP(2.4,t)*(b?2:1)*zd*DEFB(t,b)),exp:Math.round((MEXP[t]||10)*(1+k*.3)*(b?35:1)*zr),gold:Math.round(6*GTP(t)*(1+k*.3)*(b?40:1)*zr*GOLD_NERF*ECO_M*HUNT_GB)}}
 function spawnMob(isBoss,team){
@@ -2703,6 +2703,7 @@ const r=f.relic?15:13;ctx.fillStyle=f.c;ctx.beginPath();ctx.moveTo(0,-r);ctx.lin
 ctx.shadowBlur=0;ctx.fillStyle='rgba(255,255,255,.85)';ctx.beginPath();ctx.moveTo(0,-r*.6);ctx.lineTo(r*.3,0);ctx.lineTo(0,-r*.1);ctx.closePath();ctx.fill();ctx.restore();ctx.globalAlpha=1}
 let hiWarnMap=-1;function reward(m){
 if(m.boss&&S.raid&&!S.town){raidClear(m);return}
+/* 운영: 소환한 보스를 잡으면 소환비보다 조금 더 (소환한 사람만) */if(m.boss&&!m.wb&&!WB&&!S.town&&BSUM&&BSUM.map===S.map&&Date.now()-BSUM.t<9e5){const g=Math.round(BSUM.c*BOSS_RET);BSUM=null;if(g>0){S.gold+=gI('boss',g);text(m.x,mobY(m)-m.h-96,'💰 +'+fmt(g)+' G','#ffcf4a',18,1.6);log(`💰 보스 처치 골드 <b style="color:#ffcf4a">+${fmt(g)} G</b>`,'#ffcf4a')}}
 if(S.job==='necro'&&!m.boss&&rnd()<.2)necroRaise(m.x,mobY(m));if(rpOn('necro')&&P.dead<=0)P.hp=Math.min(ST.hp,P.hp+ST.hp*rpV()/100);
 if(S.job==='cook'&&m.boss){const n=3;S.ingr=(S.ingr|0)+n;text(m.x,mobY(m)-m.h-74,'🥕 식재료 +'+n,'#ffb35a',14,1.1)}
 try{if(!m.boss&&!S.town&&!S.raid&&!WB&&!DUEL&&!TOWER&&isHost())hbRoll()}catch(e){}
@@ -12958,9 +12959,9 @@ function summonBoss(fromKey){if(WB||DUEL)return;if(hmOn()||fsOn())return fromKey
 if(S.raid)return fromKey&&log('레이드 중에는 사냥터 보스를 부를 수 없어요.','#9aa1c4');
 if(S.town)return fromKey&&log('보스는 사냥터에서만 소환할 수 있어요.','#9aa1c4');
 if(boss||mobs.some(x=>x.boss&&!x.dying))return fromKey&&log('이미 보스가 나와 있어요!','#9aa1c4');
-const cost=bossCost();if(S.gold<cost)return log(`보스 소환에 ${fmt(cost)} G가 필요해요.`,'#ff5d6c');S.gold-=gO('boss',cost);
+const cost=bossCost();if(S.gold<cost)return log(`보스 소환에 ${fmt(cost)} G가 필요해요.`,'#ff5d6c');S.gold-=gO('boss',cost);BSUM={map:S.map,t:Date.now(),c:cost};
 if(isHost()){spawnMob(true,myTeam());log(`<b style="color:#ff8a3d">${bossDef().n}</b> 등장! (-${fmt(cost)} G)`);flash=.25}
-else{NET.mapRoom.emit('boss',{tm:myTeam()}).catch(()=>{});log('파티장에게 보스 소환을 요청했어요…');const mp=S.map;setTimeout(()=>{if(!boss&&S.map===mp){S.gold+=gI('refund',cost);log('보스 소환이 전달되지 않아 골드를 돌려받았어요.','#ff5d6c');dirty=1}},3500)}
+else{NET.mapRoom.emit('boss',{tm:myTeam()}).catch(()=>{});log('파티장에게 보스 소환을 요청했어요…');const mp=S.map;setTimeout(()=>{if(!boss&&S.map===mp){BSUM=null;S.gold+=gI('refund',cost);log('보스 소환이 전달되지 않아 골드를 돌려받았어요.','#ff5d6c');dirty=1}},3500)}
 dirty=1;render()}
 /* 👹 보스 자동소환: 평일 200회 · 주말 300회 */
 const abMax=()=>{const d=new Date(Date.now()+9*3600e3).getUTCDay();return d===0||d===6?300:200};/* 주말(토·일, 한국 시간) 300회 · 평일 200회 */let abT=3;
@@ -13999,7 +14000,7 @@ addEventListener('pagehide',()=>{save();cloudSave(true)});addEventListener('befo
 }
 </script>
 <div id="verBar" hidden style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;background:#1c2140;border:1px solid #ffcf4a;color:#fff;border-radius:12px;padding:10px 14px;font:14px 'Noto Sans KR',sans-serif;box-shadow:0 8px 30px #0008">새 버전이 나왔어요. <button type="button" style="margin-left:8px;background:#ffcf4a;color:#1c0f05;border:0;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer" onclick="location.replace(location.pathname+'?v='+Date.now())">지금 업데이트</button></div>
-<script>(function(){var B='a29d8067c3cd';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
+<script>(function(){var B='1feb18f893dc';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
 if(first&&!sessionStorage.getItem('upd_'+m[1])){sessionStorage.setItem('upd_'+m[1],'1');location.replace(location.pathname+'?v='+m[1]);return}document.getElementById('verBar').hidden=false}catch(e){}}
 setTimeout(function(){chk(true)},300);setInterval(function(){chk(false)},180000)})();</script>
 </body>
