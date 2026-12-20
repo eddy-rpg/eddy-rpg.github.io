@@ -6575,8 +6575,11 @@ function skyBand(c0,c1){const n=12,bh=Math.ceil(H/n);for(let i=0;i<n;i++){ctx.fi
 for(let i=1;i<n;i++){ctx.fillStyle=mixC(c0,c1,(i-1)/(n-1));const y=i*bh;for(let x=0;x<W;x+=4){ctx.fillRect(x,y,2,2);ctx.fillRect(x+2,y+2,2,2)}}}
 function drawBG(){if(!(pxOn()&&S.gbpx!==0))return drawBGV();
 if(!BGLO||BGLO.c.width!==Math.round(W/PXU)||BGLO.c.height!==Math.round(H/PXU)){const c=document.createElement('canvas');c.width=Math.round(W/PXU);c.height=Math.round(H/PXU);BGLO={c,g:c.getContext('2d')}}
-const old=ctx,tf=old.getTransform();ctx=BGLO.g;ctx.setTransform(1/PXU,0,0,1/PXU,0,0);ctx.imageSmoothingEnabled=true;try{drawBGV()}catch(e){}finally{ctx=old}
-const sm=ctx.imageSmoothingEnabled;ctx.imageSmoothingEnabled=false;ctx.drawImage(BGLO.c,0,0,W,H);ctx.imageSmoothingEnabled=sm}
+/* 배경은 작게 그렸다가 키워서 도트 느낌을 내요 — 글씨까지 작게 그리면 뭉개지니까, 글씨는 따로 모아 두었다가 원래 크기로 또렷하게 다시 써요 */
+const old=ctx,tf=old.getTransform(),g=BGLO.g,Q=[],ft=g.fillText,st=g.strokeText,rec=k=>function(s,x,y,mw){Q.push([k,s,x,y,mw,g.getTransform(),g.font,g.fillStyle,g.strokeStyle,g.lineWidth,g.textAlign,g.textBaseline,g.globalAlpha,g.lineJoin])};
+g.fillText=rec(0);g.strokeText=rec(1);ctx=g;ctx.setTransform(1/PXU,0,0,1/PXU,0,0);ctx.imageSmoothingEnabled=true;try{drawBGV()}catch(e){}finally{ctx=old;g.fillText=ft;g.strokeText=st}
+const sm=ctx.imageSmoothingEnabled;ctx.imageSmoothingEnabled=false;ctx.drawImage(BGLO.c,0,0,W,H);ctx.imageSmoothingEnabled=sm;
+if(Q.length){ctx.save();try{const up=tf.multiply(new DOMMatrix([PXU,0,0,PXU,0,0]));for(const q of Q){ctx.setTransform(up.multiply(q[5]));ctx.font=q[6];ctx.fillStyle=q[7];ctx.strokeStyle=q[8];ctx.lineWidth=q[9];ctx.textAlign=q[10];ctx.textBaseline=q[11];ctx.globalAlpha=q[12];ctx.lineJoin=q[13];const f=q[0]?'strokeText':'fillText';if(q[4]!=null)ctx[f](q[1],q[2],q[3],q[4]);else ctx[f](q[1],q[2],q[3])}}catch(e){}ctx.restore()}}
 /* ---------- 배경 개편: 사냥터마다 다른 풍경 ---------- */
 const SCN_W=W+80;
 function scRng(seed){let s=seed>>>0||1;return()=>{s=Math.imul(s^s>>>15,2246822507)^Math.imul(s^s>>>13,3266489909);s^=s>>>16;return(s>>>0)/4294967296}}
@@ -12117,6 +12120,7 @@ if(x==='tcx'){ixSend(T.u,'tcx',{tid:T.tid});return tradeEnd('교환을 취소했
 });
 /* ---------- 업데이트 소식 ---------- */
 const PATCH=[
+{id:'p20261220s',d:'12월 20일',t:'🔤 글씨 뭉개짐 수정',items:['🔤 <b>축제 광장</b>(소원 트리 · 눈꽃 상점 · 스케이트장 · 시즌 게시판)과 <b>내 집</b> 등 배경에 붙은 글씨가 도트 배경과 함께 작게 그려져서 <b>뭉개져 보이던</b> 문제를 고쳤어요. 이제 배경 글씨도 또렷하게 보여요.']},
 {id:'p20261220r',d:'12월 20일',t:'♻️ 환생 스탯 보너스',items:['♻️ 이제 환생할 때 <b>레벨로 받은 스탯 포인트의 20%</b>(Lv.2500 기준 <b>4,998포인트</b>)가 보너스로 남아요. 찍어 둔 비율대로 그대로 유지돼서 환생 직후에도 덜 약해지고, 환생할수록 계속 쌓여요.','🎁 이미 환생한 모험가는 지난 환생 횟수만큼(1번당 4,998포인트) 보너스 스탯을 받았어요. [장비] 탭에서 찍어 주세요!']},
 {id:'p20261220q',d:'12월 20일',t:'☁️ 새 레이드 「천공의 거신」',items:['☁️ <b>Lv.2500</b>이거나 <b>환생</b>한 캐릭터를 위한 최상위 레이드 <b>「하늘을 받친 거신 아틀라스」</b>가 열렸어요! (레이드 NPC → 고대룡 카드 아래) 하늘을 받친 거대한 돌 얼굴과 떠다니는 양손이 공격해 와요.','🎁 클리어하면 <b>각자 💠 신의 파편 50~100개</b> (하루 모으기 한도와 따로) + <b>🔮 신의 핵</b> 15% 확률','👥 파티 <b>2~10명</b> (6명 기준 체력) · 하루 <b>2번</b> (고대룡·일반 레이드와 따로) · 목숨 3개 · 제한 시간 30분','📜 패턴: ✊ 내려치기 · 🖐️ 위/아래 쓸어내기 · 🌬️ 들이마시기 · 👏 박수 · 💥 발판 균열 · 💠 거신의 심장 (다 같이 부수면 10초 그로기 · 받는 피해 ×2)']},
 {id:'p20261220p',d:'12월 20일',t:'🌀 환생의 차원 경험치 · 👗 치장 가방 1000칸',items:['🌀 <b>환생의 차원</b>에서 레벨에 따라 <b>경험치가 안 들어오던</b> 문제를 고쳤어요. (사냥터 첫 구역과 레벨이 50 이상 차이 나면 「경험치 없음」이 뜨던 문제) 이제 환생의 차원에서는 언제나 경험치가 들어와요.','👗 치장 가방이 <b>400칸 → 1000칸</b>으로 늘었어요.']},
@@ -13854,7 +13858,7 @@ addEventListener('pagehide',()=>{save();cloudSave(true)});addEventListener('befo
 }
 </script>
 <div id="verBar" hidden style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;background:#1c2140;border:1px solid #ffcf4a;color:#fff;border-radius:12px;padding:10px 14px;font:14px 'Noto Sans KR',sans-serif;box-shadow:0 8px 30px #0008">새 버전이 나왔어요. <button type="button" style="margin-left:8px;background:#ffcf4a;color:#1c0f05;border:0;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer" onclick="location.replace(location.pathname+'?v='+Date.now())">지금 업데이트</button></div>
-<script>(function(){var B='fee8c59c8c96';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
+<script>(function(){var B='abe6c404ac61';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
 if(first&&!sessionStorage.getItem('upd_'+m[1])){sessionStorage.setItem('upd_'+m[1],'1');location.replace(location.pathname+'?v='+m[1]);return}document.getElementById('verBar').hidden=false}catch(e){}}
 setTimeout(function(){chk(true)},300);setInterval(function(){chk(false)},180000)})();</script>
 </body>
