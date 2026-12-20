@@ -492,12 +492,12 @@ const RAIDS=[
 {id:'r32',n:'세계수의 뿌리',min:9999,max:9999,set:'니드호그',mat:'독룡의 비늘',mc:'#5ac87a',it:24,mi:28,nw:1,tr:['psn','pierce'],am:1.3,hm:1.15,rw:1.6,dx:1.5,boss:{n:'각성한 니드호그',type:'dragon',c:'#2a4a3a',lk:'nidhogg'}},
 {id:'r33',n:'라그나로크',min:9999,max:9999,set:'펜리르',mat:'끊어진 사슬',mc:'#a8b8d0',it:24,mi:30,nw:1,tr:['enr','pierce'],am:1.45,hm:1.2,rw:1.8,dx:2,boss:{n:'각성한 종말의 늑대 펜리르',type:'dragon',c:'#3a3a50',lk:'fenrir'}},
 {id:'r34',n:'창조의 심연',min:9999,max:9999,set:'창조주',mat:'창조의 불씨',mc:'#e0c8ff',it:24,mi:32,nw:1,tr:['regen','shd','psn'],am:1.6,hm:1.3,rw:2.2,dx:2.5,boss:{n:'각성한 창조주의 그림자',type:'dragon',c:'#2a1a4a',lk:'creator'}},
-{id:'anc',n:'고대룡의 둥지',min:9999,max:9999,anc:1,set:'고대룡',mat:'고대룡의 비늘',mc:'#ff9a3a',it:24,mi:32,nw:1,tr:['enr'],am:1.7,hm:3,rw:1,dx:0,lives:3,tm:10,boss:{n:'태초의 고대룡 벨제로스',type:'dragon',c:'#7a2410',lk:'ancdragon',sc:2.4}}].map(R=>{let mi=0;MAPS.forEach((M,i)=>{if(M.req<=R.min+25)mi=i});return Object.assign(R,{mi:R.mi!=null?R.mi:mi,it:R.it!=null?R.it:Math.min(23,mi+1)})});
+{id:'anc',n:'고대룡의 둥지',min:9999,max:9999,anc:1,set:'고대룡',mat:'고대룡의 비늘',mc:'#ff9a3a',it:24,mi:32,nw:1,tr:['enr'],am:1.7,hm:3,rw:1,dx:0,lives:3,tm:30,boss:{n:'태초의 고대룡 벨제로스',type:'dragon',c:'#7a2410',lk:'ancdragon',sc:2.4}}].map(R=>{let mi=0;MAPS.forEach((M,i)=>{if(M.req<=R.min+25)mi=i});return Object.assign(R,{mi:R.mi!=null?R.mi:mi,it:R.it!=null?R.it:Math.min(23,mi+1)})});
 const RAID_TRD={enr:'🔥 광폭화: 1분마다 공격력 ×1.5 (누적)',shd:'🛡️ 보호막: 40초마다 최대 체력 6%의 보호막 · 12초 안에 못 깨면 체력 10% 회복',psn:'☠️ 독 오라: 매초 내 최대 HP의 1~2.8%가 깎여요 (HP 1에서 멈춰요)',pierce:'🗡️ 방어 관통: 내 방어 효과의 60%를 무시해요',regen:'💚 재생: 매초 최대 체력의 0.2~0.44% 회복'};
 const ANC_PLATS=[{x:0,y:470,w:960},{x:40,y:360,w:190},{x:200,y:250,w:160},{x:700,y:345,w:210}],RAID_ANC=RAIDS.findIndex(R=>R.anc),RAID_NX=RAIDS.filter(R=>!R.anc).length;
 /* 🐉 고대룡 레이드: 6인 기준 · 용 몸 접촉 피해 없음(발 구르기는 패턴으로) · 하루 3번 · 클리어 시 환생의 결정 10~30 */
 const ANC_C='#ff9a3a',ANC_PMIN=2,ANC_PMAX=10,ANC_DAY=3,ANC_EGH=8,ancLeft=()=>Math.max(0,ANC_DAY-(S.aDay===kstDay()?S.aUsed|0:0)),ancUse=()=>{if(S.aDay!==kstDay()){S.aDay=kstDay();S.aUsed=0}S.aUsed=(S.aUsed|0)+1};
-const ANC_PD=['🌋 <b>화산 낙하</b> — 화면 전체가 불바다! 금빛 <b>빛 기둥</b> 안에 서 있어야 살아요','👁️ <b>고대룡의 시선</b> — 3초 뒤 용이 노려봐요. 그 순간 <b>용에게 등을 돌리고</b> 있어야 해요 (마주 보면 큰 피해 + 기절)','🔥 <b>반쪽 브레스</b> — 왼쪽/오른쪽 절반이 불타요. 반대편으로! 좌우가 연달아 바뀌기도 해요','🧊 <b>얼음 숨결</b> — 「움직이지 마!」 동안 <b>이동·점프·공격</b>을 하면 얼어붙어요 (자동 사냥도 꺼 두세요)','🥚 <b>용의 알</b> — 알 5개가 생겨요. 15초 안에 <b>알 옆에서 공격</b>해 모두 깨세요. 남은 알만큼 용이 회복하고 분노해요','☄️ <b>운석 표식</b> — 표식 받은 사람 자리에 운석이 떨어져요. <b>표식 받은 사람은 파티원에게서 떨어지기!</b>','🦷 <b>물어뜯기</b> — 고대룡이 몸을 뒤로 젖히고 입이 붉게 빛나면 곧 앞으로 돌진해 물어요. <b>머리 앞에서 떨어지거나 높은 발판으로!</b>','💥 <b>도약 내려찍기</b> — 하늘로 뛰어올랐다 쾅! 착지 순간 <b>바닥에 있으면</b> 큰 피해 + 기절 → 발판 위로','🐾 고대룡은 쿵쿵 <b>걸어 다녀요</b>. 때리려면 머리 쪽으로 따라가세요','⚡ 체력 50% 아래: 패턴이 <b>두 개씩 겹쳐서</b> 와요 · 20% 아래 <b>고대의 분노</b>: 바위가 쏟아지고 패턴이 더 빨라져요'];
+const ANC_PD=['🌋 <b>화산 낙하</b> — 화면 전체가 불바다! 금빛 <b>빛 기둥</b> 안에 서 있어야 살아요','👁️ <b>고대룡의 시선</b> — 3초 뒤 용이 노려봐요. 그 순간 <b>용에게 등을 돌리고</b> 있어야 해요 (마주 보면 큰 피해 + 기절)','🔥 <b>반쪽 브레스</b> — 왼쪽/오른쪽 절반이 불타요. 반대편으로! 좌우가 연달아 바뀌기도 해요','🧊 <b>얼음 숨결</b> — 「움직이지 마!」 동안 <b>이동·점프·공격</b>을 하면 얼어붙어요 (자동 사냥도 꺼 두세요)','🥚 <b>용의 알</b> — 알 5개가 생겨요. 15초 안에 <b>알 옆에서 공격</b>해 모두 깨세요. 남은 알만큼 용이 회복하고 분노해요','☄️ <b>운석 표식</b> — 표식 받은 사람 자리에 운석이 떨어져요. <b>표식 받은 사람은 파티원에게서 떨어지기!</b>','🦷 <b>물어뜯기</b> — 고대룡이 몸을 뒤로 젖히고 입이 붉게 빛나면 곧 앞으로 돌진해 물어요. <b>머리 앞에서 떨어지거나 높은 발판으로!</b>','🦶 <b>발 구르기</b> — 고대룡이 발을 세 번 쿵쿵 굴러요. 땅을 타고 양옆으로 퍼지는 <b>충격파</b>를 타이밍 맞춰 점프로 넘거나 발판 위로!','💥 <b>도약 내려찍기</b> — 하늘로 뛰어올랐다 쾅! 착지 순간 <b>바닥에 있으면</b> 큰 피해 + 기절 → 발판 위로','🐾 고대룡은 쿵쿵 <b>걸어 다녀요</b>. 때리려면 머리 쪽으로 따라가세요','⚡ 체력 50% 아래: 패턴이 <b>두 개씩 겹쳐서</b> 와요 · 20% 아래 <b>고대의 분노</b>: 바위가 쏟아지고 패턴이 더 빨라져요'];
 const rdP=()=>{if(!S.rdp||typeof S.rdp!=='object')S.rdp={};return S.rdp};
 const rdexChance=(R,df)=>Math.min(100,Math.round([15,30,50,75][clamp(df|0,0,3)]*(R&&R.nw?.6:1)+10*(rdP()[R&&R.id]|0)));
 const RD_CAP=[.15,.2,.28,.3];/* 레이드 한 방 피해 상한 (최대 HP 대비) */
@@ -2671,7 +2671,7 @@ if(k==='amark'){const L=[];if(P.dead<=0)L.push(ancMe());for(const q in NET.remot
 ancSend({k})}
 function ancPattern(m){const ph=ancPh(m),rg=+m.ancRg>Date.now();m.pt*=[1,.85,.72][ph]*(rg?.75:1);
 if(ph>(m.aph|0)){m.aph=ph;ancSend({k:'aph',p:ph})}
-const busy=k=>eatk.some(q=>q.anc&&q.k===k),pool=['avol','agaze','ahalf','afrz','aegg','amark','abite','aleap'].filter(k=>k!==m.apk&&!busy(k)&&!(k==='aegg'&&Date.now()-(+m.egAt||0)<35000)),k=pool.length?pool[Math.floor(rnd()*pool.length)]:'ahalf';m.apk=k;ancCast(m,k,ph);
+const busy=k=>eatk.some(q=>q.anc&&q.k===k),pool=['avol','agaze','ahalf','afrz','aegg','amark','abite','aleap','astomp'].filter(k=>k!==m.apk&&!busy(k)&&!(k==='aegg'&&Date.now()-(+m.egAt||0)<35000)),k=pool.length?pool[Math.floor(rnd()*pool.length)]:'ahalf';m.apk=k;ancCast(m,k,ph);
 if(ph>=1&&k!=='afrz'&&k!=='aegg'){const L=['avol','agaze','ahalf','amark'].filter(q=>q!==k),k2=L[Math.floor(rnd()*L.length)];setTimeout(()=>ancCast(m,k2,ph),1100)}
 if(ph===2){const a=Math.round(m.atk*.8),C={c:'#c86a3a'},T=m.team?{tm:m.team}:{};for(let j=0;j<5;j++){const pl=plats[Math.floor(rnd()*plats.length)],x=Math.round(clamp(pl.x+30+rnd()*(pl.w-60),20,W-20));mskFire(Object.assign({k:'zn',x,y:pl.y,a:Math.round(a*1.2)},C,T))}}}
 function ancEggHit(){ANC_AN++;if(!ancOn()||P.dead>0)return;const now=performance.now();if(now-ANC_EHT<220)return;
@@ -11989,6 +11989,7 @@ if(x==='tcx'){ixSend(T.u,'tcx',{tid:T.tid});return tradeEnd('교환을 취소했
 });
 /* ---------- 업데이트 소식 ---------- */
 const PATCH=[
+{id:'p20261220n',d:'12월 20일',t:'🦶 고대룡 새 패턴 · ⏱ 제한 시간 30분',items:['🦶 고대룡 새 패턴 <b>발 구르기</b>! 몸을 들었다가 쿵쿵쿵 세 번 굴러요. 땅을 타고 <b>양옆으로 퍼지는 충격파</b>를 타이밍 맞춰 점프로 넘거나 발판 위로 피하세요.','⏱ 고대룡 레이드 제한 시간이 <b>30분</b>으로 늘었어요. (1분마다 공격력 ×1.5는 그대로라 오래 끌수록 위험해요!)']},
 {id:'p20261220m',d:'12월 20일',t:'🐉 고대룡 · 🤝 월드 보스 파티',items:['🐉 고대룡 몸에 <b>닿기만 해도</b> 피해를 받던 문제와, 경고 없이 계속 들어오던 <b>발 구르기 충격파</b>를 없앴어요. 이제 피해는 <b>경고가 뜨는 패턴</b>에서 들어와요.','🤝 월드 보스에 들어가면 파티가 잠시 풀리지만, 이제 <b>마을로 돌아오면 원래 파티로 자동으로 다시 모여요</b>. (30분 안 · 직접 파티를 나간 경우는 빼고)']},
 {id:'p20261220l',d:'12월 20일',t:'📝 파티 경험치 안내',items:['🤝 파티 경험치 보너스는 같은 사냥터 파티원 1명마다 +10%, <b>최대 3명까지(+30%)</b>예요. 안내 문구에 최대치를 적었어요.']},
 {id:'p20261220k',d:'12월 20일',t:'🖥️ 화면 가림 수정',items:['🎬 보스 소환 · 극딜 스킬 연출 때 화면 위아래 <b>검은 띠가 HP · MP · 경험치 바를 가리던</b> 문제를 고쳤어요. 이제 연출 중에도 내 체력과 경험치가 항상 보여요.','🌀 차원 균열 · 유적에서 수호자가 나타날 때도 똑같이 가리지 않아요.']},
@@ -13721,7 +13722,7 @@ addEventListener('pagehide',()=>{save();cloudSave(true)});addEventListener('befo
 }
 </script>
 <div id="verBar" hidden style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;background:#1c2140;border:1px solid #ffcf4a;color:#fff;border-radius:12px;padding:10px 14px;font:14px 'Noto Sans KR',sans-serif;box-shadow:0 8px 30px #0008">새 버전이 나왔어요. <button type="button" style="margin-left:8px;background:#ffcf4a;color:#1c0f05;border:0;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer" onclick="location.replace(location.pathname+'?v='+Date.now())">지금 업데이트</button></div>
-<script>(function(){var B='8710c88b656b';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
+<script>(function(){var B='b03ac01c648e';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
 if(first&&!sessionStorage.getItem('upd_'+m[1])){sessionStorage.setItem('upd_'+m[1],'1');location.replace(location.pathname+'?v='+m[1]);return}document.getElementById('verBar').hidden=false}catch(e){}}
 setTimeout(function(){chk(true)},300);setInterval(function(){chk(false)},180000)})();</script>
 </body>
