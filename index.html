@@ -440,6 +440,12 @@ uid:async()=>{const u=await ready;return u?u.uid:null}};
 </div>
 <script>
 try{const nz=e=>{e.preventDefault()};document.addEventListener('gesturestart',nz,{passive:false});document.addEventListener('gesturechange',nz,{passive:false});document.addEventListener('gestureend',nz,{passive:false});document.addEventListener('touchmove',e=>{if(e.touches&&e.touches.length>1)e.preventDefault()},{passive:false});document.addEventListener('dblclick',e=>{e.preventDefault()},{passive:false})}catch(e){}
+/* 🔤 글자 정렬 보정: 일부 PC 브라우저에서 이모지·굵은 글씨의 가운데/오른쪽 정렬이 틀어져서, 폭을 직접 재서 왼쪽 정렬로 그려요 */
+try{(()=>{const P=CanvasRenderingContext2D.prototype,F=P.fillText,K=P.strokeText,M=P.measureText;let C=new Map();const clr=()=>{C=new Map()};try{document.fonts&&document.fonts.addEventListener('loadingdone',clr)}catch(e){}
+const wid=(c,t)=>{const k=c.font+'\u0001'+t;let w=C.get(k);if(w==null){w=M.call(c,t).width;if(C.size>4000)C=new Map();C.set(k,w)}return w};
+const wrap=f=>function(t,x,y,mw){const a=this.textAlign;if(a==='left'||a==='start'||this.direction==='rtl'){return mw==null?f.call(this,t,x,y):f.call(this,t,x,y,mw)}
+t=String(t);let w=wid(this,t);if(mw!=null&&w>mw)w=mw;const dx=a==='center'?w/2:(a==='right'||a==='end')?w:0;this.textAlign='left';try{return mw==null?f.call(this,t,x-dx,y):f.call(this,t,x-dx,y,mw)}finally{this.textAlign=a}};
+P.fillText=wrap(F);P.strokeText=wrap(K)})()}catch(e){}
 {
 const W=960,H=540,GROUND=470,KEY='enhance_road_rpg_v1';
 const cv=document.getElementById('cv');let ctx=cv.getContext('2d');
@@ -12235,6 +12241,7 @@ if(x==='tcx'){ixSend(T.u,'tcx',{tid:T.tid});return tradeEnd('교환을 취소했
 });
 /* ---------- 업데이트 소식 ---------- */
 const PATCH=[
+{id:'p20261220y',d:'12월 20일',t:'🔤 글자 깨짐 수정',items:['🔤 일부 PC에서 <b>머리 위 이름표</b>(❄️ 2026 겨울 한정 등) 글씨가 풍선 밖으로 삐져나오던 문제를 고쳤어요.','🏷️ 같은 이유로 틀어져 보이던 <b>포털 이름 · 스킬 칸 숫자 · 안내 글씨</b> 등도 제자리에 나와요.']},
 {id:'p20261220x',d:'12월 20일',t:'☁️ 천공의 거신 조정',items:['💠 <b>거신의 심장</b>을 못 부쉈을 때 거신이 회복하는 양을 <b>최대 체력의 6% → 3%</b>로 줄였어요.','⏱️ 심장이 너무 자주 나오지 않게 <b>최소 60초</b> 간격으로 나와요. (전에는 40초)','👊 심장을 부수는 데 필요한 공격 횟수를 <b>1명당 14번 → 10번</b>으로 줄이고, 쓰러진 사람 몫은 빼고 세요.','🛡️ 거신의 <b>방어력을 20%</b> 낮췄어요.']},
 {id:'p20261220w',d:'12월 20일',t:'🎉 천공의 거신 오픈 기념 · 하루 5번',items:['🎉 <b>천공의 거신</b> 오픈 기념! <b>12월 21일(월) 오전 6시(베트남) · 오전 8시(한국)</b>까지 거신 도전 횟수가 <b>하루 2번 → 5번</b>으로 늘어나요.','⏰ 한국 시간 자정이 지나면 횟수가 다시 채워져요. 이벤트가 끝나면 원래대로 하루 2번이에요.']},
 {id:'p20261220v',d:'12월 20일',t:'☁️ 천공의 거신 입장 Lv.1650부터',items:['☁️ <b>천공의 거신</b> 레이드를 이제 <b>Lv.1650</b>부터 도전할 수 있어요! (환생한 캐릭터는 지금처럼 레벨과 상관없이 입장)','👥 파티 <b>2~10명</b> · 하루 <b>2번</b> 등 나머지 규칙은 그대로예요. 레이드 NPC → 거신 카드에서 확인하세요.']},
@@ -13978,7 +13985,7 @@ addEventListener('pagehide',()=>{save();cloudSave(true)});addEventListener('befo
 }
 </script>
 <div id="verBar" hidden style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;background:#1c2140;border:1px solid #ffcf4a;color:#fff;border-radius:12px;padding:10px 14px;font:14px 'Noto Sans KR',sans-serif;box-shadow:0 8px 30px #0008">새 버전이 나왔어요. <button type="button" style="margin-left:8px;background:#ffcf4a;color:#1c0f05;border:0;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer" onclick="location.replace(location.pathname+'?v='+Date.now())">지금 업데이트</button></div>
-<script>(function(){var B='8c22c3b41529';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
+<script>(function(){var B='fe41c9945a66';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
 if(first&&!sessionStorage.getItem('upd_'+m[1])){sessionStorage.setItem('upd_'+m[1],'1');location.replace(location.pathname+'?v='+m[1]);return}document.getElementById('verBar').hidden=false}catch(e){}}
 setTimeout(function(){chk(true)},300);setInterval(function(){chk(false)},180000)})();</script>
 </body>
