@@ -596,7 +596,7 @@ const RAIDS=[
 {id:'r33',n:'라그나로크',min:9999,max:9999,set:'펜리르',mat:'끊어진 사슬',mc:'#a8b8d0',it:24,mi:30,nw:1,tr:['enr','pierce'],am:1.45,hm:1.2,rw:1.8,dx:2,boss:{n:'각성한 종말의 늑대 펜리르',type:'dragon',c:'#3a3a50',lk:'fenrir'}},
 {id:'r34',n:'창조의 심연',min:9999,max:9999,set:'창조주',mat:'창조의 불씨',mc:'#e0c8ff',it:24,mi:32,nw:1,tr:['regen','shd','psn'],am:1.6,hm:1.3,rw:2.2,dx:2.5,boss:{n:'각성한 창조주의 그림자',type:'dragon',c:'#2a1a4a',lk:'creator'}},
 {id:'anc',n:'고대룡의 둥지',min:9999,max:9999,anc:1,set:'고대룡',mat:'고대룡의 비늘',mc:'#ff9a3a',it:24,mi:32,nw:1,tr:['enr'],am:1.7,hm:3,rw:1,dx:0,lives:3,tm:30,boss:{n:'태초의 고대룡 벨제로스',type:'dragon',c:'#7a2410',lk:'ancdragon',sc:2.4}},
-{id:'sky',n:'천공의 거신',min:9999,max:9999,sky:1,set:'거신',mat:'거신의 파편',mc:'#7fe8ff',it:24,mi:21,nw:1,tr:['enr'],am:1.6,hm:3,rw:1,dx:0,lives:3,tm:30,boss:{n:'하늘을 받친 거신 아틀라스',type:'golem',c:'#8b88ac',lk:'skygiant',sc:2.2}}].map(R=>{let mi=0;MAPS.forEach((M,i)=>{if(M.req<=R.min+25)mi=i});return Object.assign(R,{mi:R.mi!=null?R.mi:mi,it:R.it!=null?R.it:Math.min(23,mi+1)})});
+{id:'sky',n:'천공의 거신',min:9999,max:9999,sky:1,set:'거신',mat:'거신의 파편',mc:'#7fe8ff',it:24,mi:21,nw:1,tr:['enr'],am:1.4,hm:2,rw:1,dx:0,lives:3,tm:30,boss:{n:'하늘을 받친 거신 아틀라스',type:'golem',c:'#8b88ac',lk:'skygiant',sc:2.2}}].map(R=>{let mi=0;MAPS.forEach((M,i)=>{if(M.req<=R.min+25)mi=i});return Object.assign(R,{mi:R.mi!=null?R.mi:mi,it:R.it!=null?R.it:Math.min(23,mi+1)})});
 const RAID_TRD={enr:'🔥 광폭화: 1분마다 공격력 ×1.5 (누적)',shd:'🛡️ 보호막: 40초마다 최대 체력 6%의 보호막 · 12초 안에 못 깨면 체력 10% 회복',psn:'☠️ 독 오라: 매초 내 최대 HP의 1~2.8%가 깎여요 (HP 1에서 멈춰요)',pierce:'🗡️ 방어 관통: 내 방어 효과의 60%를 무시해요',regen:'💚 재생: 매초 최대 체력의 0.2~0.44% 회복'};
 function rdSp(R){return!!(R&&(R.anc||R.sky))}
 const ANC_PLATS=[{x:0,y:470,w:960},{x:40,y:360,w:190},{x:200,y:250,w:160},{x:700,y:345,w:210}],RAID_ANC=RAIDS.findIndex(R=>R.anc),RAID_SKY=RAIDS.findIndex(R=>R.sky),RAID_NX=RAIDS.filter(R=>!rdSp(R)).length,SKY_PLATS=[{x:0,y:470,w:960},{x:50,y:350,w:200},{x:710,y:350,w:200},{x:370,y:235,w:220},{x:262,y:292,w:96},{x:602,y:292,w:96},{x:415,y:358,w:130}];/* 4~6: 심장 발판으로 올라가는 디딤 발판 */
@@ -633,6 +633,8 @@ const PT_MAX=10,PT_HUNT=4;
 function raidCP(){const me=cpOf(ST),P0=IX.party;if(!P0||P0.members.length<2)return me;let mx=me;for(const m of P0.members){const c=m.u===NET.uid?me:lpv(m.u,'cp');if(c>mx)mx=c}return Math.round(mx)}
 /* 보스 체력은 파티원 전투력의 「합」 기준 (약한 친구를 데려가도 보스가 약해지지 않게) */
 function raidHC(){const me=cpOf(ST),P0=IX.party;if(!P0||P0.members.length<2)return me;let t=0,n=0;for(const m of P0.members){const c=m.u===NET.uid?me:lpv(m.u,'cp');if(c>0){t+=c;n++}}return n>=2?Math.round(Math.max(t*.85,raidCP())):me}
+/* 보스 방어력은 파티 「평균」 전투력 기준 (센 사람 한 명 때문에 다른 파티원 공격이 안 박히지 않게) */
+function raidAvgCP(){const me=cpOf(ST),P0=IX.party;if(!P0||P0.members.length<2)return me;let t=0,n=0;for(const m of P0.members){const c=m.u===NET.uid?me:lpv(m.u,'cp');if(c>0){t+=c;n++}}return n?Math.round(t/n):me}
 const raidToday=()=>{const d=kstDay();let h=7;for(let i=0;i<d.length;i++)h=(h*31+d.charCodeAt(i))>>>0;return h%RAID_NX};
 const raidRecIdx=()=>{const L=raidPartyLv(),i=RAIDS.findIndex(R=>L>=R.min&&L<=R.max);return i>=0?i:L>RAIDS[RAID_NX-1].max?RAID_NX-1:0};
 function setCounts(){const c={};for(const s of SLOT_ORDER){const it=S.equip[s];if(it&&it.set&&(it.grow||raidOf(it.set)))c[it.set]=(c[it.set]|0)+1}return c}
@@ -2050,7 +2052,7 @@ dirty=1;
 }catch(e){}
 }
 function mobStats(t,k,b){if(S.raid&&!S.town&&!WB){const Rd=S.raid,DF=RDIFF[rdfOf(Rd)],RR=curRaid()||{},n=clamp(Rd.ps|0,1,PT_MAX),cp=Math.max(1000,+Rd.cp||cpOf(ST)),ea=cp/19,mh=cp*.1,base=raidBossStats(myRaidIdx());
-if(b)return{hp:Math.round((+Rd.hc>0?Math.max(+Rd.hc,cp)/19:ea*(1+.8*(n-1)))*2200*1.1*DF.hp*(RR.hm||1)*(rdSp(RR)?6/Math.min(6,n):1)),atk:Math.round(mh*DF.hpa*1.5*1.1*(RR.am||1)),def:Math.round(ea*.12*(RR.sky?SKY_DM:1)),exp:base.exp,gold:base.gold};
+if(b)return{hp:Math.round((+Rd.hc>0?Math.max(+Rd.hc,cp)/19:ea*(1+.8*(n-1)))*2200*1.1*DF.hp*(RR.hm||1)*(rdSp(RR)?6/Math.min(6,n):1)),atk:Math.round(mh*DF.hpa*1.5*1.1*(RR.am||1)),def:Math.round((+Rd.ca>0?Math.min(+Rd.ca,cp):cp)/19*.12*(RR.sky?SKY_DM:1)),exp:base.exp,gold:base.gold};
 return{hp:Math.round(ea*8*1.1*Math.min(2,DF.hp)),atk:Math.round(mh*DF.hpa*.5*1.1*(RR.am||1)),def:Math.round(ea*.06),exp:Math.round(base.exp/60),gold:Math.round(base.gold/60)}}const r0=mobStats0(t,k,b);if(rbOn()){const R=rbMul(rbF());r0.hp=Math.round(r0.hp*R.hp);r0.atk=Math.round(r0.atk*R.atk);r0.def=Math.round(r0.def*R.def);r0.exp=Math.round(r0.exp*R.exp);r0.gold=Math.round(r0.gold*R.gold)}if(!S.raid&&!WB&&!TOWER)r0.atk=Math.round(r0.atk*mobDx(t));return r0}
 // 사냥터 몬스터 공격력 보정: 높은 사냥터일수록 캐릭터 HP가 훨씬 빨리 커져서 몬스터가 거의 안 아팠어요 → 그 레벨 전설 +10(1차 전직) 기준 한 대에 HP 약 1.2%가 되게 (레이드·월드보스·탑 제외)
 const MOB_DX=[1,1,1,1,1,1.26,1.56,1.95,2.45,2.92,3.34,3.83,4.4,5.1,5.91,6.86,7.96,9.25,10.74,12.49,14.51,16.85,19.58,22.77,26.43,30.77,35.71,41.52,48.19,56.07,65.22,75.95,88.24],mobDx=t=>{t=Math.max(0,t|0);const n=MOB_DX.length-1;return t<=n?MOB_DX[t]:MOB_DX[n]*Math.pow(1.16,t-n)};
@@ -2583,7 +2585,7 @@ function raidEnter(ri,F){ri=clamp(ri|0,0,RAIDS.length-1);const why=raidCanEnter(
 if(R.anc)ancUse();else if(R.sky)skyUse();else{if(S.rDay!==kstDay()){S.rDay=kstDay();S.rUsed=0}if((S.rUsed|0)<RAID_DAY)S.rUsed=(S.rUsed|0)+1;else S.raidBonus=Math.max(0,(S.raidBonus|0)-1)}
 const df=rdSp(R)?3:F?clamp(F.df|0,0,3):rdSel(),DF=RDIFF[df],room=F&&typeof F.room==='string'?F.room.replace(/[^a-z0-9-]/g,'').slice(0,40):(R.id+'d'+df+'-'+String(IX.party?'p'+IX.party.pid:'s'+(NET.uid||'solo')).toLowerCase().replace(/[^a-z0-9]/g,'')).slice(0,31)+'-'+Date.now().toString(36);
 if(IX.trade){ixSend(IX.trade.u,'tcx',{tid:IX.trade.tid});tradeEnd('마을을 떠나서 교환이 취소되었어요.','#ff5d6c')}
-closeNpc();S.raid={i:ri,room,df,lives:R.lives||DF.lives,t0:Date.now(),cd:4,spawned:0,done:0,ps:IX.party?Math.max(1,IX.party.members.length):1,cp:raidCP(),hc:raidHC(),me:cpOf(ST)};S.map=R.mi;S.zone=0;S.town=false;setPlats();SND.step=0;mobs=[];projs=[];eatk=[];NET.remotes={};boss=null;queue=[];
+closeNpc();S.raid={i:ri,room,df,lives:R.lives||DF.lives,t0:Date.now(),cd:4,spawned:0,done:0,ps:IX.party?Math.max(1,IX.party.members.length):1,cp:raidCP(),hc:raidHC(),ca:raidAvgCP(),me:cpOf(ST)};S.map=R.mi;S.zone=0;S.town=false;setPlats();SND.step=0;mobs=[];projs=[];eatk=[];NET.remotes={};boss=null;queue=[];
 joinMap();P.x=160;P.dir=1;P.y=GROUND;P.vy=0;P.plat=0;P.hp=ST.hp;P.mp=ST.mp;P.inv=3;flash=.4;shake=.3;sfx('boss');
 log(`<b style="color:#ff6a3d">${R.anc?'🐉':R.sky?'☁️':'⚔️'} 레이드 입장: ${R.n}</b> ${R.anc?`<b style="color:${ANC_C}">[${ANC_PMIN}~${ANC_PMAX}인 · 하루 ${ANC_DAY}번 중 ${ANC_DAY-ancLeft()}번째]</b>`:R.sky?`<b style="color:${SKY_C}">[${ANC_PMIN}~${ANC_PMAX}인 · 하루 ${skyDayN()}번 중 ${skyDayN()-skyLeft()}번째]</b>`:`<b style="color:${DF.c}">[${DF.n}]</b>`} · 목숨 ${R.lives||DF.lives}개 · 제한 시간 ${R.tm||DF.tm||RAID_TIME/60}분`+(IX.party&&IX.party.members.length>1?(isLeader()?' · 👥 파티원도 함께 입장해요!':' · 파티장과 같은 방이에요.'):''));if(!F&&IX.party&&isLeader()&&IX.party.members.length>1){const W={room,u:{}};NET.rgWait=W;for(const m of IX.party.members)if(m.u!==NET.uid){W.u[m.u]=m.nk||ixNick(m.u);ixSend(m.u,'rgo',{pid:IX.party.pid,ri,df,room,t:S.raid.t0})}
 setTimeout(()=>{if(NET.rgWait!==W)return;const L=Object.values(W.u);NET.rgWait=null;if(L.length)log(`👥 <b>${L.map(esc).join(', ')}</b>님이 응답이 없어요. 접속이 끊겼거나 옛 버전일 수 있어요 — 새로고침한 뒤 파티장이 레이드에 있는 동안 마을에 있으면 자동으로 따라 들어와요.`,'#ff8a3d')},10000)}save();dirty=1}
@@ -12242,6 +12244,7 @@ if(x==='tcx'){ixSend(T.u,'tcx',{tid:T.tid});return tradeEnd('교환을 취소했
 });
 /* ---------- 업데이트 소식 ---------- */
 const PATCH=[
+{id:'p20261220zc',d:'12월 20일',t:'☁️ 거신 난이도 낮춤 · 레이드 방어력 파티 평균',items:['☁️ <b>천공의 거신</b>이 고대룡보다 쉬워지도록 <b>체력 ×3 → ×2</b>, <b>공격력 ×1.6 → ×1.4</b>로 낮췄어요.','🛡️ 모든 레이드 보스의 <b>방어력</b>이 이제 파티원 중 가장 센 사람이 아니라 <b>파티 평균 전투력</b>을 기준으로 정해져요. 센 친구와 함께 가도 내 공격이 잘 들어가요.']},
 {id:'p20261220zb',d:'12월 20일',t:'🎁 거신 도전 횟수 초기화',items:['🎁 오늘 <b>천공의 거신</b> 도전 횟수를 <b>모두 다시 채워 드렸어요</b>! 오픈 기념으로 다시 <b>5번</b> 도전할 수 있어요.']},
 {id:'p20261220za',d:'12월 20일',t:'☁️ 거신 보상 강화',items:['💠 <b>천공의 거신</b>을 잡으면 받는 <b>신의 파편</b>이 <b>50~100개 → 100~200개</b>로 늘었어요.','💰 <b>🔮 신의 핵</b> 대신 이제 <b>골드</b>를 함께 받아요! 내 레벨 사냥터에서 약 20분 사냥한 만큼이에요.','🎁 파편과 골드는 클리어할 때마다 <b>둘 다</b> 들어와요.']},
 {id:'p20261220z',d:'12월 20일',t:'☁️ 거신 디딤 발판 추가',items:['🪜 <b>천공의 거신</b>에 디딤 발판 3개가 생겼어요! 맨 위 발판 <b>양옆 계단 2개</b>와 <b>가운데 낮은 발판</b>을 밟고 💠 심장이 나오는 맨 위로 쉽게 올라갈 수 있어요.']},
@@ -13989,7 +13992,7 @@ addEventListener('pagehide',()=>{save();cloudSave(true)});addEventListener('befo
 }
 </script>
 <div id="verBar" hidden style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;background:#1c2140;border:1px solid #ffcf4a;color:#fff;border-radius:12px;padding:10px 14px;font:14px 'Noto Sans KR',sans-serif;box-shadow:0 8px 30px #0008">새 버전이 나왔어요. <button type="button" style="margin-left:8px;background:#ffcf4a;color:#1c0f05;border:0;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer" onclick="location.replace(location.pathname+'?v='+Date.now())">지금 업데이트</button></div>
-<script>(function(){var B='57faf9d18b2d';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
+<script>(function(){var B='75ff9f187429';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
 if(first&&!sessionStorage.getItem('upd_'+m[1])){sessionStorage.setItem('upd_'+m[1],'1');location.replace(location.pathname+'?v='+m[1]);return}document.getElementById('verBar').hidden=false}catch(e){}}
 setTimeout(function(){chk(true)},300);setInterval(function(){chk(false)},180000)})();</script>
 </body>
