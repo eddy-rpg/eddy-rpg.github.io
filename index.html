@@ -244,9 +244,9 @@ delete:async()=>{try{await r.remove()}catch(e){throw errOf(e)}},
 onSnapshot:(next,err)=>{const cb=s=>{const v=s.val();NB.add(nbSz(v)+path.length+90);next(dsnap(path,v))};r.on('value',cb,e=>err&&err(errOf(e)));return()=>r.off('value',cb)},
 collection:p=>coll(path+'/'+p)}}
 function coll(path,q){q=q||{};
-const build=()=>{let r=fdb.ref(path);if(q.ob)r=r.orderByChild(q.ob);if(q.lim)r=q.dir==='desc'?r.limitToLast(q.lim):r.limitToFirst(q.lim);return r};
+const build=()=>{let r=fdb.ref(path);if(q.ob)r=r.orderByChild(q.ob);if(q.sa!=null)r=r.startAt(q.sa);if(q.lim)r=q.dir==='desc'?r.limitToLast(q.lim):r.limitToFirst(q.lim);return r};
 const qs=s=>{const docs=[];s.forEach(c=>{docs.push(dsnap(path+'/'+c.key,c.val()))});if(q.dir==='desc')docs.reverse();return{docs,size:docs.length,empty:!docs.length,docChanges:()=>[],metadata:{fromCache:false,hasPendingWrites:false}}};
-return{path,where:()=>coll(path,q),orderBy:(f,d)=>coll(path,Object.assign({},q,{ob:f,dir:d||'asc'})),limit:n=>coll(path,Object.assign({},q,{lim:n})),
+return{path,where:()=>coll(path,q),orderBy:(f,d)=>coll(path,Object.assign({},q,{ob:f,dir:d||'asc'})),limit:n=>coll(path,Object.assign({},q,{lim:n})),startAt:v=>coll(path,Object.assign({},q,{sa:v})),
 get:async()=>{const sn=await build().get();NB.add(nbSz(sn.val())+path.length+90);return qs(sn)},
 onSnapshot:(next,err)=>{const r=build();let pv=null;const cb=s=>{const v=s.val()||{},nj={};let b=0;for(const k in v){const a=nbSz(v[k]);nj[k]=a===0?'':JSON.stringify(v[k]);if(!pv||pv[k]!==nj[k])b+=a+k.length+60}if(pv)for(const k in pv)if(!(k in nj))b+=k.length+40;pv=nj;NB.add(b+(b?90:0));next(qs(s))};r.on('value',cb,e=>err&&err(errOf(e)));return()=>r.off('value',cb)},
 doc:id=>doc(path+'/'+(id||fdb.ref(path).push().key)),add:async d=>{const k=fdb.ref(path).push().key;await doc(path+'/'+k).set(d);return doc(path+'/'+k)}}}
@@ -1863,7 +1863,7 @@ if(!CLOUD.savesAt&&!CLOUD.savesBusy)admLoadSaves();
 const sel=CLOUD.sel&&CLOUD.saves.find(x=>x.id===CLOUD.sel);if(sel&&CLOUD.draft)return adminDetail(sel);
 const q=CLOUD.search.trim(),rows=CLOUD.saves.filter(r=>r&&r.data&&(!q||String(r.nick||'').includes(q)));
 const n=CLOUD.notice&&CLOUD.notice.on?String(CLOUD.notice.text||''):'';
-return`<div class="sec">운영 · 마스터 도구</div><div class="card" style="margin-bottom:12px"><div class="st">👥 플레이어 저장 데이터 ${CLOUD.savesBusy?'받는 중…':CLOUD.savesAt?`<b>${Math.max(0,Math.round((Date.now()-CLOUD.savesAt)/60000))}분 전</b>에 받음 (${CLOUD.saves.length}명)`:'아직 안 받음'} · 실시간이 아니라 열 때만 받아요</div><div class="acts"><button class="btn sm" data-a="admReload" ${CLOUD.savesBusy?'disabled':''}>🔄 새로고침</button></div></div>${watchCard()}${nbCard()}
+return`<div class="sec">운영 · 마스터 도구</div><div class="card" style="margin-bottom:12px"><div class="st">👥 플레이어 저장 데이터 ${CLOUD.savesBusy?'받는 중…':CLOUD.savesAt?`<b>${Math.max(0,Math.round((Date.now()-CLOUD.savesAt)/60000))}분 전</b>에 받음 (${CLOUD.saves.length}명 · 이번에 새로 받은 ${CLOUD.savesGot|0}명)`:'아직 안 받음'} · 실시간이 아니라 열 때만 받아요</div><div class="acts"><button class="btn sm" data-a="admReload" ${CLOUD.savesBusy?'disabled':''}>🔄 새로고침</button><button class="btn sm" data-a="admReloadAll" ${CLOUD.savesBusy?'disabled':''} title="보관한 목록을 버리고 처음부터 다시 받아요">전체 다시 받기</button></div></div>${watchCard()}${nbCard()}
 <div class="card" style="margin-bottom:12px;border-color:#ffcf4a66"><div class="nm">⚖️ 밸런스 점검</div><div class="st" style="margin:2px 0 6px">장비 서열 · 재료 사용처 · 레벨별 몬스터 강함을 한 번에 확인해요. 패치 전후로 눌러 보세요. (운영자만 보여요)</div><button class="btn sm primary" data-a="admBal">⚖️ 밸런스 점검 실행</button></div>
 <div class="card" style="margin-bottom:12px"><div class="nm">전체 공지</div><div class="st" style="margin:2px 0 6px">${n?'현재 공지: '+esc(n):'게시 중인 공지가 없어요.'}</div>
 <textarea id="admNotice" class="txt" maxlength="200" rows="2" placeholder="모든 플레이어 화면에 띄울 공지 (200자)"></textarea>
@@ -1901,7 +1901,20 @@ const out={game:'강화의 길',ver:1,at:Date.now(),saves,ranking:await g('ranki
 const d=new Date(),pad=n=>String(n).padStart(2,'0'),name=`강화의길_백업_${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}_${pad(d.getHours())}${pad(d.getMinutes())}.json`;
 const url=URL.createObjectURL(new Blob([JSON.stringify(out)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),5000);
 try{localStorage.setItem(BK_AUTO+'_at',String(Date.now()))}catch(e){}log(`${auto?'자동 ':''}백업 파일을 저장했어요 (${Object.keys(saves).length}명) · ${name}`,'#5fe08a');if(tab==='admin')dirty=1}
-async function admLoadSaves(){if(!CLOUD.owner||!NET.db||CLOUD.savesBusy)return;CLOUD.savesBusy=1;if(!(CLOUD.saves&&CLOUD.saves.length))CLOUD.savesState='loading';dirty=1;const t=setTimeout(()=>{if(CLOUD.savesState==='loading'){CLOUD.savesState='slow';dirty=1}},10000);try{const sn=await NET.db.collection('saves').orderBy('at','desc').limit(500).get();CLOUD.saves=sn.docs.map(d=>Object.assign({},d.data()||{},{id:d.id}));CLOUD.savesState='ok';CLOUD.savesAt=Date.now()}catch(e){if(!(CLOUD.saves&&CLOUD.saves.length))CLOUD.savesState='error'}finally{clearTimeout(t);CLOUD.savesBusy=0;if(tab==='admin')dirty=1}}
+/* 📉 운영자 저장 목록: 내 PC(IndexedDB)에 보관해 두고, 그 뒤로 저장한 사람만 받아요 (Firebase 무료 한도 아끼기) */
+const ADM_IDB='rpgAdm',admIdb=()=>new Promise((res,rej)=>{try{const q=indexedDB.open(ADM_IDB,1);q.onupgradeneeded=()=>{try{q.result.createObjectStore('kv')}catch(e){}};q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)}catch(e){rej(e)}});
+async function admIdbGet(){try{const db=await admIdb();return await new Promise(res=>{const t=db.transaction('kv','readonly').objectStore('kv').get('saves_'+NET.uid);t.onsuccess=()=>res(t.result||null);t.onerror=()=>res(null)})}catch(e){return null}}
+async function admIdbPut(v){try{const db=await admIdb();await new Promise(res=>{const t=db.transaction('kv','readwrite');t.objectStore('kv').put(v,'saves_'+NET.uid);t.oncomplete=()=>res();t.onerror=()=>res()})}catch(e){}}
+async function admLoadSaves(full){if(!CLOUD.owner||!NET.db||CLOUD.savesBusy)return;CLOUD.savesBusy=1;if(!(CLOUD.saves&&CLOUD.saves.length))CLOUD.savesState='loading';dirty=1;const t=setTimeout(()=>{if(CLOUD.savesState==='loading'){CLOUD.savesState='slow';dirty=1}},10000);
+try{let base=null;if(!full){if(CLOUD.saves&&CLOUD.saves.length&&CLOUD.savesMax)base={list:CLOUD.saves,maxAt:CLOUD.savesMax,full:CLOUD.savesFull||0};else base=await admIdbGet()}
+const now=Date.now();let list,fullAt,got=0;
+if(base&&Array.isArray(base.list)&&base.list.length&&+base.maxAt>0&&now-(+base.full||0)<7*864e5){
+const sn=await NET.db.collection('saves').orderBy('at','asc').startAt(+base.maxAt-15*60e3).get();const M=new Map(base.list.map(r=>[r.id,r]));
+for(const d of sn.docs){M.set(d.id,Object.assign({},d.data()||{},{id:d.id}));got++}list=[...M.values()];fullAt=+base.full||0}
+else{const sn=await NET.db.collection('saves').orderBy('at','desc').limit(500).get();list=sn.docs.map(d=>Object.assign({},d.data()||{},{id:d.id}));got=list.length;fullAt=now}
+list=list.filter(r=>r&&r.id).sort((a,b)=>(+b.at||0)-(+a.at||0)).slice(0,500);let mx=0;for(const r of list)if(+r.at>mx)mx=+r.at;
+CLOUD.saves=list;CLOUD.savesMax=mx;CLOUD.savesFull=fullAt;CLOUD.savesGot=got;CLOUD.savesState='ok';CLOUD.savesAt=now;admIdbPut({list,maxAt:mx,full:fullAt,at:now})}
+catch(e){if(!(CLOUD.saves&&CLOUD.saves.length))CLOUD.savesState='error'}finally{clearTimeout(t);CLOUD.savesBusy=0;if(tab==='admin')dirty=1}}
 function admAutoBackup(){try{if(localStorage.getItem(BK_AUTO)==='off')return;const last=+localStorage.getItem(BK_AUTO+'_at')||0;if(new Date(last).toDateString()===new Date().toDateString())return}catch(e){return}
 if(!CLOUD.savesAt)admLoadSaves();const t=setInterval(()=>{if(CLOUD.savesState==='ok'&&CLOUD.savesAt){clearInterval(t);admMakeBackup(true)}},2000);setTimeout(()=>clearInterval(t),60000)}
 function admPickBackup(){const inp=document.createElement('input');inp.type='file';inp.accept='.json,application/json';inp.onchange=async()=>{const f=inp.files&&inp.files[0];if(!f)return;try{const j=JSON.parse(await f.text());if(!j||!j.saves)throw 0;
@@ -1968,6 +1981,7 @@ async function admAction(a,b){
 if(!CLOUD.owner||!NET.db)return;const uid=CLOUD.sel;
 try{
 if(a==='admReload'){await admLoadSaves();return}
+if(a==='admReloadAll'){await admLoadSaves(true);return}
 if(a==='admSel'){const r=CLOUD.saves.find(x=>x.id===b.dataset.id);if(!r)return;try{const sn=await NET.db.doc('saves/'+r.id).get();if(sn.exists){const nd=sn.data()||{};for(const k in nd)r[k]=nd[k]}}catch(e){}CLOUD.moveTo='';CLOUD.armMove=null;CLOUD.sel=r.id;CLOUD.draft=JSON.parse(JSON.stringify(r.data));CLOUD.ops=newOps();CLOUD.dirtyDraft=false;CLOUD.armReset=null;panel.scrollTop=0}
 else if(a==='admBack'){CLOUD.sel=null;CLOUD.draft=null;CLOUD.moveTo=''}
 else if(a==='admNotice'){const t=document.getElementById('admNotice').value.trim().slice(0,200);if(!t)return;await NET.db.doc('admin/notice').set({on:true,text:t,at:Date.now(),id:Date.now().toString(36)});log('공지를 보냈어요.','#5fe08a')}
@@ -14006,7 +14020,7 @@ addEventListener('pagehide',()=>{save();cloudSave(true)});addEventListener('befo
 }
 </script>
 <div id="verBar" hidden style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;background:#1c2140;border:1px solid #ffcf4a;color:#fff;border-radius:12px;padding:10px 14px;font:14px 'Noto Sans KR',sans-serif;box-shadow:0 8px 30px #0008">새 버전이 나왔어요. <button type="button" style="margin-left:8px;background:#ffcf4a;color:#1c0f05;border:0;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer" onclick="location.replace(location.pathname+'?v='+Date.now())">지금 업데이트</button></div>
-<script>(function(){var B='46931a3a709e';async function chk(first){try{var D=location.pathname.replace(/[^/]*$/,''),m=null;try{var r=await fetch(D+'v.txt?_='+Date.now(),{cache:'no-store'});if(r.ok){var v=(await r.text()).trim();if(/^[0-9a-f]{12}$/.test(v))m=[v,v]}}catch(e){}if(!m){var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});m=t.match(/var B='([0-9a-f]{12})'/)}if(!m||m[1]===B)return;
+<script>(function(){var B='bdc30360e474';async function chk(first){try{var D=location.pathname.replace(/[^/]*$/,''),m=null;try{var r=await fetch(D+'v.txt?_='+Date.now(),{cache:'no-store'});if(r.ok){var v=(await r.text()).trim();if(/^[0-9a-f]{12}$/.test(v))m=[v,v]}}catch(e){}if(!m){var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});m=t.match(/var B='([0-9a-f]{12})'/)}if(!m||m[1]===B)return;
 if(first&&!sessionStorage.getItem('upd_'+m[1])){sessionStorage.setItem('upd_'+m[1],'1');location.replace(location.pathname+'?v='+m[1]);return}document.getElementById('verBar').hidden=false}catch(e){}}
 setTimeout(function(){chk(true)},300);setInterval(function(){chk(false)},180000)})();</script>
 </body>
