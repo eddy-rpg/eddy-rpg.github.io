@@ -599,7 +599,7 @@ const RAIDS=[
 {id:'sky',n:'천공의 거신',min:9999,max:9999,sky:1,set:'거신',mat:'거신의 파편',mc:'#7fe8ff',it:24,mi:21,nw:1,tr:['enr'],am:1.6,hm:3,rw:1,dx:0,lives:3,tm:30,boss:{n:'하늘을 받친 거신 아틀라스',type:'golem',c:'#8b88ac',lk:'skygiant',sc:2.2}}].map(R=>{let mi=0;MAPS.forEach((M,i)=>{if(M.req<=R.min+25)mi=i});return Object.assign(R,{mi:R.mi!=null?R.mi:mi,it:R.it!=null?R.it:Math.min(23,mi+1)})});
 const RAID_TRD={enr:'🔥 광폭화: 1분마다 공격력 ×1.5 (누적)',shd:'🛡️ 보호막: 40초마다 최대 체력 6%의 보호막 · 12초 안에 못 깨면 체력 10% 회복',psn:'☠️ 독 오라: 매초 내 최대 HP의 1~2.8%가 깎여요 (HP 1에서 멈춰요)',pierce:'🗡️ 방어 관통: 내 방어 효과의 60%를 무시해요',regen:'💚 재생: 매초 최대 체력의 0.2~0.44% 회복'};
 function rdSp(R){return!!(R&&(R.anc||R.sky))}
-const ANC_PLATS=[{x:0,y:470,w:960},{x:40,y:360,w:190},{x:200,y:250,w:160},{x:700,y:345,w:210}],RAID_ANC=RAIDS.findIndex(R=>R.anc),RAID_SKY=RAIDS.findIndex(R=>R.sky),RAID_NX=RAIDS.filter(R=>!rdSp(R)).length,SKY_PLATS=[{x:0,y:470,w:960},{x:50,y:350,w:200},{x:710,y:350,w:200},{x:370,y:235,w:220}];
+const ANC_PLATS=[{x:0,y:470,w:960},{x:40,y:360,w:190},{x:200,y:250,w:160},{x:700,y:345,w:210}],RAID_ANC=RAIDS.findIndex(R=>R.anc),RAID_SKY=RAIDS.findIndex(R=>R.sky),RAID_NX=RAIDS.filter(R=>!rdSp(R)).length,SKY_PLATS=[{x:0,y:470,w:960},{x:50,y:350,w:200},{x:710,y:350,w:200},{x:370,y:235,w:220},{x:262,y:292,w:96},{x:602,y:292,w:96},{x:415,y:358,w:130}];/* 4~6: 심장 발판으로 올라가는 디딤 발판 */
 const SKY_C='#7fe8ff',SKY_DAY0=2,SKY_EV_END=Date.UTC(2026,11,20,23,0,0),skyDayN=()=>Date.now()<SKY_EV_END?5:SKY_DAY0,skyEvOn=()=>Date.now()<SKY_EV_END,SKY_SC=4,SKY_HS=3,SKY_HEAL=.03,SKY_CNEED=10,SKY_CCD=60000,SKY_DM=.8,SKY_K={sslam:3,ssweep:3.4,sinhale:4.6,sclap:3,scrack:3.6,score:12},SKY_CORE={x:480,y:235},skyLeft=()=>Math.max(0,skyDayN()-(S.sDay===kstDay()?S.sUsed|0:0)),skyUse=()=>{if(S.sDay!==kstDay()){S.sDay=kstDay();S.sUsed=0}S.sUsed=(S.sUsed|0)+1},skyOn=()=>!!(S.raid&&!S.town&&curRaid()&&curRaid().sky);
 /* 🐉 고대룡 레이드: 6인 기준 · 용 몸 접촉 피해 없음(발 구르기는 패턴으로) · 하루 3번 · 클리어 시 환생의 결정 10~30 */
 const ANC_C='#ff9a3a',ANC_PMIN=2,ANC_PMAX=10,ANC_DAY=3,ANC_EGH=8,ancLeft=()=>Math.max(0,ANC_DAY-(S.aDay===kstDay()?S.aUsed|0:0)),ancUse=()=>{if(S.aDay!==kstDay()){S.aDay=kstDay();S.aUsed=0}S.aUsed=(S.aUsed|0)+1};
@@ -12241,6 +12241,7 @@ if(x==='tcx'){ixSend(T.u,'tcx',{tid:T.tid});return tradeEnd('교환을 취소했
 });
 /* ---------- 업데이트 소식 ---------- */
 const PATCH=[
+{id:'p20261220z',d:'12월 20일',t:'☁️ 거신 디딤 발판 추가',items:['🪜 <b>천공의 거신</b>에 디딤 발판 3개가 생겼어요! 맨 위 발판 <b>양옆 계단 2개</b>와 <b>가운데 낮은 발판</b>을 밟고 💠 심장이 나오는 맨 위로 쉽게 올라갈 수 있어요.']},
 {id:'p20261220y',d:'12월 20일',t:'🔤 글자 깨짐 수정',items:['🔤 일부 PC에서 <b>머리 위 이름표</b>(❄️ 2026 겨울 한정 등) 글씨가 풍선 밖으로 삐져나오던 문제를 고쳤어요.','🏷️ 같은 이유로 틀어져 보이던 <b>포털 이름 · 스킬 칸 숫자 · 안내 글씨</b> 등도 제자리에 나와요.']},
 {id:'p20261220x',d:'12월 20일',t:'☁️ 천공의 거신 조정',items:['💠 <b>거신의 심장</b>을 못 부쉈을 때 거신이 회복하는 양을 <b>최대 체력의 6% → 3%</b>로 줄였어요.','⏱️ 심장이 너무 자주 나오지 않게 <b>최소 60초</b> 간격으로 나와요. (전에는 40초)','👊 심장을 부수는 데 필요한 공격 횟수를 <b>1명당 14번 → 10번</b>으로 줄이고, 쓰러진 사람 몫은 빼고 세요.','🛡️ 거신의 <b>방어력을 20%</b> 낮췄어요.']},
 {id:'p20261220w',d:'12월 20일',t:'🎉 천공의 거신 오픈 기념 · 하루 5번',items:['🎉 <b>천공의 거신</b> 오픈 기념! <b>12월 21일(월) 오전 6시(베트남) · 오전 8시(한국)</b>까지 거신 도전 횟수가 <b>하루 2번 → 5번</b>으로 늘어나요.','⏰ 한국 시간 자정이 지나면 횟수가 다시 채워져요. 이벤트가 끝나면 원래대로 하루 2번이에요.']},
@@ -13985,7 +13986,7 @@ addEventListener('pagehide',()=>{save();cloudSave(true)});addEventListener('befo
 }
 </script>
 <div id="verBar" hidden style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;background:#1c2140;border:1px solid #ffcf4a;color:#fff;border-radius:12px;padding:10px 14px;font:14px 'Noto Sans KR',sans-serif;box-shadow:0 8px 30px #0008">새 버전이 나왔어요. <button type="button" style="margin-left:8px;background:#ffcf4a;color:#1c0f05;border:0;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer" onclick="location.replace(location.pathname+'?v='+Date.now())">지금 업데이트</button></div>
-<script>(function(){var B='fe41c9945a66';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
+<script>(function(){var B='c899f044a15f';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
 if(first&&!sessionStorage.getItem('upd_'+m[1])){sessionStorage.setItem('upd_'+m[1],'1');location.replace(location.pathname+'?v='+m[1]);return}document.getElementById('verBar').hidden=false}catch(e){}}
 setTimeout(function(){chk(true)},300);setInterval(function(){chk(false)},180000)})();</script>
 </body>
