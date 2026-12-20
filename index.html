@@ -8,6 +8,9 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="강화의 길">
 <meta name="theme-color" content="#0e1120">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>강화의 길 RPG</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
@@ -12248,6 +12251,7 @@ if(x==='tcx'){ixSend(T.u,'tcx',{tid:T.tid});return tradeEnd('교환을 취소했
 });
 /* ---------- 업데이트 소식 ---------- */
 const PATCH=[
+{id:'p20261221d',d:'12월 21일',t:'📱 앱 아이콘',items:['📱 <b>강화의 길 전용 아이콘</b>이 생겼어요! 휴대폰에서 <b>홈 화면에 추가</b>하면 도트 검 아이콘으로 바로 켤 수 있고, 주소창 없이 전체 화면으로 열려요.','💻 PC 크롬·엣지에서는 주소창 오른쪽 <b>앱 설치</b> 버튼으로 바탕화면에 설치할 수 있어요.','🍎 아이폰은 사파리 <b>공유 버튼 → 홈 화면에 추가</b>를 눌러 주세요.']},
 {id:'p20261221c',d:'12월 21일',t:'🐾 소환물은 내 화면에만',items:['🐾 소환사 등이 부르는 <b>소환물</b>은 이제 <b>소환한 본인 화면에만</b> 보여요. 다른 사람 화면이 덜 복잡해지고, 소환물 공격은 지금처럼 그대로 들어가요.']},
 {id:'p20261221b',d:'12월 21일',t:'🔎 내 캐릭터 찾기 · ✨ 스킬 이펙트 진하기',items:['🔶 내 닉네임 칸에 <b>금색 테두리</b>가 생겨서 사람이 많아도 내 캐릭터를 찾기 쉬워요.','▼ <b>레이드</b>에서는 내 머리 위에 <b>금색 화살표</b>가 떠요. (둘 다 내 화면에서만 보여요)','✨ <b>[정보] 탭 → 화면</b>에 <b>내 스킬 이펙트 진하기</b>(10~100%)가 생겼어요. 낮추면 내 스킬이 반투명해져서 캐릭터와 몬스터가 잘 보여요.']},
 {id:'p20261221a',d:'12월 21일',t:'💨 넉백 절반',items:['💨 이제 <b>어디서든</b> 맞았을 때 <b>밀려나고 튀어 오르는 정도</b>가 절반으로 줄었어요. 발판에서 덜 떨어져요.','☁️ 거신의 🖐️ 쓸어내기 · 🌬️ 들이마시기에 밀려나는 힘도 절반이 됐어요.']},
@@ -14000,7 +14004,7 @@ addEventListener('pagehide',()=>{save();cloudSave(true)});addEventListener('befo
 }
 </script>
 <div id="verBar" hidden style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;background:#1c2140;border:1px solid #ffcf4a;color:#fff;border-radius:12px;padding:10px 14px;font:14px 'Noto Sans KR',sans-serif;box-shadow:0 8px 30px #0008">새 버전이 나왔어요. <button type="button" style="margin-left:8px;background:#ffcf4a;color:#1c0f05;border:0;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer" onclick="location.replace(location.pathname+'?v='+Date.now())">지금 업데이트</button></div>
-<script>(function(){var B='a01636175ccc';async function chk(first){try{var D=location.pathname.replace(/[^/]*$/,''),m=null;try{var r=await fetch(D+'v.txt?_='+Date.now(),{cache:'no-store'});if(r.ok){var v=(await r.text()).trim();if(/^[0-9a-f]{12}$/.test(v))m=[v,v]}}catch(e){}if(!m){var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});m=t.match(/var B='([0-9a-f]{12})'/)}if(!m||m[1]===B)return;
+<script>(function(){var B='56a27c3fcf5b';async function chk(first){try{var D=location.pathname.replace(/[^/]*$/,''),m=null;try{var r=await fetch(D+'v.txt?_='+Date.now(),{cache:'no-store'});if(r.ok){var v=(await r.text()).trim();if(/^[0-9a-f]{12}$/.test(v))m=[v,v]}}catch(e){}if(!m){var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});m=t.match(/var B='([0-9a-f]{12})'/)}if(!m||m[1]===B)return;
 if(first&&!sessionStorage.getItem('upd_'+m[1])){sessionStorage.setItem('upd_'+m[1],'1');location.replace(location.pathname+'?v='+m[1]);return}document.getElementById('verBar').hidden=false}catch(e){}}
 setTimeout(function(){chk(true)},300);setInterval(function(){chk(false)},180000)})();</script>
 </body>
