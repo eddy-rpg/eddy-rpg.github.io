@@ -497,7 +497,7 @@ const RAID_TRD={enr:'🔥 광폭화: 1분마다 공격력 ×1.5 (누적)',shd:'�
 const ANC_PLATS=[{x:0,y:470,w:960},{x:40,y:360,w:190},{x:200,y:250,w:160},{x:700,y:345,w:210}],RAID_ANC=RAIDS.findIndex(R=>R.anc),RAID_NX=RAIDS.filter(R=>!R.anc).length;
 /* 🐉 고대룡 레이드: 6인 기준 · 하루 3번 · 클리어 시 환생의 결정 10~30 */
 const ANC_C='#ff9a3a',ANC_PMIN=2,ANC_PMAX=10,ANC_DAY=3,ANC_EGH=8,ancLeft=()=>Math.max(0,ANC_DAY-(S.aDay===kstDay()?S.aUsed|0:0)),ancUse=()=>{if(S.aDay!==kstDay()){S.aDay=kstDay();S.aUsed=0}S.aUsed=(S.aUsed|0)+1};
-const ANC_PD=['🌋 <b>화산 낙하</b> — 화면 전체가 불바다! 금빛 <b>빛 기둥</b> 안에 서 있어야 살아요','👁️ <b>고대룡의 시선</b> — 3초 뒤 용이 노려봐요. 그 순간 <b>용에게 등을 돌리고</b> 있어야 해요 (마주 보면 큰 피해 + 기절)','🔥 <b>반쪽 브레스</b> — 왼쪽/오른쪽 절반이 불타요. 반대편으로! 좌우가 연달아 바뀌기도 해요','🧊 <b>얼음 숨결</b> — 「움직이지 마!」 동안 <b>이동·점프·공격</b>을 하면 얼어붙어요 (자동 사냥도 꺼 두세요)','🥚 <b>용의 알</b> — 알 5개가 생겨요. 15초 안에 <b>알 옆에서 공격</b>해 모두 깨세요. 남은 알만큼 용이 회복하고 분노해요','☄️ <b>운석 표식</b> — 표식 받은 사람 자리에 운석이 떨어져요. <b>표식 받은 사람은 파티원에게서 떨어지기!</b>','🦷 <b>물어뜯기</b> — 고대룡이 몸을 뒤로 젖히고 입이 붉게 빛나면 곧 앞으로 돌진해 물어요. <b>머리 앞에서 떨어지세요</b>','💥 <b>도약 내려찍기</b> — 하늘로 뛰어올랐다 쾅! 착지 순간 <b>바닥에 있으면</b> 큰 피해 + 기절 → 발판 위로','🐾 고대룡은 쿵쿵 <b>걸어 다녀요</b>. 때리려면 머리 쪽으로 따라가세요','⚡ 체력 50% 아래: 패턴이 <b>두 개씩 겹쳐서</b> 와요 · 20% 아래 <b>고대의 분노</b>: 바위가 쏟아지고 패턴이 더 빨라져요'];
+const ANC_PD=['🌋 <b>화산 낙하</b> — 화면 전체가 불바다! 금빛 <b>빛 기둥</b> 안에 서 있어야 살아요','👁️ <b>고대룡의 시선</b> — 3초 뒤 용이 노려봐요. 그 순간 <b>용에게 등을 돌리고</b> 있어야 해요 (마주 보면 큰 피해 + 기절)','🔥 <b>반쪽 브레스</b> — 왼쪽/오른쪽 절반이 불타요. 반대편으로! 좌우가 연달아 바뀌기도 해요','🧊 <b>얼음 숨결</b> — 「움직이지 마!」 동안 <b>이동·점프·공격</b>을 하면 얼어붙어요 (자동 사냥도 꺼 두세요)','🥚 <b>용의 알</b> — 알 5개가 생겨요. 15초 안에 <b>알 옆에서 공격</b>해 모두 깨세요. 남은 알만큼 용이 회복하고 분노해요','☄️ <b>운석 표식</b> — 표식 받은 사람 자리에 운석이 떨어져요. <b>표식 받은 사람은 파티원에게서 떨어지기!</b>','🦷 <b>물어뜯기</b> — 고대룡이 몸을 뒤로 젖히고 입이 붉게 빛나면 곧 앞으로 돌진해 물어요. <b>머리 앞에서 떨어지거나 높은 발판으로!</b>','💥 <b>도약 내려찍기</b> — 하늘로 뛰어올랐다 쾅! 착지 순간 <b>바닥에 있으면</b> 큰 피해 + 기절 → 발판 위로','🐾 고대룡은 쿵쿵 <b>걸어 다녀요</b>. 때리려면 머리 쪽으로 따라가세요','⚡ 체력 50% 아래: 패턴이 <b>두 개씩 겹쳐서</b> 와요 · 20% 아래 <b>고대의 분노</b>: 바위가 쏟아지고 패턴이 더 빨라져요'];
 const rdP=()=>{if(!S.rdp||typeof S.rdp!=='object')S.rdp={};return S.rdp};
 const rdexChance=(R,df)=>Math.min(100,Math.round([15,30,50,75][clamp(df|0,0,3)]*(R&&R.nw?.6:1)+10*(rdP()[R&&R.id]|0)));
 const RD_CAP=[.15,.2,.28,.3];/* 레이드 한 방 피해 상한 (최대 HP 대비) */
@@ -2687,7 +2687,7 @@ if(e.t<=0&&!e.done){e.done=1;if(e.al&&!e.hit&&alive)text(P.x,P.y-90,'✔ 잘 참
 if(k==='amark'){if(!e.done&&e.t<=.3){e.done=1;shake=.5;sfx('boom');const me=ancMe(),mine=e.u.includes(me);
 for(const u of e.u){const q=ancPos(u);if(q)fx.push({k:'wave',x:q.x,y:q.y,t:.6})}
 if(alive){if(mine)ancHit(.25);else if(e.u.some(u=>{const q=ancPos(u);return q&&Math.abs(q.x-P.x)<130&&Math.abs(q.y-P.y)<90})){ancHit(.45);text(P.x,P.y-90,'☄️ 운석에 휘말렸어요!','#ff5d6c',17,1.2)}}}return}
-if(k==='abite'){if(!e.done&&e.T-e.t>=1.12){e.done=1;shake=.45;sfx('boom');const E=ancEye(),mx=E.x-70,my=E.y+54;if(alive&&Math.abs(P.x-(mx-30))<120&&P.y>my-160&&P.y<=GROUND+5){ancHit(.38,mx);text(P.x,P.y-90,'🦷 물렸어요!','#ff5d6c',18,1.2)}}return}
+if(k==='abite'){if(!e.done&&e.T-e.t>=1.12){e.done=1;shake=.45;sfx('boom');const E=ancEye(),mx=E.x-70,my=E.y+54;if(alive&&Math.abs(P.x-(mx-30))<110&&P.y>=my-30&&P.y<=GROUND+5){ancHit(.38,mx);text(P.x,P.y-90,'🦷 물렸어요!','#ff5d6c',18,1.2)}}return}
 if(k==='aleap'){if(!e.done&&e.T-e.t>=1.6){e.done=1;shake=.9;flash=.3;sfx('slam');fx.push({k:'wave',x:ancX0()+330,y:GROUND,t:.7});if(alive&&P.onG&&P.plat===0){if(ancHit(.4,ancX0()+300))ail('stn',1.2);text(P.x,P.y-90,'💥 착지 충격!','#ff8a3d',18,1.2)}}return}
 if(k==='aegg'){if(e.t<=0&&!e.fin){e.fin=1;const rem=e.eg.filter(g=>!g.b).length;
 if(rem){text(W/2,240,`🐣 알 ${rem}개가 부화했어요! 고대룡이 회복하고 분노해요`,'#ff5d3a',22,2.2);shake=.5;if(alive)ancHit(Math.min(.6,.12*rem),W/2);if(isHost()&&boss&&!boss.dying){boss.hp=Math.min(boss.maxhp,boss.hp+Math.round(boss.maxhp*.04*rem));boss.hv=(boss.hv|0)+1;boss.ancRg=Date.now()+20000}}
@@ -2714,34 +2714,99 @@ const ANC_DR={p:["010000","1a0a03","892910","c36a16","381602","7a2d02","060603",
 let ANC_HT=null;function ancGlow(){const T=ANC_HT;if(!T||!ancOn()||ANC_HY>300)return;ANC_HT=null;ctx.save();ctx.globalCompositeOperation='lighter';const f=(T.gz?1:.5)*(.8+.2*Math.sin(T.t*2.2)),c=T.gz||T.rage?'255,60,30':'255,180,60',ex=T.ex,ey=T.ey;const g=ctx.createRadialGradient(ex,ey,0,ex,ey,70);g.addColorStop(0,`rgba(${c},${.5*f})`);g.addColorStop(1,`rgba(${c},0)`);ctx.fillStyle=g;ctx.beginPath();ctx.arc(ex,ey,70,0,7);ctx.fill();const lg=ctx.createLinearGradient(ex-180,0,ex+180,0);lg.addColorStop(0,`rgba(${c},0)`);lg.addColorStop(.5,`rgba(${c},${.8*f})`);lg.addColorStop(1,`rgba(${c},0)`);ctx.fillStyle=lg;ctx.fillRect(ex-180,ey-2,360,4);ctx.restore()}
 /* 고대룡 움직임: 걷기는 시계 기준(모든 사람이 같은 위치), 물어뜯기·도약은 패턴 이벤트 기준 */
 function ancWalk(){const T=(Date.now()/1000)%22;if(T<6)return[0,0];if(T<10){const u=(T-6)/4;return[-190*(u*u*(3-2*u)),1]}if(T<16)return[-190,0];if(T<20){const u=(T-16)/4;return[-190*(1-u*u*(3-2*u)),1]}return[0,0]}
-function ancAct(){let dx=0,dy=0,cr=0,air=0,lean=0;for(const e of eatk){if(!e.anc)continue;const el=e.T-e.t;
-if(e.k==='abite'){if(el<1)lean=dx=26*Math.min(1,el/.6);else if(el<1.25)dx=26-146*((el-1)/.25);else dx=-120*Math.max(0,1-(el-1.25)/.55)}
+function ancAct(){let dx=0,dy=0,cr=0,air=0,lean=0,lg=0;for(const e of eatk){if(!e.anc)continue;const el=e.T-e.t;
+if(e.k==='abite'){if(el<1)lean=dx=26*Math.min(1,el/.6);else if(el<1.25){dx=26-146*((el-1)/.25);lg=(el-1)/.25}else{dx=-120*Math.max(0,1-(el-1.25)/.55);lg=Math.max(0,1-(el-1.25)/.55)}}
 if(e.k==='aleap'){if(el<.6){cr=1}else if(el<1.6){const u=(el-.6);dy=-300*Math.sin(Math.PI*u);dx=-150*u;air=1}else{dx=-150*Math.max(0,1-(el-1.6)/1)}}}
-return{dx,dy,cr,air,lean}}
+return{dx,dy,cr,air,lean,lg}}
 const ancDx=()=>ancWalk()[0]+ancAct().dx;
 let ANC_STEP=-1;
-let ANC_SC=null,ANC_BOB=0;
+/* 고대룡 컷아웃 리그: 스프라이트(좌우 반전된 173×103)를 부위별로 잘라 관절마다 회전 */
+const ANC_RIG={
+M:40,
+parts:[ /* [이름, 다각형, 피벗] — 앞에 있는 것이 우선 */
+['jaw',[[6,58],[33,55],[37,61],[33,75],[6,75],[0,66]],[33,58],{r:0}],
+['head',[[0,20],[39,20],[41,42],[40,56],[36,62],[33,55],[6,58],[0,62]],[39,50],{r:11}],
+['legA',[[28,75],[49,73],[50,103],[26,103]],[40,77],{r:8}],
+['legB',[[49,73],[80,73],[82,103],[50,103]],[64,77],{r:8}],
+['legC',[[86,76],[108,76],[109,103],[86,103]],[97,78],{r:8}],
+['legD',[[108,76],[127,76],[127,103],[109,103]],[117,79],{r:8}],
+['tail',[[127,74],[173,74],[173,103],[127,103]],[128,92],{r:9}],
+['wing',[[40,0],[135,0],[165,50],[165,82],[148,82],[130,60],[112,47],[96,43],[80,41],[64,45],[52,41],[44,31],[40,22]],[85,46],{y:37}],
+],
+order:['under','wing','tail','legC','legA','body','legD','legB','head','jaw'],
+};
+function ancRigBuild(src){const w=src.width,h=src.height,g0=src.getContext('2d'),d=g0.getImageData(0,0,w,h).data,R=ANC_RIG;
+const inP=(x,y,P)=>{let c=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const [xi,yi]=P[i],[xj,yj]=P[j];if(((yi>y)!==(yj>y))&&(x<(xj-xi)*(y-yi)/(yj-yi)+xi))c=!c}return c};
+const own=new Int8Array(w*h).fill(-1);for(let y=0;y<h;y++)for(let x=0;x<w;x++){if(d[(y*w+x)*4+3]<128)continue;for(let k=0;k<R.parts.length;k++)if(inP(x+.5,y+.5,R.parts[k][1])){own[y*w+x]=k;break}}
+const keep=i=>{const k=own[i];if(k<0)return true;const o=R.parts[k][3]||{},x=i%w,y=(i/w)|0,pv=R.parts[k][2];if(o.y!=null)return y>=o.y;return o.r>0&&Math.hypot(x+.5-pv[0],y+.5-pv[1])<o.r};
+const mk=k=>{const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d'),im=g.createImageData(w,h);for(let i=0;i<w*h;i++)if((k===-1?keep(i):own[i]===k)&&d[i*4+3]>=128){im.data[i*4]=d[i*4];im.data[i*4+1]=d[i*4+1];im.data[i*4+2]=d[i*4+2];im.data[i*4+3]=255}g.putImageData(im,0,0);return c};
+const U=document.createElement('canvas');U.width=w;U.height=h;{const g=U.getContext('2d'),im=g.createImageData(w,h);for(let i=0;i<w*h;i++){const y=(i/w)|0;if(y>=68&&d[i*4+3]>=128){im.data[i*4]=d[i*4]*.45;im.data[i*4+1]=d[i*4+1]*.42;im.data[i*4+2]=d[i*4+2]*.4;im.data[i*4+3]=255}}g.putImageData(im,0,0)}
+const P={under:{c:U,pv:[0,0]},body:{c:mk(-1),pv:[0,0]}};R.parts.forEach((p,k)=>P[p[0]]={c:mk(k),pv:p[2]});
+const off=document.createElement('canvas');off.width=w+R.M*2;off.height=h+R.M*2;return{P,off,w,h}}
+/* 자세: s = {t, walk, roar(0~1), lean(0~1), lunge(0~1), crouch, air, gaze, dead} */
+function ancPose(s){const t=s.t,D=Math.PI/180,o={};const ph=t*5.2;
+const bob=s.air?0:s.crouch?2:s.walk?Math.round(Math.abs(Math.sin(ph))*1.6):Math.round((Math.sin(t*1.7)+1)*.6);
+o.body=[0,bob,0];o.under=[0,0,0];
+let ha=Math.sin(t*1.1)*3*D,hx=0,hy=0;
+if(s.walk)ha+=Math.sin(ph*2)*2*D;
+if(s.roar>0){ha+=s.roar*16*D+Math.sin(t*40)*s.roar*1.5*D}
+if(s.lean>0){ha+=s.lean*10*D;hx+=s.lean*2}
+if(s.lunge>0){ha-=s.lunge*9*D;hx-=s.lunge*4;hy+=s.lunge*2}
+if(s.gaze){ha-=4*D}
+if(s.air)ha+=8*D;
+if(s.dead)ha-=s.dead*25*D;
+o.head=[hx,bob+hy,ha];
+let ja=-(2+Math.sin(t*1.9)*2)*D;if(s.roar>0)ja-=s.roar*30*D;if(s.lean>0)ja-=s.lean*26*D;if(s.lunge>0)ja-=(s.lunge<.7?30:5)*D;if(s.air)ja-=14*D;
+o.jaw=[hx,bob+hy,ha+ja,1];
+let wf=Math.sin(t*2.2)*.06,wa=Math.sin(t*2.2)*2*D;
+if(s.walk){wf=Math.sin(t*4.4)*.1;wa=Math.sin(t*4.4)*3*D}
+if(s.roar>0||s.air){const k=s.air?1:s.roar;wf=Math.sin(t*11)*.28*k+.05;wa=Math.sin(t*11)*7*D*k}
+if(s.crouch){wf=-.2;wa=-4*D}
+if(s.dead){wf=-.25*s.dead;wa=-8*D*s.dead}
+o.wing=[0,bob,wa,0,wf];
+let ta=Math.sin(t*1.3)*5*D;if(s.walk)ta+=Math.sin(ph)*5*D;if(s.air)ta-=14*D+Math.sin(t*6)*6*D;if(s.roar>0)ta+=Math.sin(t*9)*6*D*s.roar;
+o.tail=[0,bob,ta];
+let la=0,lb=0,lc=0,ld=0;
+if(s.walk){la=Math.sin(ph)*8*D;lb=-la;lc=-Math.sin(ph)*7*D;ld=-lc}
+if(s.crouch){la=lb=12*D;lc=ld=-12*D}
+if(s.air){la=lb=-12*D;lc=ld=12*D}
+if(s.lunge>0){la-=s.lunge*10*D;lb-=s.lunge*14*D}
+o.legA=[0,0,la];o.legB=[0,0,lb];o.legC=[0,0,lc];o.legD=[0,0,ld];
+return o}
+function ancRigDraw(rig,pose,tint){const R=ANC_RIG,g=rig.off.getContext('2d');g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,rig.off.width,rig.off.height);g.imageSmoothingEnabled=false;
+for(const n of R.order){const p=rig.P[n],q=pose[n]||[0,0,0];const [px,py]=p.pv;g.setTransform(1,0,0,1,0,0);g.translate(R.M+(q[0]||0),R.M+(q[1]||0));
+if(n==='jaw'){const hp=rig.P.head.pv,ha=pose.head?pose.head[2]:0;g.translate(hp[0],hp[1]);g.rotate(ha);g.translate(-hp[0],-hp[1]);g.translate(px,py);g.rotate(q[2]-ha);g.translate(-px,-py)}
+else if(n==='wing'){g.translate(px,py);g.rotate(q[2]||0);g.scale(1,1+(q[4]||0));g.translate(-px,-py)}
+else if(n!=='body'&&n!=='under'){g.translate(px,py);g.rotate(q[2]||0);g.translate(-px,-py)}
+g.drawImage(p.c,0,0)}
+g.setTransform(1,0,0,1,0,0);
+if(tint){for(const [c,a] of tint){if(a<=0)continue;g.globalCompositeOperation='source-atop';g.globalAlpha=a;g.fillStyle=c;g.fillRect(0,0,rig.off.width,rig.off.height)}g.globalCompositeOperation='source-over';g.globalAlpha=1}
+return rig.off}
+/* 머리 기준 점(눈·입)을 리그 좌표로 */
+function ancRigPt(rig,pose,x,y,jaw){const hp=rig.P.head.pv,q=pose.head;let a=q[2],X=x-hp[0],Y=y-hp[1];let rx=hp[0]+X*Math.cos(a)-Y*Math.sin(a),ry=hp[1]+X*Math.sin(a)+Y*Math.cos(a);return[rx+q[0],ry+q[1]]}
+let ANC_SC=null,ANC_BOB=0,ANC_POSE=null;
 function ancSpr(){if(ANC_SC)return ANC_SC;const A='0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ',w=173,h=ANC_DR.r.length;
 const mk=f=>{const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d'),im=g.createImageData(w,h);ANC_DR.r.forEach((r,y)=>{let x=0,i=0;while(i<r.length){const ch=r[i];let n=1;if(r[i+1]==='~'){n=A.indexOf(r[i+2]);i+=3}else i++;if(ch!=='.'){const hx=ANC_DR.p[A.indexOf(ch)-1]||'000000',col=f||[parseInt(hx.slice(0,2),16),parseInt(hx.slice(2,4),16),parseInt(hx.slice(4),16)];for(let k=0;k<n;k++){const X=w-1-(x+k);if(X<0||X>=w)continue;const o=(y*w+X)*4;im.data[o]=col[0];im.data[o+1]=col[1];im.data[o+2]=col[2];im.data[o+3]=255}}x+=n}});g.putImageData(im,0,0);return c};
-ANC_SC={n:mk(),w:mk([255,255,255]),r:mk([255,50,20]),w0:w,h0:h};return ANC_SC}
+ANC_SC={n:mk(),w0:w,h0:h};ANC_SC.rig=ancRigBuild(ANC_SC.n);return ANC_SC}
 const ANC_S=4,ancX0=()=>Math.round((W-610+ancDx())/ANC_S)*ANC_S,ancY0=()=>GROUND-ANC_DR.r.length*ANC_S+8+Math.round(ANC_HY)+Math.round(ancAct().dy/ANC_S)*ANC_S;
-const ancEye=()=>({x:ancX0()+21.5*ANC_S,y:ancY0()+(ANC_BOB||0)+44.5*ANC_S});
+const ancHeadPt=(x,y)=>{const sp=ANC_SC;if(sp&&ANC_POSE){const q=ancRigPt(sp.rig,ANC_POSE,x,y);return{x:ancX0()+q[0]*ANC_S,y:ancY0()+q[1]*ANC_S}}return{x:ancX0()+x*ANC_S,y:ancY0()+y*ANC_S}};
+const ancEye=()=>ancHeadPt(21.5,44.5);
 function ancHead(){if(!ancOn())return;const now=performance.now(),dt=Math.min(.1,ANC_LT?(now-ANC_LT)/1000:0);ANC_LT=now;const Rd=S.raid,b=boss&&!boss.dying&&boss.lk==='ancdragon'?boss:null;
 const tgt=b?0:Rd.done?560:520;ANC_HY+=(tgt-ANC_HY)*Math.min(1,dt*(Rd.done?.7:1.4));ANC_JAW=Math.max(0,ANC_JAW-dt*.6);if(ANC_HY>500)return;
 const t=now/1000,hr=b&&b.maxhp>0?b.hp/b.maxhp:1,rage=hr<.5,gz=eatk.some(q=>q.anc&&q.k==='agaze'&&!q.done),sp=ancSpr(),Sc=ANC_S,w=sp.w0,h=sp.h0,X0=ancX0(),Y0=ancY0(),split=76,roar=ANC_JAW>.25;
-const WK=ancWalk(),AC=ancAct(),walking=WK[1]&&!AC.air,stp=Math.floor(t*2.2);ANC_BOB=AC.air?0:AC.cr?2*Sc:roar?(Math.floor(t*14)%2)*Sc:walking?(stp%2)*Sc:(Math.floor(t*1.6)%2)*Sc;const bob=ANC_BOB,pulse=.55+.45*Math.sin(t*2.2),legX=walking?((stp%2)?Sc:-Sc):0,fl=AC.air||roar?.24*Math.sin(t*10):AC.cr?-.18:walking?.1*Math.sin(t*4.4):.07*Math.sin(t*2.2),WR=40,WC=38;
+const WK=ancWalk(),AC=ancAct(),walking=WK[1]&&!AC.air,stp=Math.floor(t*5.2/Math.PI),pulse=.55+.45*Math.sin(t*2.2);
+const pose=ANC_POSE=ancPose({t,walk:walking?1:0,roar:roar?Math.min(1,ANC_JAW*1.6):0,lean:AC.lean>0?Math.min(1,AC.lean/26):0,lunge:AC.lg||0,crouch:AC.cr?1:0,air:AC.air?1:0,gaze:gz?1:0,dead:Rd.done?Math.min(1,ANC_HY/120):0});const bob=pose.body[1]*Sc;
 if(walking&&stp!==ANC_STEP&&b){ANC_STEP=stp;shake=Math.max(shake,.07);for(let i=0;i<4;i++)fx.push({k:'sp',x:X0+(40+(stp%2)*260+i*12)*1,y:GROUND-2,vx:(rnd()-.5)*80,vy:-40-rnd()*40,t:.35,c:'#d8d0c0'})}
 if(AC.air){const sh=Math.max(.2,1+AC.dy/300);ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();ctx.ellipse(X0+330,GROUND+2,260*sh,18*sh,0,0,7);ctx.fill()}
 {const g=ctx.createRadialGradient(X0+330,Y0+200,30,X0+330,Y0+200,460);g.addColorStop(0,`rgba(${rage?90:50},6,4,.55)`);g.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=g;ctx.fillRect(X0-140,Y0-260,W-X0+200,GROUND-Y0+260)}
-const draw=(c,a)=>{if(a<=0)return;ctx.globalAlpha=a;ctx.drawImage(c,0,split,w,h-split,X0+legX,Y0+split*Sc,w*Sc,(h-split)*Sc);ctx.drawImage(c,0,WR,w,split-WR,X0,Y0+bob+WR*Sc,w*Sc,(split-WR)*Sc);ctx.drawImage(c,0,0,WC,WR,X0,Y0+bob,WC*Sc,WR*Sc);const hh=Math.round(WR*(1+fl))*Sc;ctx.drawImage(c,WC,0,w-WC,WR,X0+WC*Sc,Y0+bob+WR*Sc-hh,(w-WC)*Sc,hh);ctx.globalAlpha=1};
-const sm=ctx.imageSmoothingEnabled;ctx.imageSmoothingEnabled=false;draw(sp.n,1);if(rage)draw(sp.r,.1+.12*pulse);if(b&&b.hitT>0)draw(sp.w,Math.min(.55,b.hitT*2));ctx.imageSmoothingEnabled=sm;
-const E=ancEye(),mx=X0+4*Sc,my=Y0+bob+58*Sc;ANC_HT={ex:E.x,ey:E.y,gz,rage,t};
+{const off=ancRigDraw(sp.rig,pose,[[ '#ff3214',rage?.1+.12*pulse:0],['#ffffff',b&&b.hitT>0?Math.min(.55,b.hitT*2):0]]),M=ANC_RIG.M,sm=ctx.imageSmoothingEnabled;ctx.imageSmoothingEnabled=false;ctx.drawImage(off,X0-M*Sc,Y0-M*Sc,off.width*Sc,off.height*Sc);ctx.imageSmoothingEnabled=sm}
+const E=ancEye(),MO=ancHeadPt(4,58),mx=MO.x,my=MO.y;ANC_HT={ex:E.x,ey:E.y,gz,rage,t};
 ctx.save();ctx.globalCompositeOperation='lighter';{const c=gz||rage?'255,50,20':'255,200,60',g=ctx.createRadialGradient(E.x,E.y,0,E.x,E.y,22);g.addColorStop(0,`rgba(${c},.9)`);g.addColorStop(1,`rgba(${c},0)`);ctx.fillStyle=g;ctx.beginPath();ctx.arc(E.x,E.y,22,0,7);ctx.fill()}
 if(AC.lean>0){const g=ctx.createRadialGradient(mx,my,2,mx,my,70);g.addColorStop(0,`rgba(255,40,30,${.5+.4*pulse})`);g.addColorStop(1,'rgba(255,0,0,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(mx,my,70,0,7);ctx.fill()}
 {const o=Math.min(1,ANC_JAW*1.5);if(o>.05){const g=ctx.createRadialGradient(mx+20,my,4,mx+20,my,120*o+30);g.addColorStop(0,`rgba(255,230,140,${.8*o})`);g.addColorStop(.4,`rgba(255,110,20,${.6*o})`);g.addColorStop(1,'rgba(120,10,0,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(mx+20,my,120*o+30,0,7);ctx.fill();
 for(let i=0;i<14;i++){const p=(t*1.4+i/14)%1;ctx.globalAlpha=(1-p)*o;ctx.fillStyle=i%3?'#ffb040':'#ff4a10';const s=Math.max(Sc,Math.round((3+p*7)/Sc)*Sc);ctx.fillRect(Math.round((mx-p*220+Math.sin(i*2.7+t*6)*8)/Sc)*Sc,Math.round((my+Math.sin(i*1.9)*30*p)/Sc)*Sc,s,s)}ctx.globalAlpha=1}}
 ctx.restore();
-for(let i=0;i<6;i++){const p=(t*.45+i/6)%1;ctx.globalAlpha=(1-p)*.35;ctx.fillStyle=i%3?'#3a2e2e':'#ff7a2a';const s=Math.max(Sc,Math.round((i%3?6+p*16:3)/Sc)*Sc);ctx.fillRect(Math.round((X0+8*Sc-p*60+Math.sin(t*2+i)*6)/Sc)*Sc,Math.round((Y0+bob+48*Sc-p*80)/Sc)*Sc,s,s)}ctx.globalAlpha=1;
+for(let i=0;i<6;i++){const p=(t*.45+i/6)%1;ctx.globalAlpha=(1-p)*.35;ctx.fillStyle=i%3?'#3a2e2e':'#ff7a2a';const s=Math.max(Sc,Math.round((i%3?6+p*16:3)/Sc)*Sc);const NS=ancHeadPt(8,48);ctx.fillRect(Math.round((NS.x-p*60+Math.sin(t*2+i)*6)/Sc)*Sc,Math.round((NS.y-p*80)/Sc)*Sc,s,s)}ctx.globalAlpha=1;
 if(rage&&b)for(let i=0;i<10;i++){const p=(t*.4+i/10)%1;ctx.globalAlpha=(1-p)*.85;ctx.fillStyle=i%2?'#ffb03a':'#ff5a1a';ctx.fillRect(Math.round((X0+40+i*60+Math.sin(t+i)*16)/Sc)*Sc,Math.round((Y0+300-p*320)/Sc)*Sc,Sc,Sc)}ctx.globalAlpha=1;
 {const yT=Y0-20;for(let i=1;i<plats.length;i++){const p=plats[i];if(p.x+p.w<X0||p.x>X0+w*Sc||p.y<yT)continue;ctx.save();ctx.globalAlpha=.28;ctx.fillStyle='#e8eef8';rr(p.x,p.y,p.w,16,6);ctx.fill();ctx.globalAlpha=.9;ctx.strokeStyle='#fff6d8';ctx.lineWidth=2;ctx.setLineDash([10,6]);ctx.beginPath();ctx.moveTo(p.x+4,p.y+1);ctx.lineTo(p.x+p.w-4,p.y+1);ctx.stroke();ctx.setLineDash([]);ctx.globalAlpha=.55;ctx.strokeStyle='rgba(255,246,216,.6)';ctx.lineWidth=1;rr(p.x,p.y,p.w,16,6);ctx.stroke();ctx.restore()}}}
 function ancCard(){const R=RAIDS[RAID_ANC];if(!R)return'';const why=raidCanEnter(RAID_ANC),left=ancLeft();
@@ -11899,6 +11964,7 @@ if(x==='tcx'){ixSend(T.u,'tcx',{tid:T.tid});return tradeEnd('교환을 취소했
 });
 /* ---------- 업데이트 소식 ---------- */
 const PATCH=[
+{id:'p20261220i',d:'12월 20일',t:'🐉 고대룡이 살아 움직여요',items:['🦴 고대룡의 <b>머리 · 턱 · 날개 · 다리 · 꼬리</b>가 따로따로 움직여요. 걸을 때 다리가 번갈아 내딛고, 포효할 때 고개를 쳐들고 입을 크게 벌려요.','🦷 물어뜯기는 머리를 내리꽂으며 물어요. <b>높은 발판으로 올라가거나 머리 앞에서 벗어나면</b> 피할 수 있어요.']},
 {id:'p20261220h',d:'12월 20일',t:'🐉 고대룡 레이드 인원 · 수정',items:['👥 고대룡 레이드 입장 인원이 <b>2~10명</b>으로 바뀌었어요. (혼자는 입장할 수 없어요)','💪 체력은 그대로 <b>6명 기준</b>이고, 6명보다 많이 오면 인원만큼 늘어나요.','🧊 「얼음 숨결 · 움직이지 마!」 때 고대룡에게 맞아 <b>밀려나기만 해도 얼어붙던</b> 문제를 고쳤어요.']},
 {id:'p20261220g',d:'12월 20일',t:'🎁 시즌 뽑기 전용 NPC',items:['🎁 별빛 광장 꾸밈사 루루 옆에 <b>뽑기요정 별비</b>가 생겼어요! 이제 <b>시즌 뽑기</b>는 별비에게서 해요.','👗 별비에게서도 뽑기 치장을 눌러 <b>바로 입어 볼 수</b> 있어요. 치장 상점에는 일반 치장과 주간 경매만 남았어요.']},
 {id:'p20261220f',d:'12월 20일',t:'🐉 6인 레이드 「고대룡」',items:['🐉 <b>Lv.2500</b>이거나 <b>환생</b>한 캐릭터를 위한 최상위 레이드 <b>「태초의 고대룡 벨제로스」</b>가 열렸어요! (레이드 NPC → 맨 위 카드) 화면을 가득 채우는 <b>거대한 고대룡</b>이 쿵쿵 걸어 다니고, 날개를 펄럭이며 포효해요.','🎁 클리어하면 <b>각자 환생의 결정 10~30개</b>(랜덤) · 하루 <b>3번</b> (일반 레이드 횟수와 따로)','👥 파티 최대 <b>6명</b> · 체력은 <b>6명 기준</b>이라 6명이 힘을 합쳐야 겨우 잡을 수 있어요 · 목숨 1인당 3개 · 제한 시간 10분','🌋 화산 낙하(빛 기둥 안으로) · 👁️ 고대룡의 시선(등 돌리기) · 🔥 반쪽 브레스 · 🧊 움직이지 마! · 🥚 용의 알 깨기 · ☄️ 운석 표식(파티원에게서 떨어지기) · 🦷 물어뜯기 · 💥 도약 내려찍기','⚡ 체력 50% 아래는 패턴이 두 개씩 겹치고, 20% 아래는 「고대의 분노」로 바위까지 쏟아져요. 자동 사냥만으로는 못 깨요!','🎨 고대룡 도트 그림: Redshrike &amp; Surt (OpenGameArt.org · CC-BY 3.0)']},
@@ -13626,7 +13692,7 @@ addEventListener('pagehide',()=>{save();cloudSave(true)});addEventListener('befo
 }
 </script>
 <div id="verBar" hidden style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;background:#1c2140;border:1px solid #ffcf4a;color:#fff;border-radius:12px;padding:10px 14px;font:14px 'Noto Sans KR',sans-serif;box-shadow:0 8px 30px #0008">새 버전이 나왔어요. <button type="button" style="margin-left:8px;background:#ffcf4a;color:#1c0f05;border:0;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer" onclick="location.replace(location.pathname+'?v='+Date.now())">지금 업데이트</button></div>
-<script>(function(){var B='60517fd8106f';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
+<script>(function(){var B='eae5c162822a';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
 if(first&&!sessionStorage.getItem('upd_'+m[1])){sessionStorage.setItem('upd_'+m[1],'1');location.replace(location.pathname+'?v='+m[1]);return}document.getElementById('verBar').hidden=false}catch(e){}}
 setTimeout(function(){chk(true)},300);setInterval(function(){chk(false)},180000)})();</script>
 </body>
