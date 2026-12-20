@@ -10830,7 +10830,7 @@ ctx.save();if(shake>0)ctx.translate((rnd()-.5)*12*shake/.3,(rnd()-.5)*12*shake/.
 drawBG();try{drawNight()}catch(e){}drawWorld();try{ancHead()}catch(e){}try{rfDrawWorld()}catch(e){}try{lfDraw()}catch(e){}for(const m of mobs)drawMob(m);for(const k in NET.remotes){const R=NET.remotes[k];if(R.p){drawSums(remoteSums(R.p.sm,k,R));{const rc=remoteChar(R),dr=R.p.dr&&!R.p.dd,dd=R.p.d>0?1:-1;if(dr){try{dkSpirit(R.x,R.y,dd,false,true,!!rc.front)}catch(e){}}drawChar(rc);if(dr)try{dkSpirit(R.x,R.y,dd,false,false)}catch(e){}{const rcs=R.p.cs?cosFromNet(R.p.cs):null;drawPetFor(k,R.x,R.y,R.p.d>0?1:-1,R.p.pt,R.p.dd,rcs?pskOf(rcs.pet):null,rcs,rc)}}if(R.emo&&!R.p.dd)drawEmo(R,R.x,R.y)}}drawSums(SUMS.map(u=>[u.k,u.x,u.y,u.a,sumDir(u),u.sl||0,u.mhp?u.hp/u.mhp:1]));try{drawTm()}catch(e){}drawDragonForm(true);{const bl=P.inv>0&&!(P.dashT>0)&&Math.floor(P.inv*14)%2===1;if(bl){ctx.save();ctx.globalAlpha=.5}drawChar(PET_LC=localChar());if(bl)ctx.restore()}drawDragonForm(false);{const q=S.pet&&petOf(S.pet),ck=cosKeys();drawPetFor('me',P.x,P.y,P.dir,q?[q.sp,q.r,petEv(q)]:0,P.dead>0,pskOf(ck.pet),ck,PET_LC)}if(P.emo&&P.dead<=0)drawEmo(P,P.x,P.y);drawFXP();try{drawDark()}catch(e){}try{drawHaunt()}catch(e){}if(gqLv()!==2&&GFX.vig)ctx.drawImage(GFX.vig,0,0,W,H);try{ancGlow()}catch(e){}
 try{rfDark()}catch(e){}guideDraw();
 for(const t of texts){ctx.globalAlpha=Math.min(1,t.t/t.max*2);const ag=t.max-t.t;ctx.font=Math.round(t.size*(ag<.12?1+(1-ag/.12)*.45:1))+'px '+JUA;ctx.textAlign='center';ctx.lineWidth=4;ctx.strokeStyle='rgba(0,0,0,.75)';ctx.strokeText(t.s,t.x,t.y);ctx.fillStyle=t.c;ctx.fillText(t.s,t.x,t.y)}ctx.globalAlpha=1;
-try{bfxWorld()}catch(e){}ctx.restore();drawHUD();try{bfxHud()}catch(e){}drawDuelHud();drawWbHud();drawTwHud();try{drawTrHud()}catch(e){}try{drawCine()}catch(e){}
+try{bfxWorld()}catch(e){}ctx.restore();try{bfxHud()}catch(e){}try{drawCine()}catch(e){}drawHUD();drawDuelHud();drawWbHud();drawTwHud();try{drawTrHud()}catch(e){}
 }
 /* ---------- 패널 UI ---------- */
 let tab='equip',selId=null,lastRes=null,resetArm=0,useProt=false;
@@ -11964,6 +11964,7 @@ if(x==='tcx'){ixSend(T.u,'tcx',{tid:T.tid});return tradeEnd('교환을 취소했
 });
 /* ---------- 업데이트 소식 ---------- */
 const PATCH=[
+{id:'p20261220k',d:'12월 20일',t:'🖥️ 화면 가림 수정',items:['🎬 보스 소환 · 극딜 스킬 연출 때 화면 위아래 <b>검은 띠가 HP · MP · 경험치 바를 가리던</b> 문제를 고쳤어요. 이제 연출 중에도 내 체력과 경험치가 항상 보여요.','🌀 차원 균열 · 유적에서 수호자가 나타날 때도 똑같이 가리지 않아요.']},
 {id:'p20261220j',d:'12월 20일',t:'✨ 착용 장비 잠재 옵션 표시',items:['🎒 [장비] 탭의 착용 장비 칸에 <b>잠재 옵션</b>(등급 · 옵션 3줄)이 바로 보여요. 이제 정보 보기를 열지 않아도 돼요.']},
 {id:'p20261220i',d:'12월 20일',t:'🐉 고대룡이 살아 움직여요',items:['🦴 고대룡의 <b>머리 · 턱 · 날개 · 다리 · 꼬리</b>가 따로따로 움직여요. 걸을 때 다리가 번갈아 내딛고, 포효할 때 고개를 쳐들고 입을 크게 벌려요.','🦷 물어뜯기는 머리를 내리꽂으며 물어요. <b>높은 발판으로 올라가거나 머리 앞에서 벗어나면</b> 피할 수 있어요.']},
 {id:'p20261220h',d:'12월 20일',t:'🐉 고대룡 레이드 인원 · 수정',items:['👥 고대룡 레이드 입장 인원이 <b>2~10명</b>으로 바뀌었어요. (혼자는 입장할 수 없어요)','💪 체력은 그대로 <b>6명 기준</b>이고, 6명보다 많이 오면 인원만큼 늘어나요.','🧊 「얼음 숨결 · 움직이지 마!」 때 고대룡에게 맞아 <b>밀려나기만 해도 얼어붙던</b> 문제를 고쳤어요.']},
@@ -13693,7 +13694,7 @@ addEventListener('pagehide',()=>{save();cloudSave(true)});addEventListener('befo
 }
 </script>
 <div id="verBar" hidden style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;background:#1c2140;border:1px solid #ffcf4a;color:#fff;border-radius:12px;padding:10px 14px;font:14px 'Noto Sans KR',sans-serif;box-shadow:0 8px 30px #0008">새 버전이 나왔어요. <button type="button" style="margin-left:8px;background:#ffcf4a;color:#1c0f05;border:0;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer" onclick="location.replace(location.pathname+'?v='+Date.now())">지금 업데이트</button></div>
-<script>(function(){var B='2e82c4b0413a';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
+<script>(function(){var B='42c5b6c7b003';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
 if(first&&!sessionStorage.getItem('upd_'+m[1])){sessionStorage.setItem('upd_'+m[1],'1');location.replace(location.pathname+'?v='+m[1]);return}document.getElementById('verBar').hidden=false}catch(e){}}
 setTimeout(function(){chk(true)},300);setInterval(function(){chk(false)},180000)})();</script>
 </body>
