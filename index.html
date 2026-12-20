@@ -594,7 +594,7 @@ const RAIDS=[
 const RAID_TRD={enr:'🔥 광폭화: 1분마다 공격력 ×1.5 (누적)',shd:'🛡️ 보호막: 40초마다 최대 체력 6%의 보호막 · 12초 안에 못 깨면 체력 10% 회복',psn:'☠️ 독 오라: 매초 내 최대 HP의 1~2.8%가 깎여요 (HP 1에서 멈춰요)',pierce:'🗡️ 방어 관통: 내 방어 효과의 60%를 무시해요',regen:'💚 재생: 매초 최대 체력의 0.2~0.44% 회복'};
 function rdSp(R){return!!(R&&(R.anc||R.sky))}
 const ANC_PLATS=[{x:0,y:470,w:960},{x:40,y:360,w:190},{x:200,y:250,w:160},{x:700,y:345,w:210}],RAID_ANC=RAIDS.findIndex(R=>R.anc),RAID_SKY=RAIDS.findIndex(R=>R.sky),RAID_NX=RAIDS.filter(R=>!rdSp(R)).length,SKY_PLATS=[{x:0,y:470,w:960},{x:50,y:350,w:200},{x:710,y:350,w:200},{x:370,y:235,w:220}];
-const SKY_C='#7fe8ff',SKY_DAY0=2,SKY_EV_END=Date.UTC(2026,11,20,23,0,0),skyDayN=()=>Date.now()<SKY_EV_END?5:SKY_DAY0,skyEvOn=()=>Date.now()<SKY_EV_END,SKY_SC=4,SKY_HS=3,SKY_K={sslam:3,ssweep:3.4,sinhale:4.6,sclap:3,scrack:3.6,score:12},SKY_CORE={x:480,y:235},skyLeft=()=>Math.max(0,skyDayN()-(S.sDay===kstDay()?S.sUsed|0:0)),skyUse=()=>{if(S.sDay!==kstDay()){S.sDay=kstDay();S.sUsed=0}S.sUsed=(S.sUsed|0)+1},skyOn=()=>!!(S.raid&&!S.town&&curRaid()&&curRaid().sky);
+const SKY_C='#7fe8ff',SKY_DAY0=2,SKY_EV_END=Date.UTC(2026,11,20,23,0,0),skyDayN=()=>Date.now()<SKY_EV_END?5:SKY_DAY0,skyEvOn=()=>Date.now()<SKY_EV_END,SKY_SC=4,SKY_HS=3,SKY_HEAL=.03,SKY_CNEED=10,SKY_CCD=60000,SKY_DM=.8,SKY_K={sslam:3,ssweep:3.4,sinhale:4.6,sclap:3,scrack:3.6,score:12},SKY_CORE={x:480,y:235},skyLeft=()=>Math.max(0,skyDayN()-(S.sDay===kstDay()?S.sUsed|0:0)),skyUse=()=>{if(S.sDay!==kstDay()){S.sDay=kstDay();S.sUsed=0}S.sUsed=(S.sUsed|0)+1},skyOn=()=>!!(S.raid&&!S.town&&curRaid()&&curRaid().sky);
 /* 🐉 고대룡 레이드: 6인 기준 · 용 몸 접촉 피해 없음(발 구르기는 패턴으로) · 하루 3번 · 클리어 시 환생의 결정 10~30 */
 const ANC_C='#ff9a3a',ANC_PMIN=2,ANC_PMAX=10,ANC_DAY=3,ANC_EGH=8,ancLeft=()=>Math.max(0,ANC_DAY-(S.aDay===kstDay()?S.aUsed|0:0)),ancUse=()=>{if(S.aDay!==kstDay()){S.aDay=kstDay();S.aUsed=0}S.aUsed=(S.aUsed|0)+1};
 const ANC_PD=['🌋 <b>화산 낙하</b> — 화면 전체가 불바다! 금빛 <b>빛 기둥</b> 안에 서 있어야 살아요','👁️ <b>고대룡의 시선</b> — 3초 뒤 용이 노려봐요. 그 순간 <b>용에게 등을 돌리고</b> 있어야 해요 (마주 보면 큰 피해 + 기절)','🔥 <b>반쪽 브레스</b> — 왼쪽/오른쪽 절반이 불타요. 반대편으로! 좌우가 연달아 바뀌기도 해요','🧊 <b>얼음 숨결</b> — 「움직이지 마!」 동안 <b>이동·점프·공격</b>을 하면 얼어붙어요 (자동 사냥도 꺼 두세요)','🥚 <b>용의 알</b> — 알 5개가 생겨요. 15초 안에 <b>알 옆에서 공격</b>해 모두 깨세요. 남은 알만큼 용이 회복하고 분노해요','☄️ <b>운석 표식</b> — 표식 받은 사람 자리에 운석이 떨어져요. <b>표식 받은 사람은 파티원에게서 떨어지기!</b>','🦷 <b>물어뜯기</b> — 고대룡이 몸을 뒤로 젖히고 입이 붉게 빛나면 곧 앞으로 돌진해 물어요. <b>머리 앞에서 떨어지거나 높은 발판으로!</b>','🦶 <b>발 구르기</b> — 고대룡이 발을 세 번 쿵쿵 굴러요. 땅을 타고 양옆으로 퍼지는 <b>충격파</b>를 타이밍 맞춰 점프로 넘거나 발판 위로!','💥 <b>도약 내려찍기</b> — 하늘로 뛰어올랐다 쾅! 착지 순간 <b>바닥에 있으면</b> 큰 피해 + 기절 → 발판 위로','🐾 고대룡은 쿵쿵 <b>걸어 다녀요</b>. 때리려면 머리 쪽으로 따라가세요','⚡ 체력 50% 아래: 패턴이 <b>두 개씩 겹쳐서</b> 와요 · 20% 아래 <b>고대의 분노</b>: 바위가 쏟아지고 패턴이 더 빨라져요'];
@@ -1596,7 +1596,7 @@ const NET={room:null,mapRoom:null,user:null,db:null,uid:null,me:'',myPeer:null,m
 const others=()=>NET.mapPeers;
 const online=()=>!!NET.mapRoom&&NET.mapPeers.length>0;
 const peerStale=(p,now)=>{const t=(NET.mobT&&NET.mobT[p.peer])||(NET.firstT&&NET.firstT[p.peer]);return t?now-t>3000:false};
-function isHost(){if(!online())return true;const me=NET.myPeer;if(!me)return true;if(S.town)return!NET.mapPeers.some(p=>p.peer<me);const now=performance.now();if(TOWER&&TOWER.rift&&TOWER.lead&&TOWER.st!=='end'){if(TOWER.lead===NET.uid){if(!(now<(TOWER.hw||0)&&NET.mapPeers.length))return true}else if(NET.mapPeers.some(p=>p.by===TOWER.lead&&!peerStale(p,now)))return false}if(now<(NET.graceUntil||0)&&NET.mapPeers.length)return false;/* 몹 담당은 직접 플레이 중인 사람 우선 (방치 af인 사람은 넘겨줌 → 방치한 쪽은 전송을 줄일 수 있음) */const actP=NET.mapPeers.filter(p=>!p.sameTab&&p.presence&&p.presence.af===0&&Date.now()-(p.updatedAt||0)<12000),meAct=!NET.afk&&now-(NET.afkOffT||-1e9)>1500;if(meAct||actP.length){if(!meAct)return false;return!actP.some(p=>p.peer<me)}return!NET.mapPeers.some(p=>p.peer<me&&!peerStale(p,now))}
+function isHost(){if(!online())return true;const me=NET.myPeer;if(!me)return true;if(S.town)return!NET.mapPeers.some(p=>p.peer<me);const now=performance.now();if(TOWER&&TOWER.rift&&TOWER.lead&&TOWER.st!=='end'){if(TOWER.lead===NET.uid){if(!(now<(TOWER.hw||0)&&NET.mapPeers.length))return true}else if(NET.mapPeers.some(p=>p.by===TOWER.lead&&!peerStale(p,now)))return false}if(now<(NET.graceUntil||0)&&NET.mapPeers.length)return false;/* 몹 담당은 직접 플레이 중인 사람 우선 (방치 af인 사람은 넘겨줌 → 방치한 쪽은 전송을 줄일 수 있음) */const actP=NET.mapPeers.filter(p=>!p.sameTab&&p.presence&&p.presence.af===0&&Date.now()-(p.updatedAt||0)<12000),meAct=!NET.afk&&now-(NET.afkOffT||-1e9)>1500;if(afHuntOn()&&(meAct||actP.length)){if(!meAct)return false;return!actP.some(p=>p.peer<me)}return!NET.mapPeers.some(p=>p.peer<me&&!peerStale(p,now))}
 const NICK_RE=/^[가-힣]{2}$/;
 const validNick=v=>typeof v==='string'&&NICK_RE.test(v);
 const NICK_CHECK=()=>!!window.__fb;
@@ -1652,7 +1652,7 @@ NET.unsubs.push(r.on('shf',m=>{if(m.sameTab||isHost()||!WB)return;const d=m.data
 NET.unsubs.push(r.on('slam',m=>{if(m.sameTab||isHost())return;const x=+(m.data&&m.data.x);if(!isFinite(x))return;shake=.35;sfx('slam');fx.push({k:'wave',x,y:GROUND,t:.6});if(!locked(boss)&&P.onG&&P.plat===0&&Math.abs(P.x-x)<320)hurtP(mobStats(S.map,2,true).atk*1.4,x)},()=>{}));
 }
 /* 직접 플레이 우선 몹 담당: 보낸 사람이 지금 담당이 맞는지 (isHost의 af 규칙과 같은 판단) */
-function afHostOk(peer){if(S.town)return false;const now=performance.now(),me=NET.myPeer;const act=q=>!!(q&&!q.sameTab&&q.presence&&q.presence.af===0&&Date.now()-(q.updatedAt||0)<12000);const sp=NET.mapPeers.find(p=>p.peer===peer);if(!act(sp))return false;if(!NET.afk&&now-(NET.afkOffT||-1e9)>1500&&me<peer)return false;return!NET.mapPeers.some(p=>p.peer<peer&&act(p))}
+const afHuntOn=()=>!S.town&&!S.raid&&!WB&&!DUEL&&!TOWER;function afHostOk(peer){if(!afHuntOn())return false;const now=performance.now(),me=NET.myPeer;const act=q=>!!(q&&!q.sameTab&&q.presence&&q.presence.af===0&&Date.now()-(q.updatedAt||0)<12000);const sp=NET.mapPeers.find(p=>p.peer===peer);if(!act(sp))return false;if(!NET.afk&&now-(NET.afkOffT||-1e9)>1500&&me<peer)return false;return!NET.mapPeers.some(p=>p.peer<peer&&act(p))}
 function onMobs(msg,part){
 if(msg.sameTab||!NET.myPeer)return;if(msg.peer){NET.mobT=NET.mobT||{};NET.mobT[msg.peer]=performance.now()}
 if(isHost())return;if(!afHostOk(msg.peer)){if(!(msg.peer<NET.myPeer)&&(S.town||!(performance.now()<(NET.graceUntil||0))))return;if(!(msg.peer<NET.myPeer)){const lo=NET.mapPeers.some(p=>p.peer<msg.peer&&!peerStale(p,performance.now()));if(lo)return}}
@@ -2044,7 +2044,7 @@ dirty=1;
 }catch(e){}
 }
 function mobStats(t,k,b){if(S.raid&&!S.town&&!WB){const Rd=S.raid,DF=RDIFF[rdfOf(Rd)],RR=curRaid()||{},n=clamp(Rd.ps|0,1,PT_MAX),cp=Math.max(1000,+Rd.cp||cpOf(ST)),ea=cp/19,mh=cp*.1,base=raidBossStats(myRaidIdx());
-if(b)return{hp:Math.round((+Rd.hc>0?Math.max(+Rd.hc,cp)/19:ea*(1+.8*(n-1)))*2200*1.1*DF.hp*(RR.hm||1)*(rdSp(RR)?6/Math.min(6,n):1)),atk:Math.round(mh*DF.hpa*1.5*1.1*(RR.am||1)),def:Math.round(ea*.12),exp:base.exp,gold:base.gold};
+if(b)return{hp:Math.round((+Rd.hc>0?Math.max(+Rd.hc,cp)/19:ea*(1+.8*(n-1)))*2200*1.1*DF.hp*(RR.hm||1)*(rdSp(RR)?6/Math.min(6,n):1)),atk:Math.round(mh*DF.hpa*1.5*1.1*(RR.am||1)),def:Math.round(ea*.12*(RR.sky?SKY_DM:1)),exp:base.exp,gold:base.gold};
 return{hp:Math.round(ea*8*1.1*Math.min(2,DF.hp)),atk:Math.round(mh*DF.hpa*.5*1.1*(RR.am||1)),def:Math.round(ea*.06),exp:Math.round(base.exp/60),gold:Math.round(base.gold/60)}}const r0=mobStats0(t,k,b);if(rbOn()){const R=rbMul(rbF());r0.hp=Math.round(r0.hp*R.hp);r0.atk=Math.round(r0.atk*R.atk);r0.def=Math.round(r0.def*R.def);r0.exp=Math.round(r0.exp*R.exp);r0.gold=Math.round(r0.gold*R.gold)}if(!S.raid&&!WB&&!TOWER)r0.atk=Math.round(r0.atk*mobDx(t));return r0}
 // 사냥터 몬스터 공격력 보정: 높은 사냥터일수록 캐릭터 HP가 훨씬 빨리 커져서 몬스터가 거의 안 아팠어요 → 그 레벨 전설 +10(1차 전직) 기준 한 대에 HP 약 1.2%가 되게 (레이드·월드보스·탑 제외)
 const MOB_DX=[1,1,1,1,1,1.26,1.56,1.95,2.45,2.92,3.34,3.83,4.4,5.1,5.91,6.86,7.96,9.25,10.74,12.49,14.51,16.85,19.58,22.77,26.43,30.77,35.71,41.52,48.19,56.07,65.22,75.95,88.24],mobDx=t=>{t=Math.max(0,t|0);const n=MOB_DX.length-1;return t<=n?MOB_DX[t]:MOB_DX[n]*Math.pow(1.16,t-n)};
@@ -2973,12 +2973,12 @@ function skyCast(m,k,ph){if(!(boss===m&&!m.dying&&S.raid&&!S.raid.done))return;t
 if(k==='sslam'){const L=skyPlayers(m),c=Math.min(L.length,ph?2:(rnd()<.5?2:1)),tg=[];while(tg.length<c)tg.push(L.splice(Math.floor(rnd()*L.length),1)[0]);if(tg.length)skySend({k,tg});else skySend({k:'sclap'});return}
 if(k==='ssweep'){const sd=rnd()<.5?-1:1,hi=rnd()<.5?1:0;skySend({k,sd,hi});if(rnd()<(ph?.6:.25))setTimeout(()=>{if(boss===m&&!m.dying&&S.raid&&!S.raid.done&&!eatk.some(q=>q.sky&&q.k==='sclap'))skySend({k,sd:-sd,hi:1-hi})},1700);return}
 if(k==='scrack'){const ps=[1,2,3];if(ph<2)ps.splice(Math.floor(rnd()*3),1);skySend({k,ps});return}
-if(k==='score'){m.scAt=Date.now();const n=Math.max(2,(S.raid&&S.raid.ps|0)||skyPlayers(m).length);skySend({k,id:Math.floor(rnd()*1e9),need:14*n});return}
+if(k==='score'){m.scAt=Date.now();const n=Math.max(1,skyPlayers(m).length);skySend({k,id:Math.floor(rnd()*1e9),need:SKY_CNEED*n});return}
 skySend({k})}
 function skyPattern(m){if(+m.sgg>Date.now()){m.pt=1.5;return}const ph=skyPh(m),rg=+m.srg>Date.now();m.pt*=[1,.85,.72][ph]*(rg?.75:1);
 if(ph>(m.sph|0)){m.sph=ph;skySend({k:'sph',p:ph})}
 const hand={sslam:1,ssweep:1,sclap:1},busy=k=>eatk.some(q=>q.sky&&q.k===k),handBusy=eatk.some(q=>q.sky&&hand[q.k]&&!q.done),
-pool=['sslam','ssweep','sinhale','sclap','scrack','score'].filter(k=>k!==m.spk&&!busy(k)&&!(hand[k]&&handBusy)&&!(k==='score'&&Date.now()-(+m.scAt||0)<40000)),k=pool.length?pool[Math.floor(rnd()*pool.length)]:'scrack';m.spk=k;skyCast(m,k,ph);
+pool=['sslam','ssweep','sinhale','sclap','scrack','score'].filter(k=>k!==m.spk&&!busy(k)&&!(hand[k]&&handBusy)&&!(k==='score'&&Date.now()-(+m.scAt||0)<SKY_CCD)),k=pool.length?pool[Math.floor(rnd()*pool.length)]:'scrack';m.spk=k;skyCast(m,k,ph);
 if(ph>=1&&k!=='score'){const L=(hand[k]?['scrack','sinhale']:['sslam','ssweep']).filter(q=>q!==k&&!busy(q)),k2=L[Math.floor(rnd()*L.length)];if(k2)setTimeout(()=>skyCast(m,k2,ph),1100)}
 if(ph===2){const a=Math.round(m.atk*.8),C={c:'#9aa0c0'},T=m.team?{tm:m.team}:{};for(let j=0;j<5;j++){const pl=plats[Math.floor(rnd()*plats.length)],x=Math.round(clamp(pl.x+30+rnd()*(pl.w-60),20,W-20));mskFire(Object.assign({k:'zn',x,y:pl.y,a:Math.round(a*1.2)},C,T))}}}
 function skyImg(){if(SKY_IMG)return SKY_IMG;const A='0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ',hx=h=>[parseInt(h.slice(0,2),16),parseInt(h.slice(2,4),16),parseInt(h.slice(4),16)];
@@ -3040,7 +3040,7 @@ if(el>=4&&!e.done){e.done=1;shake=.6;sfx('boom');if(alive){if(Math.abs(P.x-W/2)<
 if(k==='sclap'){if(el>=2.3&&!e.done){e.done=1;shake=.9;flash=.3;sfx('slam');fx.push({k:'wave',x:W/2,y:300,t:.6});if(alive&&Math.abs(P.x-W/2)<170){if(ancHit(.5,W/2))ail('stn',1.2);text(P.x,P.y-90,'👏 짝! 끼였어요','#ff5d6c',18,1.2)}}return}
 if(k==='scrack'){if(el>=3.2&&!e.done){e.done=1;shake=.6;sfx('boom');for(const i of e.ps){const p=plats[i];if(p)try{sparks(p.x+p.w/2,p.y,'#c8c4dc',22)}catch(x){}}if(alive&&P.onG&&e.ps.includes(P.plat)){ancHit(.4,P.x+1);text(P.x,P.y-90,'💥 발판이 터졌어요!','#ff5d6c',18,1.2)}}return}
 if(k==='score'){const now=performance.now();if(e.mine!==e.sent&&now-e.st>400){e.sent=e.mine;e.st=now;skySend({k:'schit',id:e.id,u:ancMe(),c:e.mine})}
-if(e.t<=0&&!e.fin){e.fin=1;if(!e.ok){text(W/2,240,'💠 심장을 못 부쉈어요! 거신이 회복하고 분노해요','#ff5d3a',22,2.2);shake=.5;if(isHost()&&boss&&!boss.dying){boss.hp=Math.min(boss.maxhp,boss.hp+Math.round(boss.maxhp*.06));boss.hv=(boss.hv|0)+1;boss.srg=Date.now()+20000}}}return}}
+if(e.t<=0&&!e.fin){e.fin=1;if(!e.ok){text(W/2,240,'💠 심장을 못 부쉈어요! 거신이 회복하고 분노해요','#ff5d3a',22,2.2);shake=.5;if(isHost()&&boss&&!boss.dying){boss.hp=Math.min(boss.maxhp,boss.hp+Math.round(boss.maxhp*SKY_HEAL));boss.hv=(boss.hv|0)+1;boss.srg=Date.now()+20000}}}return}}
 function skyCoreTot(e){let n=0;for(const u in e.cnt)n+=e.cnt[u]|0;return n}
 function skyCoreChk(e){if(!e.ok&&isHost()&&skyCoreTot(e)>=e.need)skySend({k:'scok',id:e.id})}
 function skyCoreHit(){if(!skyOn()||P.dead>0)return;const now=performance.now();if(now-SKY_EHT<220)return;
@@ -12235,6 +12235,7 @@ if(x==='tcx'){ixSend(T.u,'tcx',{tid:T.tid});return tradeEnd('교환을 취소했
 });
 /* ---------- 업데이트 소식 ---------- */
 const PATCH=[
+{id:'p20261220x',d:'12월 20일',t:'☁️ 천공의 거신 조정',items:['💠 <b>거신의 심장</b>을 못 부쉈을 때 거신이 회복하는 양을 <b>최대 체력의 6% → 3%</b>로 줄였어요.','⏱️ 심장이 너무 자주 나오지 않게 <b>최소 60초</b> 간격으로 나와요. (전에는 40초)','👊 심장을 부수는 데 필요한 공격 횟수를 <b>1명당 14번 → 10번</b>으로 줄이고, 쓰러진 사람 몫은 빼고 세요.','🛡️ 거신의 <b>방어력을 20%</b> 낮췄어요.']},
 {id:'p20261220w',d:'12월 20일',t:'🎉 천공의 거신 오픈 기념 · 하루 5번',items:['🎉 <b>천공의 거신</b> 오픈 기념! <b>12월 21일(월) 오전 6시(베트남) · 오전 8시(한국)</b>까지 거신 도전 횟수가 <b>하루 2번 → 5번</b>으로 늘어나요.','⏰ 한국 시간 자정이 지나면 횟수가 다시 채워져요. 이벤트가 끝나면 원래대로 하루 2번이에요.']},
 {id:'p20261220v',d:'12월 20일',t:'☁️ 천공의 거신 입장 Lv.1650부터',items:['☁️ <b>천공의 거신</b> 레이드를 이제 <b>Lv.1650</b>부터 도전할 수 있어요! (환생한 캐릭터는 지금처럼 레벨과 상관없이 입장)','👥 파티 <b>2~10명</b> · 하루 <b>2번</b> 등 나머지 규칙은 그대로예요. 레이드 NPC → 거신 카드에서 확인하세요.']},
 {id:'p20261220u',d:'12월 20일',t:'🏪 거래소 가격 한글 표시',items:['🏪 거래소 <b>[팔기]</b>에서 가격을 적으면 바로 아래에 <b>한글 금액</b>이 나와요. (예: 1000000000 → <b>10억 G</b>)','💰 팔렸을 때 수수료를 빼고 <b>실제로 받는 금액</b>도 함께 보여 줘요.','⚠️ 올릴 수 있는 최대 가격(10조 G)을 넘으면 빨간색으로 알려 줘요.']},
@@ -13977,7 +13978,7 @@ addEventListener('pagehide',()=>{save();cloudSave(true)});addEventListener('befo
 }
 </script>
 <div id="verBar" hidden style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;background:#1c2140;border:1px solid #ffcf4a;color:#fff;border-radius:12px;padding:10px 14px;font:14px 'Noto Sans KR',sans-serif;box-shadow:0 8px 30px #0008">새 버전이 나왔어요. <button type="button" style="margin-left:8px;background:#ffcf4a;color:#1c0f05;border:0;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer" onclick="location.replace(location.pathname+'?v='+Date.now())">지금 업데이트</button></div>
-<script>(function(){var B='42507cbee947';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
+<script>(function(){var B='8c22c3b41529';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
 if(first&&!sessionStorage.getItem('upd_'+m[1])){sessionStorage.setItem('upd_'+m[1],'1');location.replace(location.pathname+'?v='+m[1]);return}document.getElementById('verBar').hidden=false}catch(e){}}
 setTimeout(function(){chk(true)},300);setInterval(function(){chk(false)},180000)})();</script>
 </body>
