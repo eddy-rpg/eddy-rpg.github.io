@@ -233,36 +233,44 @@ const DB={doc,collection:p=>coll(p)};
 const tab=Math.random().toString(36).slice(2,8);
 function mkRoom(name,uid,onLeave){
 const base=fdb.ref('rooms/'+name),pref=base.child('p'),myPeer=uid+'-'+tab,me=pref.child(myPeer),cr=fdb.ref('.info/connected');
-let pres={},peers=[],ph=[],hs={},alive=true,lastSent=0,timer=null,conn=false;const joinAt=now();
+let pres={},peers=[],ph=[],hs={},alive=true,lastSent=0,timer=null,conn=false,sent=null,lastT=0,gcN=0;const joinAt=now(),mine=[],PR_MS=150;
 const mk=(k,v)=>({peer:k,by:v&&v.u||null,isMe:!!v&&v.u===uid,sameTab:k===myPeer,kind:'viewer',guest:false,presence:Object.freeze(v&&v.s||{}),updatedAt:Date.now()});
 let lastV={},hidden=document.visibilityState==='hidden';const GHOST=40000;
 const onP=s=>{if(!alive)return;const raw=s.val()||{};lastV=raw;const v={},tn=now();for(const k in raw){const x=raw[k];if(k===myPeer||!x||!x.t||tn-x.t<GHOST)v[k]=x}const old=new Map(peers.map(p=>[p.peer,p]));
 const next=Object.keys(v).map(k=>{const o=old.get(k),n=mk(k,v[k]);return o&&JSON.stringify(o.presence)===JSON.stringify(n.presence)?o:n});
-if(!next.some(p=>p.sameTab))next.push(old.get(myPeer)||mk(myPeer,{u:uid,s:pres}));
+if(!next.some(p=>p.sameTab))next.push(old.get(myPeer)||mk(myPeer,{u:uid,s:Object.assign({},pres)}));
 const ids=new Set(next.map(p=>p.peer)),ch={peers:Object.freeze(next),joined:next.filter(p=>!old.has(p.peer)),left:peers.filter(p=>!ids.has(p.peer)),updated:next.filter(p=>old.has(p.peer)&&old.get(p.peer)!==p)};
 peers=ch.peers;ph.forEach(f=>{try{f(ch)}catch(e){console.error(e)}})};
 pref.on('value',onP);
-const flush=()=>{timer=null;lastSent=Date.now();if(alive&&!hidden)me.set({u:uid,s:clean(pres),t:TS}).catch(()=>{})};
-const bye=()=>{me.remove().catch(()=>{})};
-const onVis=()=>{if(!alive)return;if(document.visibilityState==='hidden'){hidden=true;bye()}else{hidden=false;if(conn)flush()}};
+const flush=()=>{timer=null;lastSent=Date.now();if(!alive||hidden)return;const cur=clean(pres)||{},tn=Date.now();
+if(!sent){sent=cur;lastT=tn;me.set({u:uid,s:cur,t:TS}).catch(()=>{sent=null});return}
+const up={};for(const k in cur)if(JSON.stringify(cur[k])!==JSON.stringify(sent[k]))up['s/'+k]=cur[k];for(const k in sent)if(!(k in cur))up['s/'+k]=null;
+if(tn-lastT>10000){up.t=TS;lastT=tn}if(!Object.keys(up).length)return;sent=cur;me.update(up).catch(()=>{sent=null})};
+const bye=()=>{sent=null;me.remove().catch(()=>{})};
+let paused=false,pzT=null;
+const pause=()=>{pzT=null;if(paused||!alive||!hidden)return;paused=true;pref.off('value',onP);evq.off('child_added',onEv)};
+const resume=()=>{clearTimeout(pzT);pzT=null;if(!paused||!alive)return;paused=false;pref.on('value',onP);evq=base.child('ev').orderByChild('at').startAt(now());evq.on('child_added',onEv)};
+const onVis=()=>{if(!alive)return;if(document.visibilityState==='hidden'){hidden=true;bye();if(name!=='lobby'&&!pzT)pzT=setTimeout(pause,20000)}else{hidden=false;resume();if(conn)flush()}};
 const onHide=()=>{if(alive)bye()};
 document.addEventListener('visibilitychange',onVis);addEventListener('pagehide',onHide);addEventListener('beforeunload',onHide);
-const onC=s=>{conn=!!s.val();if(conn&&alive){me.onDisconnect().remove();flush()}};cr.on('value',onC);
-const hb=setInterval(()=>{if(!alive)return;if(conn&&!hidden&&Date.now()-lastSent>12000)flush();onP({val:()=>lastV})},5000);
-const evq=base.child('ev').orderByChild('at').startAt(joinAt);
+const onC=s=>{conn=!!s.val();if(!conn)sent=null;if(conn&&alive){sent=null;me.onDisconnect().remove();flush()}};cr.on('value',onC);
+const hb=setInterval(()=>{if(!alive)return;if(conn&&!hidden&&Date.now()-lastT>12000)flush();onP({val:()=>lastV})},5000);
+let evq=base.child('ev').orderByChild('at').startAt(joinAt);
 const onEv=s=>{const v=s.val();if(!alive||!v||!v.k)return;const m={topic:v.k,data:v.d==null?undefined:v.d,peer:v.p,by:v.u||null,isMe:v.u===uid,sameTab:v.p===myPeer,kind:'viewer',guest:false};(hs[v.k]||[]).slice().forEach(f=>{try{f(m)}catch(e){console.error(e)}})};
 evq.on('child_added',onEv);
 const gc=setInterval(()=>{if(!alive)return;const ps=peers.map(p=>p.peer).sort();if(ps[0]!==myPeer)return;{const tn=now();for(const k in lastV){const x=lastV[k];if(k!==myPeer&&x&&x.t&&tn-x.t>60000)pref.child(k).remove().catch(()=>{})}}
-base.child('ev').orderByChild('at').endAt(now()-10000).limitToFirst(300).get().then(s=>{const u={};s.forEach(c=>{u[c.key]=null});if(Object.keys(u).length)base.child('ev').update(u).catch(()=>{})}).catch(()=>{})},5000);
+if(++gcN%12)return;base.child('ev').orderByChild('at').endAt(now()-60000).limitToFirst(100).get().then(s=>{const u={};s.forEach(c=>{u[c.key]=null});if(Object.keys(u).length)base.child('ev').update(u).catch(()=>{})}).catch(()=>{})},5000);
+const evDel=all=>{const tn=Date.now(),u={};let n=0;while(mine.length&&(all||tn-mine[0][1]>6000)&&n<200){u[mine.shift()[0]]=null;n++}if(n)base.child('ev').update(u).catch(()=>{})};
+const evt=setInterval(()=>{if(alive)evDel(false)},3000);
 return{name,
-emit:async(t,d)=>{if(!alive)return;try{await base.child('ev').push({k:t,d:clean(d===undefined?null:d),p:myPeer,u:uid,at:TS})}catch(e){throw errOf(e)}},
+emit:async(t,d)=>{if(!alive)return;const r=base.child('ev').push();mine.push([r.key,Date.now()]);try{await r.set({k:t,d:clean(d===undefined?null:d),p:myPeer,u:uid,at:TS})}catch(e){throw errOf(e)}},
 on:(t,f)=>{(hs[t]=hs[t]||[]).push(f);return()=>{hs[t]=(hs[t]||[]).filter(x=>x!==f)}},
-presence:async patch=>{for(const k in patch){if(patch[k]===null)delete pres[k];else pres[k]=patch[k]}if(timer)return;const w=Date.now()-lastSent;if(w>=100)flush();else timer=setTimeout(flush,100-w)},
+presence:async patch=>{for(const k in patch){if(patch[k]===null)delete pres[k];else pres[k]=patch[k]}if(timer)return;const w=Date.now()-lastSent;if(w>=PR_MS)flush();else timer=setTimeout(flush,PR_MS-w)},
 peers:()=>peers,
 onPeers:f=>{ph.push(f);setTimeout(()=>{if(alive)f({peers,joined:peers,left:[],updated:[]})},0);return()=>{ph=ph.filter(x=>x!==f)}},
 connected:()=>conn,
 onConnection:f=>{const g=s=>f(!!s.val());cr.on('value',g);return()=>cr.off('value',g)},
-leave:async()=>{if(!alive)return;alive=false;pref.off('value',onP);evq.off('child_added',onEv);cr.off('value',onC);clearInterval(gc);clearInterval(hb);document.removeEventListener('visibilitychange',onVis);removeEventListener('pagehide',onHide);removeEventListener('beforeunload',onHide);clearTimeout(timer);onLeave&&onLeave();try{me.onDisconnect().cancel()}catch(e){}await me.remove().catch(()=>{})}};
+leave:async()=>{if(!alive)return;evDel(true);clearTimeout(pzT);alive=false;pref.off('value',onP);evq.off('child_added',onEv);cr.off('value',onC);clearInterval(gc);clearInterval(hb);clearInterval(evt);document.removeEventListener('visibilitychange',onVis);removeEventListener('pagehide',onHide);removeEventListener('beforeunload',onHide);clearTimeout(timer);onLeave&&onLeave();try{me.onDisconnect().cancel()}catch(e){}await me.remove().catch(()=>{})}};
 }
 // --- user (계정 이름 없음, 익명 ID만)
 const masterOf=async()=>{try{return(await fdb.ref('meta/master').get()).val()}catch(e){return null}};
@@ -1541,7 +1549,7 @@ NET.mapRoom=r;
 NET.unsubs.push(r.onPeers(ch=>{if(KICKED)return;NET.mapPeers=dedupe(ch.peers.filter(p=>p.kind==='viewer'&&!p.sameTab&&p.by!==NET.uid));learnNicks(NET.mapPeers);{const t=performance.now();NET.firstT=NET.firstT||{};for(const p of NET.mapPeers)if(!NET.firstT[p.peer])NET.firstT[p.peer]=t}{const keep=new Set(NET.mapPeers.map(p=>p.peer));for(const k in NET.remotes)if(!keep.has(k))delete NET.remotes[k]}
 const fresh=ch.joined.filter(p=>p.kind==='viewer'&&!p.sameTab&&!NET.joinedMsg.has(p.peer+':'+i));
 resolveNames(NET.mapPeers.map(p=>p.by)).then(()=>{for(const p of fresh){NET.joinedMsg.add(p.peer+':'+i);log(`<b style="color:#5fe08a">${esc(nameOf(p.by))}</b>님과 같은 사냥터에서 함께 사냥합니다.`)}})},()=>{}));
-NET.unsubs.push(r.on('mobs',onMobs,()=>{}));
+NET.unsubs.push(r.on('mobs',onMobs,()=>{}));NET.unsubs.push(r.on('mobd',m=>onMobs(m,1),()=>{}));
 NET.unsubs.push(r.on('hit',onHits,()=>{}));NET.unsubs.push(r.on('rf',m=>{try{rfOnMsg(m)}catch(e){}},()=>{}));NET.unsubs.push(r.on('rfp',m=>{try{rfOnPick(m)}catch(e){}},()=>{}));
 NET.unsubs.push(r.on('kill',onKill,()=>{}));   NET.unsubs.push(r.on('emo',m=>{try{emoRemote(m)}catch(e){}},()=>{}));NET.unsubs.push(r.on('sb',m=>{try{fsSbRemote(m)}catch(e){}},()=>{}));NET.unsubs.push(r.on('sbh',m=>{try{fsSbHit(m)}catch(e){}},()=>{}));   NET.unsubs.push(r.on('sk',m=>{if(m.sameTab||!m.by||m.by===NET.uid||!showSkOn())return;try{skRemote(m.data)}catch(e){}},()=>{}));
 NET.unsubs.push(r.on('btm',m=>{try{if(m.sameTab||!m.by)return;const d=m.data||{};btmMerge(d.id,m.by,d.u)}catch(e){}},()=>{}));
@@ -1554,18 +1562,18 @@ NET.unsubs.push(r.on('ptx',m=>{if(m.sameTab||isHost()||S.town)return;const d=m.d
 NET.unsubs.push(r.on('shf',m=>{if(m.sameTab||isHost()||!WB)return;const d=m.data||{},J=JOBS[d.j]&&Object.hasOwn(JOBS,d.j)?JOBS[d.j]:JOBS.none,x=clamp(+d.x||W/2,0,W),y=clamp(+d.y||200,0,GROUND);shFlairShow(x,y,`${String(d.e||'👤').slice(0,4)} 그림자 ${String(d.nk||'').slice(0,12)}의 「${String(d.n||'').slice(0,20)}」!`,J.color)},()=>{}));
 NET.unsubs.push(r.on('slam',m=>{if(m.sameTab||isHost())return;const x=+(m.data&&m.data.x);if(!isFinite(x))return;shake=.35;sfx('slam');fx.push({k:'wave',x,y:GROUND,t:.6});if(!locked(boss)&&P.onG&&P.plat===0&&Math.abs(P.x-x)<320)hurtP(mobStats(S.map,2,true).atk*1.4,x)},()=>{}));
 }
-function onMobs(msg){
+function onMobs(msg,part){
 if(msg.sameTab||!NET.myPeer)return;if(msg.peer){NET.mobT=NET.mobT||{};NET.mobT[msg.peer]=performance.now()}
 if(!(msg.peer<NET.myPeer)&&(S.town||!(performance.now()<(NET.graceUntil||0))))return;if(!(msg.peer<NET.myPeer)){const lo=NET.mapPeers.some(p=>p.peer<msg.peer&&!peerStale(p,performance.now()));if(lo)return}
 if(!msg.data||typeof msg.data!=='object')return;const list=Array.isArray(msg.data.m)?msg.data.m:[];const seen=new Set();
-if(msg.data.rc&&S.raid&&!S.raid.done&&Date.now()-S.raid.t0>3000&&!S.town){const d=bossDef();raidClear(Object.assign(mobStats(S.map,2,true),{x:W/2,plat:0,h:90,w:90,boss:true,k:2,n:d.n,type:d.type}))}
+if(!part&&msg.data.rc&&S.raid&&!S.raid.done&&Date.now()-S.raid.t0>3000&&!S.town){const d=bossDef();raidClear(Object.assign(mobStats(S.map,2,true),{x:W/2,plat:0,h:90,w:90,boss:true,k:2,n:d.n,type:d.type}))}
 for(const e of list.slice(0,30)){if(!Array.isArray(e))continue;const[id,k,pl,x,hp,b,dir]=e;
 if(typeof id!=='string'||id.length>24||![0,1,2].includes(k)||!Number.isInteger(pl)||pl<0||pl>=plats.length||!isFinite(x))continue;
 seen.add(id);let m=mobs.find(q=>q.id===id);if(m&&m.dying)continue;if(NET.killed.has(id))continue;
 if(!m)m=makeMob(!!b,k,pl,clamp(+x,0,W),id);
-if(m.plat!==pl&&!m.jmp&&!m.dying&&plats[m.plat]){mobJump(m,pl,clamp(+x,0,W));m.hp=clamp(+hp||0,0,m.maxhp);continue}if(m.jmp)continue;
+{const v=e.length===8?+e[7]:e.length>=12?+e[11]:0;m.sv=isFinite(v)?clamp(v,-2000,2000):0}if(m.plat!==pl&&!m.jmp&&!m.dying&&plats[m.plat]){m.sv=0;mobJump(m,pl,clamp(+x,0,W));m.hp=clamp(+hp||0,0,m.maxhp);continue}if(m.jmp)continue;
 if(m.boss&&S.raid&&isFinite(+e[8])&&+e[8]>0)m.maxhp=+e[8];if(m.boss&&S.raid)m.sh=Math.max(0,+e[9]||0);m.tx=clamp(+x,0,W);{const nh=clamp(+hp||0,0,m.maxhp),hv=+e[10]||0;if(m.boss&&S.raid&&!S.raid.done&&m.hp>0&&m.syn&&nh>m.hp+m.maxhp*.01&&hv===(m.hv|0)){if(performance.now()-(NET.bhpT||0)>800&&NET.mapRoom){NET.bhpT=performance.now();NET.mapRoom.emit('bhp',{id:m.id,hp:Math.round(m.hp),hv}).catch(()=>{})}}else m.hp=nh;m.hv=hv;m.syn=1}m.dir=dir>0?1:-1;m.plat=pl;if(m.boss&&Array.isArray(e[7]))m.team=e[7].filter(u=>typeof u==='string').slice(0,5)}
-mobs=mobs.filter(m=>seen.has(m.id)||m.dying||m.pv);boss=mobs.find(m=>m.boss&&!m.dying)||null;
+if(!part)mobs=mobs.filter(m=>seen.has(m.id)||m.dying||m.pv);boss=mobs.find(m=>m.boss&&!m.dying)||null;
 }
 function onHits(msg){
 if(msg.sameTab)return;const h=msg.data&&msg.data.h;if(!Array.isArray(h))return;const host=isHost();
@@ -1586,10 +1594,10 @@ if(kb===NET.uid||inParty(kb))reward(m);
 function netTick(dt){
 const now=performance.now();NET.lpT+=dt;if(NET.lpT>1){NET.lpT=0;lobbyPresence();try{raidFollowChk()}catch(e){}pushRank(false);cloudSave(false);ixTick()}
 const r=NET.mapRoom;if(!r)return;
-if(now-NET.lastPres>66){NET.lastPres=now;const c=localChar();const p={x:Math.round(P.x),y:Math.round(P.y),d:P.dir,j:S.job,mv:c.mv?1:0,sw:NET.swingN%1000,dd:P.dead>0?1:0,w:c.w||0,a:c.a,h:c.h,g:c.g,s:c.s,hp:Math.round(P.hp/ST.hp*100),tt:c.tt||0,mr:marOk()?1:0,rb:rebN(),lv:S.lv,jl:S.jobLv|0,pt:(()=>{const q=S.pet&&petOf(S.pet);return q?[q.sp,q.r,petEv(q)]:0})(),nk:S.nick,st:TAB_ST,sm:sumNet(),cf:S.cos&&S.cos.face&&S.cos.face.k||0,cs:cosNet(),wd:WB?WB.pts:0,bh:boss&&boss.wb?Math.round(boss.hp):-1,wdn:WB&&WB.done===2?WB.id:0,bs:S.job==='bard'&&!S.town?(S.bsong|0)+1:0,dr:S.job==='dknight'&&P.drg>0?1:0};const sig=JSON.stringify(p);if(sig!==NET.presSig){NET.presSig=sig;r.presence(p).catch(()=>{})}}
+NET.afk=autoEco(now);if(now-NET.lastPres>(NET.afk?600:66)){NET.lastPres=now;const c=localChar();const p={af:NET.afk?1:0,x:Math.round(P.x),y:Math.round(P.y),d:P.dir,j:S.job,mv:c.mv?1:0,sw:NET.swingN%1000,dd:P.dead>0?1:0,w:c.w||0,a:c.a,h:c.h,g:c.g,s:c.s,hp:Math.round(P.hp/ST.hp*100),tt:c.tt||0,mr:marOk()?1:0,rb:rebN(),lv:S.lv,jl:S.jobLv|0,pt:(()=>{const q=S.pet&&petOf(S.pet);return q?[q.sp,q.r,petEv(q)]:0})(),nk:S.nick,st:TAB_ST,sm:sumNet(),cf:S.cos&&S.cos.face&&S.cos.face.k||0,cs:cosNet(),wd:WB?WB.pts:0,bh:boss&&boss.wb?Math.round(boss.hp):-1,wdn:WB&&WB.done===2?WB.id:0,bs:S.job==='bard'&&!S.town?(S.bsong|0)+1:0,dr:S.job==='dknight'&&P.drg>0?1:0};const sig=JSON.stringify(p);if(sig!==NET.presSig){NET.presSig=sig;r.presence(p).catch(()=>{})}}
 if(!online()){NET.hitBuf.length=0;return}
-if(NET.hitBuf.length&&now-NET.lastHit>100){NET.lastHit=now;r.emit('hit',{h:NET.hitBuf.splice(0,60)}).catch(()=>{})}
-if(!S.town&&isHost()&&now-NET.lastSnap>125){NET.lastSnap=now;r.emit('mobs',{rc:S.raid&&S.raid.done?1:0,m:mobs.filter(m=>!m.dying&&!m.pv).sort((a,b)=>(b.boss?1:0)-(a.boss?1:0)).slice(0,30).map(m=>m.boss&&m.team?[m.id,m.k,m.plat,Math.round(m.x),Math.round(m.hp),1,m.dir>0?1:-1,m.team,S.raid?Math.round(m.maxhp):0,Math.round(m.sh||0),m.hv|0]:[m.id,m.k,m.plat,Math.round(m.x),Math.round(m.hp),m.boss?1:0,m.dir>0?1:-1])}).catch(()=>{})}
+if(NET.hitBuf.length&&now-NET.lastHit>(NET.afk?600:200)){NET.lastHit=now;r.emit('hit',{h:NET.hitBuf.splice(0,60)}).catch(()=>{})}
+if(!S.town&&isHost()&&now-(NET.snapChk||0)>200){const dtc=now-(NET.snapChk||now);NET.snapChk=now;const L0=NET.mobL||(NET.mobL={}),rc=S.raid&&S.raid.done?1:0,full=now-(NET.lastSnap||0)>=2000||rc!==NET.lastRc,skipD=NET.mapPeers.every(p=>(p.presence||{}).af),out=[],seen={};for(const m of mobs.filter(m=>!m.dying&&!m.pv).sort((a,b)=>(b.boss?1:0)-(a.boss?1:0)).slice(0,30)){const x=Math.round(m.x),v=dtc>0&&m._npx!=null?clamp(Math.round((m.x-m._npx)/dtc*1000),-2000,2000):0;m._npx=m.x;seen[m.id]=1;const sg=m.plat+'|'+(m.dir>0?1:-1)+'|'+Math.round(m.hp)+(m.boss?'|'+[m.team,S.raid?Math.round(m.maxhp):0,Math.round(m.sh||0),m.hv|0].join():''),L=L0[m.id],pr=L?L.x+L.v*(now-L.t)/1000:0;if(full||(!skipD&&(!L||L.s!==sg||Math.abs(x-pr)>8||Math.abs(v-L.v)>25))){out.push(m.boss&&m.team?[m.id,m.k,m.plat,x,Math.round(m.hp),1,m.dir>0?1:-1,m.team,S.raid?Math.round(m.maxhp):0,Math.round(m.sh||0),m.hv|0,v]:[m.id,m.k,m.plat,x,Math.round(m.hp),m.boss?1:0,m.dir>0?1:-1,v]);L0[m.id]={x,v,t:now,s:sg}}}for(const id in L0)if(!seen[id])delete L0[id];if(full){NET.lastSnap=now;NET.lastRc=rc;r.emit('mobs',{rc,m:out}).catch(()=>{})}else if(out.length)r.emit('mobd',{m:out}).catch(()=>{})}
 for(const p of NET.mapPeers){const pr=p.presence||{};if(!isFinite(pr.x)||!isFinite(pr.y))continue;let R=NET.remotes[p.peer];
 if(!R)R=NET.remotes[p.peer]={x:+pr.x,y:+pr.y,walk:0,swing:0,swN:pr.sw,peer:p.peer};
 const k=Math.min(1,dt*12),nx=R.x+(clamp(+pr.x,0,W)-R.x)*k;R.walk+=Math.abs(nx-R.x)*.05;R.x=nx;R.y+=(clamp(+pr.y,0,H)-R.y)*k;
@@ -1604,8 +1612,8 @@ const sxOf=()=>({a:Math.round(ST.atk),d:Math.round(ST.def),h:Math.round(ST.hp),m
 async function pushRank(force){if(TRIAL)return;
 if(CLOUD.owner||CLOUD.noRank||NET.banned||KICKED||!validNick(S.nick)||!NET.db||!NET.uid||NET.rankBusy||NET.rankDenied)return;const now=Date.now();
 hofFix();const d={hf:hofRec(),nick:S.nick,rb:rebN(),lv:S.lv,job:S.job,jl:S.jobLv|0,cp:cpRank(),best:S.bestEnh,boss:S.bossKills,kills:S.kills,map:S.map,at:now,mar:marOk()?S.mar.u:'',pw:pvpRec().w|0,pl:pvpRec().l|0,eq:SLOT_ORDER.map(k=>S.equip[k]).filter(Boolean).map(it=>JSON.parse(JSON.stringify(it))),cb:cbPack(),mt:S.mentor&&S.mentor.u?{u:S.mentor.u,ms:(S.mentor.ms||[]).slice(0,3)}:null,sx:sxOf(),tt:S.title&&TITLES[S.title]&&!TITLES[S.title].rk?S.title:'',dn:{e:Math.floor(dnRec().e),d:Math.floor(dnRec().d),w:dnRec().w},iv:S.iv&&S.iv.id?{id:S.iv.id,k:S.iv.k|0}:null,hb:S.hb||null,mg:mgRkData(),fb:S.fish&&S.fish.wk?S.fish.wk:null,lk:lkOf(),hm:(()=>{try{return hmPack()}catch(e){return null}})(),rbd:S.rbBest&&(S.rbBest.f|0)>0?{f:S.rbBest.f|0,c:S.rbBest.c|0}:null,rta:(()=>{const R=rdTaRec(),o={};for(const k in R){const x=R[k];if(x&&+x.t>0&&/^[a-z0-9_]{1,12}$/i.test(k))o[k]=[x.df|0,+x.t,x.pn|0]}return Object.keys(o).length?o:null})(),wbt:S.wbTa&&+S.wbTa.t>0?{t:+S.wbTa.t,id:String(S.wbTa.id||''),n:String(S.wbTa.n||'')}:null,tw:(()=>{const r=twRec();return r.b?{w:fishWk(),f:twWeek(),b:r.b|0}:null})(),wbh:WB_HS&&Date.now()-WB_HS.t<15*60e3?WB_HS:null,er:(()=>{try{const e=JSON.parse(localStorage.getItem('rpg_err')||'null');return e&&Date.now()-e.t<864e5?{w:e.w,m:e.m,s:String(e.s||'').slice(0,200),t:e.t,v:e.v,ua:navigator.userAgent.slice(0,90),k:GFX.k}:null}catch(x){return null}})()};const sig=[JSON.stringify(d.hm),JSON.stringify(d.rbd),JSON.stringify(d.rta),JSON.stringify(d.wbt),JSON.stringify(d.mg),JSON.stringify(d.lk),JSON.stringify(d.tw),JSON.stringify(d.er&&d.er.t),JSON.stringify(d.iv),JSON.stringify(d.hb),JSON.stringify(d.fb),d.dn.e,d.dn.d,d.nick,d.lv,d.job,d.cp,d.best,d.boss,d.mar,d.pw,d.pl,d.tt,JSON.stringify(d.sx),d.eq.map(i=>i.id+':'+i.enh+':'+i.rar).join(',')].join('|');
-if(sig===NET.rankSig||(!force&&now-NET.lastRank<20000))return;
-NET.rankBusy=true;try{await NET.db.doc('ranking/'+NET.uid).set(d);NET.rankSig=sig;NET.lastRank=now}catch(e){if(e&&e.code==='invalid_argument')NET.rankDenied=true}NET.rankBusy=false;
+if(force)NET.rankPend=1;if(sig===NET.rankSig||(NET.rankPend?now-(NET.lastRank||0)<3000:now-(NET.lastRank||0)<60000))return;
+NET.rankBusy=true;try{const L=NET.rankLast,ref=NET.db.doc('ranking/'+NET.uid);if(!L||now-(NET.rankFull||0)>600000){await ref.set(d);NET.rankFull=now}else{const up={};for(const k in d){const a=JSON.stringify(d[k]===undefined?null:d[k]);if(a!==JSON.stringify(L[k]===undefined?null:L[k]))up[k]=d[k]===undefined?null:d[k]}for(const k in L)if(!(k in d))up[k]=null;if(Object.keys(up).length)await ref.update(up)}NET.rankLast=JSON.parse(JSON.stringify(d));NET.rankSig=sig;NET.lastRank=now;NET.rankPend=0}catch(e){NET.rankLast=null;if(e&&e.code==='invalid_argument')NET.rankDenied=true}NET.rankBusy=false;
 }
 function setupRank(){
 NET.rankState='loading';const timer=setTimeout(()=>{if(NET.rankState==='loading'){NET.rankState='slow';dirty=1}},10000);
@@ -6384,7 +6392,7 @@ if(m.pv){duelDummyTick(m);continue}
 m.hitT-=dt;m.aggro-=dt;if(m.jmp){mobJumpTick(m,dt);continue}const pl=plats[m.plat];
 if(m.stun>0){m.stun-=dt;m.x+=m.kb*dt;m.kb*=Math.pow(.01,dt);m.x=clamp(m.x,pl.x+m.w/2,pl.x+pl.w-m.w/2);continue}
 m.x+=m.kb*dt;m.kb*=Math.pow(.01,dt);
-if(!host){if(m.tx!=null)m.x+=(m.tx-m.x)*Math.min(1,dt*8)}
+if(!host){if(m.tx!=null){if(m.sv&&pl)m.tx=clamp(m.tx+m.sv*dt,pl.x+m.w/2,pl.x+pl.w-m.w/2);m.x+=(m.tx-m.x)*Math.min(1,dt*8)}}
 else if(m.boss){
 {const rage=m.hp<m.maxhp*.3;if(rage&&!m.rage){m.rage=1;text(m.x,mobY(m)-m.h-40,'분노 상태!','#ff3a3a',24,1.6);shake=.4;flash=.2;if(online()&&NET.mapRoom)NET.mapRoom.emit('mskill',{k:'ch',x:Math.round(m.x),y:Math.round(mobY(m)-m.h-40)}).catch(()=>{})}
 m.sk=(m.sk==null?3+rnd()*2:m.sk)-dt;if(m.sk<=0){m.sk=((rage?2.6:Math.max(3.5,6-(S.map|0)*.25))+rnd()*2)*(S.raid?.75:1);mskCast(m)}
@@ -13872,7 +13880,7 @@ addEventListener('pagehide',()=>{save();cloudSave(true)});addEventListener('befo
 }
 </script>
 <div id="verBar" hidden style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;background:#1c2140;border:1px solid #ffcf4a;color:#fff;border-radius:12px;padding:10px 14px;font:14px 'Noto Sans KR',sans-serif;box-shadow:0 8px 30px #0008">새 버전이 나왔어요. <button type="button" style="margin-left:8px;background:#ffcf4a;color:#1c0f05;border:0;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer" onclick="location.replace(location.pathname+'?v='+Date.now())">지금 업데이트</button></div>
-<script>(function(){var B='715cc9842cbb';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
+<script>(function(){var B='40ed3ce619d6';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
 if(first&&!sessionStorage.getItem('upd_'+m[1])){sessionStorage.setItem('upd_'+m[1],'1');location.replace(location.pathname+'?v='+m[1]);return}document.getElementById('verBar').hidden=false}catch(e){}}
 setTimeout(function(){chk(true)},300);setInterval(function(){chk(false)},180000)})();</script>
 </body>
