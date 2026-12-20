@@ -210,42 +210,65 @@ const auth=firebase.auth(),fdb=firebase.database(),TS=firebase.database.ServerVa
 let offset=0;fdb.ref('.info/serverTimeOffset').on('value',s=>{offset=s.val()||0});
 const now=()=>Date.now()+offset;
 const ready=new Promise(res=>{let done=false;auth.onAuthStateChanged(u=>{if(done)return;if(u){done=true;res(u)}else auth.signInAnonymously().catch(e=>{console.error(e);if(!done){done=true;res(null)}})})});
+/* 📶 자동 데이터 조절: 받은 양(추정)을 모두 모아 월 무료 한도(10GB)의 85%에 맞춰 실시간 방 보내는 간격을 늘려요 */
+const NB={lv:0,acc:0,today:0,allow:0,month:0,u2:null,wD:-1,wM:-1,M:[1,2,4,7,13]};window.__nb=NB;
+const NB_ACT=1.3,NB_TGT=10e9*0.85/NB_ACT;
+NB.add=b=>{if(b>0)NB.acc+=b};
+const ptDay=()=>new Date(Date.now()+offset-8*3600e3).toISOString().slice(0,10).replace(/-/g,'');
+const nbLS=(k,key)=>{let o=null;try{o=JSON.parse(localStorage.getItem(k)||'null')}catch(e){}return o&&o.k===key&&isFinite(+o.b)?o:{k:key,b:0}};
+const nbFlush=()=>{if(!NB.u2)return;const day=ptDay(),mon=day.slice(0,6),D=nbLS('nbD',day),Mo=nbLS('nbM',mon);D.b+=NB.acc;Mo.b+=NB.acc;NB.acc=0;
+try{localStorage.setItem('nbD',JSON.stringify(D));localStorage.setItem('nbM',JSON.stringify(Mo))}catch(e){}
+if(D.b!==NB.wD){NB.wD=D.b;fdb.ref('used/'+day+'/'+NB.u2).set({b:Math.round(D.b),t:TS}).catch(()=>{})}
+if(Mo.b!==NB.wM){NB.wM=Mo.b;fdb.ref('usem/'+mon+'/'+NB.u2).set({b:Math.round(Mo.b),t:TS}).catch(()=>{})}};
+const nbSum=sn=>{let t=0;const v=sn.val()||{};for(const k in v)t+=Math.max(0,+(v[k]&&v[k].b)||0);return t};
+const nbRead=async()=>{if(!NB.u2)return;try{const day=ptDay(),mon=day.slice(0,6),[a,b]=await Promise.all([fdb.ref('used/'+day).get(),fdb.ref('usem/'+mon).get()]);
+const td=nbSum(a),mo=Math.max(nbSum(b),td),y=+day.slice(0,4),m=+day.slice(4,6),dom=+day.slice(6,8),dim=new Date(Date.UTC(y,m,0)).getUTCDate(),left=Math.max(1,dim-dom+1);
+const allow=Math.max(0,(NB_TGT-(mo-td))/left),r=allow>0?td/allow:9;
+NB.today=td*NB_ACT;NB.month=mo*NB_ACT;NB.allow=allow*NB_ACT;NB.lv=r<.6?0:r<.8?1:r<.95?2:r<1.1?3:4}catch(e){}};
+setInterval(nbFlush,60000);setTimeout(()=>{nbRead();setInterval(nbRead,120000)},20000+Math.random()*20000);
+addEventListener('pagehide',()=>{try{nbFlush()}catch(e){}});
+ready.then(u=>{if(u)NB.u2=u.uid}).catch(()=>{});NB.flush=nbFlush;NB.read=nbRead;
+const nbSz=v=>{try{return v==null?4:JSON.stringify(v).length}catch(e){return 0}};
 const clean=o=>o===undefined?null:JSON.parse(JSON.stringify(o));
 const errOf=e=>({code:/permission/i.test(String(e&&(e.code||e.message)))?'invalid_argument':'unavailable',message:String(e&&e.message||e)});
 // --- db
 const dsnap=(path,v)=>({id:path.split('/').pop(),exists:v!==null&&v!==undefined,data:()=>v==null?undefined:v,metadata:{fromCache:false,hasPendingWrites:false}});
 function doc(path){const r=fdb.ref(path);return{id:path.split('/').pop(),path,
-get:async()=>{try{return dsnap(path,(await r.get()).val())}catch(e){return dsnap(path,null)}},
+get:async()=>{try{const v=(await r.get()).val();NB.add(nbSz(v)+path.length+90);return dsnap(path,v)}catch(e){return dsnap(path,null)}},
 set:async d=>{try{await r.set(clean(d))}catch(e){throw errOf(e)}},
 update:async d=>{try{await r.update(clean(d))}catch(e){throw errOf(e)}},
 delete:async()=>{try{await r.remove()}catch(e){throw errOf(e)}},
-onSnapshot:(next,err)=>{const cb=s=>next(dsnap(path,s.val()));r.on('value',cb,e=>err&&err(errOf(e)));return()=>r.off('value',cb)},
+onSnapshot:(next,err)=>{const cb=s=>{const v=s.val();NB.add(nbSz(v)+path.length+90);next(dsnap(path,v))};r.on('value',cb,e=>err&&err(errOf(e)));return()=>r.off('value',cb)},
 collection:p=>coll(path+'/'+p)}}
 function coll(path,q){q=q||{};
 const build=()=>{let r=fdb.ref(path);if(q.ob)r=r.orderByChild(q.ob);if(q.lim)r=q.dir==='desc'?r.limitToLast(q.lim):r.limitToFirst(q.lim);return r};
 const qs=s=>{const docs=[];s.forEach(c=>{docs.push(dsnap(path+'/'+c.key,c.val()))});if(q.dir==='desc')docs.reverse();return{docs,size:docs.length,empty:!docs.length,docChanges:()=>[],metadata:{fromCache:false,hasPendingWrites:false}}};
 return{path,where:()=>coll(path,q),orderBy:(f,d)=>coll(path,Object.assign({},q,{ob:f,dir:d||'asc'})),limit:n=>coll(path,Object.assign({},q,{lim:n})),
-get:async()=>qs(await build().get()),
-onSnapshot:(next,err)=>{const r=build(),cb=s=>next(qs(s));r.on('value',cb,e=>err&&err(errOf(e)));return()=>r.off('value',cb)},
+get:async()=>{const sn=await build().get();NB.add(nbSz(sn.val())+path.length+90);return qs(sn)},
+onSnapshot:(next,err)=>{const r=build();let pv=null;const cb=s=>{const v=s.val()||{},nj={};let b=0;for(const k in v){const a=nbSz(v[k]);nj[k]=a===0?'':JSON.stringify(v[k]);if(!pv||pv[k]!==nj[k])b+=a+k.length+60}if(pv)for(const k in pv)if(!(k in nj))b+=k.length+40;pv=nj;NB.add(b+(b?90:0));next(qs(s))};r.on('value',cb,e=>err&&err(errOf(e)));return()=>r.off('value',cb)},
 doc:id=>doc(path+'/'+(id||fdb.ref(path).push().key)),add:async d=>{const k=fdb.ref(path).push().key;await doc(path+'/'+k).set(d);return doc(path+'/'+k)}}}
 const DB={doc,collection:p=>coll(p)};
 // --- room (지금 접속한 사람끼리 주고받기)
 const tab=Math.random().toString(36).slice(2,8);
-function mkRoom(name,uid,onLeave){
-const base=fdb.ref('rooms/'+name),pref=base.child('p'),myPeer=uid+'-'+tab,me=pref.child(myPeer),cr=fdb.ref('.info/connected');
-let pres={},peers=[],ph=[],hs={},alive=true,lastSent=0,timer=null,conn=false,sent=null,lastT=0,gcN=0;const joinAt=now(),mine=[],PR_MS=150;
+function mkRoom(name,uid,onLeave,D){
+const DB0=D&&D.db||fdb,AU=D&&D.a||null,base=DB0.ref('rooms/'+name),pref=base.child('p'),myPeer=uid+'-'+tab,me=pref.child(myPeer),cr=DB0.ref('.info/connected');
+let pres={},peers=[],ph=[],hs={},alive=true,lastSent=0,timer=null,conn=false,sent=null,lastT=0,gcN=0,fixT=null;const joinAt=now(),mine=[],PR_MS=150;
 const mk=(k,v)=>({peer:k,by:v&&v.u||null,isMe:!!v&&v.u===uid,sameTab:k===myPeer,kind:'viewer',guest:false,presence:Object.freeze(v&&v.s||{}),updatedAt:Date.now()});
 let lastV={},hidden=document.visibilityState==='hidden';const GHOST=40000;
-const onP=s=>{if(!alive)return;const raw=s.val()||{};lastV=raw;const v={},tn=now();for(const k in raw){const x=raw[k];if(k===myPeer||!x||!x.t||tn-x.t<GHOST)v[k]=x}const old=new Map(peers.map(p=>[p.peer,p]));
+const onP=s=>{if(!alive)return;const raw=s.val()||{};
+if(raw!==lastV){let b=0;for(const k in raw){if(k===myPeer)continue;const x=raw[k],o=lastV[k];if(x===o)continue;const xs=JSON.stringify(x);if(o&&JSON.stringify(o)===xs)continue;
+if(!o||!x||!x.s||!o.s)b+=xs.length+k.length+90;else{let d=0;for(const q in x.s){const a=JSON.stringify(x.s[q]);if(a!==JSON.stringify(o.s[q]))d+=q.length+a.length+6}for(const q in o.s)if(!(q in x.s))d+=q.length+8;if(x.t!==o.t)d+=20;b+=d+k.length+90}}
+for(const k in lastV)if(!(k in raw)&&k!==myPeer)b+=k.length+60;NB.add(b)}
+lastV=raw;if(conn&&!hidden&&!raw[myPeer]&&!fixT&&Object.keys(pres).length)fixT=setTimeout(()=>{fixT=null;if(alive&&conn&&!hidden&&!lastV[myPeer]){sent=null;flush()}},300);const v={},tn=now();for(const k in raw){const x=raw[k];if(k===myPeer||!x||!x.t||tn-x.t<GHOST)v[k]=x}const old=new Map(peers.map(p=>[p.peer,p]));
 const next=Object.keys(v).map(k=>{const o=old.get(k),n=mk(k,v[k]);return o&&JSON.stringify(o.presence)===JSON.stringify(n.presence)?o:n});
 if(!next.some(p=>p.sameTab))next.push(old.get(myPeer)||mk(myPeer,{u:uid,s:Object.assign({},pres)}));
 const ids=new Set(next.map(p=>p.peer)),ch={peers:Object.freeze(next),joined:next.filter(p=>!old.has(p.peer)),left:peers.filter(p=>!ids.has(p.peer)),updated:next.filter(p=>old.has(p.peer)&&old.get(p.peer)!==p)};
 peers=ch.peers;ph.forEach(f=>{try{f(ch)}catch(e){console.error(e)}})};
 pref.on('value',onP);
 const flush=()=>{timer=null;lastSent=Date.now();if(!alive||hidden)return;const cur=clean(pres)||{},tn=Date.now();
-if(!sent){sent=cur;lastT=tn;me.set({u:uid,s:cur,t:TS}).catch(()=>{sent=null});return}
+if(!sent){sent=cur;lastT=tn;me.set(AU?{u:uid,a:AU,s:cur,t:TS}:{u:uid,s:cur,t:TS}).catch(()=>{sent=null});return}
 const up={};for(const k in cur)if(JSON.stringify(cur[k])!==JSON.stringify(sent[k]))up['s/'+k]=cur[k];for(const k in sent)if(!(k in cur))up['s/'+k]=null;
-if(tn-lastT>10000){up.t=TS;lastT=tn}if(!Object.keys(up).length)return;sent=cur;me.update(up).catch(()=>{sent=null})};
+if(tn-lastT>10000){up.t=TS;lastT=tn}if(!Object.keys(up).length)return;sent=cur;me.update(up).catch(()=>{sent=null;if(!timer)timer=setTimeout(flush,300)})};
 const bye=()=>{sent=null;me.remove().catch(()=>{})};
 let paused=false,pzT=null;
 const pause=()=>{pzT=null;if(paused||!alive||!hidden)return;paused=true;pref.off('value',onP);evq.off('child_added',onEv)};
@@ -256,16 +279,16 @@ document.addEventListener('visibilitychange',onVis);addEventListener('pagehide',
 const onC=s=>{conn=!!s.val();if(!conn)sent=null;if(conn&&alive){sent=null;me.onDisconnect().remove();flush()}};cr.on('value',onC);
 const hb=setInterval(()=>{if(!alive)return;if(conn&&!hidden&&Date.now()-lastT>12000)flush();onP({val:()=>lastV})},5000);
 let evq=base.child('ev').orderByChild('at').startAt(joinAt);
-const onEv=s=>{const v=s.val();if(!alive||!v||!v.k)return;const m={topic:v.k,data:v.d==null?undefined:v.d,peer:v.p,by:v.u||null,isMe:v.u===uid,sameTab:v.p===myPeer,kind:'viewer',guest:false};(hs[v.k]||[]).slice().forEach(f=>{try{f(m)}catch(e){console.error(e)}})};
+const onEv=s=>{const v=s.val();if(!alive||!v||!v.k)return;if(v.p!==myPeer)NB.add(JSON.stringify(v).length+s.key.length+150);const m={topic:v.k,data:v.d==null?undefined:v.d,peer:v.p,by:v.u||null,isMe:v.u===uid,sameTab:v.p===myPeer,kind:'viewer',guest:false};(hs[v.k]||[]).slice().forEach(f=>{try{f(m)}catch(e){console.error(e)}})};
 evq.on('child_added',onEv);
 const gc=setInterval(()=>{if(!alive)return;const ps=peers.map(p=>p.peer).sort();if(ps[0]!==myPeer)return;{const tn=now();for(const k in lastV){const x=lastV[k];if(k!==myPeer&&x&&x.t&&tn-x.t>60000)pref.child(k).remove().catch(()=>{})}}
 if(++gcN%12)return;base.child('ev').orderByChild('at').endAt(now()-60000).limitToFirst(100).get().then(s=>{const u={};s.forEach(c=>{u[c.key]=null});if(Object.keys(u).length)base.child('ev').update(u).catch(()=>{})}).catch(()=>{})},5000);
 const evDel=all=>{const tn=Date.now(),u={};let n=0;while(mine.length&&(all||tn-mine[0][1]>6000)&&n<200){u[mine.shift()[0]]=null;n++}if(n)base.child('ev').update(u).catch(()=>{})};
 const evt=setInterval(()=>{if(alive)evDel(false)},3000);
 return{name,
-emit:async(t,d)=>{if(!alive)return;const r=base.child('ev').push();mine.push([r.key,Date.now()]);try{await r.set({k:t,d:clean(d===undefined?null:d),p:myPeer,u:uid,at:TS})}catch(e){throw errOf(e)}},
+emit:async(t,d)=>{if(!alive)return;const r=base.child('ev').push();mine.push([r.key,Date.now()]);try{const ev={k:t,d:clean(d===undefined?null:d),p:myPeer,u:uid,at:TS};if(AU)ev.a=AU;await r.set(ev)}catch(e){throw errOf(e)}},
 on:(t,f)=>{(hs[t]=hs[t]||[]).push(f);return()=>{hs[t]=(hs[t]||[]).filter(x=>x!==f)}},
-presence:async patch=>{for(const k in patch){if(patch[k]===null)delete pres[k];else pres[k]=patch[k]}if(timer)return;const w=Date.now()-lastSent;if(w>=PR_MS)flush();else timer=setTimeout(flush,PR_MS-w)},
+presence:async patch=>{for(const k in patch){if(patch[k]===null)delete pres[k];else pres[k]=patch[k]}if(timer)return;const w=Date.now()-lastSent;const pm=PR_MS*(NB.M[NB.lv]||1);if(w>=pm)flush();else timer=setTimeout(flush,pm-w)},
 peers:()=>peers,
 onPeers:f=>{ph.push(f);setTimeout(()=>{if(alive)f({peers,joined:peers,left:[],updated:[]})},0);return()=>{ph=ph.filter(x=>x!==f)}},
 connected:()=>conn,
@@ -1591,13 +1614,14 @@ if(WB&&d.b){wbWin(true);return}
 if(d.b&&Array.isArray(d.tm)){if(d.tm.includes(NET.uid)||(S.raid&&!S.town))reward(m);return}
 if(kb===NET.uid||inParty(kb))reward(m);
 }
+const nlm=()=>{const N=window.__nb;return N&&N.M&&N.M[N.lv|0]||1};
 function netTick(dt){
 const now=performance.now();NET.lpT+=dt;if(NET.lpT>1){NET.lpT=0;lobbyPresence();try{raidFollowChk()}catch(e){}pushRank(false);cloudSave(false);ixTick()}
 const r=NET.mapRoom;if(!r)return;
 NET.afk=autoEco(now);if(now-NET.lastPres>(NET.afk?600:66)){NET.lastPres=now;const c=localChar();const p={af:NET.afk?1:0,x:Math.round(P.x),y:Math.round(P.y),d:P.dir,j:S.job,mv:c.mv?1:0,sw:NET.swingN%1000,dd:P.dead>0?1:0,w:c.w||0,a:c.a,h:c.h,g:c.g,s:c.s,hp:Math.round(P.hp/ST.hp*100),tt:c.tt||0,mr:marOk()?1:0,rb:rebN(),lv:S.lv,jl:S.jobLv|0,pt:(()=>{const q=S.pet&&petOf(S.pet);return q?[q.sp,q.r,petEv(q)]:0})(),nk:S.nick,st:TAB_ST,sm:sumNet(),cf:S.cos&&S.cos.face&&S.cos.face.k||0,cs:cosNet(),wd:WB?WB.pts:0,bh:boss&&boss.wb?Math.round(boss.hp):-1,wdn:WB&&WB.done===2?WB.id:0,bs:S.job==='bard'&&!S.town?(S.bsong|0)+1:0,dr:S.job==='dknight'&&P.drg>0?1:0};const sig=JSON.stringify(p);if(sig!==NET.presSig){NET.presSig=sig;r.presence(p).catch(()=>{})}}
 if(!online()){NET.hitBuf.length=0;return}
-if(NET.hitBuf.length&&now-NET.lastHit>(NET.afk?600:200)){NET.lastHit=now;r.emit('hit',{h:NET.hitBuf.splice(0,60)}).catch(()=>{})}
-if(!S.town&&isHost()&&now-(NET.snapChk||0)>200){const dtc=now-(NET.snapChk||now);NET.snapChk=now;const L0=NET.mobL||(NET.mobL={}),rc=S.raid&&S.raid.done?1:0,full=now-(NET.lastSnap||0)>=2000||rc!==NET.lastRc,skipD=NET.mapPeers.every(p=>(p.presence||{}).af),out=[],seen={};for(const m of mobs.filter(m=>!m.dying&&!m.pv).sort((a,b)=>(b.boss?1:0)-(a.boss?1:0)).slice(0,30)){const x=Math.round(m.x),v=dtc>0&&m._npx!=null?clamp(Math.round((m.x-m._npx)/dtc*1000),-2000,2000):0;m._npx=m.x;seen[m.id]=1;const sg=m.plat+'|'+(m.dir>0?1:-1)+'|'+Math.round(m.hp)+(m.boss?'|'+[m.team,S.raid?Math.round(m.maxhp):0,Math.round(m.sh||0),m.hv|0].join():''),L=L0[m.id],pr=L?L.x+L.v*(now-L.t)/1000:0;if(full||(!skipD&&(!L||L.s!==sg||Math.abs(x-pr)>8||Math.abs(v-L.v)>25))){out.push(m.boss&&m.team?[m.id,m.k,m.plat,x,Math.round(m.hp),1,m.dir>0?1:-1,m.team,S.raid?Math.round(m.maxhp):0,Math.round(m.sh||0),m.hv|0,v]:[m.id,m.k,m.plat,x,Math.round(m.hp),m.boss?1:0,m.dir>0?1:-1,v]);L0[m.id]={x,v,t:now,s:sg}}}for(const id in L0)if(!seen[id])delete L0[id];if(full){NET.lastSnap=now;NET.lastRc=rc;r.emit('mobs',{rc,m:out}).catch(()=>{})}else if(out.length)r.emit('mobd',{m:out}).catch(()=>{})}
+if(NET.hitBuf.length&&now-NET.lastHit>Math.max(NET.afk?600:200,200*nlm())){NET.lastHit=now;r.emit('hit',{h:NET.hitBuf.splice(0,60)}).catch(()=>{})}
+if(!S.town&&isHost()&&now-(NET.snapChk||0)>Math.min(1500,200*nlm())){const dtc=now-(NET.snapChk||now);NET.snapChk=now;const L0=NET.mobL||(NET.mobL={}),rc=S.raid&&S.raid.done?1:0,full=now-(NET.lastSnap||0)>=(nlm()>=7?2500:2000)||rc!==NET.lastRc,skipD=NET.mapPeers.every(p=>(p.presence||{}).af),out=[],seen={};for(const m of mobs.filter(m=>!m.dying&&!m.pv).sort((a,b)=>(b.boss?1:0)-(a.boss?1:0)).slice(0,30)){const x=Math.round(m.x),v=dtc>0&&m._npx!=null?clamp(Math.round((m.x-m._npx)/dtc*1000),-2000,2000):0;m._npx=m.x;seen[m.id]=1;const sg=m.plat+'|'+(m.dir>0?1:-1)+'|'+Math.round(m.hp)+(m.boss?'|'+[m.team,S.raid?Math.round(m.maxhp):0,Math.round(m.sh||0),m.hv|0].join():''),L=L0[m.id],pr=L?L.x+L.v*(now-L.t)/1000:0;if(full||(!skipD&&(!L||L.s!==sg||Math.abs(x-pr)>8||Math.abs(v-L.v)>25))){out.push(m.boss&&m.team?[m.id,m.k,m.plat,x,Math.round(m.hp),1,m.dir>0?1:-1,m.team,S.raid?Math.round(m.maxhp):0,Math.round(m.sh||0),m.hv|0,v]:[m.id,m.k,m.plat,x,Math.round(m.hp),m.boss?1:0,m.dir>0?1:-1,v]);L0[m.id]={x,v,t:now,s:sg}}}for(const id in L0)if(!seen[id])delete L0[id];if(full){NET.lastSnap=now;NET.lastRc=rc;r.emit('mobs',{rc,m:out}).catch(()=>{})}else if(out.length)r.emit('mobd',{m:out}).catch(()=>{})}
 for(const p of NET.mapPeers){const pr=p.presence||{};if(!isFinite(pr.x)||!isFinite(pr.y))continue;let R=NET.remotes[p.peer];
 if(!R)R=NET.remotes[p.peer]={x:+pr.x,y:+pr.y,walk:0,swing:0,swN:pr.sw,peer:p.peer};
 const k=Math.min(1,dt*12),nx=R.x+(clamp(+pr.x,0,W)-R.x)*k;R.walk+=Math.abs(nx-R.x)*.05;R.x=nx;R.y+=(clamp(+pr.y,0,H)-R.y)*k;
@@ -1752,12 +1776,15 @@ return`<div class="card" style="margin-bottom:12px;border-color:#ffd84a66"><div 
 <input id="amCos" class="txt" placeholder="치장 코드 (선택 · 예: pb_princess)" value="${v('amCos')}">
 </div><div class="acts"><button class="btn sm primary" data-a="admMail">📮 ${CLOUD.armMail?'정말 보내기':'우편 보내기'}</button>${CLOUD.armMail?'<button class="btn sm" data-a="admMailNo">취소</button>':''}</div>
 ${M.length?`<div class="st" style="margin-top:8px;font-weight:700">최근 보낸 우편</div>`+M.map(m=>`<div class="st" style="display:flex;justify-content:space-between;gap:6px;align-items:center;margin-top:3px"><span>${new Date(+m.at).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})} · ${m.to==='*'?'👥 모두':esc(nk(m.to))} · ${esc(m.ti||'')} ${mailRwTxt(amClean(m.rw))}</span><button class="btn sm" data-a="admMailDel" data-k="${esc(m.id)}">보내기 취소</button></div>`).join(''):''}</div>`}
+function nbCard(){const N=window.__nb;if(!N||!N.u2)return'<div class="card" style="margin-bottom:12px"><div class="nm">📶 실시간 데이터</div><div class="st">두 번째 프로젝트에 연결되지 않아 기존 DB를 쓰고 있어요.</div></div>';
+const mb=b=>(b/1e6).toFixed(b<1e8?1:0)+'MB',LV=['부드럽게','조금 절약','절약','많이 절약','최대 절약'],c=['#5fe08a','#9fe6ff','#ffcf4a','#ff8a3d','#ff5d6c'][N.lv|0];
+return`<div class="card" style="margin-bottom:12px;border-color:${c}66"><div class="nm">📶 실시간 데이터 (두 번째 프로젝트 · 추정)</div><div class="st">오늘 <b>${mb(N.today)}</b> / 오늘 몫 <b>${mb(N.allow)}</b> · 이번 달 <b>${(N.month/1e9).toFixed(2)}GB</b> / 목표 8.5GB · 지금 단계 <b style="color:${c}">${LV[N.lv|0]}</b> (보내는 간격 ×${N.M[N.lv|0]})</div><div class="st" style="color:#9aa8c8">모두의 게임이 1분마다 받은 양을 모아 계산해요. 실제 사용량은 Firebase 콘솔에서 확인하세요.</div></div>`}
 function adminTab(){
 if(!CLOUD.owner)return'<div class="empty">운영자만 볼 수 있어요.</div>';
 const sel=CLOUD.sel&&CLOUD.saves.find(x=>x.id===CLOUD.sel);if(sel&&CLOUD.draft)return adminDetail(sel);
 const q=CLOUD.search.trim(),rows=CLOUD.saves.filter(r=>r&&r.data&&(!q||String(r.nick||'').includes(q)));
 const n=CLOUD.notice&&CLOUD.notice.on?String(CLOUD.notice.text||''):'';
-return`<div class="sec">운영 · 마스터 도구</div>${watchCard()}
+return`<div class="sec">운영 · 마스터 도구</div>${watchCard()}${nbCard()}
 <div class="card" style="margin-bottom:12px;border-color:#ffcf4a66"><div class="nm">⚖️ 밸런스 점검</div><div class="st" style="margin:2px 0 6px">장비 서열 · 재료 사용처 · 레벨별 몬스터 강함을 한 번에 확인해요. 패치 전후로 눌러 보세요. (운영자만 보여요)</div><button class="btn sm primary" data-a="admBal">⚖️ 밸런스 점검 실행</button></div>
 <div class="card" style="margin-bottom:12px"><div class="nm">전체 공지</div><div class="st" style="margin:2px 0 6px">${n?'현재 공지: '+esc(n):'게시 중인 공지가 없어요.'}</div>
 <textarea id="admNotice" class="txt" maxlength="200" rows="2" placeholder="모든 플레이어 화면에 띄울 공지 (200자)"></textarea>
@@ -13880,7 +13907,7 @@ addEventListener('pagehide',()=>{save();cloudSave(true)});addEventListener('befo
 }
 </script>
 <div id="verBar" hidden style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;background:#1c2140;border:1px solid #ffcf4a;color:#fff;border-radius:12px;padding:10px 14px;font:14px 'Noto Sans KR',sans-serif;box-shadow:0 8px 30px #0008">새 버전이 나왔어요. <button type="button" style="margin-left:8px;background:#ffcf4a;color:#1c0f05;border:0;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer" onclick="location.replace(location.pathname+'?v='+Date.now())">지금 업데이트</button></div>
-<script>(function(){var B='40ed3ce619d6';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
+<script>(function(){var B='4e80abc32bf9';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
 if(first&&!sessionStorage.getItem('upd_'+m[1])){sessionStorage.setItem('upd_'+m[1],'1');location.replace(location.pathname+'?v='+m[1]);return}document.getElementById('verBar').hidden=false}catch(e){}}
 setTimeout(function(){chk(true)},300);setInterval(function(){chk(false)},180000)})();</script>
 </body>
