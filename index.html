@@ -299,16 +299,20 @@ leave:async()=>{if(!alive)return;evDel(true);clearTimeout(pzT);alive=false;pref.
 const RELAY=String(window.RELAY_URL||'');let relayBad=0;
 const relayCfg=new Promise(res=>{if(!RELAY)return res(false);let done=false;const fin=v=>{if(!done){done=true;res(v)}};setTimeout(()=>fin(true),3000);
 ready.then(u=>{if(!u)return fin(false);fdb.ref('admin/relay').get().then(sn=>{const v=sn.val();fin(!(v&&v.off))}).catch(()=>fin(true))}).catch(()=>fin(false))});
-function mkRoomCF(name,uid,onLeave){
-const myPeer=uid+'-'+tab;let alive=true,ws=null,conn=false,welcomed=false,fails=0,retryT=null,flushT=null,due=0,pingT=null,lastFlush=0,lastPres=0,dirtyP=false,cfLv=0,fb=null,hidden=document.visibilityState==='hidden';
+const CFS=new Set();
+function mkRoomCF(name,uid,onLeave,opt){
+const keep=!!(opt&&opt.keep);
+const myPeer=uid+'-'+tab;let alive=true,ws=null,conn=false,welcomed=false,fails=0,retryT=null,flushT=null,due=0,pingT=null,lastFlush=0,lastPres=0,dirtyP=false,cfLv=0,fb=null,hidden=!keep&&document.visibilityState==='hidden';
 let pres={},sent={},q=[],peers=[];const PM=new Map(),ph=[],hs={},chs=[],fbUns=new Map();
 const mk=(k,u,s)=>({peer:k,by:u||null,isMe:u===uid,sameTab:k===myPeer,kind:'viewer',guest:false,presence:Object.freeze(Object.assign({},s||{})),updatedAt:Date.now()});
 const emitPeers=(joined,left,updated)=>{const next=[];for(const v of PM.values())next.push(v.p);next.push(mk(myPeer,uid,pres));peers=Object.freeze(next);const ch={peers,joined,left,updated};ph.slice().forEach(f=>{try{f(ch)}catch(e){console.error(e)}})};
 peers=Object.freeze([mk(myPeer,uid,pres)]);
 const setConn=v=>{if(conn===v)return;conn=v;chs.slice().forEach(f=>{try{f(v)}catch(e){}})};
-const setLv=l=>{cfLv=Math.max(0,Math.min(4,l|0));if(NB.cfRoom===api)NB.rl=cfLv};
+const setLv=l=>{cfLv=Math.max(0,Math.min(4,l|0));NB.rl=cfLv};
+const offCF=()=>{CFS.delete(api);if(!CFS.size){NB.cfRoom=null;NB.rl=null}else if(NB.cfRoom===api)NB.cfRoom=CFS.values().next().value};
 const alone=()=>PM.size===0;
-const pm=()=>150*(NB.M[cfLv]||1);
+const pm=()=>Math.min(1000,200*(NB.M[cfLv]||1));
+const cfOff=()=>{const n=Date.now();relayBad=(Math.floor(n/864e5)+1)*864e5-600000;toFB()};
 const sched=d=>{d=Math.max(0,d);const t=Date.now()+d;if(flushT&&due<=t)return;clearTimeout(flushT);due=t;flushT=setTimeout(flush,d)};
 const flush=()=>{flushT=null;due=0;const t=Date.now();lastFlush=t;if(!alive||fb||!welcomed||hidden||!ws||ws.readyState!==1)return;
 if(dirtyP&&!alone()){if(t-lastPres>=pm()){const d={};let n=0;for(const k in pres){const a=JSON.stringify(pres[k]);if(a!==JSON.stringify(sent[k])){d[k]=pres[k];n++}}for(const k in sent)if(!(k in pres)){d[k]=null;n++}
@@ -317,34 +321,34 @@ if(q.length){try{ws.send(JSON.stringify(q.length===1?q[0]:{o:q}))}catch(e){}q=[]
 const handle=m=>{if(!m||typeof m!=='object')return;
 if(Array.isArray(m.o)){for(const x of m.o)handle(x);return}
 if(m.W){welcomed=true;fails=0;PM.clear();const P0=m.W.peers||{};for(const k in P0){if(k===myPeer)continue;const v=P0[k]||{},s=v.s||{};PM.set(k,{u:v.u,s,p:mk(k,v.u,s)})}
-NB.cfRoom=api;setLv(m.W.lv);setConn(true);sent={};dirtyP=true;lastPres=0;emitPeers([...PM.values()].map(v=>v.p),[],[]);sched(0);return}
+if((m.W.lv|0)>=9){cfOff();return}CFS.add(api);NB.cfRoom=api;setLv(m.W.lv);setConn(true);sent={};dirtyP=true;lastPres=0;emitPeers([...PM.values()].map(v=>v.p),[],[]);sched(0);return}
 if(m.J){const [k,u]=m.J;if(k===myPeer)return;const was=alone(),e={u,s:{},p:mk(k,u,{})};PM.set(k,e);if(was){sent={};dirtyP=true;lastPres=0;sched(0)}emitPeers([e.p],[],[]);return}
 if(m.L){const e=PM.get(m.L);if(!e)return;PM.delete(m.L);emitPeers([],[e.p],[]);return}
 if(m.P){const [k,d]=m.P,e=PM.get(k);if(!e||!d)return;const s=Object.assign({},e.s);for(const x in d){if(d[x]===null)delete s[x];else s[x]=d[x]}e.s=s;e.p=mk(k,e.u,s);emitPeers([],[],[e.p]);return}
 if(m.E){const [k,u,t,d]=m.E,msg={topic:t,data:d==null?undefined:d,peer:k,by:u||null,isMe:u===uid,sameTab:k===myPeer,kind:'viewer',guest:false};(hs[t]||[]).slice().forEach(f=>{try{f(msg)}catch(e){console.error(e)}});return}
-if(m.B!=null)setLv(m.B)};
+if(m.B!=null){if((m.B|0)>=9){cfOff();return}setLv(m.B)}};
 const fail=()=>{fails++;if(fails>=2){relayBad=Date.now();toFB();return}clearTimeout(retryT);retryT=setTimeout(connect,1500)};
 const connect=async()=>{if(!alive||fb||hidden)return;clearTimeout(retryT);let tok=null;try{const cu=auth.currentUser;tok=cu?await cu.getIdToken():null}catch(e){}
 if(!alive||fb||hidden)return;if(!tok)return fail();
 let w;try{w=new WebSocket(RELAY+'?room='+encodeURIComponent(name)+'&tab='+tab+'&tok='+encodeURIComponent(tok))}catch(e){return fail()}
 ws=w;welcomed=false;
 w.onmessage=ev=>{if(ws!==w||typeof ev.data!=='string'||ev.data==='pong')return;let m;try{m=JSON.parse(ev.data)}catch(e){return}handle(m)};
-w.onclose=()=>{if(ws!==w)return;ws=null;clearInterval(pingT);const was=welcomed;welcomed=false;setConn(false);if(NB.cfRoom===api){NB.cfRoom=null;NB.rl=null}
+w.onclose=()=>{if(ws!==w)return;ws=null;clearInterval(pingT);const was=welcomed;welcomed=false;setConn(false);offCF();
 if(PM.size){const left=[...PM.values()].map(v=>v.p);PM.clear();emitPeers([],left,[])}
 if(!alive||fb||hidden)return;if(!was)fail();else{clearTimeout(retryT);retryT=setTimeout(connect,1000)}};
 w.onerror=()=>{};clearInterval(pingT);pingT=setInterval(()=>{if(ws===w&&w.readyState===1)try{w.send('ping')}catch(e){}},25000)};
 const toFB=()=>{if(fb||!alive)return;clearTimeout(retryT);clearTimeout(flushT);clearInterval(pingT);const w=ws;ws=null;if(w)try{w.close()}catch(e){}
-if(NB.cfRoom===api){NB.cfRoom=null;NB.rl=null}if(PM.size){const left=[...PM.values()].map(v=>v.p);PM.clear();emitPeers([],left,[])}
+offCF();if(PM.size){const left=[...PM.values()].map(v=>v.p);PM.clear();emitPeers([],left,[])}
 fb=mkRoom(name,uid,onLeave);for(const t in hs)for(const f of hs[t])fbUns.set(f,fb.on(t,f));for(const f of ph)fbUns.set(f,fb.onPeers(f));for(const f of chs)fbUns.set(f,fb.onConnection(f));
 if(Object.keys(pres).length)fb.presence(Object.assign({},pres)).catch(()=>{})};
-const onVis=()=>{if(!alive||fb)return;if(document.visibilityState==='hidden'){hidden=true;const w=ws;ws=null;welcomed=false;clearInterval(pingT);if(w)try{w.close()}catch(e){}setConn(false);if(NB.cfRoom===api){NB.cfRoom=null;NB.rl=null}if(PM.size){const left=[...PM.values()].map(v=>v.p);PM.clear();emitPeers([],left,[])}}
+const onVis=()=>{if(!alive||fb||keep)return;if(document.visibilityState==='hidden'){hidden=true;const w=ws;ws=null;welcomed=false;clearInterval(pingT);if(w)try{w.close()}catch(e){}setConn(false);offCF();if(PM.size){const left=[...PM.values()].map(v=>v.p);PM.clear();emitPeers([],left,[])}}
 else if(hidden){hidden=false;connect()}};
 document.addEventListener('visibilitychange',onVis);
 const unFb=f=>{const u=fbUns.get(f);if(u){fbUns.delete(f);try{u()}catch(e){}}};
 const api={name,
 emit:async(t,d)=>{if(fb)return fb.emit(t,d);if(!alive)return;const dd=clean(d===undefined?null:d);
 setTimeout(()=>{if(!alive)return;const msg={topic:t,data:dd==null?undefined:dd,peer:myPeer,by:uid,isMe:true,sameTab:true,kind:'viewer',guest:false};(hs[t]||[]).slice().forEach(f=>{try{f(msg)}catch(e){console.error(e)}})},0);
-if(welcomed&&!alone()&&!hidden){q.push({e:[t,dd]});sched(100-(Date.now()-lastFlush))}},
+if(welcomed&&!alone()&&!hidden){q.push({e:[t,dd]});sched(pm()-(Date.now()-lastFlush))}},
 on:(t,f)=>{(hs[t]=hs[t]||[]).push(f);if(fb)fbUns.set(f,fb.on(t,f));return()=>{hs[t]=(hs[t]||[]).filter(x=>x!==f);unFb(f)}},
 presence:async patch=>{if(fb)return fb.presence(patch);for(const k in patch){if(patch[k]===null)delete pres[k];else pres[k]=patch[k]}dirtyP=true;sched(pm()-(Date.now()-lastPres))},
 peers:()=>fb?fb.peers():peers,
@@ -352,7 +356,7 @@ onPeers:f=>{ph.push(f);if(fb)fbUns.set(f,fb.onPeers(f));else setTimeout(()=>{if(
 connected:()=>fb?fb.connected():conn,
 onConnection:f=>{chs.push(f);if(fb)fbUns.set(f,fb.onConnection(f));return()=>{const i=chs.indexOf(f);if(i>=0)chs.splice(i,1);unFb(f)}},
 leave:async()=>{if(!alive)return;alive=false;clearTimeout(retryT);clearTimeout(flushT);clearInterval(pingT);document.removeEventListener('visibilitychange',onVis);const w=ws;ws=null;if(w)try{w.close()}catch(e){}
-if(NB.cfRoom===api){NB.cfRoom=null;NB.rl=null}if(fb){await fb.leave();return}onLeave&&onLeave()},
+offCF();if(fb){await fb.leave();return}onLeave&&onLeave()},
 get via(){return fb?'fb':'cf'}};
 connect();
 return api;
@@ -367,7 +371,7 @@ profiles:async ids=>Object.fromEntries([].concat(ids).map(i=>[i,{id:i,name:'',av
 let lobby=null;const rooms={};
 window.claude={use:async n=>{const u=await ready;if(!u)return null;
 if(n==='db')return DB;if(n==='user')return USER;
-if(n==='room'){if(!lobby){lobby=mkRoom('lobby',u.uid);lobby.join=async nm=>{if(!/^[a-z0-9][a-z0-9_.-]{0,47}$/.test(nm))throw{code:'invalid_argument'};if(rooms[nm])return rooms[nm];const cf=RELAY&&Date.now()-relayBad>600000&&await relayCfg;return rooms[nm]||(rooms[nm]=(cf?mkRoomCF:mkRoom)(nm,u.uid,()=>{delete rooms[nm]}))}}return lobby}
+if(n==='room'){if(!lobby){const cf0=RELAY&&Date.now()-relayBad>600000&&await relayCfg;if(!lobby){lobby=cf0?mkRoomCF('lobby',u.uid,null,{keep:1}):mkRoom('lobby',u.uid);lobby.join=async nm=>{if(!/^[a-z0-9][a-z0-9_.-]{0,47}$/.test(nm))throw{code:'invalid_argument'};if(rooms[nm])return rooms[nm];const cf=RELAY&&Date.now()-relayBad>600000&&await relayCfg;return rooms[nm]||(rooms[nm]=(cf?mkRoomCF:mkRoom)(nm,u.uid,()=>{delete rooms[nm]}))}}}return lobby}
 return null}};
 const acMail=id=>String(id||'').toLowerCase()+'@eddy-rpg.game';
 const acErr=e=>{const c=String(e&&e.code||'');return c.includes('email-already-in-use')||c.includes('credential-already-in-use')?'taken':c.includes('weak-password')?'weak':c.includes('wrong-password')||c.includes('user-not-found')||c.includes('invalid-credential')||c.includes('invalid-login')?'bad':c.includes('too-many')?'many':c.includes('provider-already-linked')?'linked':c.includes('network')?'net':'err'};
@@ -13969,7 +13973,7 @@ addEventListener('pagehide',()=>{save();cloudSave(true)});addEventListener('befo
 }
 </script>
 <div id="verBar" hidden style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;background:#1c2140;border:1px solid #ffcf4a;color:#fff;border-radius:12px;padding:10px 14px;font:14px 'Noto Sans KR',sans-serif;box-shadow:0 8px 30px #0008">새 버전이 나왔어요. <button type="button" style="margin-left:8px;background:#ffcf4a;color:#1c0f05;border:0;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer" onclick="location.replace(location.pathname+'?v='+Date.now())">지금 업데이트</button></div>
-<script>(function(){var B='3838f599b2cc';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
+<script>(function(){var B='96f4dc8de196';async function chk(first){try{var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});var m=t.match(/var B='([0-9a-f]{12})'/);if(!m||m[1]===B)return;
 if(first&&!sessionStorage.getItem('upd_'+m[1])){sessionStorage.setItem('upd_'+m[1],'1');location.replace(location.pathname+'?v='+m[1]);return}document.getElementById('verBar').hidden=false}catch(e){}}
 setTimeout(function(){chk(true)},300);setInterval(function(){chk(false)},180000)})();</script>
 </body>
