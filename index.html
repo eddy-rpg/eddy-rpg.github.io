@@ -1657,7 +1657,7 @@ const r=NET.room;
 r.onPeers(ch=>{if(KICKED)return;if(NET.uid&&ch.peers.some(p=>!p.sameTab&&p.by===NET.uid&&(+(p.presence&&p.presence.st)||0)>TAB_ST)){dupKick();return}const vw=ch.peers.filter(p=>p.kind==='viewer');NET.lobbyPeers=vw.filter(p=>p.sameTab).concat(dedupe(vw.filter(p=>!p.sameTab&&p.by!==NET.uid)));learnNicks(NET.lobbyPeers);const me=ch.peers.find(p=>p.sameTab);if(me){NET.myPeer=me.peer;NET.myTag=me.peer.slice(-5)}loginAlarm();resolveNames(NET.lobbyPeers.map(p=>p.by)).then(()=>{if(tab==='party'||tab==='map')dirty=1})},()=>{});
 r.on('ix',m=>{try{onIx(m)}catch(e){console.error(e)}},()=>{});
 r.on('maf',m=>{try{mfOn(m)}catch(e){console.error(e)}},()=>{});
-r.on('chr',m=>{try{if(m.sameTab)return;chrShow(m.by,m.data)}catch(e){}},()=>{});r.on('hof',m=>{try{if(m.sameTab)return;hofShow(m.by,m.data)}catch(e){}},()=>{});
+r.on('chr',m=>{try{if(m.sameTab)return;chrShow(m.by,m.data)}catch(e){}},()=>{});r.on('hof',m=>{try{if(m.sameTab)return;hofShow(m.by,m.data)}catch(e){}},()=>{});r.on('xpet',m=>{try{if(m.sameTab)return;xpNews(m.by,m.data)}catch(e){}},()=>{});
 lobbyPresence();
 }
 async function joinMap(i){i=roomKey();
@@ -7480,7 +7480,7 @@ if(!c){if(ch==='k'){const nb=[g(X+1,y),g(X-1,y),g(X,y+1),g(X,y-1)].filter(n=>n!=
 else{c=hx(P.pal[ch]||'#ff00ff');if(!'ehkC'.includes(ch)){const up=g(X,y-1),dn=g(X,y+1),dn2=g(X,y+2);if(up==='.'||up==='k')c=mx(c,[255,255,255],.22);else if(dn==='.'||dn==='k')c=mx(c,[20,10,40],.2);else if(dn2==='.'||dn2==='k')c=mx(c,[20,10,40],.08)}}}
 const q=(y*W+X)*4;im.data[q]=c[0];im.data[q+1]=c[1];im.data[q+2]=c[2];im.data[q+3]=255}
 x.putImageData(im,0,0);return PSK_C[ck]=cv}
-function drawPetSkin(id,t,bob){const fx=PSK_FX[id],c=ctx,bl=(t%3.7)<.13;const cv=pskCv(id,bl);if(!cv)return false;const H=cv.height*2;
+function drawPetSkin(id,t,bob){if(PSK[id]&&PSK[id].dr)return xpDraw(id,t,bob);const fx=PSK_FX[id],c=ctx,bl=(t%3.7)<.13;const cv=pskCv(id,bl);if(!cv)return false;const H=cv.height*2;
 if(fx==='ghost')bob=bob*1.8-3;
 if(fx==='dark'){c.save();c.globalAlpha=.28+.12*Math.sin(t*3);c.fillStyle='#7a2aff';c.beginPath();c.ellipse(0,-H*.45+bob,22,17,0,0,7);c.fill();c.globalAlpha=.45;c.fillStyle='#ff2a4a';c.beginPath();c.ellipse(0,-H*.45+bob,14,10,0,0,7);c.fill();c.restore()}
 c.save();if(fx==='ghost')c.globalAlpha=.84+.1*Math.sin(t*2);const sm=c.imageSmoothingEnabled;c.imageSmoothingEnabled=false;c.drawImage(cv,-20,-H-1+bob,40,H);c.imageSmoothingEnabled=sm;c.restore();
@@ -10942,7 +10942,7 @@ let cosPrevDir=1;
 let cosSel=null;
 const CG_N=['일반','희귀','영웅','전설','한정','이벤트'],CG_C=['#9aa1c4','#5ab8ff','#c77dff','#ffcf4a','#ff7a5a','#5fe08a'];let cosGr=-1,cosBagGr=-1;
 function cosGrade(k){const D=COSDB[k];if(!D)return 0;if(D.lim)return 4;if(D.ev)return 5;const p=D.p||0;return p>=200?3:p>=100?2:p>=50?1:0}
-const cgTag=k=>{const g=cosGrade(k),D=COSDB[k]||{};return`<span style="font-size:9px;line-height:1.5;padding:0 4px;border-radius:5px;background:${CG_C[g]}22;color:${CG_C[g]};border:1px solid ${CG_C[g]}66;white-space:nowrap">${g===4&&D.lr?CG_N[4]+'·'+LR_N[D.lr]:CG_N[g]}</span>`};
+const cgTag=k=>{const g=cosGrade(k),D=COSDB[k]||{},C=g===5&&D.lr?LR_C[D.lr]:CG_C[g];return`<span style="font-size:9px;line-height:1.5;padding:0 4px;border-radius:5px;background:${C}22;color:${C};border:1px solid ${C}66;white-space:nowrap">${g>=4&&D.lr?CG_N[g]+'·'+LR_N[D.lr]:CG_N[g]}</span>`};
 function cgBar(cur,act,ks){const cnt=[0,0,0,0,0,0];ks.forEach(k=>cnt[cosGrade(k)]++);const b=(g,lab,col,n)=>`<button class="btn sm" data-a="${act}" data-k="${g}" style="padding:3px 8px;font-size:12px;${cur===g?`border-color:${col};color:${col};background:${col}22`:''}">${lab} <span class="lab">${n}</span></button>`;
 return`<div style="display:flex;flex-wrap:wrap;gap:4px;margin:6px 0">${b(-1,'전체','#ff8ad8',ks.length)}${CG_N.map((n,g)=>cnt[g]?b(g,n,CG_C[g],cnt[g]):'').join('')}</div>`}
 function cosShopTab(GM){const L0=Object.keys(COSDB).filter(k=>COSDB[k].s===cosSub&&!COSDB[k].ev),L=L0.filter(k=>cosGr<0||cosGrade(k)===cosGr);
@@ -12725,6 +12725,7 @@ if(x==='tcx'){ixSend(T.u,'tcx',{tid:T.tid});return tradeEnd('교환을 취소했
 });
 /* ---------- 업데이트 소식 ---------- */
 const PATCH=[
+{id:'p20261225b',d:'12월 25일',t:'🎅 썰매 선물에서 전설 펫 외형 3종!',items:['🎁 산타의 썰매에서 떨어지는 선물 속에 <b>전설 펫 외형</b>이 숨어 있어요! <b>🎅 꼬마 산타</b> · <b>🦌 아기 루돌프</b> · <b>⛄ 꼬마 눈사람</b>','✨ 선물 하나를 받을 때마다 <b>0.5%</b>, 금색 선물은 <b>3%</b> 확률로 나와요. <b>100개 안에 하나는 꼭</b> 나오고, 이미 가진 것은 다시 나오지 않아요. (지금까지 받은 선물도 90개까지 세어 드려요)','🐾 [가방 → 치장]에서 입으면 데리고 다니는 펫의 모습이 바뀌어요. 친구들에게도 보여요. (능력치는 그대로예요)','⏰ 크리스마스 이벤트가 끝나는 <b>12월 27일</b>까지만 얻을 수 있어요.']},
 {id:'p20261225a',d:'12월 25일',t:'🛷 메리 크리스마스! 산타의 썰매 배달',items:['🎅 산타클로스가 루돌프와 함께 <b>썰매</b>를 타고 마을 하늘을 지나가요! <b>12월 25일 ~ 27일</b>, 매시 <b>20분 · 30분 · 40분 · 50분</b>에 1분 동안 와요.','🎁 낙하산을 타고 내려오는 선물에 <b>몸을 대면</b> 받아요. 강화석 · 눈꽃 · 펫 강화석 · 시즌 쿠폰이 들어 있어요. 단, <b>석탄</b>은 피하세요!','🏆 선물을 모으면 한정 보상을 받아요. 15개 시즌 쿠폰 60장 · 40개 이름표 「🎅 산타의 조수」 · 80개 「산타의 선물 자루」 · 130개 「반짝 트리 오라」와 칭호 「메리 크리스마스」','🛷 화면 아래 <b>[🛷 썰매]</b> 버튼에서 다음 배달까지 남은 시간과 모은 선물을 볼 수 있어요. 선물은 <b>각자 따로</b> 받고, 하루 120개까지예요.','📮 모두에게 <b>크리스마스 선물</b>을 보냈어요! 우편함에서 시즌 쿠폰 100장 · 강화석 500개 · 파괴 방지 주문서 2장 · 펫 강화석 10개를 받아 가세요. (27일까지 접속하면 받아요)']},
 {id:'p20261222b',d:'12월 22일',t:'💰 구간 레이드 보상 정리',items:['✦ 새 구간 레이드 5개는 이제 깰 때마다 <b>유물의 정수와 골드</b>를 <b>항상 함께</b> 줘요.','💰 골드는 노말 기준 <b>내 레벨 사냥 약 15분어치</b>예요. (이지 9분 · 하드 30분 · 헬 45분) 파티 인원과 상관없이 같아요.','🃏 <b>보상 카드</b>는 이제 <b>유물 장비</b>와 <b>골드</b>만 나와요. (유물 장비: 이지 2% · 노말 6% · 하드 14% · 헬 25%)','🔁 보스마다 달랐던 추가 보상(강화석 · 파괴 방지 주문서 · 카드 골드 2배 · 유물 카드 확률 1.6배 · 신의 파편)은 확정 골드로 바뀌었어요. 칭호와 이름표 치장은 그대로예요.']},
 {id:'p20261222a',d:'12월 22일',t:'⚔️ 레이드 새 단장 — 새 보스 5마리 · 새 크라켄',items:['⚔️ 작은 레이드 34개가 문을 닫고, <b>레벨 구간마다 보스 하나씩, 새 레이드 5개</b>가 열렸어요! <b>혼자서도, 파티로도</b> 들어갈 수 있어요. 입장은 다섯 보스를 합쳐 <b>하루 5번</b>, 난이도는 이지 · 노말 · 하드 · 헬이에요.','🌳 <b>저주받은 고목 엘드라</b> (Lv.100~400) — 강화석 약 60개 + 25% 확률로 파괴 방지 주문서<br>🔨 <b>용광로 군주 브론가르</b> (Lv.401~700) — 보상 카드의 골드 2배<br>⏰ <b>시계탑의 주인 오를로이</b> (Lv.701~1000) — 유물의 정수를 가장 많이<br>❄️ <b>서리 마수 그림니르</b> (Lv.1001~1300) — 유물 장비 카드 확률 ×1.6<br>💀 <b>종말의 사신 모르카</b> (Lv.1301~) — 하드 · 헬에서 신의 파편 10~30개','🎯 보스마다 <b>패턴이 모두 달라요.</b> 엘드라 · 그림니르 · 모르카는 맵을 직접 돌아다녀요! 패턴 설명은 레이드 탭의 <b>[📋 보스 패턴 보기]</b>에서 볼 수 있어요.','✦ 클리어 때 받는 <b>유물의 정수가 늘었어요.</b> 노말 기준 3개 → 보스에 따라 <b>5~9개</b> (이지 ×0.6 · 하드 ×2 · 헬 ×3 · 파티 보너스 따로)','🏷️ 헬 첫 클리어 때 <b>보스별 칭호</b>, 하드 · 헬에서 1% 확률로 <b>보스 이름표 치장</b>이 나와요.','📖 <b>레이드 도감</b>도 5칸으로 바뀌었어요. (모두 모으면 공격력 · 최대 HP +23.5%) 예전에 모은 도감 효과는 <b>그대로 이어져요.</b>','🐙 <b>심해왕 크라켄</b>의 모습이 새로워졌어요! 패턴과 보상은 그대로예요.']},
@@ -14178,6 +14179,7 @@ function xsCatch(g,y,t){const R=xsRec();XSG.got.add(g.i);if(g.k==='k'){XSG.cb=0;
 XSG.n++;R.g.push(g.i);XSG.cb=t-XSG.ct<3?XSG.cb+1:1;XSG.ct=t;const full=(R.n|0)>=XS_DAY;let s='';
 if(!full){R.n=(R.n|0)+1;R.tot++;if(g.k==='r'){const n=3+Math.floor(S.lv/150);S.stones+=n;s=`💎 강화석 +${n}`}else if(g.k==='g'){if(snowAdd(3))s='❄️ 눈꽃 +3';else{S.stones+=5;s='💎 강화석 +5'}}else if(g.k==='b'){S.petStone=(S.petStone|0)+1;s='🐾 펫 강화석 +1'}else{gaRec().sh+=5;s='🎟️ 시즌 쿠폰 +5'}}else s='🎁 받았어요!';
 const C={r:'#ff8a8a',g:'#8af0a0',b:'#8ac8ff',y:'#ffe066'}[g.k];sfx(g.k==='y'?'enhOk':'coin');sparks(g.x,y-14,C,g.k==='y'?26:12);text(g.x,y-46,s,C,g.k==='y'?19:16,1.2);if(XSG.cb>=3)text(P.x,P.y-104,`🔔 ${XSG.cb}콤보!`,'#ffe066',14+Math.min(8,XSG.cb),.9);
+if(!full)try{xpRoll(g,y)}catch(e){console.error(e)}
 if(!full&&R.n===XS_DAY)log(`🛷 오늘 받을 수 있는 선물 ${XS_DAY}개를 모두 받았어요! 내일 또 배달이 와요.`,XS_C);
 if(!full)for(const q of XS_TR)if(R.tot>=q.n&&!R.cl[q.n]){R.cl[q.n]=1;mailAdd('🛷',`썰매 배달 선물 ${q.n}개 달성!`,'산타클로스가 보낸 보상이에요. 메리 크리스마스!',q.rw);if(q.ttl)ttlGive(q.ttl);sfx('job');flash=Math.max(flash,.2);log(`🛷 선물 <b>${q.n}개</b> 달성! ${q.t} → 📮 <b>우편함</b>에서 받으세요.`,XS_C)}
 dirty=1}
@@ -14210,7 +14212,7 @@ if(g.k==='y'){ctx.globalCompositeOperation='lighter';xsGlow(g.x,y-18,44+5*Math.s
 if(!land){const sx=Math.round(Math.sin(t*2.2+g.i)*3)*2,pa=xsPara(g.k);ctx.fillStyle='rgba(240,240,250,.75)';for(const s of[-1,1])for(let i=0;i<9;i++)ctx.fillRect(Math.round((g.x+sx+s*(22-i*1.5))/2)*2,Math.round((y-54+i*3)/2)*2,2,2);ctx.drawImage(pa,g.x-27+sx,y-80,54,26);ctx.drawImage(im,g.x-17+sx,y-34,34,36)}
 else{const q=Math.min(1,(t-g.t1)/.16),sq=1-.22*Math.sin(q*Math.PI),h=36*sq;ctx.fillStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.ellipse(g.x,g.yl+1,18,4,0,0,7);ctx.fill();if(t-g.t1<.9){ctx.globalAlpha=1-(t-g.t1)/.9;ctx.drawImage(xsPara(g.k),g.x-6+(t-g.t1)*26,g.yl-22+(t-g.t1)*8,54,20);ctx.globalAlpha=1}ctx.drawImage(im,g.x-17-(1-sq)*8,g.yl-h+2,34+(1-sq)*16,h);if(g.k==='y'||Math.floor(t*2+g.i)%4===0){const a=Math.abs(Math.sin(t*5+g.i));ctx.globalAlpha=a;ctx.fillStyle='#fff';ctx.fillRect(g.x+8,g.yl-34,2,8);ctx.fillRect(g.x+5,g.yl-31,8,2);ctx.globalAlpha=1}}}
 ctx.restore()}
-function xsHud(){const sl=xsSlot();if(!sl||!xsHere()||!XSG)return;const R=xsRec(),lf=Math.max(0,Math.ceil(XS_LEN-sl.t)),s=`🛷 썰매 배달 ${xsMS(lf)}  🎁 ${XSG.n}개  오늘 ${Math.min(XS_DAY,R.n|0)}/${XS_DAY}`;ctx.save();ctx.font='15px '+JUA;const w=ctx.measureText(s).width+26;ctx.fillStyle='rgba(120,14,30,.84)';rr(W/2-w/2,38,w,26,11);ctx.fill();ctx.strokeStyle='#ffd878';ctx.lineWidth=2;ctx.stroke();ctx.fillStyle='#fff4d8';ctx.textAlign='center';ctx.fillText(s,W/2,56);ctx.restore()}
+function xsHud(){try{xpShow()}catch(e){XPG=null}const sl=xsSlot();if(!sl||!xsHere()||!XSG)return;const R=xsRec(),lf=Math.max(0,Math.ceil(XS_LEN-sl.t)),s=`🛷 썰매 배달 ${xsMS(lf)}  🎁 ${XSG.n}개  오늘 ${Math.min(XS_DAY,R.n|0)}/${XS_DAY}`;ctx.save();ctx.font='15px '+JUA;const w=ctx.measureText(s).width+26;ctx.fillStyle='rgba(120,14,30,.84)';rr(W/2-w/2,38,w,26,11);ctx.fill();ctx.strokeStyle='#ffd878';ctx.lineWidth=2;ctx.stroke();ctx.fillStyle='#fff4d8';ctx.textAlign='center';ctx.fillText(s,W/2,56);ctx.restore()}
 /* 치장: 선물 자루 · 트리 오라 */
 function xsSackCos(t){const cv=XS_CV.sackc||(XS_CV.sackc=(()=>{const B=new BP(30,34,1),R=bpRamp('#a8743e'),G=bpRamp('#f2bd42'),b=(x,y,w,h,c,r)=>{B.rect(x,y,w,h,bpRamp(c),1);B.rect(x+w/2-1,y,2,h,bpRamp(r),0)};b(4,2,8,9,'#3f8ae0','#ffffff');b(13,0,8,10,'#4cb85a','#ffe066');b(21,4,6,7,'#e0344a','#ffe066');B.ell(15,22,13.5,11.5,R,{k:.05});B.ell(15,11.5,8.5,3,R,{k:.35});B.line(7,13.4,23,13.4,1.8,G,4);B.line(8,18,10,28,1,R,2);B.line(19,17,20,28,1,R,2);return B.render('#1a0c16')})());const q=ctx.imageSmoothingEnabled;ctx.imageSmoothingEnabled=false;ctx.drawImage(cv,-32,-50+Math.sin(t*2.4)*.8,40,45);ctx.imageSmoothingEnabled=q}
 /* f=0: 몸 뒤쪽 전구 (캐릭터보다 먼저) · f=1: 몸 앞쪽 전구 + 별 (캐릭터 다음에) */
@@ -14223,14 +14225,168 @@ const xsMS=s=>{s=Math.max(0,Math.ceil(s));return`${Math.floor(s/60)}:${String(s%
 function xsHTML(){const R=xsRec(),sl=xsSlot(),last=XS_TR[XS_TR.length-1].n,pc=Math.min(100,R.tot/last*100);
 return`<h3 style="margin:0 0 2px;text-align:center;color:${XS_C}">🛷 산타의 썰매 배달</h3><div class="st" style="text-align:center;margin-bottom:8px">12월 25일 ~ 27일 · 크리스마스 이벤트</div>
 <div class="card" style="text-align:center;border-color:${XS_C}66"><div class="st">${sl?'<b style="color:#5fe08a">지금 배달 중이에요!</b>':xsOn()?'다음 배달까지':'이벤트가 끝났어요'}</div>${xsOn()?`<div id="xsCd" style="font:400 30px Jua,sans-serif;color:#ffcf4a">${sl?xsMS(XS_LEN-sl.t):xsFin()?'모두 끝났어요':xsMS(xsNext())}</div>`:''}<div class="st">매시 <b>20분 · 30분 · 40분 · 50분</b>에 약 1분 동안 <b>마을</b> 하늘을 지나가요.</div></div>
-<div class="st" style="margin-top:8px;text-align:left;line-height:1.75">🎁 낙하산을 타고 내려오는 선물에 <b>몸을 대면</b> 받아요. 뛰어서 공중에서 받아도 돼요!<br>· <b style="color:#ff8a8a">빨강</b> 강화석 · <b style="color:#8af0a0">초록</b> 눈꽃 · <b style="color:#8ac8ff">파랑</b> 펫 강화석 · <b style="color:#ffe066">금색</b> 시즌 쿠폰<br>· 🪨 <b>석탄</b>은 피하세요! 맞으면 콤보가 끊겨요.<br>· 선물은 <b>각자 따로</b> 받아요. 하루 ${XS_DAY}개까지예요. (오늘 ${Math.min(XS_DAY,R.n|0)}개)</div>
+<div class="st" style="margin-top:8px;text-align:left;line-height:1.75">🎁 낙하산을 타고 내려오는 선물에 <b>몸을 대면</b> 받아요. 뛰어서 공중에서 받아도 돼요!<br>· <b style="color:#ff8a8a">빨강</b> 강화석 · <b style="color:#8af0a0">초록</b> 눈꽃 · <b style="color:#8ac8ff">파랑</b> 펫 강화석 · <b style="color:#ffe066">금색</b> 시즌 쿠폰<br>· ✨ 아주 가끔 <b style="color:#ffcf4a">전설 펫 외형</b>이 들어 있어요!<br>· 🪨 <b>석탄</b>은 피하세요! 맞으면 콤보가 끊겨요.<br>· 선물은 <b>각자 따로</b> 받아요. 하루 ${XS_DAY}개까지예요. (오늘 ${Math.min(XS_DAY,R.n|0)}개)</div>
+${(()=>{try{return xpHTML()}catch(e){return''}})()}
 <div class="card" style="margin-top:8px;text-align:left"><div class="nm">모은 선물 <b style="color:${XS_C}">${fmt(R.tot)}개</b> <span class="lab">한 번에 최고 ${R.best}개</span></div><div style="height:10px;border-radius:6px;background:#2a2f4a;margin:6px 0;overflow:hidden"><div style="height:100%;width:${pc}%;background:linear-gradient(90deg,#ff4a4a,#ffcf4a)"></div></div>${XS_TR.map(q=>`<div class="st" style="margin-top:3px;color:${R.cl[q.n]?'#5fe08a':'var(--ink)'}">${R.cl[q.n]?'✔':'·'} <b>${q.n}개</b> ${q.t}</div>`).join('')}<div class="lab" style="margin-top:4px">보상은 📮 우편함으로 바로 와요.</div></div>`}
 function xsOpen(){const go=xsOn()&&!S.town&&!S.raid&&!WB&&!DUEL&&!TOWER&&!TRIAL&&P.dead<=0;showModal(`<div style="max-height:70vh;overflow:auto">${xsHTML()}</div>`,go?{ok:'🏘️ 마을로 가기',cancel:'닫기',onOk:()=>{try{goTown()}catch(e){}}}:null)}
 function xsBtnUpd(){let b=document.getElementById('xsBtn');const on=xsOn();if(!b){if(!on)return;const a=document.getElementById('spBtn');if(!a)return;b=document.createElement('button');b.className='btn';b.id='xsBtn';b.type='button';b.style.cssText='border-color:#ff8a8a;color:#ff8a8a';a.insertAdjacentElement('beforebegin',b);b.addEventListener('click',xsOpen)}
 b.hidden=!on;if(!on)return;const sl=xsSlot(),h=sl?`🛷 <b style="color:#ffcf4a">배달 중!</b> ${xsMS(XS_LEN-sl.t)}`:xsFin()?'🛷 배달 끝!':`🛷 썰매 ${xsMS(xsNext())}`;if(b.innerHTML!==h)b.innerHTML=h;b.style.background=sl?'#6a1424':'';const c=document.getElementById('xsCd');if(c)c.textContent=sl?xsMS(XS_LEN-sl.t):xsFin()?'모두 끝났어요':xsMS(xsNext())}
 let XS_TN=0;function xsSec(){if(typeof S==='undefined'||!S||!validNick(S.nick))return;xsBtnUpd();if(!xsOn())return;xsMail();const n=xsNext(),sl=xsSlot();if(!sl&&n<=30&&n>5&&Date.now()-XS_TN>25*6e4&&!S.raid&&!WB&&!DUEL&&!TOWER&&!TRIAL){XS_TN=Date.now();log(`🛷 <b style="color:${XS_C}">곧 산타의 썰매가 마을 하늘을 지나가요!</b> 마을로 가면 떨어지는 선물을 받을 수 있어요. (${Math.ceil(n)}초 뒤)`,XS_C);toast('🛷 곧 산타의 썰매가 마을에 와요!',XS_C)}}
 try{setInterval(()=>{try{xsSec()}catch(e){}},1000)}catch(e){}
-function xsCard(){if(!xsOn())return'';const R=xsRec(),sl=xsSlot();return`<div class="card" style="border-color:${XS_C}88;margin-bottom:10px"><div class="nm" style="color:${XS_C}">🛷 산타의 썰매 배달 <span class="lab">12월 27일까지</span></div><div class="st" style="margin-top:4px">“썰매에 선물을 가득 실었단다! 마을 하늘을 지나갈 때 떨어지는 선물을 받아 주렴. 호, 호, 호!”</div><div class="st" style="margin-top:4px">${sl?'<b style="color:#5fe08a">지금 배달 중!</b>':`다음 배달까지 <b style="color:#ffcf4a">${xsMS(xsNext())}</b>`} · 모은 선물 <b>${R.tot}개</b></div><div class="acts"><button class="btn sm primary" data-a="xsOpen">🎁 보상 보기</button></div></div>`}
+function xsCard(){if(!xsOn())return'';const R=xsRec(),sl=xsSlot();return`<div class="card" style="border-color:${XS_C}88;margin-bottom:10px"><div class="nm" style="color:${XS_C}">🛷 산타의 썰매 배달 <span class="lab">12월 27일까지</span></div><div class="st" style="margin-top:4px">“썰매에 선물을 가득 실었단다! 마을 하늘을 지나갈 때 떨어지는 선물을 받아 주렴. 호, 호, 호!”</div><div class="st" style="margin-top:4px">✨ 선물 속에 <b style="color:#ffcf4a">전설 펫 외형</b>이 숨어 있어요: 🎅 꼬마 산타 · 🦌 아기 루돌프 · ⛄ 꼬마 눈사람</div><div class="st" style="margin-top:4px">${sl?'<b style="color:#5fe08a">지금 배달 중!</b>':`다음 배달까지 <b style="color:#ffcf4a">${xsMS(xsNext())}</b>`} · 모은 선물 <b>${R.tot}개</b></div><div class="acts"><button class="btn sm primary" data-a="xsOpen">🎁 보상 보기</button></div></div>`}
+/* ---------- 🎅 크리스마스 전설 펫 외형 (산타 · 루돌프 · 눈사람) : 한 칸씩 찍은 도트 ---------- */
+const XP_CV={};
+/* h=1 이면 왼쪽 절반만 적고 좌우 대칭. over/fr: [줄,칸,글자] 덧그리기 ('.'=그대로, '_'=지우기) */
+const XP_PX={
+xsanta:{n:'꼬마 산타',pal:{k:'#3a1420',r:'#e8303c',R:'#b81c30',l:'#ff6a62',w:'#ffffff',W:'#c8d4ee',s:'#ffdcc0',S:'#f2b896',e:'#2a1a26',h:'#ffffff',q:'#ff9c98',n:'#ff7a68',m:'#c8303e',B:'#3a3040',y:'#ffd24a',Y:'#d8921e',g:'#3fae5a',G:'#2a7a42',o:'#4a3a44',c:'#4aa8f0',C:'#2a70c8'},rows:[
+'.......kkkkkkkk.........',
+'.....kkllrrrrrrkkk......',
+'....klllrrrrrrrrrrkk....',
+'...kllrrrrrrrrrrrrRRk...',
+'...krrrrrrrrrrrrrkRRk...',
+'..kkkkkkkkkkkkkkkkkwwk..',
+'.kwwwwwwwwwwwwwwwkwwwwk.',
+'.kwwwwwwwwwwwwwwwkwwwWk.',
+'.kWWWWWWWWWWWWWWWWkWWk..',
+'..kSSSSSSSSSSSSSSSSkk...',
+'..kwsssssssssssssswk....',
+'..kwsshessssssehsswk....',
+'..kwsseesssssseesswk....',
+'..kwqqeessnnsseeqqwk....',
+'..kwqqwwwwnnwwwwqqwk....',
+'..kwwwwwwwwwwwwwwwwk....',
+'..kwwwwwWWmmWWwwwwwk....',
+'...kwwwwwwwwwwwwwwk.....',
+'..kkkwwwwwwwwwwwwkkk....',
+'.krrrkkwwwwwwwwkkrrrk...',
+'.kwwrrrkkWWWWkkrrrwwk...',
+'.kggkrrrrkkkkrrrrkggk...',
+'..kkkBBBByyyyBBBBkkk....',
+'....krrrryBByrrrrk......',
+'....kwwwwwwwwwwwwk......',
+'....kooook..kooook......',
+'....kkkkkk..kkkkkk......'],fr:[[],
+[[14,20,'kk'],[15,20,'ggk'],[16,20,'ggk'],[17,19,'kwwk'],[18,19,'krrk'],[19,17,'rrrk'],[20,15,'rrrk__'],[21,17,'k___'],[22,17,'k__']],
+[[14,21,'kk'],[15,20,'kggk'],[16,20,'kggk'],[17,19,'kwwk'],[18,19,'krrk'],[19,17,'rrrk'],[20,15,'rrrk__'],[21,17,'k___'],[22,17,'k__']]]},
+xrudol:{n:'아기 루돌프',h:1,pal:{k:'#3a1c14',b:'#b8743e',B:'#94562c',l:'#d89a5e',c:'#ffe6c4',C:'#e8c49a',a:'#f0cc8c',A:'#c89652',e:'#2a1410',h:'#ffffff',q:'#ff9a88',R:'#ff2a34',D:'#c8101c',r:'#ffc8c0',m:'#7a3a28',p:'#ffa8a0',g:'#3fae5a',G:'#2a7a42',w:'#ffffff',y:'#ffd24a',Y:'#d8921e',o:'#5a3a30',d:'#ffe2b8'},rows:[
+'..kk..kk....',
+'.kaak.kaak..',
+'.kaak.kaak..',
+'.kaaakkaAk..',
+'..kaaaaaAk..',
+'...kkkaaAk..',
+'.....kaAkkkk',
+'....kkkkllll',
+'....kbllllll',
+'.kkkbbbbbbbb',
+'kbbkbbbbbbbb',
+'kpbbbbhebbbb',
+'kppbbbeebbbR',
+'.kkbbbeebRRR',
+'..kqqbbbcRRR',
+'..kqqbbcccDD',
+'..kbbbcccccc',
+'..kbbbcccmcc',
+'...kbbccccmm',
+'....kkcccccc',
+'....kggggggg',
+'....kGgwwGGG',
+'...kkbkkkkyy',
+'...kbbbkccYY',
+'...kbbbkcccc',
+'...kBBkkcccc',
+'...koookkkkk',
+'...kkkkk....'],over:[[13,10,'r'],[8,9,'d'],[8,14,'d'],[9,11,'dd']],fr:[[],[[8,1,'kk'],[8,21,'kk'],[9,0,'kbbk'],[9,20,'kbbk'],[10,0,'kpbb'],[10,20,'bbpk'],[11,0,'kppb'],[11,20,'bppk'],[12,0,'_kkb'],[12,20,'bkk_'],[13,0,'__k'],[13,21,'k__']]]},
+xsnow:{n:'꼬마 눈사람',pal:{k:'#2a3a5e',w:'#ffffff',W:'#bcd6f4',v:'#dcebff',e:'#1e2234',h:'#ffffff',q:'#ffb0c0',o:'#ff8a2a',O:'#d8601a',m:'#2a2e44',B:'#38344a',R:'#e8303c',r:'#ff6a62',D:'#b81c30',c:'#4aa8f0',C:'#2a70c8',t:'#a8703e'},rows:[
+'.......kkkkkkkkkkkkkk.......',
+'.....kkwwwwwwwwwwwwwwkk.....',
+'....kwwwwwwwwwwwwwwwwwwk....',
+'....kwwwwwwwwwwwwwwwwwwk....',
+'....kwwwhewwwwwwwwehwwwk....',
+'....kwwweewwwwwwwweewwwk....',
+'....kwwweewwooowwweewwwk....',
+'....kqqwwwwwoooooOwwwqqk....',
+'....kqqwwwmwwwwwwmwwwqqk....',
+'....kvwwwwwmmmmmmwwwwwvk....',
+'.....kvvwwwwwwwwwwwwvvk.....',
+'......kkkkkkkkkkkkkkkk......',
+'.....kRRRRwwRRRRRRwwRRk.....',
+'.....kDDDDvvDDDDDDvvDDk.....',
+'....kkkkkkkkkkkkkkRRwRkk....',
+'....kwwwwwwwwBBwwwRRwRwk....',
+'...kwwwwwwwwwwwwwwDRvDwwk...',
+'...kwwwwwwwwwBBwwwRwRwwwk...',
+'...kvwwwwwwwwwwwwwwwwwwvk...',
+'...kvvwwwwwwwBBwwwwwwwvvk...',
+'....kWvvwwwwwwwwwwwwvvWk....',
+'.....kkkkkkkkkkkkkkkkkk.....'],over:[],fr:[
+[[12,1,'kk'],[13,0,'kcck'],[14,0,'kcCk'],[15,1,'ktk'],[16,2,'kt'],[11,25,'kk'],[12,24,'kcck'],[13,24,'kCck'],[14,24,'ktk'],[15,24,'tk']],
+[[11,1,'kk'],[12,0,'kcck'],[13,0,'kcCk'],[14,1,'ktk'],[15,2,'kt'],[12,25,'kk'],[13,24,'kcck'],[14,24,'kCck'],[15,24,'ktk'],[16,24,'tk']]]},
+xhat:{n:'모자',pal:{k:'#1c1a2c',B:'#3e3a52',b:'#6a6488',R:'#e8303c',r:'#ff7a72',g:'#4cc06a',y:'#ffd24a'},rows:[
+'......kkkkkk....',
+'.....kbbBBBBk...',
+'.....kbBBBBBk...',
+'....kbBBBBBk....',
+'....kbBBBBBkkkk.',
+'....krRRRRRgyBBk',
+'.kkkkrRRRRRBBkk.',
+'kbbBBBBBBBkkk...',
+'.kkkkkkkkk......'],over:[]},
+xgift:{n:'선물',pal:{k:'#2a1020',c:'#4aa8f0',C:'#2a70c8',y:'#ffd24a',Y:'#d8921e',w:'#fff2b0'},rows:[
+'.kk..kk.',
+'kyykkyyk',
+'.kkyykk.',
+'kcwyywck',
+'kccyycck',
+'kYYyyYYk',
+'kCCyyCCk',
+'kkkkkkkk'],over:[]}};
+function xpCv(id,f,bl){const key=id+(f|0)+(bl?'b':'');if(XP_CV[key])return XP_CV[key];const P=XP_PX[id];if(!P)return null;
+const rows=P.rows.map(r=>[...(P.h?r+[...r].reverse().join(''):r)]),W=rows[0].length,H=rows.length;for(const[y,x,st]of(P.over||[]).concat((P.fr||[])[f|0]||[]))[...st].forEach((ch,i)=>{if(ch!=='.'&&rows[y]&&x+i<W)rows[y][x+i]=ch==='_'?'.':ch});
+const g=(x,y)=>x>=0&&y>=0&&x<W&&y<H?rows[y][x]:'.',hx=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),mx=(a,b,t)=>a.map((v,i)=>Math.round(v+(b[i]-v)*t)),eye=c=>c==='e'||c==='h';
+const cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d'),im=x.createImageData(W,H);
+for(let y=0;y<H;y++)for(let X=0;X<W;X++){let ch=rows[y][X];if(ch==='.')continue;let c;
+if(bl&&eye(ch)){if(!eye(g(X,y+1)))c=hx(P.pal.e);else{let n='w';for(const d of[-1,1,-2,2]){const q=g(X+d,y);if(q!=='.'&&q!=='k'&&!eye(q)){n=q;break}}c=hx(P.pal[n])}}
+if(!c){if(ch==='k'){const nb=[g(X+1,y),g(X-1,y),g(X,y+1),g(X,y-1)].filter(n=>n!=='.'&&n!=='k');c=nb.length&&P.pal[nb[0]]?mx(hx(P.pal[nb[0]]),hx(P.pal.k),.84):hx(P.pal.k)}else c=hx(P.pal[ch]||'#ff00ff')}
+const q=(y*W+X)*4;im.data[q]=c[0];im.data[q+1]=c[1];im.data[q+2]=c[2];im.data[q+3]=255}
+x.putImageData(im,0,0);return XP_CV[key]=cv}
+/* 발끝이 (0,0), 도트 1칸 = 2. 산타: 손 흔들기 + 선물 던지기 · 루돌프: 코 반짝 + 뿔 전구 · 눈사람: 모자 들썩 + 눈송이 */
+const xpR=v=>Math.round(v/2)*2,xpIm=(cv,x,y)=>ctx.drawImage(cv,x,y,cv.width*2,cv.height*2);
+const xpPlus=(x,y,c,b)=>{x=xpR(x);y=xpR(y);ctx.fillStyle=c;if(b){ctx.fillRect(x-2,y,6,2);ctx.fillRect(x,y-2,2,6)}else ctx.fillRect(x,y,2,2)};
+const xpGlowCv=()=>XP_CV.glow||(XP_CV.glow=(()=>{const c=document.createElement('canvas');c.width=c.height=20;const g=c.getContext('2d');for(let y=0;y<20;y++)for(let x=0;x<20;x++){const d=Math.hypot(x-9.5,y-9.5),a=d<4?.5:d<6.6?.28:d<9.4?.13:0;if(a){g.fillStyle=`rgba(255,60,48,${a})`;g.fillRect(x,y,1,1)}}return c})());
+const XP_DRAW={
+xsanta(t,bob){const c=(t+1.6)%6.4,th=c<1.4,w=c>2.2&&c<4.6,f=th?1:w?1+Math.floor(t*6)%2:0;xpIm(xpCv('xsanta',f,(t%3.9)<.13),-22,-55+bob);
+if(th){const u=c/1.4,X=u=>20-u*40,Y=u=>-36+bob-Math.sin(u*Math.PI)*44;for(let i=1;i<5;i++){const v=u-i*.07;if(v>0){ctx.globalAlpha=1-i*.2;xpPlus(X(v),Y(v)+4,i%2?'#ffe066':'#ffffff',i<3)}}ctx.globalAlpha=1;xpIm(xpCv('xgift',0),xpR(X(u)-8),xpR(Y(u)-8))}
+for(let i=0;i<3;i++){const p=(t*.5+i*.333)%1;if(p>.12&&p<.88)xpPlus([-28,28,-24][i],[-34,-46,-8][i]-p*14,['#ffe066','#ffffff','#ff9a9a'][i],p>.3&&p<.7)}},
+xrudol(t,bob){const e=t%2.8,f=e<.16||(e>.32&&e<.48)?1:0;xpIm(xpCv('xrudol',f,(t%4.3)<.13),-24,-57+bob);
+const p=.45+.55*Math.round((.5+.5*Math.sin(t*3.4))*4)/4;ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=p;ctx.drawImage(xpGlowCv(),-20,-48+bob,40,40);ctx.restore();if(p>.9)xpPlus(6,-32+bob,'#ffffff',1);
+const L=[[-20,-56],[-10,-56],[8,-56],[18,-56]],C=['#ff5a5a','#ffd24a','#5ad8ff','#7be08a'];L.forEach(([x,y],i)=>{const on=(Math.floor(t*2.6)+i)%2===0;ctx.fillStyle=on?C[(i+Math.floor(t*1.3))%4]:'#5a4a56';ctx.fillRect(x,y+bob,4,4);if(on){ctx.fillStyle='#ffffff';ctx.fillRect(x,y+bob,2,2);ctx.globalAlpha=.4;ctx.fillStyle=C[(i+Math.floor(t*1.3))%4];ctx.fillRect(x-2,y+bob,8,4);ctx.fillRect(x,y-2+bob,4,8);ctx.globalAlpha=1}})},
+xsnow(t,bob){const h=t%4.6,hop=h<.6?xpR(Math.sin(h/.6*Math.PI)*12):0;xpIm(xpCv('xsnow',Math.floor(t*2.4)%2,(t%4.1)<.13),-28,-45+bob);xpIm(xpCv('xhat',0),-10,-59+bob-hop);
+for(let i=0;i<6;i++){const p=(t*.3+i/6)%1;if(p<.06||p>.94)continue;ctx.globalAlpha=p<.2||p>.8?.6:1;xpPlus(Math.sin(i*2.4+t*.8)*32,-72+p*70,'#ffffff',i%2===0)}ctx.globalAlpha=1}};
+function xpDraw(id,t,bob){const s=ctx.imageSmoothingEnabled;ctx.save();ctx.imageSmoothingEnabled=false;XP_DRAW[id](t,xpR(bob));ctx.restore();ctx.imageSmoothingEnabled=s;return true}
+Object.assign(PSK,{xsanta:{n:'꼬마 산타',dr:1},xrudol:{n:'아기 루돌프',dr:1},xsnow:{n:'꼬마 눈사람',dr:1}});
+Object.assign(COSDB,{
+xp_santa:{s:'pet',psk:'xsanta',n:'꼬마 산타 펫 외형',ic:'🎅',c:'#ff7a7a',p:0,ev:1,lr:3,d:'🛷 2026 크리스마스 한정 · 전설. 손을 흔들고 선물을 던졌다 받는 꼬마 산타. (펫 모습만 바뀌어요)'},
+xp_rudol:{s:'pet',psk:'xrudol',n:'아기 루돌프 펫 외형',ic:'🦌',c:'#e8a86a',p:0,ev:1,lr:3,d:'🛷 2026 크리스마스 한정 · 전설. 빨간 코가 반짝이고 뿔에 꼬마전구를 단 아기 루돌프. (펫 모습만 바뀌어요)'},
+xp_snow:{s:'pet',psk:'xsnow',n:'꼬마 눈사람 펫 외형',ic:'⛄',c:'#a8d8ff',p:0,ev:1,lr:3,d:'🛷 2026 크리스마스 한정 · 전설. 모자를 들썩이며 두 팔을 흔드는 꼬마 눈사람. 주위에 눈송이가 내려요. (펫 모습만 바뀌어요)'}});
+/* 나오는 규칙: 선물 하나마다 0.5%, 금색은 3%, 100개 안에 하나는 꼭. 가진 것은 다시 안 나와요 */
+const XP_KEYS=['xp_santa','xp_rudol','xp_snow'],XP_P=.005,XP_PY=.03,XP_PITY=100,xpLeft=()=>XP_KEYS.filter(k=>!cosOwned(k));
+const xpPt=R=>{if(!(R.p>=0))R.p=Math.min(Math.max(0,R.tot|0),XP_PITY-10);return R.p|0};
+let XPG=null;const XP_SEEN=new Set();
+function xpRoll(g,y){const L=xpLeft();if(!L.length)return;const R=xsRec();if(R.p==null){R.tot--;xpPt(R);R.tot++}R.p=xpPt(R)+1;if(R.p<XP_PITY&&rnd()>=(g.k==='y'?XP_PY:XP_P))return;R.p=0;xpGive(L[Math.floor(rnd()*L.length)%L.length],g.x,y)}
+function xpGive(k,x,y){const D=COSDB[k];if(!D||cosOwned(k))return;if(!Array.isArray(S.cosInv))S.cosInv=[];S.cosInv.push({k,slot:D.s});cosNorm();if(!S.cos||typeof S.cos!=='object')S.cos={};const wear=!S.cos.pet;if(wear){S.cos.pet=S.cosInv.find(c=>c.k===k);NET.presSig=''}
+XPG={k,x,y,at:performance.now()};flash=Math.max(flash,.55);sfx('boss');xsJingle();sparks(x,y-14,'#ffcf4a',40);const left=xpLeft().length,has=S.pet&&petOf(S.pet);
+log(`🎁✨ <b style="color:#ffcf4a">전설 치장!</b> 선물 속에서 ${D.ic} <b style="color:${D.c}">${D.n}</b>이 나왔어요! ${wear?(has?'지금 데리고 있는 펫에 바로 입혔어요.':'펫을 데리고 다니면 모습이 보여요.'):'[가방 → 치장]에서 입을 수 있어요.'}${left?` (남은 전설 펫 ${left}종)`:' <b style="color:#5fe08a">세 마리를 모두 모았어요!</b>'}`,'#ffcf4a');
+try{if(NET.room&&validNick(S.nick))NET.room.emit('xpet',{nk:S.nick,k}).catch(()=>{})}catch(e){}save();try{cloudSave(true)}catch(e){}dirty=1}
+function xpNews(by,d){if(!by||by===NET.uid||!d||!validNick(d.nk)||!XP_KEYS.includes(d.k)||XP_SEEN.has(by+d.k))return;XP_SEEN.add(by+d.k);const D=COSDB[d.k];log(`🎁 <b>${esc(d.nk)}</b>님이 썰매 선물에서 <b style="color:#ffcf4a">전설</b> ${D.ic} <b style="color:${D.c}">${D.n}</b>을 얻었어요!`,'#ffcf4a');try{sfx('job')}catch(e){}}
+/* 전설이 나왔을 때 화면 가운데 연출 (4초) */
+function xpShow(){if(!XPG)return;const t=(performance.now()-XPG.at)/1000,D=COSDB[XPG.k];if(!D||t>4||t<0){XPG=null;return}const a=t>3.5?(4-t)/.5:Math.min(1,t/.15),u=Math.min(1,t/.5),e=1-(1-u)**3,cx=XPG.x+(W/2-XPG.x)*e,cy=(XPG.y-20)+(262-(XPG.y-20))*e,z=u<1?.6+u*1.6:2.2-.2*Math.min(1,(t-.5)/.15);
+ctx.save();ctx.globalAlpha=a*.42*e;ctx.fillStyle='#0a0820';ctx.fillRect(0,0,W,H);ctx.save();ctx.translate(cx,cy-52);ctx.globalCompositeOperation='lighter';ctx.globalAlpha=a*e;for(let i=0;i<12;i++){ctx.save();ctx.rotate(t*.5+i*Math.PI/6);const g=ctx.createLinearGradient(0,0,0,-190);g.addColorStop(0,i%2?'rgba(255,220,110,.5)':'rgba(255,120,110,.42)');g.addColorStop(1,'rgba(255,200,80,0)');ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(-5,0);ctx.lineTo(-24,-190);ctx.lineTo(24,-190);ctx.lineTo(5,0);ctx.fill();ctx.restore()}ctx.restore();
+ctx.save();ctx.globalAlpha=a;ctx.translate(Math.round(cx),Math.round(cy));ctx.scale(z,z);xpDraw(D.psk,t+4.8,0);ctx.restore();
+for(let i=0;i<34;i++){const p=(t*.42+i*.137)%1,C=['#ffd24a','#ff6a6a','#7be08a','#6ac8ff','#ffffff'][i%5];ctx.globalAlpha=a*(1-p);xpPlus(W/2+Math.sin(i*2.7)*(110+i*5),96+p*250+Math.sin(t*3+i)*6,C,i%3===0)}
+if(t>.4){const q=Math.min(1,(t-.4)/.2);ctx.globalAlpha=a*q;ctx.textAlign='center';ctx.font='18px '+JUA;const s='✨ 전설 치장 획득! ✨';ctx.font='26px '+JUA;const w=Math.max(ctx.measureText(D.n).width,210)+44;ctx.fillStyle='rgba(40,14,30,.92)';rr(W/2-w/2,282,w,70,14);ctx.fill();ctx.strokeStyle='#ffcf4a';ctx.lineWidth=3;ctx.stroke();ctx.fillStyle='#ffcf4a';ctx.font='18px '+JUA;ctx.fillText(s,W/2,306);ctx.fillStyle='#ffffff';ctx.font='26px '+JUA;ctx.fillText(D.n,W/2,338)}ctx.restore()}
+const XP_IMG={};function xpImg(k){if(XP_IMG[k])return XP_IMG[k];const id=COSDB[k].psk,c=document.createElement('canvas');c.width=c.height=30;const g=c.getContext('2d'),d=xpCv(id,id==='xsanta'?1:0),x=Math.floor((30-d.width)/2);g.drawImage(d,x,30-d.height);if(id==='xsnow')g.drawImage(xpCv('xhat',0),x+9,30-d.height-7);return XP_IMG[k]=c.toDataURL()}
+function xpHTML(){const R=xsRec(),L=xpLeft();return`<div class="card" style="margin-top:8px;border-color:#ffcf4a88;text-align:left"><div class="nm" style="color:#ffcf4a">✨ 선물 속 전설 펫 외형 <span class="lab">${3-L.length}/3</span></div><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:6px 0">${XP_KEYS.map(k=>{const D=COSDB[k],o=!L.includes(k);return`<div style="text-align:center;background:linear-gradient(#24305c,#1a1f42);border:1px solid ${o?'#5fe08a':'#ffcf4a55'};border-radius:10px;padding:6px 2px"><img src="${xpImg(k)}" alt="" style="width:60px;height:60px;image-rendering:pixelated"><div class="st" style="color:${D.c}">${D.n.replace(' 펫 외형','')}</div><div class="lab" style="color:${o?'#5fe08a':'#9aa1c4'}">${o?'✔ 받았어요':'아직 없어요'}</div></div>`}).join('')}</div><div class="st" style="line-height:1.6">${L.length?`선물 하나마다 <b>${XP_P*100}%</b>, <b style="color:#ffe066">금색</b>은 <b>${XP_PY*100}%</b> 확률로 나와요. <b>${XP_PITY}개 안에 하나는 꼭</b> 나와요. (지금 <b style="color:#ffcf4a">${xpPt(R)}/${XP_PITY}</b>) 가진 것은 다시 나오지 않아요.`:'<b style="color:#5fe08a">세 마리를 모두 모았어요!</b> [가방 → 치장]에서 바꿔 입을 수 있어요.'}</div></div>`}
 /* ---------- 한정 치장: 시즌 뽑기 · 주간 경매 · 상점 확장 ---------- */
 const LIM_C='#ff7ad8',AU_C='#ffd84a',LR_N=['','희귀','영웅','전설','경매 한정'],LR_C=['','#8ad8ff','#c77dff','#ffcf4a','#ff7a5a'];
 const SEA_N=['겨울','봄','여름','가을'],SEA_E=['❄️','🌸','🌊','🍁'];
@@ -14641,7 +14797,7 @@ addEventListener('pagehide',()=>{save();cloudSave(true)});addEventListener('befo
 }
 </script>
 <div id="verBar" hidden style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;background:#1c2140;border:1px solid #ffcf4a;color:#fff;border-radius:12px;padding:10px 14px;font:14px 'Noto Sans KR',sans-serif;box-shadow:0 8px 30px #0008">새 버전이 나왔어요. <button type="button" style="margin-left:8px;background:#ffcf4a;color:#1c0f05;border:0;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer" onclick="location.replace(location.pathname+'?v='+Date.now())">지금 업데이트</button></div>
-<script>(function(){var B='41a0c8b062e1';async function chk(first){try{var D=location.pathname.replace(/[^/]*$/,''),m=null;try{var r=await fetch(D+'v.txt?_='+Date.now(),{cache:'no-store'});if(r.ok){var v=(await r.text()).trim();if(/^[0-9a-f]{12}$/.test(v))m=[v,v]}}catch(e){}if(!m){var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});m=t.match(/var B='([0-9a-f]{12})'/)}if(!m||m[1]===B)return;
+<script>(function(){var B='5b571307103b';async function chk(first){try{var D=location.pathname.replace(/[^/]*$/,''),m=null;try{var r=await fetch(D+'v.txt?_='+Date.now(),{cache:'no-store'});if(r.ok){var v=(await r.text()).trim();if(/^[0-9a-f]{12}$/.test(v))m=[v,v]}}catch(e){}if(!m){var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});m=t.match(/var B='([0-9a-f]{12})'/)}if(!m||m[1]===B)return;
 if(first&&!sessionStorage.getItem('upd_'+m[1])){sessionStorage.setItem('upd_'+m[1],'1');location.replace(location.pathname+'?v='+m[1]);return}document.getElementById('verBar').hidden=false}catch(e){}}
 setTimeout(function(){chk(true)},300);setInterval(function(){chk(false)},180000)})();</script>
 </body>
