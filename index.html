@@ -209,6 +209,12 @@ body.gated #accLoginModal,body.gated #xferInModal,body.gated #banModal{z-index:9
 #gateIn{width:100%;font:400 34px Jua,sans-serif;text-align:center;letter-spacing:8px;background:#141830;color:var(--ink);border:2px solid var(--line);border-radius:12px;padding:10px;min-height:64px}
 #gateIn:focus{outline:none;border-color:var(--fire)}
 #gateModal .mbox{word-break:keep-all}
+/* 🎆 새해 불꽃놀이 쏘기 막대 */
+#nyBox{position:absolute;left:50%;bottom:1.5%;transform:translateX(-50%);z-index:8;display:flex;gap:4px;padding:4px;border-radius:12px;background:rgba(16,12,36,.88);border:1.5px solid #ffb45a99;box-shadow:0 2px 12px #0008;max-width:98%}
+#nyBox[hidden]{display:none}
+#nyBox button{font:400 clamp(12px,1.6vw,15px)/1.2 Jua,sans-serif;color:#fff4d8;background:linear-gradient(180deg,#7a2f5e,#3f1c50);border:1px solid #ffb45a77;border-radius:9px;padding:3px 9px;min-height:38px;white-space:nowrap;cursor:pointer;touch-action:manipulation}
+#nyBox button b{font-weight:400}#nyBox button i{display:block;font-style:normal;font-size:.8em;color:#ffcf4a}
+#nyBox button:active{transform:translateY(1px)}#nyBox button.no{opacity:.45}#nyBox button.q{padding:3px 7px;background:#2a2446;border-color:#ffffff33}
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -849,12 +855,13 @@ log(`✨ ${esc(nm(rel))}에 장비 ${n}개를 먹였어요.`+(up?` <b style="col
 function growMake(slot){const g=growBase(slot,wearLv(),3),it={id:S.nextId++,slot,tier:g.t,rar:3,gr:3,gx:0,base:g.b,enh:0,grow:1,set:'grow',name:GROW_SET+'의 '+SLOTS[slot].n};if(slot==='weapon')it.wj=S.job&&JOBS[S.job]?S.job:'none';return it}
 function setLines(ri){const p=setPct(ri);return[[2,`공격력 +${p}% · 최대 HP +${p}%`],[4,`치명타 +5% · 방어력 +${Math.round(p*1.5)}%`],[6,`공격력 +${Math.round(p*1.5)}% · 최대 HP +${Math.round(p*1.5)}% 추가`]]}
 const TOWN={mobs:[{n:'약탈자 고블린',type:'beast',c:'#7a8a3a'},{n:'해골 침략병',type:'skeleton',c:'#d8d0c0'},{n:'그림자 늑대',type:'beast',c:'#4a3a6a'}],name:'바람 마을',sky:['#f4a86e','#ffe6c4'],top:'#8bc56a',dirt:'#8a6a4a',deco:'town',dc:'#c98a5a',amb:'#fff3c8'};
-const NPC_ROLE={shop:'물약 · 상점',smith:'강화 · 잠재 · 신의 무구',quest:'퀘스트',warp:'사냥터 이동',event:'이벤트',pet:'펫 뽑기 · 성장',gear:'장비 구매 · 판매',raid:'레이드 입장',tower:'무한의 탑',trial:'스킬 테스트 · 직업 변경권',mini:'미니게임',luck:'골드 뽑기',dev:'광장 기부',dye:'장비 염색',cos:'꾸미기',xmas:'크리스마스 선물',santa:'이벤트 · 잃어버린 선물'};
+const NPC_ROLE={shop:'물약 · 상점',smith:'강화 · 잠재 · 신의 무구',quest:'퀘스트',warp:'사냥터 이동',event:'이벤트',pet:'펫 뽑기 · 성장',gear:'장비 구매 · 판매',raid:'레이드 입장',tower:'무한의 탑',trial:'스킬 테스트 · 직업 변경권',mini:'미니게임',luck:'골드 뽑기',dev:'광장 기부',dye:'장비 염색',cos:'꾸미기',xmas:'크리스마스 선물',santa:'이벤트 · 잃어버린 선물',fire:'새해 불꽃놀이'};
 const NPCS=[{id:'shop',x:300,name:'상인 나래',c:'#5fe08a',line:'어서 와요! 사냥에 필요한 건 여기 다 있어요.'},{id:'smith',x:620,name:'대장장이 무쇠',c:'#ff8a3d',line:'장비를 맡겨 보게. 두드려서 더 단단하게 만들어 주지!'},{id:'quest',x:780,name:'장로 하람',c:'#ffcf4a',line:'오, 젊은 모험가여! 마을에 큰일이 났다네…'},{id:'warp',x:455,name:'이동술사 루나',c:'#c77dff',line:'어디로 모실까요? 원하는 사냥터로 바로 보내 드릴게요!'},{id:'event',tz:1,x:560,name:'피자촌장',c:'#ffb347',line:'허허, 반갑네! 마을의 즐거운 이벤트 소식은 이 피자촌장에게 물어보게나!'},{id:'pet',tz:1,x:340,name:'펫 조련사 모모',c:'#ff8ad8',line:'귀여운 친구를 찾고 있나요? 뽑기로 함께할 펫을 만나 보세요!'},{id:'gear',x:150,name:'장비상인 다온',c:'#5aa9ff',line:'좋은 장비 들어왔어요! 안 쓰는 장비는 제가 사 드릴게요.'},{id:'raid',tz:1,x:140,name:'레이드 카론',c:'#ff6a3d',line:'강한 자만이 레이드에 도전할 수 있지. 준비됐나, 모험가?'}];
 NPCS.push({id:'tower',x:675,plat:2,name:'탑지기 세레스',c:'#9fe6ff',line:'끝없이 이어지는 무한의 탑… 너는 몇 층까지 올라갈 수 있을까? 🗼'});NPCS.push({id:'trial',x:215,plat:1,name:'수련 교관 바람',c:'#ff6a5a',line:'모든 직업의 스킬을 마음껏 써 볼 수 있는 체험장이야! 마음에 드는 직업을 찾으면 직업 변경권도 팔고 있어. 🎯'});NPCS.push({id:'mini',x:790,plat:2,name:'놀이꾼 도담',c:'#b08aff',line:'심심하지? 몬스터 레이스에 걸어 보든, 친구랑 한 판 붙든 골라 봐! 🎲'});NPCS.push({id:'luck',tz:1,x:700,plat:2,name:'행운술사 럭키',c:'#ff9a3d',line:'골드 조금만 걸어 볼래? 오늘은 왠지 잭팟이 터질 것 같은데~ 🎰'});NPCS.push({id:'dev',tz:1,x:690,name:'광장지기 한별',c:'#ffe08a',line:'광장을 함께 가꿔요! 강화석과 재료를 기부하면 모두의 경험치·드랍률이 올라가요 ✨'});NPCS.push({id:'gacha',tz:1,x:318,plat:1,name:'뽑기요정 별비',c:'#ff7ad8',line:'반짝반짝~ 이번 시즌에만 나오는 한정 치장이 기다려요! 오늘은 전설이 나올지도? 🎁'});NPCS.push({id:'dye',tz:1,x:392,plat:3,name:'염색사 무지',c:'#7affd8',line:'알록달록~ 어떤 색으로 물들여 볼까? 치장을 가져오면 원하는 색으로 바꿔 줄게! 🎨'});
+NPCS.push({id:'fire',x:480,plat:3,on:()=>{try{return nySoon()}catch(e){return false}},name:'폭죽장수 반디',c:'#ffb45a',line:'새해에는 하늘에 소원을 쏘아 올려야지! 어떤 불꽃으로 할래? 🎆'});
 const PORTAL_TOWN=905,PORTAL_HUNT=48;
 const TOWN2={name:'별빛 광장',sky:['#7a5ac8','#ffc8e0'],top:'#7ac0a0',dirt:'#5a4a6a',deco:'town',dc:'#9a7ac8',amb:'#ffe0ff'};
-const curTz=()=>S.town?(S.tz|0):0;const npcsHere=()=>NPCS.filter(n=>(n.tz|0)===curTz());const townName=()=>curTz()?TOWN2.name:TOWN.name;
+const curTz=()=>S.town?(S.tz|0):0;const npcsHere=()=>NPCS.filter(n=>(n.tz|0)===curTz()&&(!n.on||n.on()));const townName=()=>curTz()?TOWN2.name:TOWN.name;
 const XMAS=(()=>{const d=new Date(Date.now()+9*3600e3),m=d.getUTCMonth(),dd=d.getUTCDate();return m===11||(m===10&&dd>=30)||(m===0&&dd<=10)})();
 const TOWN_X=Object.assign({},TOWN,{sky:['#1b2550','#8fa6d8'],top:'#f4f8ff',dirt:'#7a6a5c',dc:'#e8f0ff',amb:'#ffffff',xmas:true});const TOWN2_X=Object.assign({},TOWN2,{sky:['#2a1450','#b88ad8'],top:'#f8f0ff',dirt:'#6a5a7a',dc:'#f0e4ff',amb:'#ffe8ff',xmas:true});
 /* ---------- 🏠 하우징 ---------- */
@@ -1680,7 +1687,7 @@ const r=NET.room;
 r.onPeers(ch=>{if(KICKED)return;if(NET.uid&&ch.peers.some(p=>!p.sameTab&&p.by===NET.uid&&(+(p.presence&&p.presence.st)||0)>TAB_ST)){dupKick();return}const vw=ch.peers.filter(p=>p.kind==='viewer');NET.lobbyPeers=vw.filter(p=>p.sameTab).concat(dedupe(vw.filter(p=>!p.sameTab&&p.by!==NET.uid)));learnNicks(NET.lobbyPeers);const me=ch.peers.find(p=>p.sameTab);if(me){NET.myPeer=me.peer;NET.myTag=me.peer.slice(-5)}loginAlarm();resolveNames(NET.lobbyPeers.map(p=>p.by)).then(()=>{if(tab==='party'||tab==='map')dirty=1})},()=>{});
 r.on('ix',m=>{try{onIx(m)}catch(e){console.error(e)}},()=>{});
 r.on('maf',m=>{try{mfOn(m)}catch(e){console.error(e)}},()=>{});
-r.on('chr',m=>{try{if(m.sameTab)return;chrShow(m.by,m.data)}catch(e){}},()=>{});r.on('hof',m=>{try{if(m.sameTab)return;hofShow(m.by,m.data)}catch(e){}},()=>{});r.on('xpet',m=>{try{if(m.sameTab)return;xpNews(m.by,m.data)}catch(e){}},()=>{});
+r.on('chr',m=>{try{if(m.sameTab)return;chrShow(m.by,m.data)}catch(e){}},()=>{});r.on('hof',m=>{try{if(m.sameTab)return;hofShow(m.by,m.data)}catch(e){}},()=>{});r.on('xpet',m=>{try{if(m.sameTab)return;xpNews(m.by,m.data)}catch(e){}},()=>{});r.on('fw',m=>{try{if(m.sameTab)return;nyRecv(m.by,m.data)}catch(e){}},()=>{});
 lobbyPresence();
 }
 async function joinMap(i){i=roomKey();
@@ -1758,7 +1765,7 @@ const lkClean=l=>{if(!l||typeof l!=='object')return null;const pt=Array.isArray(
 const sxOf=()=>({a:Math.round(ST.atk),d:Math.round(ST.def),h:Math.round(ST.hp),m:Math.round(ST.mp),c:Math.round(ST.crit*10)/10});
 async function pushRank(force){if(TRIAL)return;
 if(opMain()||CLOUD.noRank||NET.banned||KICKED||!validNick(S.nick)||!NET.db||!NET.uid||NET.rankBusy||NET.rankDenied)return;const now=Date.now();
-hofFix();const d={hf:hofRec(),nick:S.nick,rb:rebN(),lv:S.lv,job:S.job,jl:S.jobLv|0,cp:cpRank(),best:S.bestEnh,boss:S.bossKills,kills:S.kills,map:S.map,at:now,mar:marOk()?S.mar.u:'',pw:pvpRec().w|0,pl:pvpRec().l|0,eq:SLOT_ORDER.map(k=>S.equip[k]).filter(Boolean).map(it=>JSON.parse(JSON.stringify(it))),cb:cbPack(),mt:S.mentor&&S.mentor.u?{u:S.mentor.u,ms:(S.mentor.ms||[]).slice(0,3)}:null,sx:sxOf(),tt:S.title&&TITLES[S.title]&&!TITLES[S.title].rk?S.title:'',dn:{e:Math.floor(dnRec().e),d:Math.floor(dnRec().d),w:dnRec().w},iv:S.iv&&S.iv.id?{id:S.iv.id,k:S.iv.k|0}:null,hb:S.hb||null,mg:mgRkData(),fb:S.fish&&S.fish.wk?S.fish.wk:null,lk:lkOf(),hm:(()=>{try{return hmPack()}catch(e){return null}})(),rbd:S.rbBest&&(S.rbBest.f|0)>0?{f:S.rbBest.f|0,c:S.rbBest.c|0}:null,rta:(()=>{const R=rdTaRec(),o={};for(const k in R){const x=R[k];if(x&&+x.t>0&&/^[a-z0-9_]{1,12}$/i.test(k))o[k]=[x.df|0,+x.t,x.pn|0]}return Object.keys(o).length?o:null})(),wbt:S.wbTa&&+S.wbTa.t>0?{t:+S.wbTa.t,id:String(S.wbTa.id||''),n:String(S.wbTa.n||'')}:null,tw:(()=>{const r=twRec();return r.b?{w:fishWk(),f:twWeek(),b:r.b|0}:null})(),wbh:WB_HS&&Date.now()-WB_HS.t<15*60e3?WB_HS:null,er:(()=>{try{const e=JSON.parse(localStorage.getItem('rpg_err')||'null');return e&&Date.now()-e.t<864e5?{w:e.w,m:e.m,s:String(e.s||'').slice(0,200),t:e.t,v:e.v,ua:navigator.userAgent.slice(0,90),k:GFX.k}:null}catch(x){return null}})()};const sig=[JSON.stringify(d.hm),JSON.stringify(d.rbd),JSON.stringify(d.rta),JSON.stringify(d.wbt),JSON.stringify(d.mg),JSON.stringify(d.lk),JSON.stringify(d.tw),JSON.stringify(d.er&&d.er.t),JSON.stringify(d.iv),JSON.stringify(d.hb),JSON.stringify(d.fb),d.dn.e,d.dn.d,d.nick,d.lv,d.job,d.cp,d.best,d.boss,d.mar,d.pw,d.pl,d.tt,JSON.stringify(d.sx),d.eq.map(i=>i.id+':'+i.enh+':'+i.rar).join(',')].join('|');
+hofFix();const d={hf:hofRec(),nick:S.nick,rb:rebN(),lv:S.lv,job:S.job,jl:S.jobLv|0,cp:cpRank(),best:S.bestEnh,boss:S.bossKills,kills:S.kills,map:S.map,at:now,mar:marOk()?S.mar.u:'',pw:pvpRec().w|0,pl:pvpRec().l|0,eq:SLOT_ORDER.map(k=>S.equip[k]).filter(Boolean).map(it=>JSON.parse(JSON.stringify(it))),cb:cbPack(),mt:S.mentor&&S.mentor.u?{u:S.mentor.u,ms:(S.mentor.ms||[]).slice(0,3)}:null,sx:sxOf(),tt:S.title&&TITLES[S.title]&&!TITLES[S.title].rk?S.title:'',dn:{e:Math.floor(dnRec().e),d:Math.floor(dnRec().d),w:dnRec().w},ny:(()=>{try{return S.ny&&S.ny.y===2027&&S.ny.p>0&&Date.now()<NY_EN+3456e5?{y:2027,p:S.ny.p|0}:null}catch(e){return null}})(),iv:S.iv&&S.iv.id?{id:S.iv.id,k:S.iv.k|0}:null,hb:S.hb||null,mg:mgRkData(),fb:S.fish&&S.fish.wk?S.fish.wk:null,lk:lkOf(),hm:(()=>{try{return hmPack()}catch(e){return null}})(),rbd:S.rbBest&&(S.rbBest.f|0)>0?{f:S.rbBest.f|0,c:S.rbBest.c|0}:null,rta:(()=>{const R=rdTaRec(),o={};for(const k in R){const x=R[k];if(x&&+x.t>0&&/^[a-z0-9_]{1,12}$/i.test(k))o[k]=[x.df|0,+x.t,x.pn|0]}return Object.keys(o).length?o:null})(),wbt:S.wbTa&&+S.wbTa.t>0?{t:+S.wbTa.t,id:String(S.wbTa.id||''),n:String(S.wbTa.n||'')}:null,tw:(()=>{const r=twRec();return r.b?{w:fishWk(),f:twWeek(),b:r.b|0}:null})(),wbh:WB_HS&&Date.now()-WB_HS.t<15*60e3?WB_HS:null,er:(()=>{try{const e=JSON.parse(localStorage.getItem('rpg_err')||'null');return e&&Date.now()-e.t<864e5?{w:e.w,m:e.m,s:String(e.s||'').slice(0,200),t:e.t,v:e.v,ua:navigator.userAgent.slice(0,90),k:GFX.k}:null}catch(x){return null}})()};const sig=[JSON.stringify(d.hm),JSON.stringify(d.rbd),JSON.stringify(d.rta),JSON.stringify(d.wbt),JSON.stringify(d.mg),JSON.stringify(d.lk),JSON.stringify(d.tw),JSON.stringify(d.er&&d.er.t),JSON.stringify(d.iv),JSON.stringify(d.hb),JSON.stringify(d.fb),d.dn.e,d.dn.d,d.ny&&d.ny.p,d.nick,d.lv,d.job,d.cp,d.best,d.boss,d.mar,d.pw,d.pl,d.tt,JSON.stringify(d.sx),d.eq.map(i=>i.id+':'+i.enh+':'+i.rar).join(',')].join('|');
 if(force)NET.rankPend=1;if(sig===NET.rankSig||(NET.rankPend?now-(NET.lastRank||0)<3000:now-(NET.lastRank||0)<RANK_GAP))return;
 NET.rankBusy=true;try{const L=NET.rankLast,ref=NET.db.doc('ranking/'+NET.uid);if(!L||now-(NET.rankFull||0)>RANK_FULL){await ref.set(d);NET.rankFull=now}else{const up={};for(const k in d){const a=JSON.stringify(d[k]===undefined?null:d[k]);if(a!==JSON.stringify(L[k]===undefined?null:L[k]))up[k]=d[k]===undefined?null:d[k]}for(const k in L)if(!(k in d))up[k]=null;if(Object.keys(up).length)await ref.update(up)}NET.rankLast=JSON.parse(JSON.stringify(d));NET.rankSig=sig;NET.lastRank=now;NET.rankPend=0}catch(e){NET.rankLast=null;if(e&&e.code==='invalid_argument')NET.rankDenied=true}NET.rankBusy=false;
 }
@@ -1841,7 +1848,7 @@ const L=W[r.id]||[];const old=L.find(x=>now-x[0]<=3600000*1.2&&now-x[0]>=1800000
 if(why.length)flags.push(`<div class="st" style="padding:4px 0;border-top:1px dashed #ffffff22;color:var(--ink)">🚩 <b>${esc(nk)}</b> <span style="color:var(--muted)">Lv.${r.lv|0} · 전투력 ${fmt(+r.cp||0)}</span><br>${why.join(' · ')}</div>`)}
 const n=Object.keys(W).filter(k=>k!=='_t').length;
 return`<div class="card" style="margin-bottom:12px;border-color:${flags.length?'#ff5d6c':'#7be08a'}88"><div class="nm">🚨 이상 수치 감시 ${flags.length?`<span class="lab" style="color:#ff5d6c">의심 ${flags.length}명</span>`:'<span class="lab" style="color:#7be08a">이상 없음</span>'}</div><div class="st" style="margin:2px 0 4px;color:var(--muted)">랭킹·세이브를 운영자 접속 중 10분마다 기록해요 (${n}명 기록 중). 비슷한 레벨보다 전투력 4배↑ · 1시간 새 전투력 3배↑ · 레벨 +80↑ · 골드 20배↑ · 최대치 초과를 표시해요. 주말 이벤트·신규 장비 직후엔 정상이어도 뜰 수 있어요.</div>${flags.join('')||''}</div>`}
-const GM_N={hunt:'🗡️ 사냥',boss:'👹 보스',off:'🌙 오프라인',dis:'🔨 자동/분해',sell:'🏪 상점 판매',wb:'🌍 월드 보스',att:'📅 출석',quest:'📜 퀘스트',event:'🎉 이벤트',raid:'🐉 레이드',hidden:'🌟 히든 보스',fish:'🎣 낚시',mini:'🎲 미니게임',market:'🏪 거래소',trade:'🤝 거래',mail:'📮 우편',mentor:'🎓 멘토',newbie:'🌱 신규 보상',pet:'🐾 펫 놓아주기',refund:'↩️ 환불',enh:'⚒️ 강화',shop:'🛒 상점',gacha:'🎰 시즌 뽑기',cos:'👗 치장·염색',god:'✨ 신의 무구',relic:'🏺 유물',craft:'🔧 제작',warp:'🌀 이동',job:'🎓 전직',boss_:'👹 보스 소환',auction:'🔨 경매',repair:'🛠️ 수리',restore:'♻️ 되살리기',revive:'💖 부활',house:'🏠 하우징',etc:'기타'};
+const GM_N={hunt:'🗡️ 사냥',boss:'👹 보스',off:'🌙 오프라인',dis:'🔨 자동/분해',sell:'🏪 상점 판매',wb:'🌍 월드 보스',att:'📅 출석',quest:'📜 퀘스트',event:'🎉 이벤트',raid:'🐉 레이드',hidden:'🌟 히든 보스',fish:'🎣 낚시',mini:'🎲 미니게임',market:'🏪 거래소',trade:'🤝 거래',mail:'📮 우편',mentor:'🎓 멘토',newbie:'🌱 신규 보상',pet:'🐾 펫 놓아주기',refund:'↩️ 환불',enh:'⚒️ 강화',shop:'🛒 상점',gacha:'🎰 시즌 뽑기',cos:'👗 치장·염색',fw:'🎆 불꽃놀이',god:'✨ 신의 무구',relic:'🏺 유물',craft:'🔧 제작',warp:'🌀 이동',job:'🎓 전직',boss_:'👹 보스 소환',auction:'🔨 경매',repair:'🛠️ 수리',restore:'♻️ 되살리기',revive:'💖 부활',house:'🏠 하우징',etc:'기타'};
 function ecoAuto(L,Y,supply){try{if(!CLOUD.owner||!NET.db)return;const d=kstDay();if(ECO_DOC&&ECO_DOC.d===d)return;if(CLOUD.ecoBusy===d)return;
 const yIn=Object.entries(Y).filter(([k])=>k[0]!=='-'&&k!=='refund').reduce((s,[,v])=>s+v,0),yOut=Object.entries(Y).filter(([k])=>k[0]==='-').reduce((s,[,v])=>s+v,0),np=L.filter(p=>Object.keys(p.yd).some(k=>k[0]!=='_')).length;
 if(np<2||!(yIn>0)||!(supply>0))return;CLOUD.ecoBusy=d;const r=(yIn-yOut)/supply,m0=ECO_DOC&&isFinite(+ECO_DOC.m)?+ECO_DOC.m:1;let m=m0;
@@ -1908,7 +1915,7 @@ if(!CLOUD.savesAt&&!CLOUD.savesBusy)admLoadSaves();
 const sel=CLOUD.sel&&CLOUD.saves.find(x=>x.id===CLOUD.sel);if(sel&&CLOUD.draft)return adminDetail(sel);
 const q=CLOUD.search.trim(),rows=CLOUD.saves.filter(r=>r&&r.data&&(!q||String(r.nick||'').includes(q)));
 const n=CLOUD.notice&&CLOUD.notice.on?String(CLOUD.notice.text||''):'';
-return`<div class="sec">운영 · 마스터 도구</div>${adgCard()}<div class="card" style="margin-bottom:12px"><div class="st">👥 플레이어 저장 데이터 ${CLOUD.savesBusy?'받는 중…':CLOUD.savesAt?`<b>${Math.max(0,Math.round((Date.now()-CLOUD.savesAt)/60000))}분 전</b>에 받음 (${CLOUD.saves.length}명 · 이번에 새로 받은 ${CLOUD.savesGot|0}명)`:'아직 안 받음'} · 실시간이 아니라 열 때만 받아요</div><div class="acts"><button class="btn sm" data-a="admReload" ${CLOUD.savesBusy?'disabled':''}>🔄 새로고침</button><button class="btn sm" data-a="admReloadAll" ${CLOUD.savesBusy?'disabled':''} title="보관한 목록을 버리고 처음부터 다시 받아요">전체 다시 받기</button></div></div>${watchCard()}${nbCard()}
+return`<div class="sec">운영 · 마스터 도구</div>${adgCard()}${Date.now()<NY_EN?nyAdmin():''}<div class="card" style="margin-bottom:12px"><div class="st">👥 플레이어 저장 데이터 ${CLOUD.savesBusy?'받는 중…':CLOUD.savesAt?`<b>${Math.max(0,Math.round((Date.now()-CLOUD.savesAt)/60000))}분 전</b>에 받음 (${CLOUD.saves.length}명 · 이번에 새로 받은 ${CLOUD.savesGot|0}명)`:'아직 안 받음'} · 실시간이 아니라 열 때만 받아요</div><div class="acts"><button class="btn sm" data-a="admReload" ${CLOUD.savesBusy?'disabled':''}>🔄 새로고침</button><button class="btn sm" data-a="admReloadAll" ${CLOUD.savesBusy?'disabled':''} title="보관한 목록을 버리고 처음부터 다시 받아요">전체 다시 받기</button></div></div>${watchCard()}${nbCard()}
 <div class="card" style="margin-bottom:12px;border-color:#ffcf4a66"><div class="nm">⚖️ 밸런스 점검</div><div class="st" style="margin:2px 0 6px">장비 서열 · 재료 사용처 · 레벨별 몬스터 강함을 한 번에 확인해요. 패치 전후로 눌러 보세요. (운영자만 보여요)</div><button class="btn sm primary" data-a="admBal">⚖️ 밸런스 점검 실행</button></div>
 <div class="card" style="margin-bottom:12px"><div class="nm">전체 공지</div><div class="st" style="margin:2px 0 6px">${n?'현재 공지: '+esc(n):'게시 중인 공지가 없어요.'}</div>
 <textarea id="admNotice" class="txt" maxlength="200" rows="2" placeholder="모든 플레이어 화면에 띄울 공지 (200자)"></textarea>
@@ -2026,6 +2033,7 @@ async function admAction(a,b){
 if(!CLOUD.owner||!NET.db)return;const uid=CLOUD.sel;
 try{
 if(a==='admGate'){await adgAct(b);return}
+if(a==='admNy'){nyPrev(b.dataset.k);return}
 if(a==='admReload'){await admLoadSaves();return}
 if(a==='admReloadAll'){await admLoadSaves(true);return}
 if(a==='admSel'){const r=CLOUD.saves.find(x=>x.id===b.dataset.id);if(!r)return;try{const sn=await NET.db.doc('saves/'+r.id).get();if(sn.exists){const nd=sn.data()||{};for(const k in nd)r[k]=nd[k]}}catch(e){}CLOUD.moveTo='';CLOUD.armMove=null;CLOUD.sel=r.id;CLOUD.draft=JSON.parse(JSON.stringify(r.data));CLOUD.ops=newOps();CLOUD.dirtyDraft=false;CLOUD.armReset=null;panel.scrollTop=0}
@@ -2959,7 +2967,7 @@ var XC={xc15:{m:1.5,d:1800,n:'경험치 1.5배 쿠폰 (30분)',c:'#9be08a'},xc2:
 function xcMul(){try{const b=S.xcB;return b&&b.t>0?clamp(+b.m||1,1,3):1}catch(e){return 1}}
 function useXc(k){const X=XC[k];if(!X||(S[k]|0)<=0)return;const b=S.xcB&&S.xcB.t>0?S.xcB:null;if(b&&+b.m!==X.m)return log(`다른 경험치 쿠폰(×${b.m})이 아직 ${Math.ceil(b.t/60)}분 남아 있어요. 끝난 뒤에 써 주세요.`,'#ff5d6c');if(b&&b.t+X.d>4*3600)return log('쿠폰 시간은 최대 4시간까지 모아 둘 수 있어요.','#ff5d6c');
 S[k]=(S[k]|0)-1;S.xcB={m:X.m,t:(b?b.t:0)+X.d};save();sfx('job');log(`🎟️ <b style="color:${X.c}">${X.n}</b> 사용! 경험치 ×${X.m} · 남은 시간 ${Math.ceil(S.xcB.t/60)}분 (접속해 있는 동안만 줄어들어요)`+(evBase('exp')>=X.m?' · 지금은 경험치 이벤트가 더 커서 쿠폰 시간이 멈춰 있어요':''),X.c);dirty=1}
-const wkDay=()=>new Date(Date.now()+9*3600e3).getUTCDay();const wkEv=()=>{const k=new Date(Date.now()+9*3600e3),d=k.getUTCDay();return d===6||d===0||(d===5&&k.getUTCHours()>=18)?{exp:2,drop:2}:null};const evBase=k=>{const e=evNow(),w=wkEv();return Math.max(e?clamp(+e[k]||1,1,10):1,w&&w[k]||1)};/* 경험치 쿠폰은 경험치 이벤트와 겹치지 않아요: 둘 중 큰 쪽만 */const xcIdle=()=>{try{return!!(S.xcB&&S.xcB.t>0&&evBase('exp')>=xcMul())}catch(e){return false}};const evMul=k=>{const b=evBase(k);return(k==='exp'?Math.max(b,xcMul()):b)*(k==='exp'||k==='drop'?townMul(k)*(DGL>0&&isDark()?1.5:1)*((officeEv()||{})[k]||1):1)};
+const wkDay=()=>new Date(Date.now()+9*3600e3).getUTCDay();const wkEv=()=>{const k=new Date(Date.now()+9*3600e3),d=k.getUTCDay();return d===6||d===0||(d===5&&k.getUTCHours()>=18)?{exp:2,drop:2}:null};const evBase=k=>{const e=evNow(),w=wkEv();return Math.max(e?clamp(+e[k]||1,1,10):1,w&&w[k]||1)};/* 경험치 쿠폰은 경험치 이벤트와 겹치지 않아요: 둘 중 큰 쪽만 */const xcIdle=()=>{try{return!!(S.xcB&&S.xcB.t>0&&evBase('exp')>=xcMul())}catch(e){return false}};const evMul=k=>{const b=evBase(k);return(k==='exp'?Math.max(b,xcMul()):b)*(k==='exp'||k==='drop'?townMul(k)*nyMulS(k)*(DGL>0&&isDark()?1.5:1)*((officeEv()||{})[k]||1):1)};
 const evStartTxt=e=>{const d=new Date(+e.from);return`${d.getMonth()+1}월 ${d.getDate()}일 ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`};
 const evEndTxt=e=>{const d=new Date(+e.until);return`${d.getMonth()+1}월 ${d.getDate()}일 ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`};
 const evTxt=e=>[['exp','경험치'],['drop','드랍률'],['gold','골드']].filter(([k])=>(+e[k]||1)>1).map(([k,n])=>`${n} ×${+e[k]}`).join(' · ');
@@ -3809,7 +3817,7 @@ else if(e.k==='gq'){eatk.push({k:'gq',a:e.a,t:2.6,w:2,done:0,safe});text(W/2,H/2
 else if(e.k==='br'){eatk.push({k:'br',x:e.x,y:e.y,d:e.d>0?1:-1,a:e.a,t:2,w:1.2,c,done:0,safe});text(W/2,Math.max(60,e.y-90),'⚠ 브레스! 보스 등 뒤나 다른 층으로 피하세요','#ff8a3d',20,1.4)}
 else if(e.k==='wv'){const d=e.d>0?1:-1;eatk.push({k:'wv',d,x:d>0?-40:W+40,a:e.a,t:1+(W+120)/520,w:1,c,hit:0,safe});text(W/2,H/2-70,`⚠ 파도가 ${d>0?'왼쪽':'오른쪽'}에서 와요! 점프하거나 발판 위로`,'#5ad8ff',22,1.6)}
 else if(e.k==='bm'){eatk.push({k:'bm',y:e.y,a:e.a,t:1.9,w:1.3,done:0,safe,c:e.c||0});text(W/2,Math.max(60,e.y-80),'⚠ 광선! 점프하거나 다른 층으로 피하세요','#ffcf4a',20,1.4)}}
-function eatkTick(dt){try{dgxTick(dt)}catch(e){}try{hmTick(dt)}catch(e){}try{fsTick(dt)}catch(e){}try{fsSbTick(dt)}catch(e){}try{xsTick(dt)}catch(e){}try{fallenTick(dt)}catch(e){}try{gravTick(dt)}catch(e){}for(const m of mobs)if(m.grav>0)m.grav-=dt;if(DGL>0)DGL-=dt;try{bardTick(dt)}catch(e){}sumTick(dt);try{tmTick(dt)}catch(e){}try{dkTick(dt)}catch(e){}for(const m of mobs)if(m.curse>0)m.curse-=dt;if(P.buff>0)P.buff-=dt;if(P.bless>0)P.bless-=dt;if(P.sanct>0){P.sanct-=dt;P.sanctT=(P.sanctT||0)-dt;if(P.sanctT<=0){P.sanctT=1;sanctTick()}}if(S.town){eatk=[];return}
+function eatkTick(dt){try{dgxTick(dt)}catch(e){}try{hmTick(dt)}catch(e){}try{fsTick(dt)}catch(e){}try{fsSbTick(dt)}catch(e){}try{xsTick(dt)}catch(e){}try{nyTick(dt)}catch(e){}try{fallenTick(dt)}catch(e){}try{gravTick(dt)}catch(e){}for(const m of mobs)if(m.grav>0)m.grav-=dt;if(DGL>0)DGL-=dt;try{bardTick(dt)}catch(e){}sumTick(dt);try{tmTick(dt)}catch(e){}try{dkTick(dt)}catch(e){}for(const m of mobs)if(m.curse>0)m.curse-=dt;if(P.buff>0)P.buff-=dt;if(P.bless>0)P.bless-=dt;if(P.sanct>0){P.sanct-=dt;P.sanctT=(P.sanctT||0)-dt;if(P.sanctT<=0){P.sanctT=1;sanctTick()}}if(S.town){eatk=[];return}
 for(const e of eatk){e.t-=dt;if(e.anc){try{ancTick(e)}catch(x){}continue}if(e.sky){try{skyTick(e)}catch(x){}continue}if(e.sea){try{seaTick(e)}catch(x){}continue}if(e.bd){try{bdTick(e)}catch(x){}continue}
 if(e.k==='gq'){if(!e.done&&e.t<=2.6-e.w){e.done=1;shake=.6;sfx('slam');flash=.15;fx.push({k:'wave',x:W/2,y:GROUND,t:.6});if(!e.safe&&P.dead<=0&&P.onG&&P.plat===0&&hurtP(e.a*2.6,P.x+1))ail('stn',1.5)}continue}
 if(e.k==='br'){if(!e.done&&e.t<=2-e.w){e.done=1;shake=.4;sfx('boom');if(!e.safe&&P.dead<=0&&Math.abs(P.y-e.y)<80&&(P.x-e.x)*e.d>-30&&Math.abs(P.x-e.x)<560)hurtP(e.a*2.2,e.x)}continue}
@@ -6866,6 +6874,7 @@ const dnRec=()=>{const w=fishWk();if(!S.dn||typeof S.dn!=='object'||S.dn.w!==w)S
 const dnWkOk=dn=>dn&&typeof dn==='object'&&dn.w===fishWk();
 function devPts(k){const n=Date.now();if(TDEV.c&&n-TDEV.t<3000)return TDEV.c[k]||0;const c={e:0,d:0};try{for(const r of NET.rank||[]){if(!r||!dnWkOk(r.dn)||r.id===NET.uid)continue;c.e+=clamp(+r.dn.e||0,0,5e6);c.d+=clamp(+r.dn.d||0,0,5e6)}const ow=!opMain()&&dnWkOk(TDEV.own);c.e+=dnRec().e+(ow?clamp(+TDEV.own.e||0,0,5e7):0);c.d+=dnRec().d+(ow?clamp(+TDEV.own.d||0,0,5e7):0)}catch(e){}TDEV.c=c;TDEV.t=n;return c[k]||0}
 function devLv(k){const p=devPts(k);let L=0;while(L<DEV_MAX&&p>=DEV_TH[L+1])L++;return L}
+function nyMulS(k){try{return nyMul(k)}catch(e){return 1}}
 function townMul(k){try{return 1+devLv(k==='exp'?'e':'d')/100}catch(e){return 1}}
 const matPt=t=>(t+1)*3;let dnTier=-1;
 function devTab(){const D=dnRec(),bar=k=>{const L=devLv(k),p=devPts(k),a=DEV_TH[L],b=DEV_TH[Math.min(DEV_MAX,L+1)],pc=L>=DEV_MAX?100:Math.round((p-a)/(b-a)*100);return`<div class="card" style="margin-top:8px"><div class="row"><div class="nm">${k==='e'?'📈 경험치':'🎁 드랍률'} <b style="color:#ffe08a">+${L}%</b> <span class="lab">최대 +${DEV_MAX}%</span></div><div class="st">${fmt(p)} 포인트</div></div><div style="height:10px;background:#0006;border-radius:6px;overflow:hidden;margin-top:6px"><div style="height:100%;width:${pc}%;background:linear-gradient(90deg,#ffe08a,#ff8ad8)"></div></div><div class="st" style="margin-top:4px">${L>=DEV_MAX?'최대 단계 달성! 🎉':`다음 +${L+1}%까지 ${fmt(b-p)} 포인트`} · 내 기부 ${fmt(D[k])}</div>
@@ -7769,6 +7778,9 @@ function petExt(pt,skin){const k='p|'+pt.join(',')+'|'+(skin||'');const e=PEXT[k
 function petGap(dir,pt,skin,cs,ch){if(ch){try{const cf=!!ch.front||charTurn(ch,performance.now()/1000),ce=charExt(ch,cf),pe=petExt(pt,skin);return (dir>0?ce[0]:ce[1])+(dir>0?pe[1]:pe[0])+PET_M}catch(e){}}return (skin?PET_GAP_SK:PET_GAP)+(cs&&cs.wing?PET_GAP_WING:(cs&&cs.cape?PET_GAP_CAPE:0))}
 function drawPetFor(key,cx,cy,dir,pt,dead,skin,cs,ch){if(!Array.isArray(pt)||dead)return;const t=performance.now()/1000;let q=PETPOS[key];const gap=petGap(dir,pt,skin,cs,ch),tx=cx-dir*gap,ty=cy;if(!q||Math.abs(q.x-tx)>400)q=PETPOS[key]={x:tx,y:ty};q.x+=(tx-q.x)*.08;q.y+=(ty-q.y)*.12;if(key==='me'&&PEVO){if(!PEVO.end)PEVO.end=t+2.2;const k=PEVO.end-t;if(k<=0)PEVO=null;else{const a=Math.min(1,k/.6);ctx.save();ctx.globalAlpha=a*.55;const g=ctx.createLinearGradient(0,q.y-140,0,q.y);g.addColorStop(0,'rgba(255,240,160,0)');g.addColorStop(1,'rgba(255,240,160,1)');ctx.fillStyle=g;ctx.fillRect(q.x-18,q.y-140,36,140);ctx.globalAlpha=a;for(let i=0;i<10;i++){const h=(i*.37+t*.9)%1;ctx.fillStyle=i%2?'#ffe066':'#ffffff';ctx.fillRect(q.x-16+((i*13)%32),q.y-h*120,3,3)}ctx.restore()}}drawPet(q.x,q.y,pt[0]|0,clamp(pt[1]|0,0,4),t,1,clamp(pt[2]|0,0,2),skin)}
 function npcProps(n,t){
+if(n.id==='fire'){const B=(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(x,y,w,h)},tube=(x,h,c,d)=>{B(x-7,-h-2,14,h+2,'#1c1428');B(x-5,-h,10,h,c);B(x-5,-h,3,h,'rgba(255,255,255,.28)');B(x-5,-h+8,10,4,'#fff4d0');B(x-5,-10,10,3,d);B(x-3,-h-1,6,2,'#120c1c')};
+B(-66,-6,34,6,'#1c1428');B(-64,-5,30,4,'#8a5a34');B(36,-6,34,6,'#1c1428');B(38,-5,30,4,'#8a5a34');tube(-58,30,'#d8343a','#ffd24a');tube(-42,40,'#3a7ae0','#ff8ad8');tube(44,40,'#e8952a','#5ad8ff');tube(60,30,'#3fae5a','#ffd24a');
+if(Math.floor(t*4)%4<2){B(-43,-46,2,4,'#ffd24a');B(43,-46,2,4,'#ffd24a')}else{B(-59,-36,2,4,'#ffd24a');B(59,-36,2,4,'#ffd24a')}}
 if(n.id==='cos'){ctx.fillStyle='#8a5a3a';ctx.fillRect(-64,-58,4,58);ctx.fillStyle='#c9a46a';rr(-72,-74,22,34,10);ctx.fill();ctx.fillStyle='#bfe4ff';rr(-69,-71,16,28,8);ctx.fill();ctx.fillStyle='rgba(255,255,255,.6)';ctx.fillRect(-66,-67,3,14);
 ctx.fillStyle='#6a4a3a';ctx.fillRect(38,-64,3,64);ctx.fillRect(84,-64,3,64);ctx.fillRect(36,-66,53,3);const C=['#e8344a','#ffcf4a','#5aa9ff','#ff9ad8','#8a4aff'];for(let i=0;i<5;i++){ctx.fillStyle=C[i];const sx=44+i*9+Math.sin(t*1.5+i)*.8;ctx.beginPath();ctx.moveTo(sx,-62);ctx.lineTo(sx-4,-56);ctx.lineTo(sx-4,-36);ctx.lineTo(sx+4,-36);ctx.lineTo(sx+4,-56);ctx.fill()}}
 if(n.id==='dye'){const cs=['#ff5d8a','#ffe066','#5aa9ff','#7ae07a','#c77dff'];cs.forEach((c,i)=>{if(i>0)return;const x=-24;ctx.fillStyle='#5a5a6a';rr(x-5,-12,10,12,2);ctx.fill();ctx.fillStyle=c;ctx.beginPath();ctx.ellipse(x,-12,5,2,0,0,7);ctx.fill();ctx.fillRect(x-5,-11,10,3)});}
@@ -7850,7 +7862,7 @@ const bob=Math.sin(t*2)*1.5;ctx.translate(n.id==='shop'?0:6,0);
 ctx.fillStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.ellipse(0,0,15,4,0,0,7);ctx.fill();
 if(pxOn()&&S.gcpx!==0){const fr=Math.floor(t*1.6)%2,k='npc|'+n.id+'|'+fr;let e=PCS[k];if(!e){e=PCS[k]=pcFront({job:PCJ2['n_'+n.id]?'n_'+n.id:'none',br:fr});PCS_N++}
 {const sm=ctx.imageSmoothingEnabled;ctx.imageSmoothingEnabled=false;ctx.drawImage(e,-24,-e.height*2,e.width*2,e.height*2);ctx.imageSmoothingEnabled=sm}
-if(n.id==='luck'||n.id==='dev'||n.id==='trial'||n.id==='tower'||n.id==='mini'||n.id==='gacha'){ctx.font='18px sans-serif';ctx.textAlign='center';ctx.fillText(n.id==='gacha'?'🎁':n.id==='mini'?'🎲':n.id==='luck'?'🎰':n.id==='trial'?'🎯':n.id==='tower'?'🗼':'⭐',0,-80+Math.sin(t*3)*2)}
+if(n.id==='luck'||n.id==='dev'||n.id==='trial'||n.id==='tower'||n.id==='mini'||n.id==='gacha'||n.id==='fire'){ctx.font='18px sans-serif';ctx.textAlign='center';ctx.fillText(n.id==='gacha'?'🎁':n.id==='fire'?'🎆':n.id==='mini'?'🎲':n.id==='luck'?'🎰':n.id==='trial'?'🎯':n.id==='tower'?'🗼':'⭐',0,-80+Math.sin(t*3)*2)}
 if(n.id==='smith'){const sw=Math.max(0,Math.sin(t*3));ctx.save();ctx.translate(12,-30);ctx.rotate(-1.2+sw*1.4);ctx.fillStyle='#7a5232';ctx.fillRect(-2,-26,4,26);ctx.fillStyle='#8a8f9a';ctx.fillRect(-8,-32,16,9);ctx.restore()}}
 else{
 ctx.fillStyle='#3a3048';ctx.fillRect(-8,-16,6,16);ctx.fillRect(2,-16,6,16);
@@ -7867,7 +7879,7 @@ const sw=Math.max(0,Math.sin(t*3));ctx.save();ctx.translate(12,-30+bob);ctx.rota
 ctx.fillStyle='#1a1a2a';ctx.fillRect(-6,-54+bob,3,3);ctx.fillRect(3,-54+bob,3,3);
 }
 ctx.restore();}
-ctx.font='12px '+FONT;ctx.textAlign='center';const tw=ctx.measureText(n.name).width+12,ly=y+4;{const lx=Math.max(x+NPC_OX(n),tw/2+3);ctx.fillStyle='rgba(12,14,30,.72)';rr(lx-tw/2,ly,tw,16,4);ctx.fill();ctx.fillStyle=n.c;ctx.fillText(n.name,lx,ly+12);}{const rl=NPC_ROLE[n.id],qd=false;if(rl&&nearNpc()!==n){ctx.font='bold 12px '+FONT;ctx.textAlign='center';const rw=ctx.measureText(rl).width+14,rx=Math.max(x+NPC_OX(n),rw/2+3),ry=qd?ly+19:y-96;ctx.fillStyle='rgba(12,14,30,.8)';rr(rx-rw/2,ry,rw,17,5);ctx.fill();ctx.strokeStyle=n.c;ctx.globalAlpha=.6;ctx.lineWidth=1;ctx.stroke();ctx.globalAlpha=1;ctx.fillStyle=n.c;ctx.fillText(rl,rx,ry+13)}}
+ctx.font='12px '+FONT;ctx.textAlign='center';const tw=ctx.measureText(n.name).width+12,ly=y+4;{const lx=Math.max(x+NPC_OX(n),tw/2+3);ctx.fillStyle='rgba(12,14,30,.72)';rr(lx-tw/2,ly,tw,16,4);ctx.fill();ctx.fillStyle=n.c;ctx.fillText(n.name,lx,ly+12);}{const rl=NPC_ROLE[n.id],qd=false;if(rl&&nearNpc()!==n&&!(n.id==='fire'&&nyHush())){ctx.font='bold 12px '+FONT;ctx.textAlign='center';const rw=ctx.measureText(rl).width+14,rx=Math.max(x+NPC_OX(n),rw/2+3),ry=qd?ly+19:y-96;ctx.fillStyle='rgba(12,14,30,.8)';rr(rx-rw/2,ry,rw,17,5);ctx.fill();ctx.strokeStyle=n.c;ctx.globalAlpha=.6;ctx.lineWidth=1;ctx.stroke();ctx.globalAlpha=1;ctx.fillStyle=n.c;ctx.fillText(rl,rx,ry+13)}}
 if(nearNpc()===n&&npcOpen!==n.id){const x2=x+NPC_OX(n),by=y-104+Math.sin(t*4)*3;ctx.fillStyle='rgba(255,255,255,.95)';rr(x2-38,by,76,22,8);ctx.fill();ctx.fillStyle='#1c2139';ctx.font='13px '+JUA;ctx.fillText(TOUCH?'대화 버튼':'E  대화하기',x2,by+16)}
 }
 var TAGQ=null,TAGQC=null;
@@ -9137,7 +9149,7 @@ else if(sh==='bolt'){ctx.strokeStyle=c;ctx.lineWidth=1.6;ctx.shadowColor=c;ctx.s
 else if(sh==='spark'){ctx.fillStyle=c;ctx.fillRect(x-.7,y-3*s,1.4,6*s);ctx.fillRect(x-3*s,y-.7,6*s,1.4)}
 else if(sh==='smoke'){ctx.fillStyle=c;ctx.beginPath();ctx.arc(x,y,4.5*s,0,7);ctx.fill()}
 }
-function cosAuraG(x,y,D,t){const C=D.ac,sh=D.sh;if(D.au==='tree'){xsTreeAura(x,y,D,t);return}ctx.save();
+function cosAuraG(x,y,D,t){const C=D.ac,sh=D.sh;if(D.au==='tree'){xsTreeAura(x,y,D,t);return}if(D.au==='fw'){nyAura(x,y,D,t);return}ctx.save();
 if(D.au==='orbit'){for(let i=0;i<5;i++){const a=t*1.3+i*Math.PI*2/5,px=x+Math.cos(a)*25,py=y-34+Math.sin(a*1.2)*22;ctx.globalAlpha=.55+.45*Math.sin(t*4+i);cosGlyph(sh,px,py,1,C[i%C.length],t,i)}}
 else if(D.au==='rise'){const n=sh==='smoke'?8:6;for(let i=0;i<n;i++){const ph=(t*.45+i/n)%1,px=x-15+((i*37)%31)+Math.sin(t*2+i)*3,py=y-4-ph*(sh==='smoke'?30:58);ctx.globalAlpha=(sh==='smoke'?.45:.85)*Math.sin(ph*Math.PI);cosGlyph(sh,px,py,sh==='smoke'?1-ph*.4:.8+.3*Math.sin(i),C[i%C.length],t,i)}}
 else if(D.au==='fall'){for(let i=0;i<6;i++){const ph=(t*.35+i/6)%1,px=x-22+((i*41)%44)+Math.sin(t*1.5+i)*5,py=y-80+ph*76;ctx.globalAlpha=.85*Math.sin(ph*Math.PI);cosGlyph(sh,px,py,1,C[i%C.length],t,i)}}
@@ -11437,7 +11449,7 @@ n_gacha:{st:'robe',g:'#ff7ad8',p:'#3a2050',o:'#fff6a0',y:'#ffd84a',m:'#ff7ad8',a
 n_mini:{st:'tunic',g:'#7a4ae0',p:'#2a2f4a',o:'#5fe0d0',y:'#ff8ad8',m:'#ffcf4a',a:'#5fe0d0',A:'#ff8ad8',h:'#3a2a5a'},
 n_luck:{st:'tunic',g:'#3fae6a',p:'#2a2f4a',o:'#ffcf4a',y:'#ff5d6c',m:'#2a2a3a',a:'#ffcf4a',A:'#ffcf4a'},
 n_tower:{st:'robe',g:'#2a3a6a',p:'#1a2240',o:'#9fe6ff',y:'#e8eef8',m:'#2a3a6a',a:'#9fe6ff',A:'#9fe6ff',h:'#e8eef8'},
-n_trial:{st:'tunic',g:'#d04a3a',p:'#2a2f4a',o:'#ffcf4a',y:'#ffffff',m:'#2a2a3a',a:'#ffcf4a',A:'#ffcf4a'}, n_dev:{st:'tunic',g:'#7a4a2a',p:'#2a2f4a',o:'#ffcf4a',y:'#5fe08a',m:'#ff8a3d',a:'#ffffff',A:'#ffffff'}});
+n_trial:{st:'tunic',g:'#d04a3a',p:'#2a2f4a',o:'#ffcf4a',y:'#ffffff',m:'#2a2a3a',a:'#ffcf4a',A:'#ffcf4a'}, n_fire:{st:'tunic',g:'#c8343a',p:'#2a2f4a',o:'#ffd24a',y:'#fff4d8',m:'#ffb45a',a:'#ffd24a',A:'#fff0b0',h:'#4a2a16'}, n_dev:{st:'tunic',g:'#7a4a2a',p:'#2a2f4a',o:'#ffcf4a',y:'#5fe08a',m:'#ff8a3d',a:'#ffffff',A:'#ffffff'}});
 Object.assign(PCH2,{
 n_shop:{5:".......kmmmmmmmk........",6:".......kmMMmmmmk........",7:".....kkkaaaaaaakkk......",8:"...kmmmmmmmmmmmmmmk.....",9:"....kkkkkkkkkkkkkk......"},
 n_smith:{5:"......kkmmmmmmmkk.......",6:".....kmmMMmmmmmmmk......",7:"..kk.kmMmmmmmmmmmmk.....",8:".kaakmmmmmmmmmmmmmk.....",9:"..kAakmmnnnnnnnnnk......"},
@@ -11817,10 +11829,10 @@ if(flash>0){ctx.fillStyle='rgba(255,240,200,'+flash+')';ctx.fillRect(0,0,W,H)}
 }
 function draw(){gfxFrame();
 ctx.save();if(shake>0)ctx.translate((rnd()-.5)*12*shake/.3,(rnd()-.5)*12*shake/.3);
-drawBG();try{drawNight()}catch(e){}try{xsSky()}catch(e){}try{skyBack()}catch(e){}try{seaBack()}catch(e){}try{bdBack()}catch(e){}drawWorld();try{bdFront()}catch(e){}try{ancHead()}catch(e){}try{skyFront()}catch(e){}try{rfDrawWorld()}catch(e){}try{lfDraw()}catch(e){}try{xsFront()}catch(e){}for(const m of mobs)drawMob(m);for(const k in NET.remotes){const R=NET.remotes[k];if(R.p){/* 소환물은 소환한 본인 화면에만 보여요 */{const rc=remoteChar(R),dr=R.p.dr&&!R.p.dd,dd=R.p.d>0?1:-1;if(dr){try{dkSpirit(R.x,R.y,dd,false,true,!!rc.front)}catch(e){}}drawChar(rc);if(dr)try{dkSpirit(R.x,R.y,dd,false,false)}catch(e){}{const rcs=R.p.cs?cosFromNet(R.p.cs):null;drawPetFor(k,R.x,R.y,R.p.d>0?1:-1,R.p.pt,R.p.dd,rcs?pskOf(rcs.pet):null,rcs,rc)}}if(R.emo&&!R.p.dd)drawEmo(R,R.x,R.y)}}drawSums(SUMS.map(u=>[u.k,u.x,u.y,u.a,sumDir(u),u.sl||0,u.mhp?u.hp/u.mhp:1]));try{drawTm()}catch(e){}drawDragonForm(true);{const bl=P.inv>0&&!(P.dashT>0)&&Math.floor(P.inv*14)%2===1;if(bl){ctx.save();ctx.globalAlpha=.5}drawChar(PET_LC=localChar());if(bl)ctx.restore()}drawDragonForm(false);{const q=S.pet&&petOf(S.pet),ck=cosKeys();drawPetFor('me',P.x,P.y,P.dir,q?[q.sp,q.r,petEv(q)]:0,P.dead>0,pskOf(ck.pet),ck,PET_LC)}if(P.emo&&P.dead<=0)drawEmo(P,P.x,P.y);drawFXP();try{drawDark()}catch(e){}try{drawHaunt()}catch(e){}if(gqLv()!==2&&GFX.vig)ctx.drawImage(GFX.vig,0,0,W,H);try{ancGlow()}catch(e){}
+drawBG();try{drawNight()}catch(e){}try{xsSky()}catch(e){}try{nySky()}catch(e){}try{skyBack()}catch(e){}try{seaBack()}catch(e){}try{bdBack()}catch(e){}drawWorld();try{bdFront()}catch(e){}try{ancHead()}catch(e){}try{skyFront()}catch(e){}try{rfDrawWorld()}catch(e){}try{lfDraw()}catch(e){}try{xsFront()}catch(e){}try{nyFront()}catch(e){}for(const m of mobs)drawMob(m);for(const k in NET.remotes){const R=NET.remotes[k];if(R.p){/* 소환물은 소환한 본인 화면에만 보여요 */{const rc=remoteChar(R),dr=R.p.dr&&!R.p.dd,dd=R.p.d>0?1:-1;if(dr){try{dkSpirit(R.x,R.y,dd,false,true,!!rc.front)}catch(e){}}drawChar(rc);if(dr)try{dkSpirit(R.x,R.y,dd,false,false)}catch(e){}{const rcs=R.p.cs?cosFromNet(R.p.cs):null;drawPetFor(k,R.x,R.y,R.p.d>0?1:-1,R.p.pt,R.p.dd,rcs?pskOf(rcs.pet):null,rcs,rc)}}if(R.emo&&!R.p.dd)drawEmo(R,R.x,R.y)}}drawSums(SUMS.map(u=>[u.k,u.x,u.y,u.a,sumDir(u),u.sl||0,u.mhp?u.hp/u.mhp:1]));try{drawTm()}catch(e){}drawDragonForm(true);{const bl=P.inv>0&&!(P.dashT>0)&&Math.floor(P.inv*14)%2===1;if(bl){ctx.save();ctx.globalAlpha=.5}drawChar(PET_LC=localChar());if(bl)ctx.restore()}drawDragonForm(false);{const q=S.pet&&petOf(S.pet),ck=cosKeys();drawPetFor('me',P.x,P.y,P.dir,q?[q.sp,q.r,petEv(q)]:0,P.dead>0,pskOf(ck.pet),ck,PET_LC)}if(P.emo&&P.dead<=0)drawEmo(P,P.x,P.y);drawFXP();try{drawDark()}catch(e){}try{drawHaunt()}catch(e){}if(gqLv()!==2&&GFX.vig)ctx.drawImage(GFX.vig,0,0,W,H);try{ancGlow()}catch(e){}
 try{rfDark()}catch(e){}try{seaDark()}catch(e){}guideDraw();
 for(const t of texts){ctx.globalAlpha=Math.min(1,t.t/t.max*2);const ag=t.max-t.t;ctx.font=Math.round(t.size*(ag<.12?1+(1-ag/.12)*.45:1))+'px '+JUA;ctx.textAlign='center';ctx.lineWidth=4;ctx.strokeStyle='rgba(0,0,0,.75)';ctx.strokeText(t.s,t.x,t.y);ctx.fillStyle=t.c;ctx.fillText(t.s,t.x,t.y)}ctx.globalAlpha=1;
-try{bfxWorld()}catch(e){}ctx.restore();try{bfxHud()}catch(e){}try{drawCine()}catch(e){}drawHUD();try{xsHud()}catch(e){}drawDuelHud();drawWbHud();drawTwHud();try{drawTrHud()}catch(e){}
+try{bfxWorld()}catch(e){}ctx.restore();try{bfxHud()}catch(e){}try{drawCine()}catch(e){}drawHUD();try{xsHud()}catch(e){}try{nyHud()}catch(e){}drawDuelHud();drawWbHud();drawTwHud();try{drawTrHud()}catch(e){}
 }
 /* ---------- 패널 UI ---------- */
 let tab='equip',selId=null,lastRes=null,resetArm=0,useProt=false;
@@ -11944,6 +11956,7 @@ out.push({ic:E.ic,n:E.n,d:E.d+(E.days.length<7?' · 월~목':' · 매일'),c:E.c
 out.push({ic:'👾',n:'마을 침공',d:'하루 3번 예고 없이 바람 마을 습격 (5분)',c:'#c88aff',st:'예고 없이 찾아와요! 알림이 뜨면 마을로',o:9e9});
 {const nx=((8-wd)%7||7)*86400-sec;out.push({ic:'🗼',n:'무한의 탑 주간 기록',d:'이번 주 기록이 월요일 00:00에 초기화',c:'#9fe6ff',st:`${durTxt(nx)} 후 초기화`,o:9e9-1})}
 try{if(xsOn()){const sl=xsSlot(),nx=xsNext();out.push({ic:'🛷',n:'크리스마스 · 산타의 썰매 배달',d:'매시 20·30·40·50분, 마을 하늘에서 떨어지는 선물 받기 (12월 27일까지)',c:'#ff8a8a',on:!!sl,st:sl?`지금 배달 중! ${Math.ceil(XS_LEN-sl.t)}초 남음 · 마을로 오세요`:`다음 배달 ${durTxt(nx)} 후`,o:sl?0:nx})}}catch(e){}
+try{const n=Date.now();if(n<NY_EN){const nx=nyNext(),sh=nyShow();out.push(n<NY_ST?{ic:'🎆',n:'새해 불꽃놀이',d:'12월 31일 18:00 ~ 1월 3일 · 매시 30분 불꽃 쇼, 1월 1일 0시 큰 쇼',c:NY_C,st:`<b>12월 31일 18:00</b> 시작 · ${durTxt((NY_ST-n)/1000)} 후`,o:(NY_ST-n)/1000}:{ic:'🎆',n:'새해 불꽃놀이',d:'마을 하늘에서 불꽃 쇼 + 직접 불꽃 쏘기 (1월 3일까지)',c:NY_C,on:1,st:sh&&sh.t>=0&&!sh.pv?'지금 불꽃 쇼 중! 마을로 오세요':nx?`${nyWhen(nx)} · ${durTxt(nx.s)} 후`:'마지막 날이에요!',o:0})}}catch(e){}
 if(rnOn())out.push({ic:'🎄',n:'크리스마스 · 루돌프의 코',d:'반짝이는 코를 모아 피자촌장에게 (보상 치장)',c:'#ff4d5e',on:1,st:`12월 25일까지 · ${durTxt((Date.UTC(2026,11,25,15,0,0)-Date.now())/1000)} 남음`,o:0});
 return out}
 function evbHTML(compact){const L=evbItems(),now=L.filter(x=>x.on),up=L.filter(x=>!x.on).sort((a,b)=>a.o-b.o);
@@ -12452,7 +12465,7 @@ function interact(){if(FMV)return;if(npcOpen){closeNpc();return}if(HOME&&HOME.bo
 if(nearFish()){fishStart();return}
 const pt=nearPortal();if(pt)takePortal(pt)}
 function npcHead(){const n=NPCS.find(q=>q.id===npcOpen);return`<div class="nhead"><div class="ico" style="border-color:${n.c};color:${n.c}">${n.name.slice(-2,-1)}</div><div class="grow"><div class="nm" style="color:${n.c}">${n.name}</div><div class="st">“${n.line}”</div></div><button class="btn sm" data-a="closeNpc" aria-label="대화 닫기">닫기 (E)</button></div>`}
-function renderNpc(){if(!npcOpen){npcBox.hidden=true;npcBox.innerHTML='';shopAsk=null;return}const ae=document.activeElement;if(ae&&ae.tagName==='INPUT'&&npcBox.contains(ae)&&!npcBox.hidden)return;npcBox.hidden=false;const sc=npcBox.scrollTop;npcBox.innerHTML=npcHead()+(npcOpen==='shop'?shopTab():npcOpen==='gear'?gearTab():npcOpen==='warp'?warpTab():npcOpen==='quest'?questTab():npcOpen==='pet'?petShopTab():npcOpen==='event'?eventNpcTab():npcOpen==='raid'?raidTab():npcOpen==='xmas'?xmasTab():npcOpen==='santa'?santaTab():npcOpen==='cos'?cosShopTab():npcOpen==='gacha'?cosShopTab(1):npcOpen==='dye'?dyeTab():npcOpen==='dev'?devTab():npcOpen==='luck'?luckTab():npcOpen==='mini'?miniTab():npcOpen==='trial'?trialTab():npcOpen==='tower'?twCard()+rfCard()+ruCard():smithTab());npcBox.scrollTop=sc}
+function renderNpc(){if(!npcOpen){npcBox.hidden=true;npcBox.innerHTML='';shopAsk=null;return}const ae=document.activeElement;if(ae&&ae.tagName==='INPUT'&&npcBox.contains(ae)&&!npcBox.hidden)return;npcBox.hidden=false;const sc=npcBox.scrollTop;npcBox.innerHTML=npcHead()+(npcOpen==='shop'?shopTab():npcOpen==='gear'?gearTab():npcOpen==='warp'?warpTab():npcOpen==='quest'?questTab():npcOpen==='pet'?petShopTab():npcOpen==='event'?eventNpcTab():npcOpen==='raid'?raidTab():npcOpen==='xmas'?xmasTab():npcOpen==='fire'?nyTab():npcOpen==='santa'?santaTab():npcOpen==='cos'?cosShopTab():npcOpen==='gacha'?cosShopTab(1):npcOpen==='dye'?dyeTab():npcOpen==='dev'?devTab():npcOpen==='luck'?luckTab():npcOpen==='mini'?miniTab():npcOpen==='trial'?trialTab():npcOpen==='tower'?twCard()+rfCard()+ruCard():smithTab());npcBox.scrollTop=sc}
 let enhancing=false;
 /* ---------- 자동 강화 ---------- */
 const AE={on:false,tgt:0,id:null,n:0,g:0,s:0,start:0,stopDes:true,arm:false,msg:'',T:null};
@@ -12704,6 +12717,7 @@ if(a==='specSet'){specSet(b.dataset.k);return}
 if(a==='fsGo'){fsEnter();render();return}
 if(a==='spOpen'){spOpen('pass');return}
 if(a==='xsOpen'){xsOpen();return}
+if(a==='nyWord'||a==='nyBow'||a==='nyGo'){nyUi(a,b);return}
 if(a==='hmVisit'){const r=(NET.rank||[]).find(x=>x&&x.id===b.dataset.u);if(r)hmEnter(r.id,r.hm,validNick(r.nick)?r.nick:'모험가');render();return}
 if(a==='rbCu'){rbCuTog(b.dataset.id);return}
 if(a==='rbEv'){rbEvolve(id);return}
@@ -12976,6 +12990,7 @@ if(x==='tcx'){ixSend(T.u,'tcx',{tid:T.tid});return tradeEnd('교환을 취소했
 });
 /* ---------- 업데이트 소식 ---------- */
 const PATCH=[
+{id:'p20261225e',d:'12월 25일',t:'🎆 새해 불꽃놀이 예고',items:['🎆 <b>12월 31일 18:00 ~ 1월 3일</b>, 두 마을 밤하늘에서 <b>새해 불꽃놀이</b>가 열려요!','⏰ <b>매시 30분</b>마다 1분 동안 불꽃 쇼를 해요. 마을에서 보기만 해도 <b>불꽃 점수</b>와 시즌 쿠폰을 받아요','🎉 <b>1월 1일 0시</b>에는 다 같이 카운트다운하고 큰 쇼를 봐요. <b>새벽 2시</b>에는 베트남 새해 앵콜 쇼도 있어요. 보면 선물과 칭호 <b>「새해 첫 불꽃」</b>','🎇 골드로 <b>직접 불꽃을 쏠 수</b> 있어요. 작은 불꽃 · 큰 불꽃 · <b>소원 불꽃</b>(건강, 대박, 득템, 칼퇴… 글자를 골라 하늘에 써요). 쏜 불꽃은 마을에 있는 모두에게 보여요','🌃 친구들 점수를 모두 더한 <b>모두의 불꽃</b> — 50점 경험치 +10%, 150점 드랍률 +10%, 350점 시즌 쿠폰 100장, 700점 치장 <b>「2027 머리띠」</b>','🏷️ 내 점수 보상: 1점 이름표 <b>「새해 복」</b>, 20점 치장 <b>「불꽃놀이 오라」</b>, 60점 칭호 <b>「밤하늘을 수놓은 자」</b>','🙇 1월 1일 ~ 3일에는 하루 한 번 장로님께 <b>세배</b>하고 세뱃돈을 받아요. 새해 선물 우편도 와요!']},
 {id:'p20261225d',d:'12월 25일',t:'🐾 모든 펫이 새 도트로!',items:['🐾 펫 <b>10종 모두</b> 한 칸씩 새로 찍은 도트로 바뀌고 <b>더 커졌어요</b>! 슬라임 · 여우 · 도마뱀 · 거북 · 부엉이 · 다람쥐 · 펭귄 · 고양이 · 양 · 드래곤','🌟 <b>진화한 모습</b>도 전부 새로 그렸어요. 꼬리 아홉 개의 구미호, 북을 두른 뇌신 다람쥐, 날개를 펼친 고룡을 만나 보세요!','🎰 시즌 뽑기 <b>펫 외형 8종</b>(토끼 · 판다 · 햄스터 · 유니콘 · 흑룡 · 기계 늑대 · 병아리 · 유령 고양이)도 더 큰 도트로 새로 그렸어요. 이미 가진 분은 그대로 바뀌어요.','🎒 가방의 펫 목록과 거래소에서도 이제 <b>펫 그림</b>이 보여요. (능력치는 그대로예요)']},
 {id:'p20261225c',d:'12월 25일',t:'🌳 특성 나무',items:['🌳 [전직] 탭의 특성이 <b>나무</b>가 됐어요! 지금까지 고른 특성은 그대로 <b>첫 번째 칸</b>이에요. (Lv.300)','♻️ <b>환생할 때마다 나무가 한 칸씩 자라요.</b> 환생 1회에 2번째 칸, 2회에 3번째 칸 … 9회에 10번째 칸이 열려요. 이미 환생한 분은 지금 바로 고를 수 있어요!','🍃 칸마다 <b style="color:#ff7a8a">공격</b> · <b style="color:#5fe0a0">생존</b> · <b style="color:#7ab8ff">보조</b> 중 하나를 골라요. 처음 고를 때는 무료이고, 바꿀 때는 골드가 들어요. 직업마다 따로 기억해요.','✨ 환생 10회가 되면 꼭대기에 <b>직업마다 하나뿐인 특성</b>이 피어나요. (전사 「전쟁의 화신」 · 마법사 「마력 폭주」 등 18가지)','⚖️ 월드 보스와 대련에는 피해 특성이 적용되지 않아요.']},
 {id:'p20261225b',d:'12월 25일',t:'🎅 썰매 선물에서 전설 펫 외형 3종!',items:['🎁 산타의 썰매에서 떨어지는 선물 속에 <b>전설 펫 외형</b>이 숨어 있어요! <b>🎅 꼬마 산타</b> · <b>🦌 아기 루돌프</b> · <b>⛄ 꼬마 눈사람</b>','✨ 선물 하나를 받을 때마다 <b>0.5%</b>, 금색 선물은 <b>3%</b> 확률로 나와요. <b>100개 안에 하나는 꼭</b> 나오고, 이미 가진 것은 다시 나오지 않아요. (지금까지 받은 선물도 90개까지 세어 드려요)','🐾 [가방 → 치장]에서 입으면 데리고 다니는 펫의 모습이 바뀌어요. 친구들에게도 보여요. (능력치는 그대로예요)','⏰ 크리스마스 이벤트가 끝나는 <b>12월 27일</b>까지만 얻을 수 있어요.']},
@@ -14640,6 +14655,191 @@ for(let i=0;i<34;i++){const p=(t*.42+i*.137)%1,C=['#ffd24a','#ff6a6a','#7be08a',
 if(t>.4){const q=Math.min(1,(t-.4)/.2);ctx.globalAlpha=a*q;ctx.textAlign='center';ctx.font='18px '+JUA;const s='✨ 전설 치장 획득! ✨';ctx.font='26px '+JUA;const w=Math.max(ctx.measureText(D.n).width,210)+44;ctx.fillStyle='rgba(40,14,30,.92)';rr(W/2-w/2,282,w,70,14);ctx.fill();ctx.strokeStyle='#ffcf4a';ctx.lineWidth=3;ctx.stroke();ctx.fillStyle='#ffcf4a';ctx.font='18px '+JUA;ctx.fillText(s,W/2,306);ctx.fillStyle='#ffffff';ctx.font='26px '+JUA;ctx.fillText(D.n,W/2,338)}ctx.restore()}
 const XP_IMG={};function xpImg(k){if(XP_IMG[k])return XP_IMG[k];const id=COSDB[k].psk,c=document.createElement('canvas');c.width=c.height=30;const g=c.getContext('2d'),d=xpCv(id,id==='xsanta'?1:0),x=Math.floor((30-d.width)/2);g.drawImage(d,x,30-d.height);if(id==='xsnow')g.drawImage(xpCv('xhat',0),x+9,30-d.height-7);return XP_IMG[k]=c.toDataURL()}
 function xpHTML(){const R=xsRec(),L=xpLeft();return`<div class="card" style="margin-top:8px;border-color:#ffcf4a88;text-align:left"><div class="nm" style="color:#ffcf4a">✨ 선물 속 전설 펫 외형 <span class="lab">${3-L.length}/3</span></div><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:6px 0">${XP_KEYS.map(k=>{const D=COSDB[k],o=!L.includes(k);return`<div style="text-align:center;background:linear-gradient(#24305c,#1a1f42);border:1px solid ${o?'#5fe08a':'#ffcf4a55'};border-radius:10px;padding:6px 2px"><img src="${xpImg(k)}" alt="" style="width:60px;height:60px;image-rendering:pixelated"><div class="st" style="color:${D.c}">${D.n.replace(' 펫 외형','')}</div><div class="lab" style="color:${o?'#5fe08a':'#9aa1c4'}">${o?'✔ 받았어요':'아직 없어요'}</div></div>`}).join('')}</div><div class="st" style="line-height:1.6">${L.length?`선물 하나마다 <b>${XP_P*100}%</b>, <b style="color:#ffe066">금색</b>은 <b>${XP_PY*100}%</b> 확률로 나와요. <b>${XP_PITY}개 안에 하나는 꼭</b> 나와요. (지금 <b style="color:#ffcf4a">${xpPt(R)}/${XP_PITY}</b>) 가진 것은 다시 나오지 않아요.`:'<b style="color:#5fe08a">세 마리를 모두 모았어요!</b> [가방 → 치장]에서 바꿔 입을 수 있어요.'}</div></div>`}
+/* ---------- 🎆 새해 불꽃놀이 : 불꽃 그리기 ----------
+불꽃 하나 = {at 쏜 시각(초), x,y 터지는 곳, x0,y0 쏜 곳, k 모양, c 색 번호, r 크기, s 씨앗, w 글자}.
+위치는 시간으로만 계산해서 모두에게 똑같이 보여요. 작은 화면(480×180)에 점으로 찍고 2배로 키워 그려서 불꽃이 많아도 가벼워요. */
+const NY_COL=[['#ff4a5e','#ffc890'],['#ffc23a','#fff0b0'],['#3ac8ff','#d0f4ff'],['#5fe07a','#e8ffc8'],['#b46aff','#ffc8ff'],['#ff6ac8','#ffe0f2'],['#ff8a2a','#ffe48a'],['#6a9aff','#ffffff']];
+const nyHex=c=>{const n=parseInt(c.slice(1),16);return[n>>16,n>>8&255,n&255]};const NY_RGB=NY_COL.map(p=>p.map(nyHex));
+const NYB={c:null,w:480,h:180,on:0,last:0,L:[0,0,0]},NY_DOT={};
+function nyBuf(){if(NYB.c)return NYB;const mk=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};NYB.c=mk(NYB.w,NYB.h);NYB.x=NYB.c.getContext('2d');NYB.im=NYB.x.createImageData(NYB.w,NYB.h);NYB.d=NYB.im.data;for(let i=3;i<NYB.d.length;i+=4)NYB.d[i]=255;NYB.g=mk(60,23);NYB.gx=NYB.g.getContext('2d');return NYB}
+/* 글자 → 점 */
+function nyDots(w){if(NY_DOT[w])return NY_DOT[w];const fs=36,c=document.createElement('canvas'),x=c.getContext('2d',{willReadFrequently:true});x.font=fs+'px '+JUA;const w0=Math.ceil(x.measureText(w).width)+8,h0=fs+16;c.width=w0;c.height=h0;x.font=fs+'px '+JUA;x.textBaseline='middle';x.fillStyle='#fff';x.fillText(w,4,h0/2+1);const D=x.getImageData(0,0,w0,h0).data,o=[];for(let y=0;y<h0;y+=2)for(let q=0;q<w0;q+=2)if(D[(y*w0+q)*4+3]>120)o.push([(q-w0/2)/fs,(y-h0/2)/fs]);let ok=true;try{ok=document.fonts.check(fs+'px Jua')}catch(e){}if(ok)NY_DOT[w]=o;return o}
+function nyMake(o){const r=xsRand((o.s||1)*48271+7),P=[],lo=gqLv()===2?.55:gqLv()===1?.8:1,n=k=>Math.max(8,Math.round(k*lo*(o.m||1)));
+/* P = [vx, vy, 수명 배수, 무작위 0~1, 종류(0 보통 1 안쪽 2 글자)] */
+const sph=(N,sp,jit,kd)=>{for(let i=0;i<N;i++){const z=r()*2-1,a=r()*6.2832,q=Math.sqrt(1-z*z),v=sp*(1-jit*r());P.push([Math.cos(a)*q*v,Math.sin(a)*q*v,.8+r()*.35,r(),kd|0])}};
+o.life=2.1;o.g=34;o.dr=2.3;o.tl=0;
+if(o.k==='willow'){sph(n(84),1,.45);o.life=3.4;o.g=50;o.dr=1.8;o.tl=.34}
+else if(o.k==='palm'){for(let i=0;i<11;i++){const a=-Math.PI/2+(i-5)*.4+(r()-.5)*.14,s=.78+r()*.26;for(let j=0;j<4;j++)P.push([Math.cos(a)*(s-j*.035),Math.sin(a)*(s-j*.035),1,r(),3])}o.life=2.8;o.g=62;o.dr=1.9;o.tl=.42}
+else if(o.k==='ring'){const N=n(64),tl=(r()-.5)*1.1;for(let i=0;i<N;i++){const a=i/N*6.2832,x=Math.cos(a)*1.06,y=Math.sin(a)*.34;P.push([x*Math.cos(tl)-y*Math.sin(tl),x*Math.sin(tl)+y*Math.cos(tl),1,r(),1])}sph(n(70),.58,.12)}
+else if(o.k==='heart'){const N=n(76),H=a=>[16*Math.sin(a)**3/17,-(13*Math.cos(a)-5*Math.cos(2*a)-2*Math.cos(3*a)-Math.cos(4*a))/17-.05];for(let i=0;i<N;i++){const q=H(i/N*6.2832);P.push([q[0],q[1],1,r(),0])}for(let i=0;i<n(40);i++){const q=H(r()*6.2832),u=.35+r()*.45;P.push([q[0]*u,q[1]*u,.9,r(),1])}o.g=18;o.life=2.5}
+else if(o.k==='star'){const N=n(9),V=i=>{const a=-Math.PI/2+i*.62832,q=i%2?.45:1;return[Math.cos(a)*q,Math.sin(a)*q]};for(let i=0;i<10;i++){const a=V(i),b=V(i+1);for(let j=0;j<N;j++){const u=j/N;P.push([a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u,1,r(),0])}}sph(n(26),.36,.3,1);o.g=18;o.life=2.5}
+else if(o.k==='text'){for(const q of nyDots(o.w))P.push([q[0],q[1],1,r(),2]);o.g=8;o.life=o.lf||3.8;o.dr=4.6}
+else{sph(n(o.k==='crack'?96:110),1,.16);sph(n(44),.5,.3,1);if(o.k==='crack')o.life=2.5}
+o.P=P;o.rise=o.rise==null?.95:o.rise;return o}
+const nyLen=o=>o.rise+o.life;
+function nyShell(o,t,dt,B){const d=B.d,BW=B.w,BH=B.h,C=NY_RGB[o.c|0]||NY_RGB[0],A=C[0],Z=C[1];
+const put=(x,y,r,g,b)=>{x|=0;y|=0;if(x<0||y<0||x>=BW||y>=BH)return;const i=(y*BW+x)*4;if(d[i]<r)d[i]=r;if(d[i+1]<g)d[i+1]=g;if(d[i+2]<b)d[i+2]=b};
+if(t<o.rise){const f=u=>1-(1-u)*(1-u);for(let j=0;j<4;j++){const u=Math.max(0,(t-j*dt/4)/o.rise),e=f(u),x=(o.x0+(o.x-o.x0)*e+Math.sin(u*20+o.s)*1.8)/2,y=(o.y0+(o.y-o.y0)*e)/2,q=1-u*.45;put(x,y,255*q,236*q,170*q);put(x,y+1,255*q,190*q,90*q);if(j===0){put(x+1,y,255*q,220*q,140*q);if(rnd()<.6)put(x+(rnd()-.5)*4,y+2+rnd()*5,220*q,130*q,50*q)}}return}
+const T=t-o.rise,L=o.life,R=o.r/2,ox=o.x/2,oy=o.y/2,T0=Math.max(0,T-dt),K=1-Math.exp(-o.dr*1.6),E=u=>(1-Math.exp(-o.dr*u))/K,e1=E(T),e0=E(T0),g1=o.g*T*T/4,g0=o.g*T0*T0/4,TX=o.k==='text',hot=T<.1?1:T<.28?(.28-T)/.18:0;
+if(T<.85&&!TX){const v=(1-T/.85)*Math.min(1.4,o.r/80);NYB.L[0]+=A[0]*v;NYB.L[1]+=A[1]*v;NYB.L[2]+=A[2]*v}
+for(let i=0;i<o.P.length;i++){const p=o.P[i],lf=TX?L:L*p[2],w=T/lf;if(w>=1)continue;let al=w<.5?1:1-(w-.5)/.5;const in2=p[4]===1;
+if(TX){if(w>.62&&Math.sin(T*24+p[3]*40)<-.25)al*=.25}else if(w>.45&&Math.sin(T*32+p[3]*40)<-.25)al*=.2;
+let m=TX?clamp(.5-p[1]*1.1,0,1):in2?1:w<.35?0:Math.min(1,(w-.35)/.4)*(p[3]<.75?1:.2);
+let r=A[0]+(Z[0]-A[0])*m,g=A[1]+(Z[1]-A[1])*m,b=A[2]+(Z[2]-A[2])*m;if(hot){r+=(255-r)*hot;g+=(255-g)*hot;b+=(255-b)*hot}r*=al;g*=al;b*=al;
+const x1=ox+p[0]*R*e1,y1=oy+p[1]*R*e1+g1,x0=ox+p[0]*R*e0,y0=oy+p[1]*R*e0+g0,N=Math.min(8,Math.ceil(Math.max(Math.abs(x1-x0),Math.abs(y1-y0))));
+for(let j=1;j<N;j++)put(x0+(x1-x0)*j/N,y0+(y1-y0)*j/N,r*.8,g*.8,b*.8);
+if(TX&&o.r>104){for(let a=0;a<3;a++)for(let q=0;q<3;q++)put(x1+a-1,y1+q-1,r,g,b);continue}
+put(x1,y1,r,g,b);if(TX||p[4]===3||w<.4&&!in2){put(x1+1,y1,r,g,b);if(TX||p[4]===3||w<.2){put(x1,y1+1,r,g,b);put(x1+1,y1+1,r,g,b)}}
+if(o.tl)for(let j=1;j<=7;j++){const tt=T-j*o.tl/7;if(tt<=0)break;const e=E(tt),q=(1-j/8)*.75;put(ox+p[0]*R*e,oy+p[1]*R*e+o.g*tt*tt/4,r*q,g*q*.92,b*q*.7)}
+if(o.k==='crack'&&w>.5&&w<.97&&Math.sin(T*46+p[3]*90)>.55){const q=255;put(x1,y1,q,q,q);put(x1+1,y1,q,q,q);put(x1-1,y1,q*.8,q*.8,q*.8);put(x1,y1+1,q,q,q);put(x1,y1-1,q*.8,q*.8,q*.8)}}}
+/* list 를 모두 찍고 하늘에 더해 그려요. now = 초 */
+function nyPaint(list,now){const B=nyBuf(),d=B.d,dt=now-B.last;B.last=now;const act=list.some(o=>now>=o.at&&(!o.P||now<o.at+nyLen(o)));if(act)B.on=now;NYB.L[0]=NYB.L[1]=NYB.L[2]=0;
+if(now-B.on>1.6||now<B.on)return false;
+if(!(dt>0)||dt>.35){for(let i=0;i<d.length;i+=4)d[i]=d[i+1]=d[i+2]=0}else{const fr=Math.exp(-dt*4.4)*256|0,fg=Math.exp(-dt*5.4)*256|0,fb=Math.exp(-dt*6.2)*256|0;for(let i=0;i<d.length;i+=4)if(d[i]|d[i+1]|d[i+2]){d[i]=d[i]*fr>>8;d[i+1]=d[i+1]*fg>>8;d[i+2]=d[i+2]*fb>>8}}
+const h=clamp(dt,0,.05);for(const o of list){const t=now-o.at;if(t<0)continue;if(!o.P)nyMake(o);if(t<nyLen(o))nyShell(o,t,h,B)}
+B.x.putImageData(B.im,0,0);ctx.save();ctx.globalCompositeOperation='lighter';ctx.imageSmoothingEnabled=false;ctx.drawImage(B.c,0,0,W,B.h*2);
+if(gqLv()<2){B.gx.globalCompositeOperation='copy';B.gx.imageSmoothingEnabled=true;B.gx.drawImage(B.c,0,0,60,23);ctx.imageSmoothingEnabled=true;ctx.globalAlpha=.85;ctx.drawImage(B.g,0,0,W,B.h*2)}
+ctx.restore();return true}
+/* 땅과 집에 비치는 불빛 */
+function nyLight(){const L=NYB.L,m=Math.max(L[0],L[1],L[2]);if(m<8)return;const k=Math.min(1,m/900)*.2,s=255/m;ctx.save();ctx.globalCompositeOperation='lighter';ctx.fillStyle=`rgba(${L[0]*s|0},${L[1]*s|0},${L[2]*s|0},${k})`;ctx.fillRect(0,0,W,H);ctx.restore()}
+/* ---------- 🎆 새해 불꽃놀이 : 규칙 (한국 시간 12/31 18:00 ~ 1/3 24:00) ----------
+매시 30분 60초 쇼 · 1/1 0시(한국)와 2시(베트남 자정)에 큰 쇼. 쇼는 시계로만 계산해서 데이터를 안 써요.
+사람이 쏜 불꽃만 로비로 한 번 보내요(1발 = 메시지 1개). 모두의 게이지 = 랭킹 기록의 ny.p 를 더한 값 */
+const NY_ST=Date.UTC(2026,11,31,9),NY_EN=Date.UTC(2027,0,3,15),NY_0=Date.UTC(2026,11,31,15),NY_VN=NY_0+72e5,NY_LEN=60,NY_GL=100,NY_C='#ffb45a';
+const NY_T={s:{n:'작은 불꽃',ic:'🎇',m:3,p:1,r:70},b:{n:'큰 불꽃',ic:'🎆',m:10,p:4,r:110},w:{n:'소원 불꽃',ic:'🌟',m:30,p:14,r:78}};
+const NY_W=['2027','건강','대박','득템','행복','사랑','우정','칼퇴','승진','합격','떡상','평화','화이팅'];
+const NY_SH=['peony','crack','willow','palm','ring','heart','star'];
+const NY_GA=[{n:50,t:'모두 경험치 +10%'},{n:150,t:'모두 드랍률 +10%'},{n:350,t:'🎟️ 시즌 쿠폰 100장',rw:{sh:100}},{n:700,t:'🎊 치장 「2027 머리띠」',rw:{cos:'ny_band'}}];
+const NY_TR=[{n:1,t:'🏷️ 이름표 「🎍 2027 새해 복」',rw:{cos:'nt_ny27'}},{n:20,t:'🎆 치장 「불꽃놀이 오라」',rw:{cos:'ny_aura'}},{n:60,t:'칭호 「밤하늘을 수놓은 자」 + 🎟️ 시즌 쿠폰 60장',ttl:'ny27',rw:{sh:60}}];
+Object.assign(COSDB,{
+nt_ny27:{s:'ntag',n:'🎍 2027 새해 복',ic:'🎍',c:'#ffb45a',p:0,ev:1,d:'🎆 2027 새해 불꽃놀이 한정 (불꽃 점수 1점). 닉네임 옆에 「🎍 새해 복」 이름표.',tg:{t:'새해 복',e:'🎍',b:'#b8342a'}},
+ny_aura:{s:'wing',n:'불꽃놀이 오라',ic:'🎆',c:'#ff8ad8',p:0,ev:1,d:'🎆 2027 새해 불꽃놀이 한정 (불꽃 점수 20점). 몸 뒤에서 작은 불꽃이 쉬지 않고 터져요.',au:'fw',ac:['#ff5a6a','#ffd24a','#5ad8ff','#7be08a','#ff8ad8','#c88aff']},
+ny_band:{s:'hat',n:'2027 머리띠',ic:'🎊',c:'#ffd24a',p:0,ev:1,d:'🎆 2027 새해 불꽃놀이 한정 (모두의 불꽃 700점). 머리 위에서 2027이 통통 흔들려요.'}});
+TITLES.ny27={n:'밤하늘을 수놓은 자',c:'#ffb45a',ef:{exp:3,hp:3},how:'🎆 2027 새해 불꽃놀이 불꽃 점수 60점'};
+TITLES.ny27a={n:'새해 첫 불꽃',c:'#8ad8ff',ef:{exp:2,gold:3},how:'🎆 2027 새해 불꽃놀이 자정 쇼(또는 베트남 앵콜)를 보거나, 불꽃 쇼를 5번 보기'};
+const nyOn=()=>{const n=Date.now();return n>=NY_ST&&n<NY_EN},nySoon=()=>{const n=Date.now();return n>=NY_ST-18*36e5&&n<NY_EN};
+const nyHere=()=>!!S.town&&!DUEL&&!TRIAL&&!hmOn();
+function nyRec(){if(!S.ny||typeof S.ny!=='object'||S.ny.y!==2027)S.ny={y:2027};const R=S.ny;R.p=Math.max(0,R.p|0);for(const k of['cl','gc','c'])if(!R[k]||typeof R[k]!=='object')R[k]={};if(!Array.isArray(R.sh))R.sh=[];R.sn=R.sn|0;return R}
+/* 지금 하는 쇼: k 'h' 매시 30분 · 'g' 큰 쇼 (t<0 이면 카운트다운) */
+let NYP=null;/* 운영자 미리보기 (나만 보여요) */
+function nyShow(){const n=Date.now();if(NYP){const t=(n-NYP.t0)/1000;if(t<(NYP.k==='g'?NY_GL:NY_LEN)+4)return{k:NYP.k,id:NYP.id,t,vn:NYP.vn,pv:1};NYP=null}
+if(n<NY_ST||n>NY_EN+66e3)return null;for(const T of[NY_0,NY_VN]){const t=(n-T)/1000;if(t>=-60&&t<NY_GL+4)return{k:'g',id:T/6e4,t,vn:T===NY_VN?1:0}}
+const s=Math.floor((n-18e5)/36e5)*36e5+18e5,t=(n-s)/1000;return s>=NY_ST&&s<NY_EN&&t<NY_LEN+4?{k:'h',id:s/6e4,t}:null}
+function nyNext(){const n=Date.now();let b=Infinity,k='h',vn=0;for(const T of[NY_0,NY_VN])if(T>n&&T-n<b){b=T-n;k='g';vn=T===NY_VN?1:0}let s=Math.floor((Math.max(n,NY_ST-1)-18e5)/36e5)*36e5+18e5;while(s<=n||s<NY_ST)s+=36e5;if(s<NY_EN&&s-n<b){b=s-n;k='h'}return b<Infinity?{s:b/1000,k,vn}:null}
+/* 쇼 순서표: 같은 쇼는 모두에게 똑같아요 */
+let NYL={};
+function nyPlan(sh){const key=sh.k+sh.id+(sh.vn?'v':'')+(sh.pv?'p':'');if(NYL.key===key)return NYL.L;const r=xsRand((sh.id*7919+27)>>>0),L=[];let s=1;
+const add=(tb,x,y,k,c,R,o)=>{const rs=.75+r()*.35;if(k!=='text'&&(x<296||x>712)&&y<140)y=140+(y-70)*.35;/* 양쪽 위 정보 칸을 피해요 */L.push(Object.assign({t0:tb-rs,rise:rs,x0:clamp(x+(r()-.5)*80,30,W-30),y0:GROUND-70,x:Math.round(x),y:Math.round(y),k,c,r:R,s:sh.id%9973*31+s++},o||{}))};
+const rc=()=>Math.floor(r()*8),rx=()=>120+r()*(W-240),ry=()=>74+r()*70,rk=()=>{const q=r();return q<.3?'peony':q<.5?'crack':q<.66?'willow':q<.77?'palm':q<.87?'ring':q<.94?'heart':'star'},wd=(tb,x,y,w,c,R,lf)=>add(tb,x,y,'text',c,R,{w,lf:lf||3.8});
+const run=(a,b,st,m)=>{for(let t=a;t<b;t+=st*(.85+r()*.3))add(t,rx(),ry(),rk(),rc(),88+r()*28,m?{m}:null)},pair=(a,b,st)=>{for(let t=a;t<b;t+=st){const x=130+r()*250,y=ry(),k=rk(),c=rc(),R=86+r()*24;add(t,x,y,k,c,R);add(t,W-x,y,k,c,R)}},gold=(tb,n,m)=>{for(let i=0;i<n;i++)add(tb+Math.abs(i-(n-1)/2)*.16,W*(i+.6)/(n+.2),86+(i%2)*26,'willow',1,108,{m})};
+if(sh.k==='g'){const Y=sh.vn?['CHÚC MỪNG','NĂM MỚI 2027']:['새해 복','많이 받으세요'];
+wd(0,W/2,112,'2027',1,150,5.4);[[110,150,0],[250,196,4],[710,196,2],[850,150,3]].forEach(q=>add(.12,q[0],q[1],'peony',q[2],104));
+for(let i=0;i<5;i++)add(3.4+i*.7,[170,790,300,660,480][i],96,'willow',i%2?6:1,106);
+wd(9,W/2,sh.vn?94:106,Y[0],5,sh.vn?64:96,4.6);add(9.3,150,120,'palm',6,104);add(9.3,810,120,'palm',6,104);wd(13.6,W/2,sh.vn?98:106,Y[1],1,sh.vn?58:74,4.8);
+run(18.5,39.5,.62);[[210,2],[480,5],[750,4]].forEach((q,i)=>add(41+i*.22,q[0],112,'heart',q[1],100));
+wd(44.6,262,160,'건강',3,78);wd(45.8,698,160,'행복',5,78);wd(48.6,262,160,'득템',2,78);wd(49.8,698,160,'대박',6,78);
+pair(53,72,.86);wd(73.6,W/2,104,'우리 함께',4,82,4.6);add(74,140,130,'star',1,86);add(74,820,130,'star',1,86);run(79,91.6,.32,.6);gold(92.6,7,.8);wd(93.6,W/2,110,'2027',0,128,5.6)}
+else{[[240,112,0],[480,84,1],[720,112,2]].forEach(q=>add(.8,q[0],q[1],'peony',q[2],104));run(2.8,25,1.05);wd(26.6,W/2,104,'2027',1,96,4.4);add(26.8,150,104,'willow',6,100);add(26.8,810,104,'willow',6,100);
+pair(31.4,44.6,1.02);const w=['새해 복','건강','행복','대박','득템','우정'][Math.floor(r()*6)];wd(46.4,W/2,104,w,5,92,3.6);run(49.6,56.4,.42,.7);gold(57.4,5,.9)}
+L.sort((a,b)=>a.t0-b.t0);NYL={key,L};return L}
+/* 쇼 중에는 폭죽장수 이름표가 글자를 가리지 않게 숨겨요 */
+const nyHush=()=>{try{const q=nyShow();return NYF.length>0||!!q&&q.t>-10}catch(e){return false}};
+/* ---- 불꽃 점수 · 모두의 게이지 ---- */
+const NYK={};/* 방금 들은 다른 사람 점수 (랭킹 기록은 3분에 한 번이라 그 사이를 채워요) */
+let NYT={t:0,v:0};
+function nyTot(){const n=Date.now();if(n-NYT.t<3000)return NYT.v;let v=0;try{for(const r of NET.rank||[])if(r&&r.id!==NET.uid)v+=Math.max(r.ny&&r.ny.y===2027?clamp(+r.ny.p||0,0,5000):0,NYK[r.id]||0)}catch(e){}if(!opMain())v+=nyRec().p;NYT={t:n,v};return v}
+function nyMul(k){if(!nyOn())return 1;const t=nyTot();return k==='exp'?(t>=NY_GA[0].n?1.1:1):k==='drop'?(t>=NY_GA[1].n?1.1:1):1}
+function nyAdd(n){const R=nyRec();R.p+=n;NYT.t=0;for(const q of NY_TR)if(R.p>=q.n&&!R.cl[q.n]){R.cl[q.n]=1;mailAdd('🎆',`불꽃 점수 ${q.n}점 달성!`,'새해 밤하늘을 함께 밝혀 줘서 고마워요. 새해 복 많이 받으세요!',q.rw);if(q.ttl)ttlGive(q.ttl);sfx('job');flash=Math.max(flash,.2);log(`🎆 불꽃 점수 <b>${q.n}점</b> 달성! ${q.t} → 📮 <b>우편함</b>에서 받으세요.`,NY_C)}save()}
+let NY_STG=-1;
+function nyGauge(){const n=Date.now();if(n<NY_ST||n>NY_EN+2592e5||!CLOUD.on)return;/* 끝난 뒤 3일까지는 못 받은 보상을 챙겨 줘요 */const t=nyTot(),R=nyRec(),st=NY_GA.filter(q=>t>=q.n).length;if(NY_STG>=0&&st>NY_STG&&nyOn())for(let i=NY_STG;i<st;i++){log(`🎆 <b style="color:#ffd24a">모두의 불꽃 ${NY_GA[i].n}점 달성!</b> ${NY_GA[i].t}`,NY_C);toast(`🎆 모두의 불꽃 ${NY_GA[i].n}점! ${NY_GA[i].t}`,NY_C)}NY_STG=st;
+if(R.p>0)for(const q of NY_GA)if(q.rw&&t>=q.n&&!R.gc[q.n]){R.gc[q.n]=1;mailAdd('🎆',`모두의 불꽃 ${q.n}점 달성!`,'친구들이 함께 쏘아 올린 불꽃이 밤하늘을 가득 채웠어요!',q.rw);log(`🎆 모두의 불꽃 보상 ${q.t} → 📮 <b>우편함</b>에서 받으세요.`,NY_C);save()}}
+/* 쇼 구경 보상 */
+function nyWatched(g){if(g.pv){log('🎆 미리보기 쇼를 끝까지 봤어요. (미리보기는 보상이 없어요)',NY_C);return}const R=nyRec();if(R.sh.includes(g.id))return;R.sh.push(g.id);R.sn++;while(R.sh.length>8)R.sh.shift();const big=g.k==='g'&&!R.gg;
+if(big){R.gg=1;mailAdd('🎆','새해 첫 불꽃 쇼를 함께 봤어요!','한 해 동안 고마웠어요. 새해에도 같이 모험해요!',{sh:100,ps:10,pr:2})}else gaRec().sh+=10;
+nyAdd(g.k==='g'?10:2);log(`🎆 불꽃 쇼 구경 보상! 불꽃 점수 <b>+${g.k==='g'?10:2}</b> · ${big?'선물 → 📮 <b>우편함</b>':'🎟️ 시즌 쿠폰 +10'}`,NY_C);if(g.k==='g'||R.sn>=5)ttlGive('ny27a')}
+/* ---- 쏘기 ---- */
+const nyCost=k=>{try{return Math.max(1000,Math.round(mobStats0(growTier(Math.max(S.lv,100)),1,false).gold*HUNT_GB*60*NY_T[k].m))}catch(e){return 1000*NY_T[k].m}};
+const NYS={t:-1e9,w:1,lg:-1e9,q:{}};let NYF=[];
+function nyAddF(d,nk,me){const T=NY_T[d.k],w=d.k==='w'?NY_W[clamp(d.w|0,0,NY_W.length-1)]:'',num=(v,a,b,z)=>{v=+v;return isFinite(v)?clamp(Math.round(v),a,b):z},x=num(d.x,60,W-60,W/2),y=num(d.y,64,190,120),c=clamp(d.c|0,0,7),at=performance.now()/1000,rise=.95,b={at,rise,x0:num(d.a,10,W-10,x),y0:num(d.b,80,GROUND,GROUND-60),x,y,c,s:(d.s|0)%9999+1};
+if(d.k==='w'){NYF.push(Object.assign({k:'text',w,r:w.length>2?66:T.r,lf:4.4,nm:nk,me},b));NYF.push(Object.assign({},b,{k:'ring',c:(c+3)%8,r:128,m:.7,s:b.s+1}))}
+else NYF.push(Object.assign({k:NY_SH[clamp(d.h|0,0,NY_SH.length-1)],r:T.r,nm:d.k==='b'?nk:'',me,m:d.k==='s'?.7:1},b));while(NYF.length>28)NYF.shift();sfxNy('up',me?1:.5)}
+function nyFire(k){if(!Object.hasOwn(NY_T,k))return;const T=NY_T[k],n=performance.now();const why=!nyOn()?'불꽃놀이는 12월 31일 저녁 6시부터 1월 3일까지예요.':!nyHere()?'불꽃은 마을에서만 쏠 수 있어요.':P.dead>0||!validNick(S.nick)?'지금은 쏠 수 없어요.':'';if(why){log(why,'#ff8a3d');return}
+if(n-NYS.t<650)return;const c=nyCost(k);if(S.gold<c){log(`골드가 모자라요. ${T.n}은 ${fmt(c)} G예요.`,'#ff5d6c');return}
+NYS.t=n;S.gold-=gO('fw',c);const R=nyRec();R.c[k]=(R.c[k]|0)+1;R.g=(+R.g||0)+c;nyAdd(T.p);
+const d={k,h:Math.floor(rnd()*NY_SH.length),c:Math.floor(rnd()*8),w:NYS.w,x:Math.round(clamp(P.x+(rnd()-.5)*110,80,W-80)),y:Math.round(k==='s'?116+rnd()*56:84+rnd()*44),a:Math.round(P.x),b:Math.round(P.y-46),s:Math.floor(rnd()*9999),t:R.p};
+nyAddF(d,S.nick,1);try{if(NET.room)NET.room.emit('fw',d).catch(()=>{})}catch(e){}text(P.x,P.y-104,`${T.ic} 불꽃 점수 +${T.p}`,'#ffe066',15,1);nyBoxUpd();dirty=1}
+function nyRecv(by,d){if(!by||by===NET.uid||!nyOn()||!d||typeof d!=='object'||!Object.hasOwn(NY_T,d.k))return;const n=performance.now(),q=NYS.q[by]||0;if(n-q<450)return;NYS.q[by]=n;const p=+d.t;if(isFinite(p)&&p>0)NYK[by]=Math.max(NYK[by]||0,clamp(Math.round(p),0,5000));
+const nk=nameOf(by);if(d.k==='w'&&n-NYS.lg>5000){NYS.lg=n;log(`🌟 <b style="color:#ffd24a">${esc(nk)}</b>님이 소원 불꽃 「${NY_W[clamp(d.w|0,0,NY_W.length-1)]}」을 쏘았어요!${nyHere()?'':' 마을 하늘을 보세요.'}`,NY_C)}
+if(nyHere()&&document.visibilityState!=='hidden')nyAddF(d,nk,0)}
+/* ---- 소리 ---- */
+let NY_BT=0;
+function sfxNy(k,v){const c=SND.ctx;if(!c||!S.sfxOn||c.state!=='running')return;const n=performance.now();if(k!=='tick'&&n-NY_BT<85)return;if(k!=='tick')NY_BT=n;v=v||1;try{
+if(k==='up'){tone(520,.6,'sine',.022*v,1700);noise(.4,.02*v,3200,2,0,'bandpass')}
+else if(k==='tick'){tone(v>1?1320:880,.14,'triangle',.16)}
+else{tone(96,.34,'sine',.2*v,38);noise(.42,.1*v,420,.7,0,'lowpass');if(k==='crack')for(let i=0;i<9;i++)noise(.03,.05*v,6200,2,.34+rnd()*.7,'highpass');else if(k==='willow')noise(.9,.022*v,5200,1,.2,'highpass')}}catch(e){}}
+/* ---- 매 프레임 ---- */
+let NYG=null;
+function nyTick(dt){const now=performance.now()/1000;if(NYF.length){NYF=NYF.filter(o=>now<o.at+(o.P?nyLen(o):8));for(const o of NYF)if(!o.bm&&now>=o.at+o.rise){o.bm=1;if(o.k!=='ring'||!o.m)sfxNy(o.k,o.me?1:.7);else sfxNy(o.k,.5)}}
+const sh=nyHere()?nyShow():null;if(!sh){NYG=null;return}const len=sh.k==='g'?NY_GL:NY_LEN;if(!NYG||NYG.id!==sh.id||NYG.pv!==sh.pv){NYG={id:sh.id,k:sh.k,seen:0,cd:-1,pv:sh.pv,len};if(sh.k==='h'&&sh.t<5)log('🎆 <b>불꽃 쇼</b>가 시작됐어요! 밤하늘을 보세요.',NY_C)}
+if(sh.t>=0&&sh.t<len)NYG.seen+=dt;
+if(sh.k==='g'){if(sh.t<0&&sh.t>-10){const c=Math.ceil(-sh.t);if(c!==NYG.cd){NYG.cd=c;sfxNy('tick',c<=3?2:1)}}else if(sh.t>=0&&sh.t<2.5&&!NYG.z){NYG.z=1;flash=Math.max(flash,.35);shake=Math.max(shake,.25);sfx('levelup');if(!sh.pv)log(sh.vn?'🇻🇳 <b>Chúc mừng năm mới!</b> 베트남에도 새해가 왔어요!':'🎉 <b>새해 복 많이 받으세요!</b> 2027년에도 함께 모험해요!','#ffd24a')}}
+for(const o of nyPlan(sh)){const t=sh.t-o.t0-o.rise;if(t<0)break;if(!o.bm){o.bm=1;if(t<.3)sfxNy(o.k,.8)}}
+if(!NYG.got&&NYG.seen>=len*.5){NYG.got=1;nyWatched(NYG)}}
+/* ---- 그리기 ---- */
+let NYD=0,NYDt=0;
+function nySky(){if(!nyHere()){NYD=0;return}const now=performance.now()/1000,sh=nyShow(),dt=clamp(now-NYDt,0,.1);NYDt=now;if(!sh&&!NYF.length&&NYD<.01&&now-NYB.on>2)return;
+const day=1-clamp(nightA()/(curMap().xmas?.18:.34),0,1),big=sh&&sh.t>-14&&sh.t<(sh.k==='g'?NY_GL:NY_LEN)+2,tg=big?.44+day*.34:sh||NYF.length?.24+day*.38:0;NYD+=(tg-NYD)*Math.min(1,dt*(tg>NYD?2.2:.9));if(NYD>.01){ctx.fillStyle=`rgba(6,8,30,${NYD})`;ctx.fillRect(0,0,W,H)}
+const L=NYF.slice();if(sh&&sh.t>-2)for(const o of nyPlan(sh)){if(o.t0>sh.t)break;if(o.dn)continue;o.at=now-(sh.t-o.t0);if(o.P&&sh.t>o.t0+nyLen(o)){o.dn=1;o.P=null;continue}if(!o.P&&sh.t-o.t0>7){o.dn=1;continue}L.push(o)}
+nyPaint(L,now)}
+function nyFront(){if(!nyHere())return;const now=performance.now()/1000;if(now-NYB.on<1.2)nyLight();if(!NYF.length)return;ctx.save();ctx.textAlign='center';ctx.lineJoin='round';for(const o of NYF){if(!o.nm)continue;const t=now-o.at-o.rise,tx=o.k==='text';if(t<.35||t>(tx?3.9:1.9))continue;ctx.globalAlpha=Math.min(1,(t-.35)*4,((tx?3.9:1.9)-t)*2)*(tx?1:.8);ctx.font=(tx?15:12)+'px '+JUA;const s=tx?`${o.nm}님의 소원`:o.nm,y=o.y+(tx?o.r*.6+18:o.r*.2);ctx.lineWidth=4;ctx.strokeStyle='rgba(8,8,24,.8)';ctx.strokeText(s,o.x,y);ctx.fillStyle=o.me?'#ffe066':'#ffffff';ctx.fillText(s,o.x,y)}ctx.restore()}
+function nyHud(){const sh=nyHere()?nyShow():null;if(!sh||!NYG)return;const len=sh.k==='g'?NY_GL:NY_LEN;ctx.save();ctx.textAlign='center';
+if(sh.t<0&&sh.t>-10){const c=Math.ceil(-sh.t),u=1-(-sh.t%1),z=1+(1-Math.min(1,u*4))*.5;ctx.translate(W/2,178);ctx.scale(z,z);ctx.globalAlpha=Math.min(1,(1-u)*2.4+.15);ctx.font='150px '+JUA;ctx.textBaseline='middle';ctx.lineWidth=16;ctx.lineJoin='round';ctx.strokeStyle='rgba(20,10,50,.85)';ctx.strokeText(c,0,0);const g=ctx.createLinearGradient(0,-70,0,70);g.addColorStop(0,'#fff6c8');g.addColorStop(.5,'#ffd24a');g.addColorStop(1,'#ff8a2a');ctx.fillStyle=g;ctx.fillText(c,0,0);ctx.restore();return}
+if(sh.k==='g'&&sh.t>=.6&&sh.t<6.4){const a=Math.min(1,(sh.t-.6)*2.5,(6.4-sh.t)*1.5),s=sh.vn?'Chúc mừng năm mới!':'새해 복 많이 받으세요!';ctx.globalAlpha=a;ctx.font='44px '+JUA;ctx.lineWidth=10;ctx.lineJoin='round';ctx.strokeStyle='rgba(20,10,50,.85)';ctx.strokeText(s,W/2,268);const g=ctx.createLinearGradient(0,232,0,272);g.addColorStop(0,'#fffbe0');g.addColorStop(1,'#ffb43a');ctx.fillStyle=g;ctx.fillText(s,W/2,268);ctx.globalAlpha=1}
+if(sh.t<len){const s=sh.t<0?`🎆 ${sh.vn?'베트남 새해':'새해'}까지 ${xsMS(-sh.t)}`:`🎆 불꽃 쇼 ${xsMS(len-sh.t)}${sh.pv?' · 미리보기':NYG.got?' · 구경 보상 받음 ✔':` · 구경 ${Math.min(99,Math.floor(NYG.seen/(len*.5)*100))}%`}`;ctx.font='15px '+JUA;const w=ctx.measureText(s).width+26;ctx.fillStyle='rgba(40,16,70,.84)';rr(W/2-w/2,38,w,26,11);ctx.fill();ctx.strokeStyle='#ffd878';ctx.lineWidth=2;ctx.stroke();ctx.fillStyle='#fff4d8';ctx.fillText(s,W/2,56)}
+ctx.restore()}
+/* 치장: 불꽃놀이 오라 · 2027 머리띠 */
+function nyAura(x,y,D,t){const C=D.ac,Q=v=>Math.round(v/2)*2;ctx.save();for(let i=0;i<4;i++){const T=2.2,u=t/T+i/4,n=Math.floor(u),f=u-n,h=xsRand(n*97+i*13+5),px=x+(h()-.5)*76,py=y-40-h()*52,c=C[Math.floor(h()*C.length)];
+if(f<.28){const e=f/.28;ctx.globalAlpha=.9;ctx.fillStyle='#ffe6a0';for(let j=0;j<3;j++){const q=Math.max(0,e-j*.09);ctx.globalAlpha=.9-j*.28;ctx.fillRect(Q(x+(px-x)*q),Q(y-6+(py-y+6)*q),2,2)}}
+else{const e=(f-.28)/.72,r=17*(1-Math.exp(-e*4)),a=e<.55?1:1-(e-.55)/.45;if(e<.16){ctx.globalAlpha=1;ctx.fillStyle='#ffffff';ctx.fillRect(Q(px)-2,Q(py)-2,6,6)}for(let j=0;j<12;j++){const an=j/12*6.2832+i;for(let z=0;z<3;z++){const rr0=r-z*3;if(rr0<1)continue;ctx.globalAlpha=a*(1-z*.32);ctx.fillStyle=e<.12?'#ffffff':z||j%2?c:'#fff6d8';ctx.fillRect(Q(px+Math.cos(an)*rr0),Q(py+Math.sin(an)*rr0+e*e*7),2,2)}}}}ctx.restore()}
+const NY_DG={2:['111','001','111','100','111'],0:['111','101','101','101','111'],7:['111','001','010','010','010']};
+COSX.ny_band=t=>{const m=ctx.getTransform();ctx.translate(m.a?(Math.round(m.e)-m.e)/m.a:0,m.d?(Math.round(m.f)-m.f)/m.d:0);/* 도트 칸에 딱 맞춰서 숫자가 번지지 않게 */
+const px=(x,y,a,b,c)=>{ctx.fillStyle=c;ctx.fillRect(x,y,a,b)};px(-14,-64,28,6,'#2a1430');px(-12,-62,24,2,'#e0344a');px(-12,-62,6,2,'#ff8a8a');
+const Y=[0,1,2,3].map(i=>-88+(Math.sin(t*5+i*1.1)>.15?-2:0));for(const s of[-10,8]){const y=Y[s<0?0:3]+12;for(let q=y,k=0;q<-64;q+=2,k++)px(s+(k%2?2:0),q,2,2,k%2?'#e8ecf8':'#9aa3b8')}
+const D=['2','0','2','7'],C=['#ffd24a','#ff8ab0','#8ad8ff','#a0f0a8'];for(const o of[1,0])D.forEach((d,i)=>{const x0=-16+i*8,y0=Y[i];NY_DG[d].forEach((R,yy)=>{for(let q=0;q<3;q++)if(R[q]==='1'){if(o)px(x0+q*2-2,y0+yy*2-2,6,6,'#2a1430');else px(x0+q*2,y0+yy*2,2,2,yy===0?'#fffbe0':C[i])}})})};
+/* ---- 세배: 1월 1일 ~ 3일, 하루 한 번 ---- */
+const nyBowOn=()=>Date.now()>=NY_0&&Date.now()<NY_EN;
+function nyBow(){const R=nyRec();if(!nyBowOn())return log('🙇 세배는 1월 1일부터 3일까지 할 수 있어요.','#ffcf4a');if(!validNick(S.nick)||P.dead>0)return;if(R.bw===kstDay())return log('🙇 오늘 세배는 했어요. 내일 또 와요!','#ffcf4a');R.bw=kstDay();const q=rnd(),m=q<.05?5:q<.3?2:1,g=Math.round(nyCost('b')*m);S.gold+=gI('event',g);
+const L=['새해에는 +20 강화도 한 번에 붙기를!','올해는 아프지 말고 건강하게 모험하게나.','칼퇴하고 레이드 가는 한 해가 되기를!','좋은 물건이 자네 앞에만 뚝뚝 떨어지기를!','친구들과 웃는 날이 더 많은 한 해가 되게나.','월급도 전투력도 쑥쑥 오르기를!'];sfx('coin');sparks(P.x,P.y-60,'#ffd24a',26);
+showModal(`<div style="text-align:center;font-size:44px">🙇🧧</div><h3 style="text-align:center;margin:4px 0;color:#ffd24a">세뱃돈 ${fmt(g)} G${m>1?` <span style="color:#ff8a8a">(${m}배!)</span>`:''}</h3><p style="text-align:center;line-height:1.7">장로 하람: “${L[Math.floor(rnd()*L.length)]}”</p>`);log(`🧧 장로 하람에게 세배하고 세뱃돈 <b>${fmt(g)} G</b>를 받았어요!${m>1?` <b>${m}배!</b>`:''}`,'#ffd24a');save();dirty=1}
+/* ---- 새해 우편 ---- */
+function nyMail(){if(!nyBowOn()||!validNick(S.nick)||TRIAL)return;if(!S.gr||typeof S.gr!=='object')S.gr={};if(S.gr.ny27)return;S.gr.ny27=1;mailAdd('🎍','새해 복 많이 받으세요!','2026년 한 해 동안 함께 모험해 줘서 고마워요. 2027년에도 건강하고 즐겁게 놀아요!',{sh:100,st:1000,pr:3,ps:10});log('🎍 <b style="color:#ffd24a">새해 선물</b>이 도착했어요! 📮 <b>우편함</b>에서 받으세요.',NY_C);save();dirty=1}
+/* ---- 안내 창 · 쏘기 막대 · 버튼 ---- */
+const nyWhen=n=>!n?'모두 끝났어요':n.k==='g'?(n.vn?'🇻🇳 베트남 새해 앵콜 쇼':'🎉 새해 자정 쇼'):'매시 30분 불꽃 쇼';
+function nyHTML(){const R=nyRec(),on=nyOn(),sh=nyShow(),nx=nyNext(),t=nyTot(),mx=NY_GA[NY_GA.length-1].n,bw=R.bw===kstDay(),li=(ok,h)=>`<div class="st" style="margin-top:3px;color:${ok?'#5fe08a':'var(--ink)'}">${ok?'✔':'·'} ${h}</div>`;
+return`<h3 style="margin:0 0 2px;text-align:center;color:${NY_C}">🎆 새해 불꽃놀이</h3><div class="st" style="text-align:center;margin-bottom:8px">12월 31일 18:00 ~ 1월 3일 · 두 마을 하늘에서</div>
+<div class="card" style="text-align:center;border-color:${NY_C}66"><div class="st">${sh&&sh.t>=0?'<b style="color:#5fe08a">지금 불꽃 쇼 중이에요!</b>':on||nx?`다음: <b>${nyWhen(nx)}</b>`:'이벤트가 끝났어요'}</div>${nx?`<div id="nyCd" style="font:400 28px Jua,sans-serif;color:#ffcf4a">${nx.s>86400?durTxt(nx.s):nyHMS(nx.s)}</div>`:''}<div class="st">쇼를 절반 넘게 보면 <b>불꽃 점수 +2</b>와 시즌 쿠폰 10장!<br><b style="color:#ffd24a">1월 1일 0시</b> 큰 쇼, <b style="color:#ffd24a">새벽 2시</b> 베트남 새해 앵콜은 선물이 더 커요.</div></div>
+<div class="card" style="margin-top:8px;text-align:left"><div class="nm">🌃 모두의 불꽃 <b style="color:${NY_C}">${fmt(t)}점</b></div><div style="height:10px;border-radius:6px;background:#2a2f4a;margin:6px 0;overflow:hidden"><div style="height:100%;width:${Math.min(100,Math.sqrt(t/mx)*100)}%;background:linear-gradient(90deg,#ff5a8a,#ffcf4a)"></div></div>${NY_GA.map(q=>li(t>=q.n,`<b>${q.n}점</b> ${q.t}`)).join('')}<div class="lab" style="margin-top:4px">친구들 점수를 모두 더해요. 경험치·드랍률은 이벤트 동안 계속돼요.</div></div>
+<div class="card" style="margin-top:8px;text-align:left"><div class="nm">🎇 내 불꽃 점수 <b style="color:${NY_C}">${fmt(R.p)}점</b> <span class="lab">쇼 구경 ${R.sn}번</span></div>${NY_TR.map(q=>li(R.cl[q.n],`<b>${q.n}점</b> ${q.t}`)).join('')}${li(ttlOwn().ny27a,'자정 쇼(앵콜) 보기 또는 쇼 5번 보기 → 칭호 「새해 첫 불꽃」')}<div class="st" style="margin-top:6px">${['s','b','w'].map(k=>`${NY_T[k].ic} ${NY_T[k].n} <b style="color:#ffcf4a">${fmt(nyCost(k))} G</b> <span class="lab">+${NY_T[k].p}점</span>`).join('<br>')}</div><div class="st" style="margin-top:6px">소원 글자 고르기</div><div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:3px">${NY_W.map((w,i)=>`<button class="btn sm ${NYS.w===i?'on':''}" style="padding:3px 8px;min-height:30px" data-a="nyWord" data-i="${i}">${w}</button>`).join('')}</div></div>
+<div class="card" style="margin-top:8px;text-align:left"><div class="nm">🙇 장로님께 세배하기 <span class="lab">1월 1일 ~ 3일 · 하루 1번</span></div><div class="st">세뱃돈을 받아요. 가끔 2배, 아주 가끔 5배!</div><div class="acts"><button class="btn sm ${nyBowOn()&&!bw?'primary':''}" data-a="nyBow" ${nyBowOn()&&!bw?'':'disabled'}>${bw?'오늘은 했어요':nyBowOn()?'🙇 세배하기':'1월 1일부터'}</button></div></div>`}
+const nyHMS=s=>{s=Math.max(0,Math.ceil(s));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),q=String(s%60).padStart(2,'0');return h?`${h}:${String(m).padStart(2,'0')}:${q}`:`${m}:${q}`};
+function nyGo(){if(!nyOn())return;const free=!S.raid&&!WB&&!DUEL&&!TOWER&&!TRIAL&&P.dead<=0;if(!nyHere()){if(!free)return log('지금은 마을로 갈 수 없어요. 끝나고 다시 눌러 주세요.','#ff8a3d');try{goTown()}catch(e){}}nyBox(1);const w=document.getElementById('gameWrap');if(w&&innerWidth<1020)w.scrollIntoView({block:'nearest'})}
+function nyOpen(){showModal(`<div id="nyM" style="max-height:66vh;overflow:auto">${nyHTML()}</div>`,nyOn()?{ok:'🎆 불꽃 쏘기',cancel:'닫기',onOk:nyGo}:null);const m=gE('nyM');if(m)m.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&!b.disabled)nyUi(b.dataset.a,b)})}
+function nyUi(a,b){if(a==='nyWord'){NYS.w=clamp(b.dataset.i|0,0,NY_W.length-1);nyRe();nyBoxUpd()}else if(a==='nyBow')nyBow();else if(a==='nyGo'){closeNpc();nyGo()}}
+function nyRe(){const m=gE('nyM');if(m){const y=m.scrollTop;m.innerHTML=nyHTML();m.scrollTop=y}if(npcOpen==='fire')renderNpc()}
+function nyTab(){return nyHTML()+(nyOn()?'<button class="btn primary" style="width:100%;margin-top:8px" data-a="nyGo">🎆 불꽃 쏘기</button>':'')}
+let NYO=0;
+function nyBox(on){let b=gE('nyBox');NYO=on?1:0;if(!b){if(!on)return;b=document.createElement('div');b.id='nyBox';gE('gameWrap').appendChild(b);b.addEventListener('click',e=>{const q=e.target.closest('[data-ny]');if(!q)return;e.stopPropagation();const k=q.dataset.ny;if(k==='x')nyBox(0);else if(k==='i')nyOpen();else if(k==='n'){NYS.w=(NYS.w+1)%NY_W.length;nyBoxUpd()}else nyFire(k)});b.addEventListener('pointerdown',e=>e.stopPropagation())}
+b.hidden=!NYO;nyBoxUpd()}
+const gE=id=>document.getElementById(id);
+function nyBoxUpd(){const b=gE('nyBox');if(!b||!NYO)return;const sh=nyHere()&&nyOn();b.hidden=!sh;if(!sh)return;const B=(k,t)=>{const c=nyCost(k);return`<button type="button" data-ny="${k}" class="${S.gold<c?'no':''}"><b>${NY_T[k].ic} ${t}</b><i>${fmt(c)} G</i></button>`};const h=B('s','작은')+B('b','큰')+B('w',NY_W[NYS.w])+'<button type="button" data-ny="n" class="q" title="소원 글자 바꾸기">🔁</button><button type="button" data-ny="i" class="q" title="이벤트 안내">ℹ️</button><button type="button" data-ny="x" class="q" title="닫기">✕</button>';if(b._h!==h){b._h=h;b.innerHTML=h}}
+function nyBtnUpd(){let b=gE('nyBtn');const on=nySoon();if(!b){if(!on)return;const a=gE('spBtn');if(!a)return;b=document.createElement('button');b.className='btn';b.id='nyBtn';b.type='button';b.style.cssText=`border-color:${NY_C};color:${NY_C}`;a.insertAdjacentElement('beforebegin',b);b.addEventListener('click',nyOpen)}
+b.hidden=!on;if(!on)return;const sh=nyShow(),nx=nyNext(),h=sh&&sh.t>=0?'🎆 <b style="color:#ffcf4a">불꽃 쇼 중!</b>':!nx?'🎆 불꽃놀이':`🎆 ${nyOn()?(nx.k==='g'?'새해 쇼':'불꽃 쇼'):'불꽃놀이'} ${nyHMS(nx.s)}`;if(b.innerHTML!==h)b.innerHTML=h;b.style.background=sh&&sh.t>=0?'#4a1a5a':'';const c=gE('nyCd');if(c&&nx){const t=nx.s>86400?durTxt(nx.s):nyHMS(nx.s);if(c.textContent!==t)c.textContent=t}}
+let NY_TN=0;
+function nySec(){if(typeof S==='undefined'||!S||!validNick(S.nick))return;nyBtnUpd();if(NYO)nyBoxUpd();nyGauge();if(!nyOn())return;nyMail();const nx=nyNext();if(nx&&nx.s<=(nx.k==='g'?120:45)&&nx.s>5&&Date.now()-NY_TN>10*6e4&&!NYP){NY_TN=Date.now();const s=nx.k==='g'?(nx.vn?'🇻🇳 곧 베트남 새해 앵콜 쇼!':'🎉 곧 2027년이 돼요!'):'🎆 곧 불꽃 쇼가 시작돼요!';log(`<b style="color:${NY_C}">${s}</b> 마을로 오면 볼 수 있어요. (${Math.ceil(nx.s)}초 뒤)`,NY_C);toast(s+' 마을로 오세요',NY_C)}}
+try{setInterval(()=>{try{nySec()}catch(e){}},1000)}catch(e){}
+/* 운영자 미리보기 */
+function nyAdmin(){return`<div class="card" style="margin-bottom:12px;border-color:${NY_C}66"><div class="nm" style="color:${NY_C}">🎆 새해 불꽃놀이 미리보기</div><div class="st" style="margin:2px 0 6px">누르면 마을로 가서 쇼가 시작돼요. <b>내 화면에만</b> 보이고 보상은 없어요.</div><div class="acts"><button class="btn sm primary" data-a="admNy" data-k="g">🎉 자정 쇼 (12초 카운트다운)</button><button class="btn sm" data-a="admNy" data-k="h">매시 30분 쇼</button><button class="btn sm" data-a="admNy" data-k="v">🇻🇳 앵콜 쇼</button>${NYP?'<button class="btn sm danger" data-a="admNy" data-k="x">멈추기</button>':''}</div></div>`}
+function nyPrev(k){if(!CLOUD.owner)return;if(k==='x'){NYP=null;NYL={};render();return}if(S.raid||WB||DUEL||TOWER||TRIAL||P.dead>0)return log('마을로 갈 수 있을 때 눌러 주세요.','#ff8a3d');if(!nyHere())try{goTown()}catch(e){}NYL={};NYG=null;const g=k!=='h';NYP={k:g?'g':'h',vn:k==='v'?1:0,id:29000000+Math.floor(rnd()*9e5),t0:Date.now()+(g?12500:1500)};log('🎆 미리보기를 시작해요. 화면 위쪽 게임 화면을 보세요!',NY_C);render();const w=gE('gameWrap');if(w)w.scrollIntoView({block:'nearest',behavior:'smooth'})}
 /* ---------- 한정 치장: 시즌 뽑기 · 주간 경매 · 상점 확장 ---------- */
 const LIM_C='#ff7ad8',AU_C='#ffd84a',LR_N=['','희귀','영웅','전설','경매 한정'],LR_C=['','#8ad8ff','#c77dff','#ffcf4a','#ff7a5a'];
 const SEA_N=['겨울','봄','여름','가을'],SEA_E=['❄️','🌸','🌊','🍁'];
@@ -15050,7 +15250,7 @@ addEventListener('pagehide',()=>{save();cloudSave(true)});addEventListener('befo
 }
 </script>
 <div id="verBar" hidden style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;background:#1c2140;border:1px solid #ffcf4a;color:#fff;border-radius:12px;padding:10px 14px;font:14px 'Noto Sans KR',sans-serif;box-shadow:0 8px 30px #0008">새 버전이 나왔어요. <button type="button" style="margin-left:8px;background:#ffcf4a;color:#1c0f05;border:0;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer" onclick="location.replace(location.pathname+'?v='+Date.now())">지금 업데이트</button></div>
-<script>(function(){var B='61d0da4134f1';async function chk(first){try{var D=location.pathname.replace(/[^/]*$/,''),m=null;try{var r=await fetch(D+'v.txt?_='+Date.now(),{cache:'no-store'});if(r.ok){var v=(await r.text()).trim();if(/^[0-9a-f]{12}$/.test(v))m=[v,v]}}catch(e){}if(!m){var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});m=t.match(/var B='([0-9a-f]{12})'/)}if(!m||m[1]===B)return;
+<script>(function(){var B='39e725f402aa';async function chk(first){try{var D=location.pathname.replace(/[^/]*$/,''),m=null;try{var r=await fetch(D+'v.txt?_='+Date.now(),{cache:'no-store'});if(r.ok){var v=(await r.text()).trim();if(/^[0-9a-f]{12}$/.test(v))m=[v,v]}}catch(e){}if(!m){var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});m=t.match(/var B='([0-9a-f]{12})'/)}if(!m||m[1]===B)return;
 if(first&&!sessionStorage.getItem('upd_'+m[1])){sessionStorage.setItem('upd_'+m[1],'1');location.replace(location.pathname+'?v='+m[1]);return}document.getElementById('verBar').hidden=false}catch(e){}}
 setTimeout(function(){chk(true)},300);setInterval(function(){chk(false)},180000)})();</script>
 </body>
