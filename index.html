@@ -366,10 +366,12 @@ return api;
 }
 // --- user (계정 이름 없음, 익명 ID만)
 const masterOf=async()=>{try{return(await fdb.ref('meta/master').get()).val()}catch(e){return null}};
-const isMaster=async()=>{const u=await ready;return!!u&&(await masterOf())===u.uid};
+/* 추가 관리자: meta/admins/<uid> = true (콘솔에서만 넣을 수 있어요) */
+let subP=null;const isSub=()=>subP||(subP=(async()=>{const u=await ready;if(!u||(await masterOf())===u.uid)return false;try{return(await fdb.ref('meta/admins/'+u.uid).get()).val()===true}catch(e){return false}})());
+const isMaster=async()=>{const u=await ready;return!!u&&((await masterOf())===u.uid||await isSub())};
 const USER={id:async()=>{const u=await ready;return u?u.uid:null},
 me:async()=>{const u=await ready;return{id:u?u.uid:null,name:'',avatarUrl:'',color:'#888888',email:null,isOwner:await isMaster(),canEdit:false}},
-isOwner:isMaster,canEdit:async()=>false,can:async()=>null,name:async()=>'',
+isOwner:isMaster,isSub,canEdit:async()=>false,can:async()=>null,name:async()=>'',
 profiles:async ids=>Object.fromEntries([].concat(ids).map(i=>[i,{id:i,name:'',avatarUrl:'',color:'#888888',email:null,isMe:false,guest:false,roles:null}]))};
 let lobby=null;const rooms={};
 window.claude={use:async n=>{const u=await ready;if(!u)return null;
@@ -1727,12 +1729,12 @@ if(pr.sw!==R.swN){R.swN=pr.sw;R.swing=.25}R.swing-=dt;R.p=pr;R.by=p.by}
 }
 let RANK_HIDE={u:[],n:[]};
 /* 운영자 숨김은 고유번호(uid)로만 · 닉네임으로 숨기면 운영자가 예전에 쓰던 이름의 친구 캐릭터까지 빠져요 */
-const rankHidden=r=>RANK_HIDE.u.includes(r.id)||(CLOUD.owner&&r.id===NET.uid);
+const rankHidden=r=>RANK_HIDE.u.includes(r.id)||(opMain()&&r.id===NET.uid);
 const lkOf=()=>{const c=localChar(),q=S.pet&&petOf(S.pet);return{w:c.w,a:c.a,h:c.h,g:c.g,s:c.s,cs:cosNet(),cf:c.cf||0,pt:q?[q.sp,q.r,petEv(q)]:0,sp:SPS.map(([k])=>Math.max(0,S[k]|0))}};
 const lkClean=l=>{if(!l||typeof l!=='object')return null;const pt=Array.isArray(l.pt)?[clamp(l.pt[0]|0,0,PET_SP.length-1),clamp(l.pt[1]|0,0,PET_R.length-1),clamp(l.pt[2]|0,0,2)]:0;return{w:Array.isArray(l.w)&&rarN(l.w[0])>=0?[l.w[0],clamp(l.w[1]|0,0,20)]:null,a:rarN(l.a),h:rarN(l.h),g:rarN(l.g),s:rarN(l.s),cs:cosFromNet(l.cs),cf:l.cf==='rnose'?'rnose':0,pt,sp:Array.isArray(l.sp)&&l.sp.length>=4&&l.sp.length<=SPS.length?SPS.map((_,i)=>clamp(Math.floor(+l.sp[i]||0),0,1e7)):null}};
 const sxOf=()=>({a:Math.round(ST.atk),d:Math.round(ST.def),h:Math.round(ST.hp),m:Math.round(ST.mp),c:Math.round(ST.crit*10)/10});
 async function pushRank(force){if(TRIAL)return;
-if(CLOUD.owner||CLOUD.noRank||NET.banned||KICKED||!validNick(S.nick)||!NET.db||!NET.uid||NET.rankBusy||NET.rankDenied)return;const now=Date.now();
+if(opMain()||CLOUD.noRank||NET.banned||KICKED||!validNick(S.nick)||!NET.db||!NET.uid||NET.rankBusy||NET.rankDenied)return;const now=Date.now();
 hofFix();const d={hf:hofRec(),nick:S.nick,rb:rebN(),lv:S.lv,job:S.job,jl:S.jobLv|0,cp:cpRank(),best:S.bestEnh,boss:S.bossKills,kills:S.kills,map:S.map,at:now,mar:marOk()?S.mar.u:'',pw:pvpRec().w|0,pl:pvpRec().l|0,eq:SLOT_ORDER.map(k=>S.equip[k]).filter(Boolean).map(it=>JSON.parse(JSON.stringify(it))),cb:cbPack(),mt:S.mentor&&S.mentor.u?{u:S.mentor.u,ms:(S.mentor.ms||[]).slice(0,3)}:null,sx:sxOf(),tt:S.title&&TITLES[S.title]&&!TITLES[S.title].rk?S.title:'',dn:{e:Math.floor(dnRec().e),d:Math.floor(dnRec().d),w:dnRec().w},iv:S.iv&&S.iv.id?{id:S.iv.id,k:S.iv.k|0}:null,hb:S.hb||null,mg:mgRkData(),fb:S.fish&&S.fish.wk?S.fish.wk:null,lk:lkOf(),hm:(()=>{try{return hmPack()}catch(e){return null}})(),rbd:S.rbBest&&(S.rbBest.f|0)>0?{f:S.rbBest.f|0,c:S.rbBest.c|0}:null,rta:(()=>{const R=rdTaRec(),o={};for(const k in R){const x=R[k];if(x&&+x.t>0&&/^[a-z0-9_]{1,12}$/i.test(k))o[k]=[x.df|0,+x.t,x.pn|0]}return Object.keys(o).length?o:null})(),wbt:S.wbTa&&+S.wbTa.t>0?{t:+S.wbTa.t,id:String(S.wbTa.id||''),n:String(S.wbTa.n||'')}:null,tw:(()=>{const r=twRec();return r.b?{w:fishWk(),f:twWeek(),b:r.b|0}:null})(),wbh:WB_HS&&Date.now()-WB_HS.t<15*60e3?WB_HS:null,er:(()=>{try{const e=JSON.parse(localStorage.getItem('rpg_err')||'null');return e&&Date.now()-e.t<864e5?{w:e.w,m:e.m,s:String(e.s||'').slice(0,200),t:e.t,v:e.v,ua:navigator.userAgent.slice(0,90),k:GFX.k}:null}catch(x){return null}})()};const sig=[JSON.stringify(d.hm),JSON.stringify(d.rbd),JSON.stringify(d.rta),JSON.stringify(d.wbt),JSON.stringify(d.mg),JSON.stringify(d.lk),JSON.stringify(d.tw),JSON.stringify(d.er&&d.er.t),JSON.stringify(d.iv),JSON.stringify(d.hb),JSON.stringify(d.fb),d.dn.e,d.dn.d,d.nick,d.lv,d.job,d.cp,d.best,d.boss,d.mar,d.pw,d.pl,d.tt,JSON.stringify(d.sx),d.eq.map(i=>i.id+':'+i.enh+':'+i.rar).join(',')].join('|');
 if(force)NET.rankPend=1;if(sig===NET.rankSig||(NET.rankPend?now-(NET.lastRank||0)<3000:now-(NET.lastRank||0)<RANK_GAP))return;
 NET.rankBusy=true;try{const L=NET.rankLast,ref=NET.db.doc('ranking/'+NET.uid);if(!L||now-(NET.rankFull||0)>RANK_FULL){await ref.set(d);NET.rankFull=now}else{const up={};for(const k in d){const a=JSON.stringify(d[k]===undefined?null:d[k]);if(a!==JSON.stringify(L[k]===undefined?null:L[k]))up[k]=d[k]===undefined?null:d[k]}for(const k in L)if(!(k in d))up[k]=null;if(Object.keys(up).length)await ref.update(up)}NET.rankLast=JSON.parse(JSON.stringify(d));NET.rankSig=sig;NET.lastRank=now;NET.rankPend=0}catch(e){NET.rankLast=null;if(e&&e.code==='invalid_argument')NET.rankDenied=true}NET.rankBusy=false;
@@ -1744,6 +1746,7 @@ resolveNames(NET.rank.map(r=>r.id)).then(()=>{if(tab==='rank')dirty=1});if(tab==
 pushRank(true);
 }
 /* ---------- 서버 저장 · 운영(마스터) ---------- */
+const opMain=()=>!!CLOUD.owner&&!CLOUD.sub;/* 원래 운영자 (추가 관리자는 false) */
 const CLOUD={on:false,busy:false,last:0,sig:'',owner:false,notice:null,noRank:false,saves:[],savesState:'loading',bans:{},sel:null,draft:null,dirtyDraft:false,search:'',give:{slot:'weapon',tier:0,rar:2,enh:0},armReset:null};
 let noticeT=0,noticeText='';
 async function cloudSave(force){
@@ -1789,14 +1792,14 @@ db.doc('bans/'+uid).onSnapshot(sn=>{const d=sn.exists?sn.data()||{}:{};CLOUD.noR
 db.doc('admin/rankHide').onSnapshot(sn=>{const d=sn.exists?sn.data()||{}:{};RANK_HIDE={u:Array.isArray(d.uids)?d.uids.filter(x=>typeof x==='string'):[],n:Array.isArray(d.nicks)?d.nicks.filter(x=>typeof x==='string'):[]};if(tab==='rank')dirty=1},()=>{});
 db.doc('admin/townOwn').onSnapshot(sn=>{TDEV.own=sn.exists?(sn.data()||{}):{};TDEV.t=0;if(npcOpen==='dev')renderNpc()},()=>{});
 db.doc('admin/event').onSnapshot(sn=>{const was=evNow();EVENT=sn.exists?(sn.data()||null):null;const e=evNow();if(e&&(!was||was.at!==e.at))log(`🎉 <b style="color:#ffcf4a">${esc(e.name||'이벤트')}</b> 진행 중! ${evTxt(e)} (${evEndTxt(e)}까지)`);render();if(CLOUD.owner&&tab==='admin')render()},()=>{});
-if(NET.user&&await NET.user.isOwner()){CLOUD.owner=true;try{opFix(true);setInterval(()=>{try{opFix()}catch(e){}},5000)}catch(e){}try{if(!S.gr||typeof S.gr!=='object')S.gr={};if(!S.gr.own100jt){S.gr.own100jt=1;S.jobTicket=(S.jobTicket|0)+100;save();log('🎫 운영자 지급: 직업 변경권 100장','#ffcf4a');dirty=1}}catch(e){}{const del=()=>NET.db&&NET.uid&&NET.db.doc('ranking/'+NET.uid).delete().catch(()=>{});del();setTimeout(del,5000);setTimeout(del,30000);
+if(NET.user&&await NET.user.isOwner()){CLOUD.owner=true;try{CLOUD.sub=!!(NET.user.isSub&&await NET.user.isSub())}catch(e){}if(!CLOUD.sub){try{opFix(true);setInterval(()=>{try{opFix()}catch(e){}},5000)}catch(e){}try{if(!S.gr||typeof S.gr!=='object')S.gr={};if(!S.gr.own100jt){S.gr.own100jt=1;S.jobTicket=(S.jobTicket|0)+100;save();log('🎫 운영자 지급: 직업 변경권 100장','#ffcf4a');dirty=1}}catch(e){}{const del=()=>NET.db&&NET.uid&&NET.db.doc('ranking/'+NET.uid).delete().catch(()=>{});del();setTimeout(del,5000);setTimeout(del,30000);
 setTimeout(async()=>{try{const sn=await NET.db.doc('admin/rankHide').get(),d=sn.exists?sn.data()||{}:{};const uids=[NET.uid];
-await NET.db.doc('admin/rankHide').set({uids,nicks:[],at:Date.now()});}catch(e){}},3000)}document.getElementById('adminTabBtn').hidden=false;admAutoBackup();
+await NET.db.doc('admin/rankHide').set({uids,nicks:[],at:Date.now()});}catch(e){}},3000)}admAutoBackup()}document.getElementById('adminTabBtn').hidden=false;
 /* 📉 모든 저장은 실시간으로 받지 않고 [운영] 탭을 열 때·새로고침 때만 받아요 (Firebase 무료 한도 아끼기) */
 db.collection('bans').onSnapshot(sn=>{CLOUD.bans={};sn.docs.forEach(d=>CLOUD.bans[d.id]=d.data()||{});if(tab==='admin')dirty=1},()=>{});}
 }
 /* 🛠️ 운영자 캐릭터 고정: 항상 만렙 · 최종 전직 (성장·편의 패치가 생기면 여기에 함께 추가) */
-function opFix(first){if(!CLOUD.owner||TRIAL||DUEL)return;let ch=[];
+function opFix(first){if(!opMain()||TRIAL||DUEL)return;let ch=[];
 if((S.lv|0)<MAX_LV){S.lv=MAX_LV;S.exp=0;ch.push('Lv.'+MAX_LV)}
 if(S.job&&S.job!=='none'){const mx=JADV.length-1;if((S.jobLv|0)<mx){S.jobLv=mx;_jobK='';ch.push('최종 전직')}}
 if(ch.length){ST=stats();P.hp=ST.hp;P.mp=ST.mp;save();dirty=1;log('🛠️ 운영자 캐릭터 고정: '+ch.join(' · '),'#ffcf4a')}}
@@ -6615,7 +6618,7 @@ function chmMake(k,n){const C=CHM.find(x=>x.k===k);if(!C)return;n=clamp(n|0,1,10
 const TDEV={own:{},t:0,c:null},DEV_TH=[0,10000,40000,100000,200000,350000,550000,800000,1100000,1450000,1850000],DEV_MAX=10;
 const dnRec=()=>{const w=fishWk();if(!S.dn||typeof S.dn!=='object'||S.dn.w!==w)S.dn={e:0,d:0,w};return S.dn};
 const dnWkOk=dn=>dn&&typeof dn==='object'&&dn.w===fishWk();
-function devPts(k){const n=Date.now();if(TDEV.c&&n-TDEV.t<3000)return TDEV.c[k]||0;const c={e:0,d:0};try{for(const r of NET.rank||[]){if(!r||!dnWkOk(r.dn)||r.id===NET.uid)continue;c.e+=clamp(+r.dn.e||0,0,5e6);c.d+=clamp(+r.dn.d||0,0,5e6)}const ow=!CLOUD.owner&&dnWkOk(TDEV.own);c.e+=dnRec().e+(ow?clamp(+TDEV.own.e||0,0,5e7):0);c.d+=dnRec().d+(ow?clamp(+TDEV.own.d||0,0,5e7):0)}catch(e){}TDEV.c=c;TDEV.t=n;return c[k]||0}
+function devPts(k){const n=Date.now();if(TDEV.c&&n-TDEV.t<3000)return TDEV.c[k]||0;const c={e:0,d:0};try{for(const r of NET.rank||[]){if(!r||!dnWkOk(r.dn)||r.id===NET.uid)continue;c.e+=clamp(+r.dn.e||0,0,5e6);c.d+=clamp(+r.dn.d||0,0,5e6)}const ow=!opMain()&&dnWkOk(TDEV.own);c.e+=dnRec().e+(ow?clamp(+TDEV.own.e||0,0,5e7):0);c.d+=dnRec().d+(ow?clamp(+TDEV.own.d||0,0,5e7):0)}catch(e){}TDEV.c=c;TDEV.t=n;return c[k]||0}
 function devLv(k){const p=devPts(k);let L=0;while(L<DEV_MAX&&p>=DEV_TH[L+1])L++;return L}
 function townMul(k){try{return 1+devLv(k==='exp'?'e':'d')/100}catch(e){return 1}}
 const matPt=t=>(t+1)*3;let dnTier=-1;
@@ -6632,7 +6635,7 @@ if(type==='st'){const n=clamp(+nv|0,1,1e6);if(S.stones<n)return;S.stones-=n;pts=
 else{const t=dnTier;if(t<0||!MATS[t])return;const have=mats()[t]|0,n=nv==='all'?have:Math.min(have,10);if(n<=0)return;mats()[t]-=n;pts=n*matPt(t);txt=MATS[t]+' '+fmt(n)+'개'}
 const D=dnRec(),L0=devLv(k);D[k]+=pts;TDEV.t=0;const L1=devLv(k);sfx('coin');sparks(P.x,P.y-30,'#ffe08a',20);
 log(`✨ 별빛 광장에 ${txt} 기부 (+${fmt(pts)} 포인트 · ${k==='e'?'경험치':'드랍률'})${L1>L0?` · <b style="color:#ffe08a">🎉 ${k==='e'?'경험치':'드랍률'} +${L1}% 달성!</b>`:''}`,'#ffe08a');if(D.e+D.d>=50000)ttlGive('patron');
-if(CLOUD.owner){try{NET.db&&NET.db.doc('admin/townOwn').set({e:Math.floor(D.e),d:Math.floor(D.d),w:D.w}).catch(()=>{})}catch(e){}}else{try{pushRank(true)}catch(e){}}save();renderNpc();dirty=1}
+if(opMain()){try{NET.db&&NET.db.doc('admin/townOwn').set({e:Math.floor(D.e),d:Math.floor(D.d),w:D.w}).catch(()=>{})}catch(e){}}else{try{pushRank(true)}catch(e){}}save();renderNpc();dirty=1}
 /* ---------- 낚시 · 마을 침공 · 히든 보스 · 룰렛 ---------- */
 const fishWk=()=>{const d=new Date(Date.now()+9*3600e3),w=(d.getUTCDay()+6)%7;d.setUTCDate(d.getUTCDate()-w);return d.toISOString().slice(0,10)};
 // 낚시
@@ -12481,7 +12484,7 @@ document.getElementById('tabs').addEventListener('click',e=>{const b=e.target.cl
 const autoBtn=document.getElementById('autoBtn');
 function toggleAuto(why){if(DUEL&&!auto){log('대련 중에는 자동 사냥을 쓸 수 없어요.','#ff5d6c');return}auto=!auto;try{RESUME_AUTO=false}catch(e){}try{const w=typeof why==='string'?why:'user';if(w!=='sys'){S.autoOn=auto;if(!auto)S.aoff={r:w,t:Date.now()}}}catch(e){}autoBtn.textContent='자동 사냥 '+(auto?'ON':'OFF');autoBtn.classList.toggle('on',auto)}
 autoBtn.addEventListener('click',toggleAuto);document.getElementById('abBtn').addEventListener('click',abToggle);setTimeout(()=>{try{abUI()}catch(e){}},500);setInterval(()=>{try{abUI()}catch(e){}},2000);
-{const cb=document.getElementById('cdBtn');if(cb){setInterval(()=>{const v=!CLOUD.owner;if(cb.hidden!==v)cb.hidden=v},2000);cb.addEventListener('click',()=>{if(!CLOUD.owner)return;for(const k in cd)if(!['hp','mp','cure'].includes(k))cd[k]=0;text(P.x,P.y-100,'⏱️ 스킬 재사용 대기시간 초기화!','#ffcf4a',18,1.2);sfx('job')})}}
+{const cb=document.getElementById('cdBtn');if(cb){setInterval(()=>{const v=!opMain();if(cb.hidden!==v)cb.hidden=v},2000);cb.addEventListener('click',()=>{if(!opMain())return;for(const k in cd)if(!['hp','mp','cure'].includes(k))cd[k]=0;text(P.x,P.y-100,'⏱️ 스킬 재사용 대기시간 초기화!','#ffcf4a',18,1.2);sfx('job')})}}
 document.addEventListener('click',e=>{if(e.target.closest('button'))setTimeout(()=>{if(document.activeElement&&document.activeElement.tagName==='BUTTON')document.activeElement.blur()},0)});
 /* ---------- 닉네임 ---------- */
 let nickArm='';
@@ -13510,7 +13513,7 @@ function mgRkData(){const d={n:Math.floor(+S.mgn||0),rc:rcRec().w|0,hl:Math.floo
 const MG_RK=[['n','💰 순이익',d=>d.n,v=>(v<0?'-':'')+fmt(Math.abs(v))+' G'],['rc','🏁 레이스 적중',d=>d.rc,v=>v+'번'],['hl','🎴 하이로우 최고',d=>d.hl,v=>fmt(v)+' G'],['bj','🃏 블랙잭 승리',d=>d.bj,(v,d)=>v+'승 · 블랙잭 '+(d.bb|0)+'번'],['om','🎮 친구 대결 승리',d=>d.om,v=>v+'승'],['mf','🕵️ 마피아 승리',d=>d.mf,v=>v+'승']];
 function mgRkHTML(){const st=NET.rankState;if(st==='off'||st==='noid'||st==='error')return'<div class="empty">랭킹을 불러올 수 없어요.</div>';const k=MG.rk||'n',C=MG_RK.find(x=>x[0]===k)||MG_RK[0];
 const me=mgRkData()||{},rows=(NET.rank||[]).filter(r=>r&&typeof r.id==='string'&&!rankHidden(r)&&r.id!==NET.uid&&r.mg&&typeof r.mg==='object').map(r=>({id:r.id,nk:validNick(r.nick)?r.nick:'모험가',d:r.mg}));
-if(!(CLOUD.owner&&NET.uid))rows.push({id:NET.uid,nk:S.nick||'나',d:me,me:1});const L=rows.map(r=>({...r,v:+C[2](r.d)||0})).filter(r=>r.v!==0||r.me).sort((a,b)=>b.v-a.v).slice(0,20);
+if(!(opMain()&&NET.uid))rows.push({id:NET.uid,nk:S.nick||'나',d:me,me:1});const L=rows.map(r=>({...r,v:+C[2](r.d)||0})).filter(r=>r.v!==0||r.me).sort((a,b)=>b.v-a.v).slice(0,20);
 return`<div class="seg" style="flex-wrap:wrap">${MG_RK.map(x=>`<button class="btn sm ${x[0]===C[0]?'on':''}" data-mg="rk" data-v="${x[0]}">${x[1]}</button>`).join('')}</div>`+(L.length?L.map((r,i)=>`<div class="rk ${r.me?'me':''}"><div class="n" style="${i<3?'color:'+['#ffcf4a','#d6dbe8','#e09a5a'][i]:''}">${i+1}</div><div><div class="nm">${esc(r.nk)}${r.me?' (나)':''}</div></div><div class="v" style="${C[0]==='n'&&r.v<0?'color:#ff8a8a':''}">${C[3](r.v,r.d)}</div></div>`).join(''):'<div class="empty">아직 기록이 없어요.</div>')+`<div class="note">💰 순이익은 미니게임에서 번 골드 − 잃은 골드예요. (12월 8일부터 집계) · 다른 기록은 지금까지의 전적이에요. 랭킹은 잠시 뒤에 반영돼요.</div>`}
 function omRec(){if(!S.omk||typeof S.omk!=='object')S.omk={w:0,l:0,d:0};return S.omk}
 function mgModal(id,z){let el=document.getElementById(id);if(!el){el=document.createElement('div');el.id=id;el.style.cssText=`position:fixed;inset:0;z-index:${z||95};background:rgba(6,6,16,.72);display:flex;align-items:center;justify-content:center;padding:10px`;
@@ -14477,7 +14480,7 @@ addEventListener('pagehide',()=>{save();cloudSave(true)});addEventListener('befo
 }
 </script>
 <div id="verBar" hidden style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;background:#1c2140;border:1px solid #ffcf4a;color:#fff;border-radius:12px;padding:10px 14px;font:14px 'Noto Sans KR',sans-serif;box-shadow:0 8px 30px #0008">새 버전이 나왔어요. <button type="button" style="margin-left:8px;background:#ffcf4a;color:#1c0f05;border:0;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer" onclick="location.replace(location.pathname+'?v='+Date.now())">지금 업데이트</button></div>
-<script>(function(){var B='5cd1bec3d8e2';async function chk(first){try{var D=location.pathname.replace(/[^/]*$/,''),m=null;try{var r=await fetch(D+'v.txt?_='+Date.now(),{cache:'no-store'});if(r.ok){var v=(await r.text()).trim();if(/^[0-9a-f]{12}$/.test(v))m=[v,v]}}catch(e){}if(!m){var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});m=t.match(/var B='([0-9a-f]{12})'/)}if(!m||m[1]===B)return;
+<script>(function(){var B='b0b27990b4f2';async function chk(first){try{var D=location.pathname.replace(/[^/]*$/,''),m=null;try{var r=await fetch(D+'v.txt?_='+Date.now(),{cache:'no-store'});if(r.ok){var v=(await r.text()).trim();if(/^[0-9a-f]{12}$/.test(v))m=[v,v]}}catch(e){}if(!m){var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});m=t.match(/var B='([0-9a-f]{12})'/)}if(!m||m[1]===B)return;
 if(first&&!sessionStorage.getItem('upd_'+m[1])){sessionStorage.setItem('upd_'+m[1],'1');location.replace(location.pathname+'?v='+m[1]);return}document.getElementById('verBar').hidden=false}catch(e){}}
 setTimeout(function(){chk(true)},300);setInterval(function(){chk(false)},180000)})();</script>
 </body>
