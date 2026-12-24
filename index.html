@@ -199,6 +199,16 @@ label.chk input{width:20px;height:20px;accent-color:var(--fire)}
 #guideHl{position:fixed;z-index:59;pointer-events:none;border:3px solid #ffcf4a;border-radius:14px;box-shadow:0 0 0 4px #ffcf4a44,0 0 22px #ffcf4a;animation:ghl 1s infinite}
 @media(max-width:600px){#guide{font-size:13px;padding:7px 10px;top:6px;line-height:1.45}#guide .gt{font-size:15px}#guide .btn.sm{padding:3px 8px;font-size:12px}}
 @keyframes ghl{50%{box-shadow:0 0 0 9px #ffcf4a22,0 0 30px #ffcf4a;transform:scale(1.04)}}
+/* 🚪 입장 승인제 */
+#gateModal{z-index:97;background:radial-gradient(circle at 50% 20%,#1b2348,#070913 70%)}
+body.gated .modal:not(#gateModal):not(#accLoginModal):not(#xferInModal):not(#banModal){display:none}
+body.gated #accLoginModal,body.gated #xferInModal,body.gated #banModal{z-index:98}
+.adgBig{font-size:46px;text-align:center;line-height:1.3;margin:4px 0}
+.adgN{display:inline-block;min-width:17px;margin-left:4px;padding:0 5px;border-radius:9px;background:#ff3b4e;color:#fff;font-size:12px;line-height:17px;text-align:center}
+#gateForm[hidden],#gateWait[hidden],#gateChk[hidden],#gateAlt[hidden],#gateTop[hidden]{display:none}
+#gateIn{width:100%;font:400 34px Jua,sans-serif;text-align:center;letter-spacing:8px;background:#141830;color:var(--ink);border:2px solid var(--line);border-radius:12px;padding:10px;min-height:64px}
+#gateIn:focus{outline:none;border-color:var(--fire)}
+#gateModal .mbox{word-break:keep-all}
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -403,6 +413,18 @@ uid:async()=>{const u=await ready;return u?u.uid:null}};
 <button class="btn" type="button" id="accLoginOpen" style="width:100%;margin-top:8px;border-color:#5fe08a;color:#5fe08a">🔐 계정으로 로그인 (아이디·비밀번호)</button>
 <button class="btn" type="button" data-xo="1" style="width:100%;margin-top:8px">📲 기존 캐릭터 불러오기 (기기 이동 코드)</button>
 </form></div>
+<div id="gateModal" class="modal" hidden><div class="mbox" style="max-width:430px">
+<div id="gateChk" hidden><div class="adgBig">📡</div><p style="text-align:center">서버에 연결하는 중이에요…</p></div>
+<div id="gateTop"><h2>🔒 친구들끼리 하는 게임</h2><p>운영자가 <b>허락한 사람만</b> 들어올 수 있어요.</p></div>
+<form id="gateForm" novalidate><p class="st">채팅방에서 쓰는 이름을 <b>한글 두 글자</b>로 적고 신청해 주세요. 누군지 알아볼 수 있어야 허락할 수 있어요.</p>
+<input id="gateIn" autocomplete="off" spellcheck="false" lang="ko" maxlength="6" placeholder="채팅방 닉네임" aria-label="채팅방 닉네임 (한글 두 글자)">
+<div id="gateMsg" class="nmsg" role="status"></div>
+<button class="btn primary" id="gateGo" type="submit" style="width:100%;font-size:17px">🚪 입장 신청하기</button></form>
+<div id="gateWait" style="text-align:center" hidden></div>
+<div id="gateAlt" style="margin-top:12px;border-top:1px solid var(--line);padding-top:10px"><p class="st" style="margin:0 0 6px">전에 하던 캐릭터가 있으면 바로 들어올 수 있어요.</p>
+<button class="btn" type="button" id="gateLogin" style="width:100%;border-color:#5fe08a;color:#5fe08a">🔐 계정으로 로그인 (아이디·비밀번호)</button>
+<button class="btn" type="button" data-xo="1" style="width:100%;margin-top:8px">📲 기존 캐릭터 불러오기 (기기 이동 코드)</button></div>
+</div></div>
 <div id="accLoginModal" class="modal" hidden><form class="mbox" id="accLoginForm" novalidate style="max-width:420px"><h2>🔐 계정으로 로그인</h2><p>다른 기기에서 만든 <b>아이디·비밀번호</b>를 입력하면 그 캐릭터를 그대로 불러와요.</p>
 <input id="alId" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="아이디" maxlength="16" style="width:100%;margin-bottom:8px">
 <input id="alPw" type="password" autocomplete="current-password" placeholder="비밀번호" style="width:100%;margin-bottom:8px">
@@ -1795,7 +1817,7 @@ db.doc('admin/townOwn').onSnapshot(sn=>{TDEV.own=sn.exists?(sn.data()||{}):{};TD
 db.doc('admin/event').onSnapshot(sn=>{const was=evNow();EVENT=sn.exists?(sn.data()||null):null;const e=evNow();if(e&&(!was||was.at!==e.at))log(`🎉 <b style="color:#ffcf4a">${esc(e.name||'이벤트')}</b> 진행 중! ${evTxt(e)} (${evEndTxt(e)}까지)`);render();if(CLOUD.owner&&tab==='admin')render()},()=>{});
 if(NET.user&&await NET.user.isOwner()){CLOUD.owner=true;try{CLOUD.sub=!!(NET.user.isSub&&await NET.user.isSub())}catch(e){}if(!CLOUD.sub){try{opFix(true);setInterval(()=>{try{opFix()}catch(e){}},5000)}catch(e){}try{if(!S.gr||typeof S.gr!=='object')S.gr={};if(!S.gr.own100jt){S.gr.own100jt=1;S.jobTicket=(S.jobTicket|0)+100;save();log('🎫 운영자 지급: 직업 변경권 100장','#ffcf4a');dirty=1}}catch(e){}{const del=()=>NET.db&&NET.uid&&NET.db.doc('ranking/'+NET.uid).delete().catch(()=>{});del();setTimeout(del,5000);setTimeout(del,30000);
 setTimeout(async()=>{try{const sn=await NET.db.doc('admin/rankHide').get(),d=sn.exists?sn.data()||{}:{};const uids=[NET.uid];
-await NET.db.doc('admin/rankHide').set({uids,nicks:[],at:Date.now()});}catch(e){}},3000)}admAutoBackup()}document.getElementById('adminTabBtn').hidden=false;
+await NET.db.doc('admin/rankHide').set({uids,nicks:[],at:Date.now()});}catch(e){}},3000)}admAutoBackup()}document.getElementById('adminTabBtn').hidden=false;try{adgAdmin()}catch(e){}
 /* 📉 모든 저장은 실시간으로 받지 않고 [운영] 탭을 열 때·새로고침 때만 받아요 (Firebase 무료 한도 아끼기) */
 db.collection('bans').onSnapshot(sn=>{CLOUD.bans={};sn.docs.forEach(d=>CLOUD.bans[d.id]=d.data()||{});if(tab==='admin')dirty=1},()=>{});}
 }
@@ -1886,7 +1908,7 @@ if(!CLOUD.savesAt&&!CLOUD.savesBusy)admLoadSaves();
 const sel=CLOUD.sel&&CLOUD.saves.find(x=>x.id===CLOUD.sel);if(sel&&CLOUD.draft)return adminDetail(sel);
 const q=CLOUD.search.trim(),rows=CLOUD.saves.filter(r=>r&&r.data&&(!q||String(r.nick||'').includes(q)));
 const n=CLOUD.notice&&CLOUD.notice.on?String(CLOUD.notice.text||''):'';
-return`<div class="sec">운영 · 마스터 도구</div><div class="card" style="margin-bottom:12px"><div class="st">👥 플레이어 저장 데이터 ${CLOUD.savesBusy?'받는 중…':CLOUD.savesAt?`<b>${Math.max(0,Math.round((Date.now()-CLOUD.savesAt)/60000))}분 전</b>에 받음 (${CLOUD.saves.length}명 · 이번에 새로 받은 ${CLOUD.savesGot|0}명)`:'아직 안 받음'} · 실시간이 아니라 열 때만 받아요</div><div class="acts"><button class="btn sm" data-a="admReload" ${CLOUD.savesBusy?'disabled':''}>🔄 새로고침</button><button class="btn sm" data-a="admReloadAll" ${CLOUD.savesBusy?'disabled':''} title="보관한 목록을 버리고 처음부터 다시 받아요">전체 다시 받기</button></div></div>${watchCard()}${nbCard()}
+return`<div class="sec">운영 · 마스터 도구</div>${adgCard()}<div class="card" style="margin-bottom:12px"><div class="st">👥 플레이어 저장 데이터 ${CLOUD.savesBusy?'받는 중…':CLOUD.savesAt?`<b>${Math.max(0,Math.round((Date.now()-CLOUD.savesAt)/60000))}분 전</b>에 받음 (${CLOUD.saves.length}명 · 이번에 새로 받은 ${CLOUD.savesGot|0}명)`:'아직 안 받음'} · 실시간이 아니라 열 때만 받아요</div><div class="acts"><button class="btn sm" data-a="admReload" ${CLOUD.savesBusy?'disabled':''}>🔄 새로고침</button><button class="btn sm" data-a="admReloadAll" ${CLOUD.savesBusy?'disabled':''} title="보관한 목록을 버리고 처음부터 다시 받아요">전체 다시 받기</button></div></div>${watchCard()}${nbCard()}
 <div class="card" style="margin-bottom:12px;border-color:#ffcf4a66"><div class="nm">⚖️ 밸런스 점검</div><div class="st" style="margin:2px 0 6px">장비 서열 · 재료 사용처 · 레벨별 몬스터 강함을 한 번에 확인해요. 패치 전후로 눌러 보세요. (운영자만 보여요)</div><button class="btn sm primary" data-a="admBal">⚖️ 밸런스 점검 실행</button></div>
 <div class="card" style="margin-bottom:12px"><div class="nm">전체 공지</div><div class="st" style="margin:2px 0 6px">${n?'현재 공지: '+esc(n):'게시 중인 공지가 없어요.'}</div>
 <textarea id="admNotice" class="txt" maxlength="200" rows="2" placeholder="모든 플레이어 화면에 띄울 공지 (200자)"></textarea>
@@ -1920,7 +1942,7 @@ return`<div class="card" style="margin-bottom:12px"><div class="nm">백업 · �
 ${B?`<div class="sec" style="margin:10px 0 4px">백업 파일: ${esc(B.name)} · ${tsKo(B.at)} · ${B.list.length}명</div>${B.list.map((x,i)=>`<div class="item" style="margin:5px 0"><div class="grow"><div class="nm">${esc(validNick(x.data.nick)?x.data.nick:'(이름 없음)')}</div><div class="st">Lv.${x.data.lv|0} · ${fmt(+x.data.gold||0)} G · 백업 시점 ${tsKo(x.at)}</div></div><button class="btn sm ${CLOUD.armRestore===i?'danger':''}" data-a="admRestore" data-i="${i}">${CLOUD.armRestore===i?'한 번 더 누르면 복원':'이 시점으로 복원'}</button></div>`).join('')}<div class="note">복원하면 백업 파일에 저장된 그 시점의 캐릭터로 되돌아가요. 지금 서버에 그 캐릭터가 없으면 같은 닉네임의 캐릭터, 그래도 없으면 아래 목록에서 '캐릭터 옮기기'로 옮겨 주세요.</div>`:''}</div>`}
 async function admMakeBackup(auto){const db=NET.db;if(!db)return;const g=async p=>{try{const sn=await db.collection(p).get();const o={};sn.docs.forEach(d=>o[d.id]=d.data());return o}catch(e){return{}}};
 const saves={};for(const r of CLOUD.saves)saves[r.id]=Object.assign({},r);delete saves.undefined;
-const out={game:'강화의 길',ver:1,at:Date.now(),saves,ranking:await g('ranking'),nicks:await g('nicks'),bans:await g('bans'),edits:await g('edits')};
+const out={game:'강화의 길',ver:1,at:Date.now(),saves,ranking:await g('ranking'),nicks:await g('nicks'),ok:await g('ok'),bans:await g('bans'),edits:await g('edits')};
 const d=new Date(),pad=n=>String(n).padStart(2,'0'),name=`강화의길_백업_${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}_${pad(d.getHours())}${pad(d.getMinutes())}.json`;
 const url=URL.createObjectURL(new Blob([JSON.stringify(out)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),5000);
 try{localStorage.setItem(BK_AUTO+'_at',String(Date.now()))}catch(e){}log(`${auto?'자동 ':''}백업 파일을 저장했어요 (${Object.keys(saves).length}명) · ${name}`,'#5fe08a');if(tab==='admin')dirty=1}
@@ -2003,6 +2025,7 @@ async function admBanSet(uid,patch){const db=NET.db,cur=CLOUD.bans[uid]||{};cons
 async function admAction(a,b){
 if(!CLOUD.owner||!NET.db)return;const uid=CLOUD.sel;
 try{
+if(a==='admGate'){await adgAct(b);return}
 if(a==='admReload'){await admLoadSaves();return}
 if(a==='admReloadAll'){await admLoadSaves(true);return}
 if(a==='admSel'){const r=CLOUD.saves.find(x=>x.id===b.dataset.id);if(!r)return;try{const sn=await NET.db.doc('saves/'+r.id).get();if(sn.exists){const nd=sn.data()||{};for(const k in nd)r[k]=nd[k]}}catch(e){}CLOUD.moveTo='';CLOUD.armMove=null;CLOUD.sel=r.id;CLOUD.draft=JSON.parse(JSON.stringify(r.data));CLOUD.ops=newOps();CLOUD.dirtyDraft=false;CLOUD.armReset=null;panel.scrollTop=0}
@@ -2081,12 +2104,95 @@ else if(a==='admBan'){const b0=CLOUD.bans[uid]||{},reason=document.getElementByI
 }catch(e){log('운영 작업에 실패했어요. ('+esc(e&&e.code||'error')+')','#ff5d6c')}
 render();
 }
+/* ---------- 🚪 입장 승인제 : 스위치가 켜져 있으면 운영자가 허락한 사람만 (서버 규칙도 같은 조건이라 화면을 우회해도 막혀요) ---------- */
+/* admin/gate{on} 스위치 · ok/<uid> 허락 · join/<uid>{n,at,no} 신청 */
+const GATE={on:false,ok:null,own:false,xf:0,show:false,live:false,sub:null,rq:null,rqSub:null,busy:0,edit:0,join:[],seen:null,oks:null,arm:'',go:null};
+const GATE_K='enhance_road_gate',adgE=id=>document.getElementById(id);
+const adgMem=v=>{try{if(v===1)localStorage.setItem(GATE_K,NET.uid);else if(v===0)localStorage.removeItem(GATE_K);return localStorage.getItem(GATE_K)===NET.uid}catch(e){return false}};
+function adgScreen(st){const M=adgE('gateModal');GATE.show=st!=='';document.body.classList.toggle('gated',GATE.show);M.hidden=!GATE.show;adgE('gateChk').hidden=st!=='chk';if(!GATE.show)return;
+const q=GATE.rq,F=adgE('gateForm'),W=adgE('gateWait'),no=!!(q&&q.no),wait=!!(q&&!q.no&&!GATE.edit);
+F.hidden=st==='chk'||wait||no;W.hidden=st==='chk'||!(wait||no);adgE('gateAlt').hidden=st==='chk';adgE('gateTop').hidden=st==='chk';
+if(no)W.innerHTML='<div class="adgBig">🙅</div><p><b>운영자가 이번 신청을 허락하지 않았어요.</b></p><p class="st">아는 사이라면 채팅방에서 운영자에게 알려 주세요. 다시 허락되면 이 화면이 저절로 열려요.</p>';
+else if(wait)W.innerHTML=`<div class="adgBig">⏳</div><p><b style="color:#ffcf4a">${esc(q.n)}</b> 이름으로 신청했어요!</p><p class="st">운영자가 허락하면 이 화면이 <b>저절로 열려요</b>. 창을 닫았다가 나중에 다시 와도 괜찮아요.</p><p class="st" style="opacity:.75">신청한 시간 ${tsKo(q.at)}</p><button class="btn sm" type="button" id="gateEdit">이름 고쳐서 다시 신청</button>`;
+else{const i=adgE('gateIn');if(!i.value){const v=(q&&q.n)||(validNick(S.nick)?S.nick:'');if(v)i.value=v}}
+const e=adgE('gateEdit');if(e)e.onclick=()=>{GATE.edit=1;adgE('gateIn').value=(GATE.rq&&GATE.rq.n)||'';adgMsg('');adgScreen('on')}}
+function adgMsg(t,c){const m=adgE('gateMsg');m.textContent=t;m.className='nmsg'+(c?' '+c:'')}
+/* 이미 접속해 있는데 허락이 없어졌을 때: 방에서 나오고 화면을 닫아요 */
+function adgDrop(){if(KICKED)return;KICKED=true;auto&&toggleAuto('sys');try{IX.trade=null;IX.req=null;ixRender()}catch(e){}
+NET.unsubs.forEach(f=>{try{f()}catch(e){}});NET.unsubs=[];try{NET.mapRoom&&NET.mapRoom.leave().catch(()=>{})}catch(e){}NET.mapRoom=null;try{NET.room&&NET.room.leave&&NET.room.leave().catch(()=>{})}catch(e){}NET.room=null}
+function adgBlock(){if(GATE.live)adgDrop();
+if(!GATE.rqSub){GATE.rqSub=NET.db.doc('join/'+NET.uid).onSnapshot(sn=>{GATE.rq=sn.exists?sn.data()||null:null;if(GATE.show)adgScreen('on')},()=>{})}
+adgScreen('on')}
+function adgPass(){const was=GATE.show&&!adgE('gateModal').hidden&&adgE('gateChk').hidden,rq=GATE.rq;
+if(was&&GATE.live){location.reload();return}
+adgScreen('');if(GATE.rqSub){try{GATE.rqSub()}catch(e){}GATE.rqSub=null}
+if(was&&!GATE.xf){sfx('levelup');log('🎉 <b>운영자가 입장을 허락했어요!</b> 강화의 길에 오신 걸 환영해요.','#5fe08a');if(!validNick(S.nick)){const v=rq&&rq.n;openNick();if(validNick(v)){nickIn.value=v;nickNote('🎉 입장이 허락됐어요! 이름을 확인하고 시작해 주세요.','ok')}}}
+if(GATE.go)GATE.go()}
+function adgEval(){if(!GATE.on){adgPass();return}
+if(!GATE.sub){if(adgMem())adgPass(); /* 전에 허락받은 기기는 기다리지 않고 바로 시작해요 */
+GATE.sub=NET.db.doc('ok/'+NET.uid).onSnapshot(sn=>{GATE.ok=!!sn.exists;adgJudge()},()=>{})}else adgJudge()}
+async function adgJudge(){if(!GATE.on||GATE.ok==null)return;if(GATE.ok){adgMem(1);adgPass();return}
+if(!GATE.own){try{GATE.own=!!(await NET.user.isOwner())}catch(e){GATE.own=false}if(!GATE.on)return}
+if(GATE.ok||GATE.own){adgPass();return}adgMem(0);adgBlock()}
+function gateWait(){const db=NET.db;if(!db||!NET.uid||!window.__fb){adgScreen('');return Promise.resolve()}
+return new Promise(res=>{const go=()=>{if(GATE.live)return;GATE.live=true;GATE.go=null;if(!adgE('gateChk').hidden)adgScreen('');res()};GATE.go=go;
+setTimeout(()=>{if(!GATE.live&&(!GATE.show||!adgE('gateChk').hidden))go()},6000); /* 서버 답이 늦으면 먼저 시작해요. 막아야 하면 답이 온 뒤에 막고, 그 사이에도 서버 규칙이 막아요 */
+try{db.doc('admin/gate').onSnapshot(sn=>{GATE.on=!!(sn.exists&&(sn.data()||{}).on===true);adgEval()},()=>go())}catch(e){go()}})}
+adgE('gateForm').addEventListener('submit',async e=>{e.preventDefault();if(GATE.busy)return;const v=adgE('gateIn').value.trim();
+if(!validNick(v)){adgMsg('완성된 한글 두 글자로 적어 주세요 (예: 용사)','bad');adgE('gateIn').focus();return}
+GATE.busy=1;adgE('gateGo').disabled=true;adgMsg('신청하는 중이에요…');
+try{const d={n:v,at:Date.now()};await NET.db.doc('join/'+NET.uid).set(d);GATE.edit=0;GATE.rq=d;adgMsg('');adgE('gateIn').blur();if(GATE.show)adgScreen('on')}catch(x){adgMsg('신청하지 못했어요. 잠시 후 다시 눌러 주세요.','bad')}
+GATE.busy=0;adgE('gateGo').disabled=false});
+adgE('gateModal').addEventListener('keydown',e=>e.stopPropagation());adgE('gateLogin').addEventListener('click',()=>adgE('accLoginOpen').click());
+/* 기기 이동 코드로 온 사람: 허락된 사람(또는 운영자)이 만든 코드면 이 기기도 바로 허락돼요 (서버 규칙이 코드를 확인) */
+async function adgXfer(code,nk){if(!GATE.on||GATE.ok||GATE.own)return;GATE.xf=1;try{await NET.db.doc('ok/'+NET.uid).set({at:Date.now(),c:code,n:String(nk||'').slice(0,8),by:'xfer'});NET.db.doc('join/'+NET.uid).delete().catch(()=>{})}catch(e){GATE.xf=0}}
+/* 운영자 화면 */
+const adgWaits=()=>GATE.join.filter(x=>!x.no);
+function adgBadge(){const b=adgE('adminTabBtn'),n=adgWaits().length;b.innerHTML='운영'+(n?`<b class="adgN">${n>9?'9+':n}</b>`:'')}
+function adgAdmin(){if(GATE.jsub||!NET.db)return;GATE.jsub=NET.db.collection('join').orderBy('at','desc').limit(60).onSnapshot(sn=>{
+GATE.join=sn.docs.map(d=>Object.assign({id:d.id},d.data()||{})).filter(x=>x.n);const w=adgWaits(),sig=x=>x.id+x.n;
+const nw=GATE.seen?w.filter(x=>!GATE.seen.has(sig(x))):w;GATE.seen=new Set(w.map(sig));adgBadge();
+if(nw.length){log(`🚪 <b>${nw.slice(0,3).map(x=>esc(x.n)).join(', ')}</b>${nw.length>3?` 외 ${nw.length-3}명`:''}님이 입장을 신청했어요. <b>[운영] 탭</b> 맨 위에서 허락할 수 있어요.`,'#ffcf4a');try{sfx('drop')}catch(e){}}
+if(tab==='admin')dirty=1},()=>{})}
+function adgCard(){const w=adgWaits(),no=GATE.join.filter(x=>x.no),dup=n=>CLOUD.saves&&CLOUD.saves.some(r=>r&&r.nick===n);
+const row=(x,btn)=>`<div class="item" style="margin:5px 0"><div class="grow"><div class="nm">${esc(x.n)}${dup(x.n)?' <span class="tag" title="같은 이름의 캐릭터가 있어요. 기기를 바꾼 친구일 수 있어요">같은 이름 있음</span>':''}</div><div class="st">${tsKo(x.at)}</div></div>${btn}</div>`;
+return`<div class="card" style="margin-bottom:12px;border-color:${GATE.on?'#5fe08a88':'#7ab8ff66'}"><div class="nm">🚪 입장 승인제 · <span style="color:${GATE.on?'#5fe08a':'#9aa8c8'}">${GATE.on?'켜짐':'꺼짐'}</span></div>
+<div class="st" style="margin:2px 0 6px">${GATE.on?'허락한 사람만 들어올 수 있어요. 처음 온 사람에게는 신청 화면만 보여요.':'켜면 처음 온 사람은 <b>신청 화면</b>만 보이고, 여기서 허락해야 들어올 수 있어요. 지금 캐릭터가 있는 사람은 켤 때 <b>모두 자동으로 허락</b>돼요.'}</div>
+<div class="acts"><button class="btn sm ${GATE.on?'':'primary'} ${GATE.arm==='sw'?'danger':''}" data-a="admGate" data-k="sw" ${GATE.busy?'disabled':''}>${GATE.busy==='sw'?'바꾸는 중…':GATE.arm==='sw'?(GATE.on?'한 번 더 누르면 꺼져요':'한 번 더 누르면 켜져요'):GATE.on?'🔓 끄기 (누구나 입장)':'🔒 켜기 (허락한 사람만)'}</button><button class="btn sm" data-a="admGate" data-k="list">${GATE.oks?'허락한 사람 접기':'허락한 사람 보기'}</button></div>
+${w.length?`<div class="sec" style="margin:10px 0 4px">입장 신청 ${w.length}명</div>`+w.map(x=>row(x,`<button class="btn sm primary" data-a="admGate" data-k="ok" data-id="${esc(x.id)}">허락</button><button class="btn sm" data-a="admGate" data-k="no" data-id="${esc(x.id)}">거절</button>`)).join(''):GATE.on?'<div class="st" style="margin-top:8px">기다리는 신청이 없어요.</div>':''}
+${no.length?`<div class="sec" style="margin:10px 0 4px">거절한 신청 ${no.length}명</div>`+no.slice(0,10).map(x=>row(x,`<button class="btn sm" data-a="admGate" data-k="ok" data-id="${esc(x.id)}">허락하기</button><button class="btn sm" data-a="admGate" data-k="del" data-id="${esc(x.id)}" title="다시 신청할 수 있게 지워요">지우기</button>`)).join(''):''}
+${GATE.oks?`<div class="sec" style="margin:10px 0 4px">허락한 사람 ${GATE.oks.length}명</div><div style="display:flex;flex-wrap:wrap;gap:5px">${GATE.oks.map(x=>`<button class="btn sm ${GATE.arm===x.id?'danger':''}" data-a="admGate" data-k="off" data-id="${esc(x.id)}">${GATE.arm===x.id?'한 번 더: 허락 취소':esc(x.n||'(이름 없음)')}</button>`).join('')}</div><div class="note">이름을 두 번 누르면 허락을 취소해요. 취소하면 스위치가 켜져 있는 동안 들어올 수 없어요.</div>`:''}</div>`}
+const adgArm=k=>{GATE.arm=k;setTimeout(()=>{if(GATE.arm===k){GATE.arm='';dirty=1}},4000)};
+async function adgLoadOk(){const sn=await NET.db.collection('ok').get();GATE.oks=sn.docs.map(d=>Object.assign({id:d.id},d.data()||{})).sort((a,b)=>String(a.n||'').localeCompare(String(b.n||''),'ko'))}
+/* 켜기 전에 지금 캐릭터가 있는 사람을 모두 허락 목록에 넣어요. 하나라도 읽지 못하면 켜지 않아요 */
+async function adgSeed(){const db=NET.db,[nk,ok]=await Promise.all([db.collection('nicks').get(),db.collection('ok').get()]),M=new Map();
+nk.docs.forEach(d=>{const x=d.data()||{};if(x.uid)M.set(String(x.uid),d.id)});
+for(const L of[CLOUD.saves,NET.rank])if(Array.isArray(L))L.forEach(r=>{const id=r&&(r.id||r.uid);if(id&&!M.has(id))M.set(id,r.nick||'')});
+if(!M.size)throw new Error('이름 목록을 읽지 못했어요');const have=new Set(ok.docs.map(d=>d.id)),up={};let n=0;
+for(const[id,nm]of M)if(!have.has(id)&&/^[A-Za-z0-9]{6,64}$/.test(id)){up[id]={at:Date.now(),n:String(nm).slice(0,8),by:'start'};n++}
+if(n)await db.doc('ok').update(up);return{n,all:M.size}}
+async function adgAct(b){const k=b.dataset.k,id=b.dataset.id,db=NET.db;if(!CLOUD.owner||!db||GATE.busy)return;
+if(k==='sw'){if(GATE.arm!=='sw'){adgArm('sw');render();return}GATE.arm='';GATE.busy='sw';render();
+try{if(!GATE.on){const r=await adgSeed();await db.doc('admin/gate').set({on:true,at:Date.now(),by:NET.uid});log(`🔒 <b>입장 승인제를 켰어요.</b> 지금 캐릭터가 있는 ${r.all}명은 모두 허락해 뒀어요.`,'#5fe08a')}
+else{await db.doc('admin/gate').set({on:false,at:Date.now(),by:NET.uid});log('🔓 입장 승인제를 껐어요. 이제 누구나 들어올 수 있어요.','#ffcf4a')}if(GATE.oks)await adgLoadOk()}
+catch(e){log('입장 승인제를 바꾸지 못했어요. 잠시 후 다시 해 주세요. ('+esc(String(e&&e.message||e).slice(0,60))+')','#ff5d6c')}
+GATE.busy=0;render();return}
+if(k==='list'){if(GATE.oks)GATE.oks=null;else try{await adgLoadOk()}catch(e){log('허락 목록을 읽지 못했어요.','#ff5d6c')}render();return}
+const x=GATE.join.find(q=>q.id===id);GATE.busy=1;
+try{if(k==='ok'&&x){await db.doc('ok/'+id).set({at:Date.now(),n:x.n,by:NET.uid});await db.doc('join/'+id).delete();log(`🎉 <b>${esc(x.n)}</b>님의 입장을 허락했어요.`,'#5fe08a');if(GATE.oks)await adgLoadOk()}
+else if(k==='no'&&x){await db.doc('join/'+id).set({n:x.n,at:+x.at||Date.now(),no:true});log(`${esc(x.n)}님의 신청을 거절했어요.`,'#9aa1c4')}
+else if(k==='del'&&x)await db.doc('join/'+id).delete();
+else if(k==='off'){if(GATE.arm!==id){adgArm(id);GATE.busy=0;render();return}GATE.arm='';if(id===NET.uid)log('내 허락은 취소할 수 없어요.','#ff8a3d');else{const o=GATE.oks&&GATE.oks.find(q=>q.id===id);await db.doc('ok/'+id).delete();await adgLoadOk();log(`${esc(o&&o.n||'')}님의 허락을 취소했어요.`,'#ff8a3d')}}}
+catch(e){log('처리하지 못했어요. 잠시 후 다시 해 주세요.','#ff5d6c')}
+GATE.busy=0;render()}
 async function initNet(){
 const C=window.claude;if(!C||typeof C.use!=='function')return;
 try{
-const[user,room,db]=await Promise.all([C.use('user').catch(()=>null),C.use('room').catch(()=>null),C.use('db').catch(()=>null)]);
+const[user,db]=await Promise.all([C.use('user').catch(()=>null),C.use('db').catch(()=>null)]);
 NET.user=user;NET.db=db;
 if(user){NET.uid=await user.id();NET.me=''}
+await gateWait(); /* 🚪 허락된 사람만 방에 들어가고 서버 데이터를 읽어요 */
+const room=await C.use('room').catch(()=>null);
 if(room){NET.room=room;setupLobby();joinMap();log('<span style="color:#5fe08a">멀티플레이에 연결되었습니다. 같은 사냥터에 들어온 사람과 함께 사냥할 수 있어요.</span>')}
 if(db&&NET.uid){setupRank();cloudInit()}else NET.rankState=db?'noid':'off';
 if(window.__fb){NET.fbState=await window.__fb.state();dirty=1}
@@ -12143,6 +12249,7 @@ if(!d||!d.from)return msg('코드를 찾을 수 없어요. 다시 확인해 주�
 if(validNick(S.nick)&&S.nick!==d.nk&&xferInArm!==code){xferInArm=code;go.textContent='한 번 더 누르면 불러와요';return msg(`'${S.nick}' (Lv.${S.lv}) 캐릭터가 이 기기에 있어요. 불러오면 이 캐릭터는 '${d.nk}' (Lv.${d.lv|0})로 바뀌어요.`)}
 go.disabled=true;msg('원래 기기에서 캐릭터를 받는 중…');
 try{if(!d.to)await db.doc('xfer/'+code+'/to').set(uid)}catch(e){go.disabled=false;return msg('불러오지 못했어요. 코드를 다시 확인해 주세요.')}
+await adgXfer(code,d.nk);
 let done=false;const un=db.doc('xfer/'+code).onSnapshot(async sn=>{const x=sn.exists?sn.data()||{}:null;if(done||!x||!x.ok||!x.data)return;done=true;try{un()}catch(e){}
 const old=S.nick;if(validNick(old)&&old!==x.data.nick){db.doc('nicks/'+old).delete().catch(()=>{});db.doc('ranking/'+uid).delete().catch(()=>{})}
 try{if(IX.party)partyLeave()}catch(e){}
@@ -14926,7 +15033,7 @@ document.getElementById('patchOk').addEventListener('click',closePatch);
 if(typeof S.guide==='number'&&S.guide>=0&&!S.guideDone)setTimeout(()=>guideStart(Math.min(S.guide,GSTEPS().length-1)),1200);
 if(S.seenPatch!==PATCH[0].id){if(S.lv<=1&&S.kills===0){S.seenPatch=PATCH[0].id}else{let tries=0;const tp=()=>{if(KICKED||S.seenPatch===PATCH[0].id)return;const busy=!nickModal.hidden||!!npcOpen||(typeof FISH!=='undefined'&&FISH)||[...document.querySelectorAll('.modal')].some(m=>!m.hidden&&m.id!=='patchModal');if(!busy){showPatch();return}if(++tries<120)setTimeout(tp,1000)};setTimeout(tp,1500)}}
 try{nbCheck()}catch(e){}setPlats();ST=stats();P.hp=ST.hp;P.mp=ST.mp;if(S.town)P.x=470;else for(let k=0;k<10;k++)spawnMob(false);resumeApply();
-log('강화의 길에 오신 걸 환영합니다! 몬스터를 사냥해 보세요.');updTouch();updSnd();if(!validNick(S.nick))openNick();
+log('강화의 길에 오신 걸 환영합니다! 몬스터를 사냥해 보세요.');updTouch();updSnd();if(!validNick(S.nick)){openNick();if(window.__fb&&window.claude){adgScreen('chk');setTimeout(()=>{if(!document.getElementById('gateChk').hidden)adgScreen('')},9000)}}
 render();
 let last=performance.now(),uiT=0,saveT=0;
 var loopErrT=0;function loopErr(e,w){if(performance.now()-loopErrT<10000)return;loopErrT=performance.now();console.warn('loop '+w,e);try{localStorage.setItem('rpg_err',JSON.stringify({w,m:String(e&&e.message||e).slice(0,160),s:String(e&&e.stack||'').slice(0,300),t:Date.now(),v:GAME_VER()}))}catch(x){}}
@@ -14943,7 +15050,7 @@ addEventListener('pagehide',()=>{save();cloudSave(true)});addEventListener('befo
 }
 </script>
 <div id="verBar" hidden style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;background:#1c2140;border:1px solid #ffcf4a;color:#fff;border-radius:12px;padding:10px 14px;font:14px 'Noto Sans KR',sans-serif;box-shadow:0 8px 30px #0008">새 버전이 나왔어요. <button type="button" style="margin-left:8px;background:#ffcf4a;color:#1c0f05;border:0;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer" onclick="location.replace(location.pathname+'?v='+Date.now())">지금 업데이트</button></div>
-<script>(function(){var B='0900494e4b4f';async function chk(first){try{var D=location.pathname.replace(/[^/]*$/,''),m=null;try{var r=await fetch(D+'v.txt?_='+Date.now(),{cache:'no-store'});if(r.ok){var v=(await r.text()).trim();if(/^[0-9a-f]{12}$/.test(v))m=[v,v]}}catch(e){}if(!m){var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});m=t.match(/var B='([0-9a-f]{12})'/)}if(!m||m[1]===B)return;
+<script>(function(){var B='61d0da4134f1';async function chk(first){try{var D=location.pathname.replace(/[^/]*$/,''),m=null;try{var r=await fetch(D+'v.txt?_='+Date.now(),{cache:'no-store'});if(r.ok){var v=(await r.text()).trim();if(/^[0-9a-f]{12}$/.test(v))m=[v,v]}}catch(e){}if(!m){var t=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()});m=t.match(/var B='([0-9a-f]{12})'/)}if(!m||m[1]===B)return;
 if(first&&!sessionStorage.getItem('upd_'+m[1])){sessionStorage.setItem('upd_'+m[1],'1');location.replace(location.pathname+'?v='+m[1]);return}document.getElementById('verBar').hidden=false}catch(e){}}
 setTimeout(function(){chk(true)},300);setInterval(function(){chk(false)},180000)})();</script>
 </body>
